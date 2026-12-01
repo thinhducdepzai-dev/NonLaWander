@@ -56,7 +56,7 @@ export function setupChatComposer({ getTrip, models, selectModel }) {
   });
   $('calendar-ai').querySelector('[data-calendar-close-panel]').addEventListener('click', () => closeMenu());
   const modelOptions = menus.get(select);
-  for (const model of models) {
+  function addModel(model) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'text-button chat-model-option';
@@ -123,6 +123,9 @@ export function setupChatComposer({ getTrip, models, selectModel }) {
         tripId = trip.id;
         if (!drafts.has(tripId)) drafts.set(tripId, { message: '' });
         input.value = current().message;
+      }
+      for (const model of models) {
+        if (![...modelOptions.children].some(({ dataset }) => dataset.modelId === model.id)) addModel(model);
       }
       const model = activeChatModel(models, trip.conversation?.modelId);
       $('calendar-chat-model-label').textContent = model.label;

@@ -242,7 +242,8 @@ test('final planning applies once to the latest draft, attaches in place, and ca
   store.savePlanning(id, { key: 'transport', value: { ids: ['walk'], custom: '' }, step: 6 });
   const other = store.changeCalendar(id, { type: 'create', event: { ...lunch, title: 'Gọi về nhà', category: 'rest', start: at('14:00'), end: at('15:00') } }).event;
   const before = store.get(id);
-  const { trip, receipt } = store.applyPlanning(id);
+  const { fingerprint } = store.previewPlanning(id);
+  const { trip, receipt } = store.applyPlanning(id, { expected: fingerprint });
   assert.equal(receipt.added.length, 0);
   assert.equal(receipt.attached.length, 1);
   assert.equal(trip.draft.participants, 3);

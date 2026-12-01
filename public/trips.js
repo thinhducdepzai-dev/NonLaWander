@@ -1,5 +1,6 @@
 import { areas, experienceById, periodById, placeById, transports, vibes } from './data.js';
-import { calendarBudget, calendarCommand, calendarCostKey, calendarEventCost, calendarOf, dateOf, isCalendar, validCalendarRange } from './calendar.js';
+import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, dateOf, isCalendar, validCalendarRange } from './calendar.js';
+import { planningImpact } from './calendar-options.js';
 import { planCalendarDraft, planningForm, planningIssue, planningQuestions, updatePlanning } from './calendar-planning.js';
 import { appendVisit, dateIndex, draftBudget, moveVisit, newVisitId, placeCost, prepareRequest, previewReplacement } from './planner.js';
 import { normalizeWardIds } from './wards.js';
@@ -344,11 +345,17 @@ export function createTripStore(storage) {
     const trip = get(id);
     const calendar = trip && calendarOf(trip.draft);
     if (!calendar?.mode) return { error: 'Thiết lập thời gian chuyến đi trước.' };
-    const result = calendarCommand(calendar, command, calendarBudget(trip.draft));
+    const budget = calendarBudget(trip.draft);
+    const result = calendarCommand(calendar, command, budget);
+    if (result.fingerprint) {
+      result.participants = participantCount(trip.draft);
+      result.budget = budget;
+      result.previousEvent = calendar.events.find(({ id }) => id === command.id);
+      result.fingerprint = JSON.stringify([result.fingerprint, result.participants, result.beforeCosts, result.costs]);
+    }
     if (result.error || preview) return result;
     if (expected !== undefined && expected !== result.fingerprint) return { ...result, stale: true };
     if (result.issues.length) return result;
-    const budget = calendarBudget(trip.draft);
     const form = budget === null ? trip.draft.form : { ...trip.draft.form, budget: String(budget) };
     const draft = calendarChange({ ...trip.draft, form }, result.calendar, calendar);
     const change = { ...result, undoId: draft.calendarUndoId };
@@ -416,8 +423,7 @@ export function createTripStore(storage) {
     return write({ ...trip, wardIds, ...(planning ? { planning } : {}) });
   }
 
-  function applyPlanning(id) {
-    const trip = get(id);
+  function preparePlanning(trip, candidateIds) {
     const calendar = calendarOf(trip?.draft);
     if (!calendar?.mode) return { error: 'Thiết lập thời gian chuyến đi trước.' };
     const planning = planningForm(trip);
@@ -425,9 +431,39 @@ export function createTripStore(storage) {
     if (planning.step !== planningQuestions.length - 1) return { error: 'Xác nhận các câu hỏi trước khi lập lịch.' };
     const invalid = planningQuestions.find((question) => planningIssue(question, planning.answers[question.key]));
     if (invalid) return { error: planningIssue(invalid, planning.answers[invalid.key]) };
-    const result = planCalendarDraft(calendar, planning.answers);
+    const result = planCalendarDraft(calendar, planning.answers, candidateIds);
+    if (candidateIds) {
+      const scheduled = new Set(result.calendar.events.map(calendarCostKey));
+      if (candidateIds.some((id) => !scheduled.has(id))) {
+        return { error: ['Chưa xếp được toàn bộ phương án trong lịch hiện tại.', ...result.notes].join(' ') };
+      }
+    }
     const participants = Number(planning.answers.people);
     const budget = planning.answers.budget === '' ? null : Number(planning.answers.budget);
+    const { total } = calendarCosts(result.calendar.events);
+    if (budget !== null && total > budget) {
+      return { error: 'Chi phí đã biết của lịch hiện tại vượt ngân sách nhóm đã chọn. Hãy sửa ngân sách hoặc lịch trước khi áp dụng.' };
+    }
+    const impact = planningImpact(calendar, result, participantCount(trip.draft), participants, budget);
+    const signature = JSON.stringify(impact.changes.map(({ title, placeId, sessionId, start, end }) => [title, placeId, sessionId, start, end]));
+    const fingerprint = JSON.stringify([calendar, planning.answers, participantCount(trip.draft), calendarBudget(trip.draft),
+      signature, impact.cost, impact.legs]);
+    return { calendar, planning, result, participants, budget, fingerprint, signature,
+      impact: { times: impact.times, cost: impact.cost, legs: impact.legs, notes: result.notes } };
+  }
+
+  function previewPlanning(id, candidateIds) {
+    const { fingerprint, signature, impact, error } = preparePlanning(get(id), candidateIds);
+    return { fingerprint, signature, impact, error };
+  }
+
+  function applyPlanning(id, { candidateIds, expected } = {}) {
+    const trip = get(id);
+    const prepared = preparePlanning(trip, candidateIds);
+    if (prepared.error || prepared.receipt) return prepared;
+    const { calendar, planning, result, participants, budget, fingerprint, impact, signature } = prepared;
+    if (typeof expected !== 'string') return { error: 'Xem trước phương án rồi xác nhận trước khi áp dụng.' };
+    if (expected !== fingerprint) return { stale: true, fingerprint, impact, signature };
     let draft = withCalendarPreferences(trip.draft, { participants, budget });
     const changed = result.calendar !== calendar || participantCount(draft) !== participantCount(trip.draft) ||
       draft.form.budget !== trip.draft.form.budget;
@@ -441,7 +477,8 @@ export function createTripStore(storage) {
       preferencesChanged: changed && (participantCount(draft) !== participantCount(trip.draft) ||
         draft.form.budget !== trip.draft.form.budget),
       undoId: changed ? draft.calendarUndoId : null };
-    return { receipt, trip: write({ ...trip, draft, planning: { ...planning, result: receipt } }) };
+    const saved = write({ ...trip, draft, planning: { ...planning, result: receipt } }, true);
+    return saved ? { receipt, trip: saved } : { error: 'Chưa lưu được phương án. Hãy thử lại.' };
   }
 
   function confirm(id) {
@@ -457,7 +494,7 @@ export function createTripStore(storage) {
     list, get, create, rename, saveDraft, setParticipants, setSavedPlace, setSavedExperience, addVisit, moveVisit: moveDraftVisit,
     previewReplacement: previewDraftReplacement, replaceVisit: replaceDraftVisit, confirm, migrateLegacy,
     setCalendarSetup, setCalendarRange, setCalendarMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation,
-    setCalendarTool, savePlanning, applyPlanning, setTripWards,
+    setCalendarTool, savePlanning, previewPlanning, applyPlanning, setTripWards,
     get storageProblem() { return readFailed || unsaved.size > 0; },
   };
 }

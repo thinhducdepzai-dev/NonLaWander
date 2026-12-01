@@ -24,7 +24,10 @@ const wardForPlace = {
 };
 
 const placeWardId = (id) => placeById[id]?.wardId ?? wardForPlace[id];
-export const placeWard = (id) => wardById[placeWardId(id)];
+export const placeWard = (id) => {
+  const wardId = placeWardId(id);
+  return Object.hasOwn(wardById, wardId) ? wardById[wardId] : undefined;
+};
 export const normalizeWardIds = (ids) => Array.isArray(ids)
   ? [...new Set(ids.filter((id) => Object.hasOwn(wardById, id)))] : [];
 
@@ -34,16 +37,32 @@ export function wardLibrary(id) {
   return { places, experiences: experiences.filter((item) => item.placeIds.some((placeId) => ids.has(placeId))) };
 }
 
+export function describeWard(ward, selected) {
+  if (!ward) return { id: null, name: null, status: 'unverified' };
+  const preferred = selected.includes(ward.id);
+  const status = !selected.length ? 'verified' : preferred ? 'preferred' : 'outside';
+  return { id: ward.id, name: ward.name, status };
+}
+
 export function wardPreference(ids) {
-  const selected = new Set(normalizeWardIds(ids));
-  const matches = ({ id }) => selected.has(placeWardId(id));
+  const selected = normalizeWardIds(ids);
+  const describe = ({ id }) => describeWard(placeWard(id), selected);
   return {
-    score: (place) => Number(matches(place)) * 4,
-    outsideNote(places, reason) {
-      const outside = places.filter((place) => !matches(place));
-      if (!selected.size || !outside.length) return '';
-      const names = outside.map(({ name }) => name).join(', ');
-      return `${names} ${outside.length === 1 ? 'nằm' : 'đều nằm'} ngoài các phường ưu tiên. ${reason}`;
+    describe,
+    score: (place) => describe(place).status === 'preferred' ? 4 : 0,
+    note(places, outsideReason) {
+      let hasOutside = false;
+      const lines = places.flatMap((place) => {
+        const ward = describe(place);
+        if (ward.status === 'unverified') return [`${place.name} · Chưa xác minh phường.`];
+        if (ward.status === 'preferred') return [`${place.name} · Thuộc phường ưu tiên ${ward.name}.`];
+        if (ward.status === 'outside') {
+          hasOutside = true;
+          return [`${place.name} nằm ngoài các phường ưu tiên (${ward.name}).`];
+        }
+        return [];
+      });
+      return [...lines, hasOutside && outsideReason].filter(Boolean).join(' ');
     },
   };
 }

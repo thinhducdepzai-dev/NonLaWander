@@ -1,6 +1,6 @@
 import { baseLibraryPlaces } from './data.js';
 import { fields, isFixture, validateBatch } from './library-handoff.js';
-import { approveLibrary, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
+import { approveLibrary, saveLocatedPin, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
 
 const $ = (id) => document.getElementById(id);
 const file = $('review-file');
@@ -13,6 +13,42 @@ const selections = new Map();
 let batch;
 let busy = false;
 let loadId = 0;
+const locating = new Set();
+const lookupStatus = new Map();
+
+function withLibraryLock(save) {
+  return navigator.locks ? navigator.locks.request('nonla-wander-library', save) : save();
+}
+
+function refreshPins() {
+  const entries = readLibrary(localStorage);
+  renderPendingPins(entries, materializeLibrary(baseLibraryPlaces, entries));
+}
+
+async function locatePlace(place) {
+  if (locating.has(place.id) || hasCoordinates(place) || !place.address) return false;
+  locating.add(place.id);
+  lookupStatus.set(place.id, 'Đang tìm vị trí…');
+  refreshPins();
+  try {
+    const params = new URLSearchParams({ name: place.name, address: place.address });
+    const response = await fetch('/api/library-position?' + params, { signal: AbortSignal.timeout(12_000) });
+    if (!response.ok) throw new Error('Tra vị trí thất bại.');
+    const point = await response.json();
+    if (!point) {
+      lookupStatus.set(place.id, 'Chờ ghim vị trí · Chưa tìm thấy kết quả khớp tên và địa chỉ.');
+      return false;
+    }
+    return await withLibraryLock(() => saveLocatedPin(localStorage, baseLibraryPlaces, place, point));
+  } catch {
+    lookupStatus.set(place.id, 'Chờ ghim vị trí · Chưa tra được. Bạn có thể thử lại hoặc đặt ghim.');
+    return false;
+  } finally {
+    locating.delete(place.id);
+    if (lookupStatus.get(place.id) === 'Đang tìm vị trí…') lookupStatus.delete(place.id);
+    refreshPins();
+  }
+}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -149,9 +185,30 @@ function renderPendingPins(entries, places) {
     if (place.address) item.append(' · ', place.address);
     const edit = element('button', hasCoordinates(place) ? 'Chỉnh ghim' : 'Đặt ghim');
     edit.type = 'button';
+    edit.className = 'text-button';
     edit.disabled = !allowed;
     edit.onclick = () => openPin(place);
-    item.append(' ', edit);
+    const actions = element('div', '', 'review-pin-actions');
+    if (!hasCoordinates(place) && place.address) {
+      const find = element('button', 'Tìm vị trí', 'text-button');
+      find.type = 'button';
+      find.disabled = !allowed || locating.has(place.id);
+      find.onclick = async () => {
+        const found = await locatePlace(place);
+        if (found) feedback('Đã tìm và lưu vị trí cho ' + place.name + '.');
+        if (document.activeElement === document.body) {
+          const row = Array.from($('review-pins').children).find((entry) => entry.dataset.placeId === place.id);
+          row?.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+        }
+      };
+      actions.append(find);
+    }
+    actions.append(edit);
+    item.dataset.placeId = place.id;
+    item.append(actions);
+    if (!hasCoordinates(place)) {
+      item.append(element('p', lookupStatus.get(place.id) || 'Chờ ghim vị trí', 'review-pin'));
+    }
     return item;
   }));
 }
@@ -206,10 +263,18 @@ form.addEventListener('submit', async (event) => {
   syncSelection();
   try {
     const save = () => approveLibrary(localStorage, baseLibraryPlaces, batch, chosen);
-    const approved = await (navigator.locks ? navigator.locks.request('nonla-wander-library', save) : save());
+    const approved = await withLibraryLock(save);
+    const ids = new Set(approved.map(({ libraryId }) => libraryId));
+    const places = materializeLibrary(baseLibraryPlaces, readLibrary(localStorage));
+    const toLocate = places.filter((place) => ids.has(place.id) && !hasCoordinates(place) && place.address);
     selections.clear();
     render();
-    feedback(`Đã duyệt ${approved.length} mục. Mở Library để xem địa điểm và nguồn đã lưu.`);
+    if (toLocate.length) feedback(`Đã duyệt ${approved.length} mục. Đang tìm vị trí cho ${toLocate.length} mục…`);
+    for (const place of toLocate) await locatePlace(place);
+    const current = materializeLibrary(baseLibraryPlaces, readLibrary(localStorage));
+    const waiting = current.filter((place) => ids.has(place.id) && !hasCoordinates(place)).length;
+    render();
+    feedback(`Đã duyệt ${approved.length} mục.${waiting ? ` ${waiting} mục chờ ghim vị trí.` : ''}`);
   } catch (error) {
     feedback('', error.message);
   } finally {
@@ -264,8 +329,7 @@ pinForm.onsubmit = async event => {
   const id = targetPlace.id, lat = pinForm.elements.lat.valueAsNumber, lon = pinForm.elements.lon.valueAsNumber;
   try {
     const save = () => saveReviewedPin(localStorage, id, lat, lon);
-    if (navigator.locks) await navigator.locks.request('nonla-wander-library', save);
-    else save();
+    await withLibraryLock(save);
     dialog.close();
     const entries = readLibrary(localStorage);
     renderPendingPins(entries, materializeLibrary(baseLibraryPlaces, entries));

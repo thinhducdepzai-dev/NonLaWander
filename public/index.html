@@ -493,7 +493,8 @@
                 <button class="primary-button" type="submit" aria-label="Gửi tin nhắn"><span data-icon="up"></span></button>
               </div>
             </form>
-            <p id="calendar-chat-demo" class="ai-demo">AI demo · Dữ liệu Library mẫu</p>
+            <p id="calendar-chat-status" class="helper" role="status"></p>
+            <p id="calendar-chat-demo" class="ai-demo">Gợi ý từ Library. Kiểm tra tác động trước khi áp dụng.</p>
           </div>
         </aside>
         <aside id="calendar-planning" class="calendar-panel calendar-ai-tool" aria-labelledby="calendar-planning-title" hidden>
@@ -533,6 +534,16 @@
                 </div>
                 <p id="calendar-planning-error" class="field-error" role="alert"></p>
               </section>
+              <section id="calendar-planning-preview" aria-labelledby="calendar-planning-preview-title" hidden>
+                <h3 id="calendar-planning-preview-title" tabindex="-1">Xem trước phương án</h3>
+                <p id="calendar-planning-preview-status" class="helper" role="status"></p>
+                <fieldset id="calendar-planning-options" class="field">
+                  <legend>Chọn phương án</legend>
+                  <div id="calendar-planning-option-list"></div>
+                </fieldset>
+                <p id="calendar-planning-reason" class="helper" aria-live="polite" hidden></p>
+                <ul id="calendar-planning-impact"></ul>
+              </section>
               <section id="calendar-planning-result" aria-labelledby="calendar-planning-result-title" hidden>
                 <h3 id="calendar-planning-result-title" tabindex="-1"></h3>
                 <ul id="calendar-planning-changes"></ul>
@@ -543,12 +554,19 @@
               </section>
             </div>
             <div class="ai-tool-footer ai-planning-footer">
+              <label id="calendar-planning-model-field" class="field" hidden>
+                  Cách đề xuất
+                  <select id="calendar-planning-model">
+                    <option value="rules">Luật cục bộ</option>
+                    <option value="model"></option>
+                  </select>
+                </label>
               <div id="calendar-planning-actions" class="ai-planning-actions">
                 <button id="calendar-planning-back" class="text-button" type="button">Quay lại</button>
                 <button id="calendar-planning-skip" class="text-button" type="button">Bỏ qua</button>
                 <button id="calendar-planning-submit" class="primary-button" type="submit">Xác nhận</button>
               </div>
-              <p class="ai-demo">AI demo · Dữ liệu Library mẫu</p>
+              <p id="calendar-planning-status" class="helper" role="status"></p>
             </div>
           </form>
         </aside>

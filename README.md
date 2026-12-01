@@ -21,6 +21,18 @@ Mở [Duyệt Discovery](http://127.0.0.1:3000/library-review.html) sau khi ch�
 
 Danh mục được lưu trong `localStorage` của trình duyệt tại cùng địa chỉ web. Library chung và các chuyến đều thấy kết quả sau khi tải lại. Mỗi chuyến vẫn có thao tác lưu riêng. Màn duyệt giữ ngày và đoạn trích nguồn, giữ ID và tọa độ của chi nhánh hiện có. Mục thiếu tọa độ hiện **Chờ ghim vị trí**. Ảnh trong tệp được liên kết để tham khảo.
 
+### Tự ghim khi duyệt
+
+Nếu tệp v1 có tọa độ với `sources[].supports` chứa `coordinates`, màn duyệt dùng tọa độ đó cho địa điểm chưa có ghim. Vị trí admin đã chỉnh được giữ khi nhập lại. Nếu thiếu tọa độ, màn duyệt có thể tra theo tên và địa chỉ ở Hà Nội. Dùng **Tìm vị trí** để thử lại trên mục đã duyệt. Khi thiếu kết quả đáng tin cậy, mục vẫn **Chờ ghim vị trí** và có nút **Đặt ghim**.
+
+Để bật tra cứu qua máy chủ tương thích Nominatim, đặt `LIBRARY_GEOCODER_URL` thành URL endpoint `/search`. Ví dụ dành cho đợt thử local với lô nhỏ:
+
+```sh
+LIBRARY_GEOCODER_URL=https://nominatim.openstreetmap.org/search npm run dev
+```
+
+Máy chủ chỉ gửi tên và địa chỉ công khai của quán khi admin duyệt hoặc bấm tìm. Kết quả phải khớp tên, số nhà, phố và thành phố, với đúng một đối tượng. Ứng dụng ghi nguồn OpenStreetMap cho ghim tự tìm. Nếu dùng máy chủ công cộng, tuân theo [chính sách Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Chỉ dùng lượng nhỏ, giữ dưới 1 yêu cầu/giây và dùng kết quả cache. Với nhập thường xuyên hoặc lô lớn, cấu hình máy chủ riêng hoặc nhà cung cấp phù hợp.
+
 ## Bản đồ địa điểm trong Library
 
 Chọn **Bản đồ** dưới bộ lọc Library. Rê chuột, dùng bàn phím hoặc chạm ghim để xem nhanh. Các ghim gần nhau có bộ chọn từng chi nhánh. **Xem chi tiết** mở trang địa điểm. **Quay lại bản đồ** và Back khôi phục vị trí vừa xem. Địa điểm thiếu tọa độ vẫn có trong danh sách với nhãn **Chờ ghim vị trí**.
@@ -48,6 +60,20 @@ Khi có dữ liệu hợp lệ từ phiên bản trước trên cùng trình duy
 - Luật xếp ưu tiên các điểm nhất định muốn ghé, sau đó thêm lượt theo vibe, khu vực và quãng đi bộ. Mỗi điểm chỉ xuất hiện một lần trong chuyến. Các lượt được kiểm tra theo ngày mở cửa, toàn bộ thời lượng ghé, khung giờ và ngân sách cả lịch cho **một người**. Ứng dụng báo các buổi để trống hoặc còn nhiều thời gian chưa xếp được.
 - Form và lịch lưu trong `localStorage` trên thiết bị. Có thể nhập yêu cầu riêng ở cả năm nhóm lựa chọn. Phần chữ tự do được lưu cùng form và thuật toán hiện dùng các lựa chọn có cấu trúc. Xe đạp và taxi có thể chọn trong form, còn máy xếp lịch hiện hỗ trợ tuyến đi bộ.
 - `public/planner.js` lưu lịch theo buổi và lượt ghé với ID ổn định. Giờ, chi phí và cảnh báo được tính lại từ thứ tự lượt sau mỗi lệnh sửa. Mô hình `applyEdit(plan, command)` là điểm mở rộng cho kéo thả và lệnh như “Đổi quán cà phê chiều thứ Bảy”. Prototype dùng luật cục bộ, với bản đồ và tích hợp LLM hoặc Places nằm ngoài phạm vi bản đầu.
+
+## AI cho chuyến đi · Bước 1.7
+
+Mặc định chạy luật cục bộ. Chế độ giả lập dùng cùng API nội bộ để thử hai công cụ mà không cần khóa hoặc có phí.
+
+```sh
+NONLA_LLM_MODE=off npm run dev
+NONLA_LLM_MODE=mock npm run dev
+```
+
+- Trong **Hỏi ý kiến AI**, chọn **AI giả lập** để so sánh với **Demo cục bộ**. Câu tư vấn chỉ hiện phương án. Với một thao tác rõ ràng, đọc phần xem trước rồi chọn **Áp dụng vào nháp**.
+- Ở câu cuối của **Lập lịch cùng AI**, chọn cách đề xuất, bấm **Xem phương án** và chọn phương án. Lịch chỉ thay đổi sau **Xác nhận áp dụng vào nháp**. Nếu nháp đổi trong lúc xem, ứng dụng hiện tác động mới để xác nhận lại.
+- `GET /api/wander-ai/usage` trên localhost hiển thị số lượt, token, khoản đã tính, khoản đang giữ và khoản chưa rõ phí theo chế độ và công cụ. Đơn vị chi phí là phần triệu USD. Giả lập có số lượt thử và chi phí thực bằng 0.
+- Cấu hình dành cho đợt nghiệm thu live riêng gồm `NONLA_LLM_MODE=openai`, `OPENAI_API_KEY` và `NONLA_LLM_LEDGER` trỏ đến một tệp SQLite lưu bền vững ngoài thư mục web. Giữ lại cùng tệp qua các lần khởi động để duy trì trần **45 USD**. Máy chủ chạy trên loopback cho mốc local này. Giá được tính theo [bảng giá GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
 
 ## Giao diện
 

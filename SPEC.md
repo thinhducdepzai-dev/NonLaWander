@@ -49,17 +49,17 @@ Phường của các mục demo Hoàn Kiếm được đối chiếu bằng tọ
 
 ## 4. Hỏi ý kiến AI và Lập lịch cùng AI
 
-Hai công cụ chạy bằng dữ liệu demo trong trình duyệt, không gọi API. Desktop mở một panel bên phải lịch tại một thời điểm. Trên màn hình hẹp, panel mở toàn màn hình và khi đóng trả về đúng chuyến, ngày đang xem và nút đã mở công cụ.
+Hai công cụ mặc định chạy luật cục bộ. Chế độ AI ở bước 1.7 gửi tối đa 8 ứng viên từ Library đã lọc theo yêu cầu, kèm thời gian chuyến, số người, ngân sách, phường ưu tiên và các khung đã bận. Chỉ gửi suất có đủ giờ và nằm trọn trong chuyến. Model trả 2–3 phương án khác tập ID khi đủ ứng viên, hoặc 1 khi chỉ có 1 ứng viên. Máy chủ và trình duyệt kiểm tra mọi ID theo đúng danh sách đã gửi. Lịch và các thời điểm áp dụng do bộ tính lịch quyết định. Desktop mở một panel bên phải lịch tại một thời điểm. Trên màn hình hẹp, panel mở toàn màn hình và khi đóng trả về đúng chuyến, ngày đang xem và nút đã mở công cụ.
 
 ### Hỏi ý kiến AI
 
-Hội thoại tự do lưu theo từng chuyến. Câu hỏi tư vấn, kể cả câu có chữ “thêm”, chỉ nhận câu trả lời. Lệnh rõ về một đối tượng có thể cập nhật nháp sau khi bộ tính lịch xác nhận hợp lệ. Hỏi lại khi thiếu tên nơi, ngày, giờ hoặc có nhiều đối tượng phù hợp. Khi xung đột, nêu lý do và giữ nháp. Khi ghi thành công, nêu thay đổi và cho hoàn tác. Đề xuất dùng để cân nhắc giữ cách xem trước và kiểm tra lại lịch trước khi ghi.
+Hội thoại tự do lưu theo từng chuyến. Câu hỏi tư vấn, kể cả câu có chữ “thêm”, chỉ nhận câu trả lời. Lệnh rõ về một đối tượng mở bản xem trước. Chỉ bấm Áp dụng vào nháp mới ghi sau khi bộ tính lịch kiểm tra lại. Hỏi lại khi thiếu tên nơi, ngày, giờ hoặc có nhiều đối tượng phù hợp. Khi xung đột, nêu lý do và giữ nháp. Khi ghi thành công, nêu thay đổi và cho hoàn tác. Đề xuất dùng để cân nhắc giữ cách xem trước và kiểm tra lại lịch trước khi ghi.
 
 Với câu hỏi về sự kiện, chat liệt kê các suất giao với thời gian chuyến và liên kết chi tiết. Lệnh thêm đủ thông tin dùng cùng thao tác kiểm tra và lưu như Library. Khi còn nhiều suất cùng tên phù hợp, hỏi khách chọn giờ. Khi khách nêu nhiều tên, chat liệt kê các chương trình kèm giờ và hỏi chọn suất trước khi ghi. Câu hỏi so sánh hoặc tư vấn chỉ trả thông tin và giữ nguyên nháp.
 
 Nếu khách nêu ngày cụ thể, chat khớp theo ngày bắt đầu của suất ở Hà Nội, kể cả khi kiểm tra ứng viên ngoài khung chuyến. Ngày, thứ và giờ đều phải khớp trước khi thêm. Các suất khác có thể xuất hiện dưới dạng liên kết để khách tự xem. Bộ lọc theo ngày của Library vẫn dựa trên phần thời gian giao nhau.
 
-Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có thể chạy. Bản local dùng Demo cục bộ, lưu lựa chọn theo chuyến và trở về mặc định nếu model đã lưu mất khả dụng. Dấu + nhận một tệp văn bản UTF-8 dạng .txt hoặc .md, tối đa 100 KB (100.000 byte) mỗi tin nhắn. Sau khi gửi, lịch sử giữ tên tệp và kết quả đối chiếu. Nội dung được đọc trong trình duyệt và dùng cho lần gửi đó. Demo đối chiếu tên địa điểm trong tệp với Library. Chỉ lời nhắn của khách có thể yêu cầu sửa lịch. Nếu ghi hội thoại thất bại, bản đang soạn vẫn có thể sửa, gỡ tệp hoặc gửi lại trong phiên hiện tại. Khi gửi lệnh sửa lịch qua chat, ghi thay đổi lịch và hội thoại cùng nhau.
+Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có thể chạy. Bản local dùng Demo cục bộ hoặc model do cấu hình máy chủ bật, lưu lựa chọn theo chuyến và trở về mặc định nếu model đã lưu mất khả dụng. Dấu + nhận một tệp văn bản UTF-8 dạng .txt hoặc .md, tối đa 100 KB (100.000 byte) mỗi tin nhắn. Sau khi gửi, lịch sử giữ tên tệp và kết quả đối chiếu. Nội dung được đọc trong trình duyệt và dùng cho lần gửi đó. Demo đối chiếu tên địa điểm trong tệp với Library. Chỉ lời nhắn của khách có thể yêu cầu sửa lịch. Nếu ghi hội thoại thất bại, bản đang soạn vẫn có thể sửa, gỡ tệp hoặc gửi lại trong phiên hiện tại. Khi gửi lệnh sửa lịch qua chat, ghi thay đổi lịch và hội thoại cùng nhau.
 
 ### Lập lịch cùng AI
 
@@ -67,9 +67,9 @@ Dùng thời gian chuyến đã chọn. Mỗi bước hiển thị một câu h�
 
 Trong bộ chọn, mở tên hoặc vùng trên bản đồ để xem chi tiết. Nút Ưu tiên phường này thêm phường, mỗi pill có thể bỏ riêng. Không ưu tiên khu vực xóa lựa chọn hiện tại. Trong câu hỏi AI, lựa chọn tự lưu như câu trả lời và chỉ Xác nhận mới sang bước kế. Trong tùy chỉnh chuyến, Xác nhận lưu lựa chọn. Lưu sở thích chỉ cập nhật chuyến đang mở, giữ nguyên cả lịch nháp lẫn bản chốt. Lựa chọn mới thay quyền ưu tiên của nhãn du lịch cũ mà vẫn giữ khả năng đọc dữ liệu cũ.
 
-Chat và bộ lập lịch đẩy ứng viên thuộc bất kỳ phường đã chọn lên trước trong nhóm phù hợp với yêu cầu. Nếu thiếu điểm phù hợp hoặc không thể xếp theo khung giờ và điều kiện lịch, có thể dùng điểm ngoài các phường ưu tiên và nêu lý do. Giờ mở cửa thường chỉ để tham khảo.
+Chat và bộ lập lịch đẩy ứng viên thuộc bất kỳ phường đã chọn lên trước trong nhóm phù hợp với yêu cầu. Mỗi ứng viên gửi model có mã, tên và trạng thái phường riêng. Chỉ xếp điểm đã xác minh vào trong hoặc ngoài phường ưu tiên. Điểm thiếu căn cứ hiện “Chưa xác minh phường”. Khi chuyến không ưu tiên phường nào, phường đã xác minh được gửi dưới trạng thái trung lập. Model chọn dữ kiện theo ID ứng viên. Ứng dụng dựng lý do từ dữ kiện khớp Library và dùng dữ kiện đã biết khi trích dẫn không hợp lệ. Phương án vẫn được xem trước nếu qua bộ tính lịch. Nếu thiếu điểm phù hợp hoặc không thể xếp theo khung giờ và điều kiện lịch, có thể dùng điểm ngoài các phường ưu tiên và nêu lý do. Giờ mở cửa thường chỉ để tham khảo.
 
-Chỉ nút cuối Tạo lịch nháp hoặc Cập nhật lịch nháp bắt đầu xếp. Đọc nháp mới nhất và kiểm tra bằng bộ tính lịch thủ công trước khi ghi. Giữ sự kiện tự tạo, ưu tiên gắn địa điểm phù hợp vào sự kiện chưa có nơi, giữ ID và giờ nếu vừa. Báo sự kiện mới, địa điểm đã gắn và nhu cầu chưa xếp được. Xác nhận lặp lại cho cùng lượt chỉ trả kết quả đã có. Có thể hoàn tác lần lập lịch vừa áp dụng. Bản chốt chỉ thay khi khách chốt lại.
+Nút cuối Xem phương án chỉ chuẩn bị phương án và hiện giờ, chặng thay đổi cùng chi phí mỗi người và cả nhóm. Xác nhận áp dụng vào nháp mới ghi. Nếu lịch đã đổi, đưa ra tác động mới và chờ một lần xác nhận khác. Đọc nháp mới nhất và kiểm tra bằng bộ tính lịch thủ công trước khi ghi. Giữ sự kiện tự tạo, ưu tiên gắn địa điểm phù hợp vào sự kiện chưa có nơi, giữ ID và giờ nếu vừa. Báo sự kiện mới, địa điểm đã gắn và nhu cầu chưa xếp được. Xác nhận lặp lại cho cùng lượt chỉ trả kết quả đã có. Có thể hoàn tác lần lập lịch vừa áp dụng. Bản chốt chỉ thay khi khách chốt lại.
 
 Khi khách chọn Xem sự kiện hoặc nêu một suất phù hợp ở câu hỏi món và hoạt động, bộ demo xét các suất theo phường ưu tiên, khung chuyến và xung đột. Thiếu suất phù hợp thì ghi rõ lý do trong kết quả.
 
@@ -99,7 +99,7 @@ Nháp, cuộc trò chuyện và tiến độ lập lịch AI tự lưu trên tr�
 
 Ngân sách API là 50 USD cho toàn đợt thử, dành 45 USD cho ứng dụng và 5 USD dự phòng. Hosting, bản đồ và cơ sở dữ liệu tính riêng. Backend kiểm tra phần đã tiêu cùng chi phí đang giữ chỗ trước mỗi lượt gọi. Giữ chỗ theo ước tính chặn trên phù hợp với model và giới hạn đầu ra, thực hiện nguyên tử khi có nhiều yêu cầu đồng thời. Quyết toán theo usage thực tế. Khi chưa xác định được một lượt lỗi có bị tính phí hay không, giữ khoản ước tính để đối soát. Từ chối lượt gọi nếu ngân sách còn lại không đủ. Luồng thủ công vẫn hoạt động.
 
-Ghi số lượt, token vào/ra và chi phí ước tính theo tác vụ gợi ý, hỏi thông tin và chỉnh bằng chat. Đo chi phí trung bình cho một chuyến có dùng AI để ước tính sức phục vụ. Model, giá và quy mô tập ứng viên là cấu hình triển khai cần đo. Các số 8 ứng viên, 3 gợi ý hoặc 3 tuyến tạm là giá trị thử nghiệm.
+Sổ chi phí SQLite của Wander giữ riêng từng lượt gọi chat và lập lịch, gộp vào cùng trần live 45 USD. Lần gọi thử lại giữ chỗ riêng. Tắt LLM hoặc lỗi dịch vụ vẫn dùng luật cục bộ. Ghi số lượt, token vào/ra và chi phí theo công cụ. Giả lập có sổ theo dõi riêng với phí thực bằng 0. Đo chi phí trung bình cho một chuyến có dùng AI để ước tính sức phục vụ. Model, giá và quy mô tập ứng viên là cấu hình triển khai cần đo. Các số 8 ứng viên, 3 gợi ý hoặc 3 tuyến tạm là giá trị thử nghiệm.
 
 ## 9. Nghiệm thu và đánh giá
 

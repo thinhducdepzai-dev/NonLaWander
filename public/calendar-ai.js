@@ -2,14 +2,15 @@ import { areas, eventSessionById, eventSessions, experienceById, experiencePlace
 import { availableStart, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
 import { eventLibraryHref, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { libraryImage } from './library-images.js';
-import { wardPreference } from './wards.js';
+import { wardPreference, wards } from './wards.js';
 import { setupChatComposer } from './chat-composer.js';
 import { chatDocumentReply } from './chat-documents.js';
-import { activeChatModel, availableChatModels } from './chat-models.js';
+import { activeChatModel } from './chat-models.js';
+import { candidateLimit, optionReason } from './ai-options.js';
+import { costImpact, legImpact, optionContext, placeCandidate, sessionCandidate } from './calendar-options.js';
 
 const fold = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const $ = (id) => document.getElementById(id);
-const money = new Intl.NumberFormat('vi-VN');
 const editVerb = /^(?:(?:hay|vui long|nho|chi)\s+)*(?:(dung(?: co)?|cho|khong(?: duoc| can)?)\s+)?(doi (?:ngay gio|gio|ngay)|bo su kien|xoa|dich|doi|thay|gan|them|tao)\b/;
 const clockPattern = /\b([01]?\d|2[0-3])(?:\s*[:h]\s*([0-5]\d)\b|\s*h\b)/;
 const sessionDatePattern = /\b(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})\s*(?:[./-]|thang\s+)\s*(\d{1,2})(?:\s*(?:[./-]|nam\s+)\s*(\d+))?)(?![\d/-])/g;
@@ -132,7 +133,7 @@ function sessionReply(text, calendar, action, isCommand, preferences) {
     if (outside.length === 1) return { direct: true, command: { type: 'add-session', sessionId: outside[0].id },
       label: `Thêm “${outside[0].name}”.` };
     const suggestions = inTrip.filter(matchesName).map(({ id }) => id);
-    return { reply: suggestions.length ? 'Không có suất khớp ngày, thứ và giờ bạn nêu trong chuyến. Bạn có thể xem các suất khác dưới đây.'
+    return { noModel: true, reply: suggestions.length ? 'Không có suất khớp ngày, thứ và giờ bạn nêu trong chuyến. Bạn có thể xem các suất khác dưới đây.'
       : 'Không có suất khớp ngày, thứ và giờ bạn nêu trong chuyến.', sessions: suggestions };
   }
   if (!isCommand) return links.length ? { reply: 'Các suất sự kiện trong thời gian chuyến.', sessions: links }
@@ -144,7 +145,7 @@ function sessionReply(text, calendar, action, isCommand, preferences) {
     label: `Thêm “${exact.name}”.` };
 }
 
-export function calendarDemoReply(message, calendar, contextId, preferences = {}) {
+export function calendarDemoReply(message, calendar, contextId, preferences = {}, limit = 3) {
   const original = fold(message).trim();
   let text = original;
   const isQuestion = /[?？]/.test(message) || /^(?:neu|gia su|lieu|cho hoi|minh co the|co the|ban co the)\b/.test(text) ||
@@ -209,7 +210,8 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
   const preferredMenu = !target && !match && experiences.find(({ name }) => preferredIdea.includes(fold(name)));
   const experience = menu || preferredMenu;
   const selectedAreas = areas.filter(({ label }) => fold(preferences.area ?? '').includes(fold(label)));
-  const selectedVibes = vibes.filter(({ label }) => fold(preferences.vibe ?? '').includes(fold(label)));
+  const selectedVibes = vibes.filter(({ label, id }) => text.includes(fold(label)) ||
+    (id === 'slow' && /\b(yen tinh|doc sach|thu thai)\b/.test(text)) || fold(preferences.vibe ?? '').includes(fold(label)));
   const asksForFood = /\b(an gi|quan an|mon gi)\b/.test(text);
   const asksForAfternoon = /\bgoi y mot buoi chieu\b/.test(text);
   const candidates = experience ? experiencePlaces(experience) : match ? [match] : places.filter((place) =>
@@ -255,22 +257,56 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
   }
   const asksForSuggestion = /\b(goi y|cho minh|co .* nao|quan nao|nen di|kham pha)\b/.test(text);
   if (related.length && (asksForSuggestion || asksForFood || match || experience)) {
-    const results = related.slice(0, 3);
+    const compatible = related.filter((place) => selectedVibes.some(({ id }) => place.vibes.includes(id)));
+    const results = (limit > 3 && compatible.length && !match ? compatible : related).slice(0, limit);
     const intro = asksForFood && /ho guom/.test(text) ? 'Quanh Hồ Gươm, Library demo có các lựa chọn ăn nhẹ này.'
       : asksForFood ? 'Bạn có thể thử các món này trong Library demo.'
       : asksForAfternoon ? 'Bạn có thể bắt đầu với một điểm dạo phố, tham quan hoặc nghỉ chân.'
         : 'Bạn có thể cân nhắc các địa điểm trong Library demo dưới đây.';
-    const outside = geography.outsideNote(results, 'Các phường ưu tiên có ít điểm phù hợp với yêu cầu trong dữ liệu demo.');
-    return { reply: [intro, outside].filter(Boolean).join(' '), choices: results.map(({ id }) => id) };
+    const wardNote = geography.note(results, 'Các phường ưu tiên có ít điểm phù hợp với yêu cầu trong dữ liệu demo.');
+    return { reply: [intro, wardNote].filter(Boolean).join(' '), choices: results.map(({ id }) => id) };
   }
   return { reply: 'Bản demo chưa xử lý được yêu cầu này. Mình có thể gợi ý địa điểm trong Library hoặc kiểm tra ngày giờ trong lịch chuyến.' };
 }
 
-export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, choosePlace, undo }) {
+export function chatOptionRequest(message, response, trip, calendar, wardIds = trip.wardIds) {
+  if (response.command || response.consultation || response.noModel ||
+      (!/[?？]/.test(message) && editVerb.test(fold(message).trim()))) return;
+  const geography = wardPreference(wardIds);
+  const places = (response.choices ?? []).map((id) => placeCandidate(placeById[id], geography));
+  const sessions = (response.sessions ?? []).map((id) => {
+    const session = eventSessionById[id];
+    return sessionCandidate(session, calendar, geography);
+  }).filter(Boolean);
+  const candidates = [...places, ...sessions].slice(0, candidateLimit);
+  if (candidates.length) return { task: 'chat', request: message, context: optionContext(trip, calendar, { wardIds }), candidates };
+}
+
+function recommendationLocations(choices = [], sessions = []) {
+  return [...choices.map((id) => placeById[id]).filter(Boolean),
+    ...sessions.map((id) => eventSessionById[id]).filter(Boolean).map(({ placeId, name }) => ({ id: placeId, name }))];
+}
+
+export function chatRecommendationText(entry, wardIds, calendar) {
+  const { text, groundedRecommendation, choices = [], sessions = [] } = entry;
+  if (entry.author !== 'demo' || groundedRecommendation || !text || !(choices.length || sessions.length)) return text;
+  const prefix = /^(OpenAI|AI giả lập) · /u.exec(text)?.[0];
+  const ruleSuffix = 'Các phường ưu tiên có ít điểm phù hợp với yêu cầu trong dữ liệu demo.';
+  if (!prefix && !text.endsWith(ruleSuffix)) return text;
+  const geography = wardPreference(wardIds);
+  const wardNote = geography.note(recommendationLocations(choices, sessions));
+  if (!prefix) return [text.split('. ')[0] + '.', wardNote].filter(Boolean).join(' ');
+  const candidates = [...choices.map((id) => placeById[id]).filter(Boolean).map((place) => placeCandidate(place, geography)),
+    ...sessions.map((id) => eventSessionById[id]).filter(Boolean).map((session) => sessionCandidate(session, calendar, geography)).filter(Boolean)];
+  return [prefix.trimEnd(), optionReason(candidates), wardNote].filter(Boolean).join(' ');
+}
+
+export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, choosePlace, undo, ai, models, isActive }) {
   const input = $('calendar-message');
   const history = $('calendar-chat-history');
-  const providers = { demo: calendarDemoReply };
-  const models = availableChatModels(providers);
+  const form = $('calendar-message-form');
+  const send = form.querySelector('[type="submit"]');
+  const requests = new Set();
   const saveError = 'Chưa lưu được hội thoại. Nội dung đang soạn vẫn còn. Hãy thử gửi lại.';
   const composer = setupChatComposer({ getTrip, models, selectModel: (id) => save({ ...state(), modelId: id }) });
   let rendered;
@@ -282,23 +318,29 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
     const trip = getTrip();
     const chat = state();
     composer.render();
+    const pending = requests.has(trip.id);
+    send.disabled = pending;
+    input.readOnly = pending;
+    $('calendar-chat-status').textContent = pending ? 'Đang tìm phương án…' : '';
     const context = getCalendar().events.find(({ id }) => id === chat.contextId);
     $('calendar-chat-trip').textContent = trip.name;
     $('calendar-chat-welcome').hidden = !!chat.messages.length;
     $('calendar-chat-prompts').hidden = !!chat.messages.length;
     $('calendar-chat-context').hidden = !context;
     $('calendar-chat-context-name').textContent = context ? `Đang hỏi về “${context.title}”` : '';
-    const signature = JSON.stringify([trip.id, chat.messages, trip.draft.calendarUndoId]);
+    const signature = JSON.stringify([trip.id, chat.messages, trip.draft.calendarUndoId, trip.wardIds]);
     if (signature !== rendered) {
       const nearEnd = history.scrollHeight - history.clientHeight - history.scrollTop < 80;
       const switchedTrip = rendered === undefined || !rendered.startsWith(`["${trip.id}",`);
       rendered = signature;
-      $('calendar-messages').replaceChildren(...chat.messages.map(({ author, text, attachmentName, choices, documentPlaces, sessions, undoId }) => {
+      $('calendar-messages').replaceChildren(...chat.messages.map((entry) => {
+        const { author, attachmentName, choices, documentPlaces, sessions, undoId } = entry;
+        const text = chatRecommendationText(entry, trip.wardIds, getCalendar());
         const row = document.createElement('li');
         row.className = author === 'you' ? 'calendar-message-user' : 'calendar-message-demo';
         const speaker = document.createElement('span');
         speaker.className = 'sr-only';
-        speaker.textContent = author === 'you' ? 'Bạn: ' : 'AI demo: ';
+        speaker.textContent = author === 'you' ? 'Bạn: ' : 'Trợ lý: ';
         const body = document.createElement('p');
         body.textContent = text;
         row.append(speaker);
@@ -367,61 +409,92 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
   }
 
   function resultIssue(result) {
-    return result.error ?? result.issues.map(({ message }) => message).join(' ');
+    return result.error ?? result.issues?.map(({ message }) => message).join(' ') ?? '';
   }
 
   function proposalImpact(result) {
-    const event = result.event;
-    if (!event) return '';
-    const timing = `${momentLabel(event.start)}–${timeOf(event.end)}.`;
-    const { total, missingCostCount } = result.costs;
-    const cost = total !== result.beforeCosts.total ? `Chi phí đã biết: ${money.format(total)} ₫/người.` : '';
-    return [timing, cost, missingCostCount && `${missingCostCount} lượt chưa có giá.`, result.opening].filter(Boolean).join(' ');
+    if (!result.costs) return '';
+    const event = result.event ?? result.previousEvent;
+    const timing = event && `${momentLabel(event.start)} → ${momentLabel(event.end)}.`;
+    const people = result.participants;
+    const budget = result.budget;
+    return [timing, costImpact(result.beforeCosts, result.costs, people, people, budget),
+      ...legImpact(result.beforeLegs, result.afterLegs), result.opening].filter(Boolean).join(' ');
   }
 
-  function sendMessage(message) {
+  async function sendMessage(message) {
+    const trip = getTrip();
+    if (requests.has(trip.id)) return;
     const attachment = composer.attachment();
     if (composer.isReading()) return composer.showError('Đang đọc tài liệu. Hãy gửi khi tên tệp xuất hiện.');
     if (!message && !attachment) return;
     const chat = state();
-    const trip = getTrip();
+    const calendar = getCalendar();
     const preferences = {
-      wardIds: trip.wardIds,
+      wardIds: wards.filter(({ name }) => fold(message).includes(fold(name))).map(({ id }) => id),
+
       area: trip.wardIds === undefined
         ? areas.filter(({ id }) => (trip.planning?.answers?.area?.ids ?? trip.draft.form.areas).includes(id)).map(({ label }) => label).join(' ')
         : '',
-      vibe: vibes.filter(({ id }) => trip.draft.form.vibes.includes(id)).map(({ label }) => label).join(' '),
+      vibe: vibes.filter(({ id }) => (trip.planning?.answers?.vibe?.ids ?? trip.draft.form.vibes).includes(id)).map(({ label }) => label).join(' '),
       idea: experienceById[trip.savedExperienceIds[0]]?.name,
     };
+    if (!preferences.wardIds.length) preferences.wardIds = trip.wardIds;
     const model = activeChatModel(models, chat.modelId);
     const response = (attachment ? chatDocumentReply(message, attachment) : null) ??
-      providers[model.provider](message, getCalendar(), chat.contextId, preferences);
-    const messages = [...chat.messages, { author: 'you', text: message,
+      calendarDemoReply(message, calendar, chat.contextId, preferences);
+    let suggestions;
+    const shortlist = model.provider !== 'demo' && !attachment && chatOptionRequest(message,
+      calendarDemoReply(message, calendar, chat.contextId, preferences, candidateLimit), trip, calendar, preferences.wardIds);
+    if (shortlist) {
+      requests.add(trip.id);
+      render();
+      try { suggestions = await ai.options(shortlist); }
+      finally {
+        requests.delete(trip.id);
+        if (getTrip()?.id === trip.id) render();
+      }
+      if (getTrip()?.id !== trip.id || !isActive()) return;
+      if (JSON.stringify(getCalendar()) !== JSON.stringify(calendar) || JSON.stringify(optionContext(getTrip(), getCalendar(), { wardIds: preferences.wardIds })) !==
+          JSON.stringify(shortlist.context) || state().contextId !== chat.contextId ||
+          activeChatModel(models, state().modelId).id !== model.id || composer.isReading() || composer.attachment() !== attachment) {
+        return composer.showError('Chuyến vừa thay đổi. Tin nhắn vẫn còn để bạn gửi lại.');
+      }
+    }
+    const latestChat = state();
+    const messages = [...latestChat.messages, { author: 'you', text: message,
       ...(attachment && { attachmentName: attachment.name }) }];
     const reply = (text, extras) => messages.push({ author: 'demo', text, ...extras });
-    if (response.reply) reply(response.reply, { choices: response.choices, sessions: response.sessions, documentPlaces: response.documentPlaces });
+    if (suggestions?.options) {
+      if (response.sessions?.length && response.reply) reply(response.reply);
+      const geography = wardPreference(preferences.wardIds);
+      for (const { ids, reason } of suggestions.options) {
+        const choices = ids.filter((id) => !id.startsWith('session:'));
+        const sessions = ids.filter((id) => id.startsWith('session:')).map((id) => id.slice('session:'.length));
+        const wardNote = geography.note(recommendationLocations(choices, sessions));
+        reply([`${model.label} · ${reason}`, wardNote].filter(Boolean).join(' '), { choices, sessions, groundedRecommendation: true });
+      }
+    } else if (response.reply) {
+      reply([suggestions?.notice, response.reply].filter(Boolean).join(' '),
+        { choices: response.choices, sessions: response.sessions, documentPlaces: response.documentPlaces, groundedRecommendation: true });
+    }
     if (response.consultation) {
       const result = preview(response.consultation);
       const issue = resultIssue(result);
-      reply([response.label, issue || 'Khung giờ này có thể xếp được theo dữ liệu demo.', proposalImpact(result)].filter(Boolean).join(' '));
+      reply([response.label, issue || 'Khung giờ này có thể xếp được.', proposalImpact(result)].filter(Boolean).join(' '));
     }
-    let saved = false;
+    let proposal = null;
     if (response.command) {
-      const result = response.direct ? apply(response.command, { withConversation(change) {
-        reply(`${response.label} Đã cập nhật nháp. ${proposalImpact(change)}`.trim(), { undoId: change.undoId });
-        return { ...chat, modelId: model.id, proposal: null, messages };
-      } }) : preview(response.command);
-      if (result.storageFailed) return composer.showError(saveError);
-      if (result.trip) {
-        saved = true;
-      } else if (result.error || response.direct) {
-        reply(`${resultIssue(result)} Lịch nháp được giữ nguyên. Bạn muốn thử giờ hoặc địa điểm khác?`);
+      const result = preview(response.command);
+      const issue = resultIssue(result);
+      if (result.error || response.direct && issue) {
+        reply(`${issue} Lịch nháp được giữ nguyên. Bạn muốn thử giờ hoặc địa điểm khác?`);
       } else {
-        chat.proposal = { command: response.command, label: response.label, impact: proposalImpact(result),
-          fingerprint: result.fingerprint, feedback: resultIssue(result), blocked: !!result.issues.length };
+        proposal = { command: response.command, label: response.label, impact: proposalImpact(result),
+          fingerprint: result.fingerprint, feedback: issue, blocked: !!result.issues.length };
       }
     }
-    if (!saved && !save({ ...chat, modelId: model.id, messages })) return composer.showError(saveError);
+    if (!save({ ...latestChat, modelId: model.id, messages, proposal })) return composer.showError(saveError);
     history.scrollTop = history.scrollHeight;
     composer.clear();
     input.focus({ preventScroll: true });

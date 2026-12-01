@@ -1,6 +1,8 @@
 import { createServer } from 'node:http';
 import { open } from 'node:fs/promises';
 import { extname } from 'node:path';
+import { configuredWanderAi, handleWanderAi } from './wander-ai.mjs';
+import { createLibraryGeocoder } from './library-geocoder.mjs';
 
 const root = new URL('./public/', import.meta.url);
 const mapAssets = new Map([
@@ -9,6 +11,7 @@ const mapAssets = new Map([
 ]);
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 3000);
+const findLibraryLocation = createLibraryGeocoder(process.env.LIBRARY_GEOCODER_URL);
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -20,13 +23,38 @@ const contentTypes = {
   '.woff2': 'font/woff2',
 };
 
+const ai = configuredWanderAi(process.env);
 createServer(async (request, response) => {
+  const [pathname] = request.url.split('?', 1);
+  if (pathname.startsWith('/api/wander-ai/')) {
+    try { await handleWanderAi(request, response, ai, pathname); }
+    catch { if (!response.headersSent) response.writeHead(503).end(); else response.destroy(); }
+    return;
+  }
   if (!['GET', 'HEAD'].includes(request.method)) {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
   }
 
-  const [pathname] = request.url.split('?', 1);
+  if (pathname === '/api/library-position') {
+    const localHost = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/.test(request.headers.host ?? '');
+    const localClient = /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(request.socket.remoteAddress ?? '');
+    if (!localHost || !localClient || request.headers['sec-fetch-site'] !== 'same-origin' || request.method !== 'GET') {
+      response.writeHead(403).end();
+      return;
+    }
+    const params = new URL(request.url, 'http://localhost').searchParams;
+    let result;
+    try {
+      result = await findLibraryLocation(params.get('name'), params.get('address'));
+    } catch {
+      response.writeHead(503, { 'Cache-Control': 'no-store' }).end();
+      return;
+    }
+    response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    response.end(JSON.stringify(result));
+    return;
+  }
   const asset = pathname === '/' ? 'index.html' : pathname.slice(1);
   const type = contentTypes[extname(asset)];
   if (!type || !/^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.[a-z0-9]+$/.test(asset)) {

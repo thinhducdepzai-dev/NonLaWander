@@ -401,7 +401,7 @@ function renderDetail(place) {
   $('library-detail-area-row').hidden = !!place.sources?.length && !place.area;
   $('library-detail-area').textContent = areaLabels.get(place.area) ?? 'Chưa có khu vực';
   const ward = placeWard(place.id);
-  $('library-detail-ward').textContent = ward ? `Phường ${ward.name}` : 'Chưa xác minh';
+  $('library-detail-ward').textContent = ward ? `Phường ${ward.name}` : 'Chưa xác minh phường';
   $('library-detail-cost').textContent = placeCost(place);
   $('library-detail-duration').textContent = Number.isFinite(place.duration) ? `${place.durationEstimated ? 'Gợi ý xếp lịch · ' : ''}Khoảng ${place.duration} phút` : 'Chưa có thời lượng';
   $('library-detail-note').hidden = !place.crowd;

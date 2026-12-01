@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { baseLibraryPlaces } from '../public/data.js';
-import { approveLibrary, hasCoordinates, materializeLibrary, readLibrary, reviewCandidate } from '../public/library-import.js';
+import { approveLibrary, hasCoordinates, materializeLibrary, readLibrary, reviewCandidate, saveLocatedPin, saveReviewedPin } from '../public/library-import.js';
 import { walkMinutes } from '../public/planner.js';
 import { createTripStore } from '../public/trips.js';
 
@@ -69,4 +69,40 @@ test('cùng URL chỉ hiện một lần và nguồn mới của ứng viên đ�
     { url: 'https://example.invalid/branch', supports: ['address'] }] });
   const [place] = materializeLibrary([], readLibrary(local));
   assert.deepEqual(place.sources.map(({ url, note }) => [url, note]), [[first.sources[0].url, 'Đã đọc.'], ['https://example.invalid/branch', undefined]]);
+});
+
+test('ghim tra tự động được lưu theo ID và nhường tọa độ có nguồn hoặc vị trí admin chỉnh', () => {
+  const local = storage();
+  const candidate = branch('live:auto-pin', 38);
+  const selection = [[candidate.id, 'auto']];
+  const approve = (entry) => approveLibrary(local, [], { version: 1, candidates: [entry] }, selection);
+  const [{ libraryId }] = approve(candidate);
+  const readPlace = () => materializeLibrary([], readLibrary(local))[0];
+  const point = { lat: 21.0284461, lon: 105.8463531, url: 'https://www.openstreetmap.org/node/1234' };
+  assert.equal(hasCoordinates(readPlace()), false);
+  assert.equal(saveLocatedPin(local, [], { ...readPlace(), address: '22 Phố khác' }, point), false);
+  assert.equal(saveLocatedPin(local, [], readPlace(), point), true);
+  assert.deepEqual([readPlace().lat, readPlace().lon], [point.lat, point.lon]);
+  assert.equal(readPlace().sources.at(-1).url, point.url);
+  assert.equal(approve(candidate)[0].libraryId, libraryId);
+  assert.equal(readLibrary(local).length, 1);
+
+  const sourcedPoint = { lat: 21.03, lon: 105.84 };
+  const sourced = { ...candidate, coordinates: sourcedPoint,
+    sources: [{ ...candidate.sources[0], supports: ['name', 'address', 'coordinates'] }] };
+  approve(sourced);
+  assert.deepEqual([readPlace().lat, readPlace().lon], [sourcedPoint.lat, sourcedPoint.lon]);
+  assert.equal(saveLocatedPin(local, [], readPlace(), point), false);
+
+  saveReviewedPin(local, libraryId, 21.04, 105.85);
+  approve(candidate);
+  assert.deepEqual([readPlace().lat, readPlace().lon], [21.04, 105.85]);
+  assert.equal(saveLocatedPin(local, [], readPlace(), point), false);
+});
+
+test('tọa độ chỉ có trong JSON mà thiếu nguồn không được dùng làm ghim', () => {
+  const local = storage();
+  const candidate = { ...first, coordinates: { lat: 21.1, lon: 105.9 } };
+  approveLibrary(local, [], { version: 1, candidates: [candidate] }, [[candidate.id, 'auto']]);
+  assert.equal(hasCoordinates(materializeLibrary([], readLibrary(local))[0]), false);
 });

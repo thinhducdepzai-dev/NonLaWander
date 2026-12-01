@@ -40,9 +40,14 @@ function mergeSources(sources) {
   return [...unique.values()];
 }
 
+function locatedPinIsValid(pin) {
+  return pin && hasCoordinates(pin) && Math.abs(pin.lat) <= 90 && Math.abs(pin.lon) <= 180 &&
+    typeof pin.url === 'string' && /^https:\/\/www\.openstreetmap\.org\/(?:node|way|relation)\/[1-9]\d*$/.test(pin.url);
+}
+
 export function materializeLibrary(base, entries) {
   const result = new Map(base.map((place) => [place.id, place]));
-  for (const { libraryId, candidate, reviewedPin } of entries) {
+  for (const { libraryId, candidate } of entries) {
     const evidence = fieldEvidence(candidate);
     const place = { ...(result.get(libraryId) ?? {
       id: libraryId, name: candidate.name, category: 'Địa điểm', icon: 'landmark', duration: 45, durationEstimated: true, vibes: [],
@@ -51,9 +56,23 @@ export function materializeLibrary(base, entries) {
     if (evidence.branch.length) place.branch ??= candidate.branch;
     if (place.cost == null && evidence.pricePerPersonVnd.length) place.cost = candidate.pricePerPersonVnd;
     if (!hasCoordinates(place) && evidence.coordinates.length) Object.assign(place, { lat: candidate.coordinates.lat, lon: candidate.coordinates.lon });
-    if (reviewedPin && hasCoordinates(reviewedPin)) Object.assign(place, { lat: reviewedPin.lat, lon: reviewedPin.lon });
     place.sources = mergeSources([...(place.sources ?? []), ...candidate.sources]);
     result.set(libraryId, place);
+  }
+  const manuallyPinnedIds = new Set(entries.filter(({ reviewedPin }) => reviewedPin && hasCoordinates(reviewedPin))
+    .map(({ libraryId }) => libraryId));
+  for (const { libraryId, locatedPin } of entries) {
+    const place = result.get(libraryId);
+    if (!hasCoordinates(place) && !manuallyPinnedIds.has(libraryId) && locatedPinIsValid(locatedPin)) {
+      Object.assign(place, { lat: locatedPin.lat, lon: locatedPin.lon });
+      place.sources = mergeSources([...place.sources, { url: locatedPin.url,
+        title: 'OpenStreetMap contributors', coverage: 'Vị trí tra theo tên và địa chỉ' }]);
+    }
+  }
+  for (const { libraryId, reviewedPin } of entries) {
+    if (reviewedPin && hasCoordinates(reviewedPin)) {
+      Object.assign(result.get(libraryId), { lat: reviewedPin.lat, lon: reviewedPin.lon });
+    }
   }
   return [...result.values()];
 }
@@ -130,4 +149,17 @@ export function saveReviewedPin(storage, libraryId, lat, lon) {
   if (!target) throw new Error('Địa điểm chưa được duyệt.');
   target.reviewedPin = { lat, lon, reviewedBy: 'local-admin', reviewedAt: new Date().toISOString() };
   storage.setItem(libraryStorageKey, JSON.stringify({ version: 1, entries }));
+}
+
+export function saveLocatedPin(storage, base, place, point) {
+  if (!locatedPinIsValid(point)) return false;
+  const entries = readLibrary(storage);
+  const target = entries.find(({ libraryId }) => libraryId === place.id);
+  const current = materializeLibrary(base, entries).find(({ id }) => id === place.id);
+  if (!target || !current || hasCoordinates(current) || current.name !== place.name || current.address !== place.address) {
+    return false;
+  }
+  target.locatedPin = { lat: point.lat, lon: point.lon, url: point.url };
+  storage.setItem(libraryStorageKey, JSON.stringify({ version: 1, entries }));
+  return true;
 }

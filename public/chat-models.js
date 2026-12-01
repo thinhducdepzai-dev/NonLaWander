@@ -1,7 +1,11 @@
 // The runtime supplies only the implementations it can run. Keep the same records for a future backend.
 export const chatModelConfiguration = {
   defaultId: 'local-demo',
-  models: [{ id: 'local-demo', label: 'Demo cục bộ', provider: 'demo' }],
+  models: [
+    { id: 'local-demo', label: 'Demo cục bộ', provider: 'demo' },
+    { id: 'wander-mock', label: 'AI giả lập', provider: 'mock' },
+    { id: 'wander-openai', label: 'OpenAI', provider: 'openai' },
+  ],
 };
 
 export function availableChatModels(providers, config = chatModelConfiguration) {

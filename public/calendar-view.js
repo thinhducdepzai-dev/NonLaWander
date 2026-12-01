@@ -3,6 +3,8 @@ import { eventLibraryHref } from './library-events.js';
 import { icon } from './icons.js';
 import { filterLibraryPlaces, libraryGroups } from './library.js';
 import { placeCost } from './planner.js';
+import { createAiClient } from './ai-options.js';
+import { availableChatModels } from './chat-models.js';
 import { calendarBudget, calendarCosts, calendarDate, calendarEventCost, calendarLegs, calendarOf, availableStart, dateOf, dayCount,
   dayMinutes, dayOf, dayStart, eventCategories, minuteInDay, momentLabel, openingNote, placeCategory, sessionTimeLabel,
   timeOf, travelEstimate, validCalendarRange, wallMinute } from './calendar.js';
@@ -662,9 +664,26 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     return true;
   }
 
+  const ai = createAiClient();
+  const models = availableChatModels({ demo: true });
+  let aiMode;
+  let checkedAi = false;
+  function checkAi() {
+    if (checkedAi) return;
+    checkedAi = true;
+    ai.available().then((mode) => {
+      aiMode = mode;
+      if (mode) models.push(...availableChatModels({ [mode]: true }));
+      if (panel === 'ai') chat.render();
+      if (panel === 'planning') planning.render();
+    });
+  }
   const chat = setupCalendarChat({ getTrip: () => trip, getCalendar: () => calendar, save: saveChat,
-    preview, apply, choosePlace: offerPlace, undo: undoCalendar });
+    preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, models,
+    isActive: () => !confirmed && panel === 'ai' });
   const planning = setupCalendarPlanning({ getTrip: () => trip, getCalendar: () => calendar, undo: undoCalendar,
+    ai, getAiMode: () => aiMode, isActive: () => !confirmed && panel === 'planning',
+    preview: (id, candidates) => trips.previewPlanning(id, candidates),
     save(change) {
       const value = trips.savePlanning(trip.id, change);
       if (value) {
@@ -673,8 +692,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
         planning.render();
       }
     },
-    apply() {
-      const result = trips.applyPlanning(trip.id);
+    apply(options) {
+      const result = trips.applyPlanning(trip.id, options);
       if (result.trip) {
         handleUpdate(result.trip);
         renderLayout(false);
@@ -700,6 +719,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   window.visualViewport?.addEventListener('resize', sizeOverlay);
 
   function renderPanels() {
+    if (panel === 'ai' || panel === 'planning') checkAi();
     const panelOnly = !!panel && !widePanel.matches;
     workspace.classList.toggle('with-panel', !!panel);
     workspace.classList.toggle('panel-only', panelOnly);

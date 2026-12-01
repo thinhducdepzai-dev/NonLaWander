@@ -54,6 +54,8 @@
 #review-pending-pins { margin-top: 1.75rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 #review-pins-title { font: 1.5rem/1.2 var(--serif); }
 #review-pins { padding-inline-start: 1.35rem; }
+#review-pins li + li { margin-top: .9rem; }
+.review-pin-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .4rem; }
 
 @media (max-width: 650px) {
   .review-page { padding-bottom: 2rem; }

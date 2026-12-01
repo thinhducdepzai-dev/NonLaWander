@@ -1,6 +1,8 @@
 import { areas, eventSessions, experienceById, experiences, placeById, libraryPlaces as places, transports, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCosts, dayMinutes, dayStart, momentLabel, openingNote, placeCategory } from './calendar.js';
 import { sessionsInRange } from './library-events.js';
+import { candidateLimit } from './ai-options.js';
+import { optionContext, placeCandidate, sessionCandidate, sessionCandidateId } from './calendar-options.js';
 import { normalizeWardIds, wardPreference } from './wards.js';
 
 export const planningQuestions = [
@@ -101,7 +103,9 @@ function plansFor(answers, calendar, notes, geography) {
   }
 
   const ranked = places.toSorted((left, right) => rank(right) - rank(left));
-  if (priorities.length) return priorities.map((item) => ({ ...item, candidates: item.candidates.toSorted((a, b) => rank(b) - rank(a)) }));
+  if (priorities.length) return priorities.map((item) => ({
+    ...item, candidates: item.candidates.toSorted((a, b) => rank(b) - rank(a)),
+  }));
   return [...new Set(calendar.events.filter((event) => !event.placeId && !event.location).map(({ category }) => category)), 'general']
     .filter((category) => category === 'general' || ranked.some((place) => placeCategory(place) === category))
     .map((category) => ({
@@ -155,7 +159,61 @@ function fitNewVisit(calendar, candidates, budget, geography) {
   return fallback;
 }
 
-export function planCalendarDraft(calendar, answers) {
+function requestedSessions(calendar, idea, geography) {
+  const custom = fold(idea.custom);
+  const named = new Set(eventSessions.filter(({ name }) => custom.includes(fold(name))).map(({ name }) => name));
+  const wantsSession = idea.ids.includes('event-session') || named.size || /\b(su kien|suat dien|buoi dien|hoa nhac)\b/.test(custom);
+  if (!wantsSession) return null;
+  const date = custom.match(/\b(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?)\b/);
+  const time = custom.match(/\b(\d{1,2})(?:[:h](\d{2})|h\b)/);
+  return sessionsInRange(calendar).filter((session) => {
+    if (named.size ? !named.has(session.name) : /\bhoa nhac\b/.test(custom) && !fold(session.name).includes('hoa nhac')) return false;
+    const [year, month, day] = session.date.split('-').map(Number);
+    if (date && (month !== Number(date[2] ?? date[5]) || day !== Number(date[3] ?? date[4]) ||
+        ((date[1] ?? date[6]) && year !== Number(date[1] ?? date[6])))) return false;
+    return !time || session.starts === `${time[1].padStart(2, '0')}:${time[2] ?? '00'}`;
+  }).toSorted((a, b) => geography.score({ id: b.placeId }) - geography.score({ id: a.placeId }));
+}
+
+function planPreferences(answers, calendar, notes, geography, sessions) {
+  const idea = choice(answers, 'idea');
+  if (sessions && !idea.ids.some((id) => id !== 'event-session') && !answers.places.ids.length && !answers.places.custom) return [];
+  return plansFor({ ...answers, idea: { ...idea, custom: sessions ? '' : idea.custom } }, calendar, notes, geography);
+}
+
+export function planningOptionRequest(trip, calendar, answers) {
+  const geography = wardPreference(answers.area.wardIds);
+  const idea = choice(answers, 'idea');
+  const sessions = requestedSessions(calendar, idea, geography);
+  const preferences = choice(answers, 'vibe');
+  const transport = choice(answers, 'transport');
+  if (transport.ids.some((id) => id !== 'walk') || (transport.custom && fold(transport.custom) !== 'di bo')) return;
+  const context = optionContext(trip, calendar, { people: Number(answers.people),
+    budget: answers.budget === '' ? null : Number(answers.budget), wardIds: answers.area.wardIds,
+    transport: 'walk' });
+  const plans = planPreferences(answers, calendar, [], geography, sessions);
+  const planned = new Set(calendar.events.map(({ placeId }) => placeId));
+  const ranked = plans.flatMap(({ candidates }) => {
+    const eligible = candidates.filter(({ id, cost, duration }) => !planned.has(id) && duration <= calendar.end - calendar.start &&
+      (context.budget === null || context.knownCost + (cost ?? 0) <= context.budget));
+    const compatible = eligible.filter((place) => preferences.ids.some((id) => place.vibes.includes(id)));
+    return compatible.length ? compatible : eligible;
+  });
+  const places = [...new Map(ranked.map((place) => [place.id, place])).values()].map((place) => placeCandidate(place, geography));
+  const sessionOptions = (sessions ?? []).filter(({ id }) =>
+    calendarCommand(calendar, { type: 'add-session', sessionId: id }, context.budget).issues?.length === 0)
+    .map((session) => sessionCandidate(session, calendar, geography));
+  const candidates = [...sessionOptions, ...places].slice(0, candidateLimit);
+  const request = [['idea', 'Món hoặc hoạt động'], ['vibe', 'Vibe'], ['places', 'Điểm muốn ghé']].flatMap(([key, title]) => {
+    const { ids, custom } = choice(answers, key);
+    const labels = planningQuestions.find((question) => question.key === key).options
+      .filter(({ id }) => ids.includes(id)).map(({ label }) => label);
+    return labels.length || custom ? [`${title}: ${[...labels, custom].filter(Boolean).join(', ')}`] : [];
+  }).join('. ').slice(0, 600);
+  return { task: 'planning', request: request || 'Lập lịch đi bộ phù hợp với chuyến.', context, candidates };
+}
+
+export function planCalendarDraft(calendar, answers, candidateIds) {
   const budget = answers.budget === '' ? null : Number(answers.budget);
   const notes = [];
   const added = [];
@@ -167,37 +225,39 @@ export function planCalendarDraft(calendar, answers) {
   }
   const geography = wardPreference(answers.area.wardIds);
   let next = calendar;
-  const requestedIdea = choice(answers, 'idea');
-  const custom = fold(requestedIdea.custom);
-  const named = custom && eventSessions.find(({ name }) => custom.includes(fold(name)));
-  const wantsSession = requestedIdea.ids.includes('event-session') || named ||
-    /\b(su kien|suat dien|buoi dien|hoa nhac)\b/.test(custom);
-  if (wantsSession) {
-    const candidates = sessionsInRange(calendar).filter((session) => named ? session.name === named.name
-      : !/\bhoa nhac\b/.test(custom) || fold(session.name).includes('hoa nhac'))
-      .toSorted((a, b) => geography.score({ id: b.placeId }) - geography.score({ id: a.placeId }));
-    const wasAdded = candidates.some(({ id }) => calendar.events.some(({ sessionId }) => sessionId === id));
-    if (!wasAdded) {
-      const attempts = candidates.map(({ id }) => calendarCommand(calendar, { type: 'add-session', sessionId: id }, budget));
+  const sessions = requestedSessions(calendar, choice(answers, 'idea'), geography);
+  if (sessions) {
+    const candidates = candidateIds ? sessions.filter(({ id }) => candidateIds.includes(sessionCandidateId(id)))
+      .toSorted((a, b) => candidateIds.indexOf(sessionCandidateId(a.id)) - candidateIds.indexOf(sessionCandidateId(b.id))) : sessions;
+    const batches = candidateIds ? candidates.map((session) => [session]) : [candidates];
+    for (const batch of batches) {
+      if (batch.some(({ id }) => next.events.some(({ sessionId }) => sessionId === id))) continue;
+      const attempts = batch.map(({ id }) => calendarCommand(next, { type: 'add-session', sessionId: id }, budget));
       const accepted = attempts.find((result) => result.issues?.length === 0);
       if (accepted) {
         next = accepted.calendar;
         const { event } = accepted;
         added.push(`${event.title} · ${momentLabel(event.start)}`);
-        const outside = geography.outsideNote([{ id: event.placeId, name: event.title }], 'Chưa có suất phù hợp hơn trong phường ưu tiên.');
-        if (outside) notes.push(outside);
+        const wardNote = geography.note([{ id: event.placeId, name: event.title }],
+          candidateIds ? '' : 'Chưa có suất phù hợp hơn trong phường ưu tiên.');
+        if (wardNote) notes.push(wardNote);
       } else {
         const conflict = attempts[0]?.error ?? attempts[0]?.issues?.[0]?.message;
         notes.push(conflict ? `Chưa xếp được suất. ${conflict}` : 'Chưa có suất trong Library khớp yêu cầu trong thời gian chuyến.');
       }
     }
   }
-  const remainingIdeas = { ...answers, idea: { ...requestedIdea, custom: wantsSession ? '' : requestedIdea.custom } };
-  if (wantsSession && !requestedIdea.ids.some((id) => id !== 'event-session') &&
-      !answers.places.ids.length && !answers.places.custom) return { calendar: next, added, attached, notes };
-  const priorities = plansFor(remainingIdeas, next, notes, geography);
+  const required = choice(answers, 'places');
+  const priorities = planPreferences(answers, next, notes, geography, sessions).flatMap((priority) => {
+    if (!candidateIds) return [priority];
+    const candidates = priority.candidates.filter(({ id, name }) => candidateIds.includes(id) ||
+      required.ids.includes(id) || fold(name) === fold(required.custom))
+      .toSorted((a, b) => candidateIds.indexOf(a.id) - candidateIds.indexOf(b.id));
+    if (priority.attachOnly || !candidates.length) return [{ ...priority, candidates }];
+    return candidates.map((place) => ({ ...priority, label: place.name, candidates: [place] }));
+  });
   for (const { label, candidates, attachOnly } of priorities) {
-    if (label === 'Điểm phù hợp với chuyến' && (attached.length || next.events.some(({ placeId }) => placeId))) continue;
+    if (!candidateIds && label === 'Điểm phù hợp với chuyến' && (attached.length || next.events.some(({ placeId }) => placeId))) continue;
     if (candidates.some(({ id }) => next.events.some(({ placeId }) => placeId === id)) && !attachOnly) continue;
     const eligible = candidates.filter(({ id }) => !next.events.some(({ placeId }) => placeId === id));
     const attachment = attachAtExistingTime(next, eligible, budget);
@@ -208,9 +268,9 @@ export function planCalendarDraft(calendar, answers) {
     }
     next = result.calendar;
     const { event } = result;
-    const outside = geography.outsideNote([placeById[event.placeId]],
-      'Library demo chưa có điểm phù hợp hơn trong phường đã chọn cho yêu cầu hoặc khung giờ này.');
-    if (outside) notes.push(outside);
+    const wardNote = geography.note([placeById[event.placeId]],
+      candidateIds ? '' : 'Library demo chưa có điểm phù hợp hơn trong phường đã chọn cho yêu cầu hoặc khung giờ này.');
+    if (wardNote) notes.push(wardNote);
     const when = momentLabel(event.start);
     if (attachment) attached.push(`${placeById[event.placeId].name} vào “${event.title}” · ${when}`);
     else added.push(`${event.title} · ${when}`);

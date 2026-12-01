@@ -1,0 +1,69 @@
+{
+  "recorded": "Wander pilot 1.7 · 2026-12-01 · live-result.json",
+  "candidate": {
+    "id": "live:87b25402cf9deb60f7b6",
+    "name": "Drop In Café & Bistro",
+    "address": "38 Quán Sứ, Hoàn Kiếm, Hà Nội, Việt Nam",
+    "sources": [
+      {
+        "url": "https://www.dropincafe.com.vn/vi/coffee-story/egg-coffee",
+        "title": "Cà phê trứng Hà Nội tại Phố Cổ | Drop In Café",
+        "supports": [
+          "name",
+          "address"
+        ],
+        "note": "“Drop In Café & Bistro, 38 Quán Sứ, Hoàn Kiếm, Hà Nội, Việt Nam.” · “Drop In Café & Bistro, 38 Quán Sứ, Hoàn Kiếm, Hà Nội, Việt Nam. Mở cửa hàng ngày 7:30 – 22:30. Luôn chào đón khách ghé trực tiếp, không cần đặt bàn.”",
+        "checkedOn": "2026-11-27"
+      },
+      {
+        "url": "https://maps.app.goo.gl/afDSNDaqyfTDD9R39",
+        "title": "Chỉ đường đến Drop In Café & Bistro · 38 Quán Sứ",
+        "supports": [
+          "coordinates"
+        ],
+        "checkedOn": "2026-12-01",
+        "note": "Liên kết chỉ đường tại trang https://www.dropincafe.com.vn/locations cho chi nhánh 38 Quán Sứ. Tọa độ lấy từ điểm đích của địa điểm trên Google Maps."
+      }
+    ],
+    "coordinates": {
+      "lat": 21.0284461,
+      "lon": 105.8463531
+    }
+  },
+  "chat": {
+    "options": [
+      {
+        "ids": [
+          "discovery-live-87b25402cf9deb60f7b6"
+        ],
+        "reason": "Có thể ghé Drop In Café & Bistro trong chuyến này vì là địa điểm phù hợp để chèn vào lịch hiện có; chưa có thêm evidence về món hay vibe để so sánh, và cũng không có thông tin phường để đối chiếu ngoài yêu cầu."
+      }
+    ]
+  },
+  "planning": {
+    "options": [
+      {
+        "ids": [
+          "discovery-live-87b25402cf9deb60f7b6",
+          "nha-hat-lon"
+        ],
+        "reason": "Cùng khu Cửa Nam, hợp đi bộ; phù hợp nhu cầu chụp ảnh và vibe văn hóa với Nhà hát Lớn Hà Nội (Cửa Nam, Kiến trúc)."
+      },
+      {
+        "ids": [
+          "discovery-live-87b25402cf9deb60f7b6",
+          "nha-tho"
+        ],
+        "reason": "Đi bộ được từ điểm ghé chính; Nhà thờ Lớn có evidence Chụp ảnh, Văn hóa, Kiến trúc, nhưng ở Hoàn Kiếm nên ra ngoài phường Cửa Nam."
+      },
+      {
+        "ids": [
+          "discovery-live-87b25402cf9deb60f7b6",
+          "ngoc-son",
+          "ma-may"
+        ],
+        "reason": "Tập trung đúng nhu cầu chụp ảnh/văn hóa; cả Đền Ngọc Sơn và Nhà cổ 87 Mã Mây đều ở Hoàn Kiếm nên ra ngoài phường Cửa Nam, đổi lại có chất liệu văn hóa rõ hơn."
+      }
+    ]
+  }
+}

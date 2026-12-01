@@ -1,11 +1,13 @@
 import { dayOf, momentLabel, timeOf } from './calendar.js';
-import { planningForm, planningIssue, planningQuestions } from './calendar-planning.js';
+import { planningForm, planningIssue, planningOptionRequest, planningQuestions } from './calendar-planning.js';
+import { eventSessionById, placeById } from './data.js';
 import { icon } from './icons.js';
+import { wardPreference } from './wards.js';
 import { setupWardPicker } from './ward-picker.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo }) {
+export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, apply, undo, ai, getAiMode, isActive }) {
   const form = $('calendar-planning-form');
   const choices = $('calendar-planning-choices');
   const people = $('calendar-planning-people');
@@ -18,6 +20,12 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
   const result = $('calendar-planning-result');
   const error = $('calendar-planning-error');
   const wardsRoot = $('calendar-planning-wards');
+  const previewPanel = $('calendar-planning-preview');
+  const previewStatus = $('calendar-planning-preview-status');
+  const modelSelect = $('calendar-planning-model');
+  const submit = $('calendar-planning-submit');
+  let shown;
+  let busy;
   const wardPicker = setupWardPicker(wardsRoot, (wardIds) => update({ ids: [], custom: '', wardIds }));
   let context;
   let peopleChoice;
@@ -27,6 +35,10 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
     const trip = getTrip();
     const progress = planningForm(trip);
     const question = planningQuestions[progress.step];
+    if (shown?.tripId !== trip.id) shown = undefined;
+    const activePreview = !!shown;
+    const loading = busy === trip.id;
+    const mode = getAiMode();
     const done = progress.result && !progress.result.undone;
     const finalStep = progress.step === planningQuestions.length - 1;
     const value = progress.answers[question.key];
@@ -42,18 +54,27 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
     const bar = $('calendar-planning-progress');
     bar.max = planningQuestions.length;
     bar.value = progress.step + 1;
-    $('calendar-planning-progress-group').hidden = !!done;
-    $('calendar-planning-controls').hidden = !!done;
+    $('calendar-planning-progress-group').hidden = !!done || activePreview;
+    $('calendar-planning-controls').hidden = !!done || activePreview;
+    previewPanel.hidden = !!done || !activePreview;
     result.hidden = !done;
     $('calendar-planning-actions').hidden = !!done;
     $('calendar-planning-back').hidden = progress.step === 0;
     $('calendar-planning-skip').hidden = finalStep || choosingWards || Boolean(question.required);
-    $('calendar-planning-submit').textContent = finalStep
-      ? getCalendar().events.length ? 'Cập nhật lịch nháp' : 'Tạo lịch nháp'
-      : 'Xác nhận';
+    $('calendar-planning-model-field').hidden = !mode || !finalStep || activePreview;
+    modelSelect.options[1].textContent = mode === 'openai' ? 'OpenAI' : 'AI giả lập';
+    form.setAttribute('aria-busy', loading);
+    $('calendar-planning-status').textContent = loading ? 'Đang tìm phương án…' : '';
+    submit.disabled = loading || (activePreview && !!shown.options[shown.selected]?.error);
+    submit.textContent = activePreview ? 'Xác nhận áp dụng vào nháp' : finalStep ? 'Xem phương án' : 'Xác nhận';
     if (done) {
       renderReceipt(progress.result, trip.draft.calendarUndoId);
       content.scrollTop = 0;
+      return;
+    }
+
+    if (activePreview) {
+      renderPreview();
       return;
     }
 
@@ -119,16 +140,123 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
     if (changed) content.scrollTop = 0;
   }
 
+  function renderPreview() {
+    const { options, selected, notice } = shown;
+    const item = options[selected];
+    const list = $('calendar-planning-option-list');
+    const current = list.querySelector(':checked');
+    if (current !== document.activeElement || list.children.length !== options.length ||
+        current?.value !== String(selected)) {
+      list.replaceChildren(...options.map(({ names }, index) => {
+        const wrapper = document.createElement('div');
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'planning-option';
+        input.value = index;
+        input.checked = selected === index;
+        label.append(input, names);
+        wrapper.append(label);
+        return wrapper;
+      }));
+    }
+    $('calendar-planning-options').hidden = options.length < 2;
+    previewStatus.textContent = notice || '';
+    const reasoning = $('calendar-planning-reason');
+    reasoning.hidden = !item.ids || !item.impact;
+    reasoning.textContent = reasoning.hidden ? '' : item.reason;
+    const sections = item.impact ? [...item.impact.times, item.impact.cost, ...item.impact.legs, ...item.impact.notes] : [item.error];
+    $('calendar-planning-impact').replaceChildren(...sections.map((text) => {
+      const row = document.createElement('li');
+      row.textContent = text;
+      return row;
+    }));
+  }
+
+  $('calendar-planning-option-list').addEventListener('change', (event) => {
+    shown.selected = Number(event.target.value);
+    render();
+  });
+
+  async function showOptions() {
+    const trip = getTrip();
+    const calendar = getCalendar();
+    const { answers } = planningForm(trip);
+    const input = modelSelect.value === 'model' && getAiMode() ? planningOptionRequest(trip, calendar, answers) : undefined;
+    let result;
+    if (input?.candidates.length) {
+      busy = trip.id;
+      render();
+      try { result = await ai.options(input); }
+      finally {
+        if (busy === trip.id) busy = undefined;
+        if (getTrip()?.id === trip.id) render();
+      }
+      const currentTrip = getTrip();
+      if (currentTrip?.id !== trip.id || !isActive()) return;
+      if (planningForm(currentTrip).step !== planningQuestions.length - 1 ||
+          JSON.stringify(planningForm(currentTrip).answers) !== JSON.stringify(answers)) {
+        error.textContent = 'Câu trả lời vừa thay đổi. Hãy xem lại phương án.';
+        return;
+      }
+    }
+    const options = [];
+    const signatures = new Set();
+    for (const { ids, reason } of result?.options ?? []) {
+      const prepared = preview(trip.id, ids);
+      if (prepared.error || !prepared.impact?.times.length || signatures.has(prepared.signature)) continue;
+      signatures.add(prepared.signature);
+      const names = ids.map((id) => input.candidates.find((candidate) => candidate.id === id).name).join(', ');
+      options.push({ ...prepared, ids, reason, names });
+    }
+    const notice = result?.notice ?? (result?.options && !options.length
+      ? 'Các phương án AI chưa vừa lịch. Đang dùng luật cục bộ.'
+      : result?.options && options.length < result.options.length
+      ? 'Chỉ hiện phương án còn khả thi và khác nhau trong lịch hiện tại.'
+      : input && !input.candidates.length ? 'Library chưa có ứng viên khớp. Đang dùng luật cục bộ.' : '');
+    shown = { tripId: trip.id, selected: 0, notice,
+      options: options.length ? options : [{ ...preview(trip.id), reason: 'Luật cục bộ' }] };
+    if (JSON.stringify(calendar) !== JSON.stringify(getCalendar())) {
+      shown.notice = ['Lịch vừa thay đổi. Các phương án đã được kiểm tra theo nháp hiện tại.', notice].filter(Boolean).join(' ');
+    }
+    render();
+    content.scrollTop = 0;
+    $('calendar-planning-preview-title').focus({ preventScroll: true });
+  }
+
+  function confirmOption() {
+    const selected = shown.options[shown.selected];
+    const outcome = apply({ candidateIds: selected.ids, expected: selected.fingerprint });
+    if (outcome.trip) {
+      shown = undefined;
+      render();
+      $('calendar-planning-result-title').focus({ preventScroll: true });
+    } else {
+      shown.notice = outcome.stale ? 'Nháp vừa thay đổi. Xem lại tác động rồi xác nhận lần nữa.' : outcome.error;
+      shown.options = shown.options.map((item) => ({ ...item, ...preview(shown.tripId, item.ids) }));
+      render();
+      previewStatus.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   function renderReceipt(receipt, undoId) {
     const list = $('calendar-planning-changes');
     const heading = $('calendar-planning-result-title');
     heading.textContent = receipt.added.length || receipt.attached.length || receipt.preferencesChanged
       ? 'Đã cập nhật lịch nháp' : 'Lịch nháp giữ nguyên';
+    const geography = wardPreference(getTrip().wardIds);
+    const places = getCalendar().events.filter(({ placeId }) => placeId).map(({ placeId, sessionId }) => ({
+      id: placeId, name: eventSessionById[sessionId]?.name ?? placeById[placeId]?.name,
+    }));
+    const notes = receipt.notes.map((note) => {
+      const place = places.find((entry) => note.startsWith(`${entry.name} nằm ngoài các phường ưu tiên`));
+      return place && geography.describe(place).status === 'unverified' ? geography.note([place]) : note;
+    });
     const lines = [
       ...receipt.attached.map((item) => `Đã gắn ${item}`),
       ...receipt.added.map((item) => `Đã thêm ${item}`),
       receipt.preferencesChanged && 'Đã cập nhật số người hoặc ngân sách.',
-      ...receipt.notes,
+      ...notes,
     ].filter(Boolean);
     if (!lines.length) lines.push('Các địa điểm phù hợp đã có trong lịch.');
     list.replaceChildren(...lines.map((text) => {
@@ -191,7 +319,13 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
     update({ ...value, customOpen: opened });
     if (opened) free.focus();
   });
-  $('calendar-planning-back').addEventListener('click', () => go(current().progress.step - 1));
+  $('calendar-planning-back').addEventListener('click', () => {
+    if (shown) {
+      shown = undefined;
+      render();
+      title.focus();
+    } else go(current().progress.step - 1);
+  });
   $('calendar-planning-skip').addEventListener('click', () => {
     const { progress, question } = current();
     update(question.type === 'number' ? '' : { ids: [], custom: '' }, progress.step + 1);
@@ -200,6 +334,8 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (busy === getTrip().id) return;
+    if (shown) return confirmOption();
     const { progress, question, value } = current();
     const message = planningIssue(question, value);
     if (message) {
@@ -212,9 +348,7 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, apply, undo 
       go(progress.step + 1);
       return;
     }
-    const outcome = apply();
-    if (outcome.error) error.textContent = outcome.error;
-    else $('calendar-planning-result-title').focus({ preventScroll: true });
+    showOptions();
   });
   $('calendar-planning-undo').addEventListener('click', () => {
     const receipt = planningForm(getTrip()).result;
