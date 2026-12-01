@@ -1,4 +1,5 @@
 """Check Library navigation using local data and a stubbed street-map tile."""
+import json
 import base64
 import os
 
@@ -28,4 +29,29 @@ with sync_playwright() as playwright:
     page.reload()
     expect(pin).to_be_visible()
     expect(preview).to_be_hidden()
+    candidate = {
+        "id": "live:pin-regression", "name": "Drop In Café & Bistro", "address": "38 Quán Sứ",
+        "sources": [{"url": "https://example.invalid/menu", "supports": ["name", "address"]}],
+    }
+    for width in (1440, 390):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.goto("http://127.0.0.1:4319/library-review.html")
+        page.evaluate("localStorage.clear()")
+        page.reload()
+        page.locator("#review-file").set_input_files({
+            "name": "handoff.json", "mimeType": "application/json",
+            "buffer": json.dumps({"version": 1, "candidates": [candidate]}).encode(),
+        })
+        page.locator("#review-rows input[type=checkbox]").check()
+        page.locator("#review-publish").click()
+        page.get_by_role("button", name="Đặt ghim").click()
+        page.locator("#pin-map.leaflet-container").click()
+        page.get_by_role("button", name="Lưu vị trí").click()
+        expect(page.locator("#pin-editor")).to_be_hidden()
+        page.reload()
+        page.get_by_role("button", name="Chỉnh ghim").click()
+        assert page.locator("[name=lat]").input_value()
+        page.goto("http://127.0.0.1:4319/#library?q=drop+in&view=map")
+        page.locator(".wander-pin").first.click()
+        expect(page.locator("#map-preview")).to_contain_text("Drop In")
     browser.close()

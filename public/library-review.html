@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/library-review.css">
   <script type="module" src="/library-review.js"></script>
+<link rel="stylesheet" href="/vendor/leaflet.css">
 </head>
 <body>
   <a class="skip-link" href="#review-main">Đến nội dung chính</a>
@@ -41,9 +42,21 @@
       </div>
     </form>
     <section id="review-pending-pins" aria-labelledby="review-pins-title" hidden>
-      <h2 id="review-pins-title">Chờ ghim vị trí</h2>
+      <h2 id="review-pins-title">Vị trí địa điểm đã duyệt</h2>
       <ul id="review-pins"></ul>
     </section>
+  <dialog id="pin-editor" aria-labelledby="pin-name">
+      <form id="pin-form">
+        <h2 id="pin-name"></h2><p id="pin-address"></p>
+        <p>Chọn vị trí trên bản đồ hoặc nhập tọa độ đã đối chiếu.</p>
+        <div id="pin-map"></div>
+        <label>Vĩ độ <input name="lat" required type="number" step="any" min="-90" max="90"></label>
+        <label>Kinh độ <input name="lon" required type="number" step="any" min="-180" max="180"></label>
+        <p role="alert" id="pin-error"></p>
+        <button type="submit" class="primary-button">Lưu vị trí</button>
+        <button type="button" id="pin-cancel">Hủy</button>
+      </form>
+    </dialog>
   </main>
 </body>
 </html>

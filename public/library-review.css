@@ -63,3 +63,9 @@
   .review-actions { position: static; flex-wrap: wrap; }
   .review-actions button { width: 100%; }
 }
+
+#pin-editor { width: min(36rem, 94vw); max-height: 92vh; overflow: auto; border: 1px solid #b6c9c1; border-radius: 1rem; }
+#pin-editor::backdrop { background: rgb(15 42 33 / 45%); }
+#pin-map { height: clamp(12rem, 36vh, 22rem); margin-bottom: 1rem; }
+#pin-form label { display: inline-grid; max-width: 48%; gap: .25rem; }
+#pin-form input { width: 100%; min-width: 0; padding: .65rem; }

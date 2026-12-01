@@ -1,6 +1,6 @@
 import { baseLibraryPlaces } from './data.js';
 import { fields, isFixture, validateBatch } from './library-handoff.js';
-import { approveLibrary, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
+import { approveLibrary, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
 
 const $ = (id) => document.getElementById(id);
 const file = $('review-file');
@@ -139,7 +139,7 @@ function candidateRow(candidate, plan) {
 
 function renderPendingPins(entries, places) {
   const ids = new Set(entries.map(({ libraryId }) => libraryId));
-  const pending = places.filter((place) => ids.has(place.id) && !hasCoordinates(place));
+  const pending = places.filter((place) => ids.has(place.id));
   $('review-pending-pins').hidden = !pending.length;
   $('review-pins').replaceChildren(...pending.map((place) => {
     const item = element('li');
@@ -147,6 +147,11 @@ function renderPendingPins(entries, places) {
     link.href = `/#library/${place.id}`;
     item.append(link);
     if (place.address) item.append(' · ', place.address);
+    const edit = element('button', hasCoordinates(place) ? 'Chỉnh ghim' : 'Đặt ghim');
+    edit.type = 'button';
+    edit.disabled = !allowed;
+    edit.onclick = () => openPin(place);
+    item.append(' ', edit);
     return item;
   }));
 }
@@ -213,3 +218,57 @@ form.addEventListener('submit', async (event) => {
     syncSelection();
   }
 });
+
+const dialog = $('pin-editor');
+const pinForm = $('pin-form');
+let targetPlace;
+let map;
+function openPin(place) {
+  targetPlace = place;
+  $('pin-name').textContent = place.name;
+  $('pin-address').textContent = place.address ?? '';
+  $('pin-error').textContent = '';
+  pinForm.elements.lat.value = place.lat ?? '';
+  pinForm.elements.lon.value = place.lon ?? '';
+  dialog.showModal();
+  import('/vendor/leaflet.js').then(L => {
+    if (!dialog.open || targetPlace !== place || map) return;
+    const point = hasCoordinates(place) ? [place.lat, place.lon] : [21.027, 105.849];
+    map = L.map('pin-map').setView(point, 16);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    let marker;
+    function draw() {
+      marker?.remove();
+      const lat = pinForm.elements.lat.valueAsNumber, lon = pinForm.elements.lon.valueAsNumber;
+      if (pinForm.checkValidity() && Number.isFinite(lat) && Number.isFinite(lon)) {
+        marker = L.circleMarker([lat, lon], { radius: 8, color: '#175545' }).addTo(map);
+        map.panTo([lat, lon]);
+      }
+    }
+    draw();
+    pinForm.onchange = draw;
+    map.on('click', ({ latlng }) => {
+      pinForm.elements.lat.value = latlng.lat.toFixed(6);
+      pinForm.elements.lon.value = latlng.lng.toFixed(6);
+      draw();
+    });
+  }).catch(() => { $('pin-error').textContent = 'Có thể nhập tọa độ trực tiếp khi bản đồ chưa tải được.'; });
+}
+$('pin-cancel').onclick = () => dialog.close();
+dialog.onclose = () => { map?.remove(); map = undefined; pinForm.onchange = null; };
+pinForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!allowed) return;
+  const id = targetPlace.id, lat = pinForm.elements.lat.valueAsNumber, lon = pinForm.elements.lon.valueAsNumber;
+  try {
+    const save = () => saveReviewedPin(localStorage, id, lat, lon);
+    if (navigator.locks) await navigator.locks.request('nonla-wander-library', save);
+    else save();
+    dialog.close();
+    const entries = readLibrary(localStorage);
+    renderPendingPins(entries, materializeLibrary(baseLibraryPlaces, entries));
+    feedback('Đã lưu vị trí vào Library.');
+  } catch (error) { $('pin-error').textContent = error.message; }
+};

@@ -42,7 +42,7 @@ function mergeSources(sources) {
 
 export function materializeLibrary(base, entries) {
   const result = new Map(base.map((place) => [place.id, place]));
-  for (const { libraryId, candidate } of entries) {
+  for (const { libraryId, candidate, reviewedPin } of entries) {
     const evidence = fieldEvidence(candidate);
     const place = { ...(result.get(libraryId) ?? {
       id: libraryId, name: candidate.name, category: 'Địa điểm', icon: 'landmark', duration: 45, durationEstimated: true, vibes: [],
@@ -51,6 +51,7 @@ export function materializeLibrary(base, entries) {
     if (evidence.branch.length) place.branch ??= candidate.branch;
     if (place.cost == null && evidence.pricePerPersonVnd.length) place.cost = candidate.pricePerPersonVnd;
     if (!hasCoordinates(place) && evidence.coordinates.length) Object.assign(place, { lat: candidate.coordinates.lat, lon: candidate.coordinates.lon });
+    if (reviewedPin && hasCoordinates(reviewedPin)) Object.assign(place, { lat: reviewedPin.lat, lon: reviewedPin.lon });
     place.sources = mergeSources([...(place.sources ?? []), ...candidate.sources]);
     result.set(libraryId, place);
   }
@@ -111,7 +112,7 @@ export function approveLibrary(storage, base, batch, selections) {
       throw new Error(`Hãy kiểm tra lại chi nhánh đã chọn cho ${candidate.name}.`);
     }
     const index = entries.findIndex((entry) => entry.candidate.id === id);
-    const entry = { libraryId, candidate: mergeCandidate(entries[index]?.candidate, candidate) };
+    const entry = { ...entries[index], libraryId, approvedBy: entries[index]?.approvedBy ?? 'local-admin', candidate: mergeCandidate(entries[index]?.candidate, candidate) };
     if (index >= 0) entries[index] = entry;
     else entries.push(entry);
     places = materializeLibrary(base, entries);
@@ -119,4 +120,14 @@ export function approveLibrary(storage, base, batch, selections) {
   }
   if (approved.length) storage.setItem(libraryStorageKey, JSON.stringify({ version: 1, entries }));
   return approved;
+}
+
+export function saveReviewedPin(storage, libraryId, lat, lon) {
+  if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180)
+    throw new Error('Tọa độ ngoài phạm vi bản đồ.');
+  const entries = readLibrary(storage);
+  const target = entries.find(entry => entry.libraryId === libraryId);
+  if (!target) throw new Error('Địa điểm chưa được duyệt.');
+  target.reviewedPin = { lat, lon, reviewedBy: 'local-admin', reviewedAt: new Date().toISOString() };
+  storage.setItem(libraryStorageKey, JSON.stringify({ version: 1, entries }));
 }
