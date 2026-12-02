@@ -1,5 +1,6 @@
 import { applyLibraryUpdates, sourcedPlaces, sourcedSessions } from './library-sources.js';
 import { materializeLibrary, readLibrary } from './library-import.js';
+import { topicKey, matchesTopic } from './library-topics.js';
 
 export const periods = [
   { id: 'morning', label: 'Sáng', icon: 'sunrise', start: '08:00', end: '11:00' },
@@ -83,7 +84,17 @@ export const experiences = [
 export const experienceById = Object.fromEntries(experiences.map((item) => [item.id, item]));
 
 export function experiencePlaces(experience) {
-  return experience.placeIds.filter((id) => Object.hasOwn(placeById, id)).map((id) => placeById[id]);
+  const verified = libraryPlaces.filter((place) => place.topicEvidence?.some(({ kind, label }) =>
+    kind === 'topic' && topicKey(label) === topicKey(experience.name)));
+  return [...new Set([...experience.placeIds.map((id) => placeById[id]).filter(Boolean), ...verified])];
+}
+
+export function searchLibraryPlaces(query, group) {
+  const name = topicKey(query);
+  const related = new Set(experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds));
+  return libraryPlaces.filter((place) => (!group || place.category === group) &&
+    (topicKey(place.name).includes(name) || related.has(place.id) ||
+      place.topicEvidence?.some(({ label }) => topicKey(label).includes(name) || matchesTopic(name, label))));
 }
 
 export function exampleDraft() {

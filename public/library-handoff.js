@@ -1,3 +1,5 @@
+import { topicBasisLabels, topicKey } from './library-topics.js';
+
 export const fields = {
   name: 'Tên', branch: 'Chi nhánh', address: 'Địa chỉ',
   pricePerPersonVnd: 'Chi phí mỗi người', coordinates: 'Tọa độ',
@@ -20,6 +22,18 @@ function isDate(value) {
   if (!isText(value) || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return Number.isFinite(date.valueOf()) && date.toISOString().startsWith(value);
+}
+
+export function isTopicEvidence(fact) {
+  return isRecord(fact) && ['topic', 'vibe'].includes(fact.kind) && isText(fact.label) &&
+    fact.label === fact.label.trim() && fact.label.length <= 160 && Boolean(topicKey(fact.label)) &&
+    (fact.kind === 'vibe' ? fact.basis === 'description' && isText(fact.quote) : ['offer', 'review', 'roundup'].includes(fact.basis)) &&
+    (!Object.hasOwn(fact, 'quote') || isText(fact.quote) && fact.quote.length <= 320) &&
+    (!Object.hasOwn(fact, 'checkedOn') || isDate(fact.checkedOn)) && isWebUrl(fact.sourceUrl) && fact.sourceUrl.length <= 2048;
+}
+
+export function topicEvidenceNote(fact) {
+  return [topicBasisLabels[fact.basis], fact.label, fact.quote && `“${fact.quote}”`].filter(Boolean).join(' · ');
 }
 
 export function validateBatch(batch) {
@@ -56,6 +70,17 @@ export function validateBatch(batch) {
       `${sourcePath}.supports`, 'chỉ liệt kê các trường dữ liệu có giá trị trong ứng viên, mỗi trường một lần');
     }
 
+    if (Object.hasOwn(candidate, 'topicEvidence')) {
+      requireValid(Array.isArray(candidate.topicEvidence), `${path}.topicEvidence`, 'cần một mảng bằng chứng');
+      if (candidate.topicEvidence.length) {
+        requireValid(['name', 'address'].every((key) => candidate.sources.some(({ supports }) => supports.includes(key))),
+          `${path}.topicEvidence`, 'cần tên và địa chỉ chi nhánh có nguồn');
+      }
+      for (const [factIndex, fact] of candidate.topicEvidence.entries()) {
+        requireValid(isTopicEvidence(fact), `${path}.topicEvidence[${factIndex}]`, 'cần loại, nhãn, căn cứ và URL hợp lệ');
+      }
+    }
+
     if (Object.hasOwn(candidate, 'image')) {
       const image = candidate.image;
       const imagePath = `${path}.image`;
@@ -76,7 +101,9 @@ export function validateBatch(batch) {
 // Compare exact names and addresses after normalizing accents, punctuation and the leading house-number label.
 const normalized = (value) => (value ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
   .replace(/[^a-z0-9]+/g, ' ').trim();
-const addressKey = (value) => normalized(value).replace(/^so /, '').replace(/^0+(?=\d)/, '');
+const addressKey = (value) => normalized(value?.replace(/([0-9])([/-])(?=\d)/gu,
+  (_, digit, separator) => `${digit}${separator === '/' ? ' slash ' : ' dash '}`)).replace(/^so /, '').replace(/^0+(?=\d)/, '');
+export const sameBranchAddress = (left, right) => addressKey(left) === addressKey(right);
 
 export function suggestMatch(candidate, evidence, libraryPlaces) {
   const name = normalized(candidate.name);
@@ -85,7 +112,7 @@ export function suggestMatch(candidate, evidence, libraryPlaces) {
   if (!address || !evidence.address.length) {
     return { review: 'Cần kiểm tra thêm', reason: 'Thiếu địa chỉ có nguồn để phân biệt chi nhánh.', places: sameName };
   }
-  const matching = sameName.filter((place) => addressKey(place.address) === address);
+  const matching = sameName.filter((place) => sameBranchAddress(place.address, candidate.address));
   if (matching.length === 1 && evidence.name.length) {
     return { review: 'Có thể khớp ID', reason: 'Tên và địa chỉ có nguồn trùng với Library.', places: matching };
   }

@@ -4,6 +4,7 @@ import { eventSessionById, placeById } from './data.js';
 import { icon } from './icons.js';
 import { wardPreference } from './wards.js';
 import { setupWardPicker } from './ward-picker.js';
+import { appendTopicCitations } from './ai-options.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -163,8 +164,9 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     $('calendar-planning-options').hidden = options.length < 2;
     previewStatus.textContent = notice || '';
     const reasoning = $('calendar-planning-reason');
-    reasoning.hidden = !item.ids || !item.impact;
+    reasoning.hidden = !item.impact || (!item.ids && !item.impact.citations?.length);
     reasoning.textContent = reasoning.hidden ? '' : item.reason;
+    if (!reasoning.hidden) appendTopicCitations(reasoning, item.impact.citations);
     const sections = item.impact ? [...item.impact.times, item.impact.cost, ...item.impact.legs, ...item.impact.notes] : [item.error];
     $('calendar-planning-impact').replaceChildren(...sections.map((text) => {
       const row = document.createElement('li');

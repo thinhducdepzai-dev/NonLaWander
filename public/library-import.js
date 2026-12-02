@@ -1,4 +1,5 @@
-import { fieldEvidence, fields, isFixture, suggestMatch, validateBatch } from './library-handoff.js';
+import { fieldEvidence, fields, isFixture, sameBranchAddress, suggestMatch, topicEvidenceNote, validateBatch } from './library-handoff.js';
+import { mergeTopicEvidence } from './library-topics.js';
 
 export const libraryStorageKey = 'nonla-wander-library-v1';
 export const isLocalLibrary = (hostname) => ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
@@ -57,6 +58,12 @@ export function materializeLibrary(base, entries) {
     if (place.cost == null && evidence.pricePerPersonVnd.length) place.cost = candidate.pricePerPersonVnd;
     if (!hasCoordinates(place) && evidence.coordinates.length) Object.assign(place, { lat: candidate.coordinates.lat, lon: candidate.coordinates.lon });
     place.sources = mergeSources([...(place.sources ?? []), ...candidate.sources]);
+    if (candidate.topicEvidence?.length && sameBranchAddress(place.address, candidate.address)) {
+      place.topicEvidence = mergeTopicEvidence([...(place.topicEvidence ?? []), ...candidate.topicEvidence]);
+      place.sources = mergeSources([...place.sources, ...candidate.topicEvidence.map((fact) => ({
+        url: fact.sourceUrl, checkedOn: fact.checkedOn, coverage: topicEvidenceNote(fact),
+      }))]);
+    }
     result.set(libraryId, place);
   }
   const manuallyPinnedIds = new Set(entries.filter(({ reviewedPin }) => reviewedPin && hasCoordinates(reviewedPin))
@@ -106,6 +113,9 @@ function mergeCandidate(prior, candidate) {
     if (originalEvidence[key].length || (!newEvidence[key].length && Object.hasOwn(prior, key))) current[key] = prior[key];
   }
   current.sources = mergeSources([...prior.sources, ...candidate.sources]);
+  if (prior.topicEvidence?.length || candidate.topicEvidence?.length) {
+    current.topicEvidence = mergeTopicEvidence([...(prior.topicEvidence ?? []), ...(candidate.topicEvidence ?? [])]);
+  }
   return current;
 }
 
@@ -129,6 +139,10 @@ export function approveLibrary(storage, base, batch, selections) {
       libraryId = selection;
     } else {
       throw new Error(`Hãy kiểm tra lại chi nhánh đã chọn cho ${candidate.name}.`);
+    }
+    const existingAddress = places.find(({ id }) => id === libraryId)?.address;
+    if (candidate.topicEvidence?.length && existingAddress && !sameBranchAddress(existingAddress, candidate.address)) {
+      throw new Error(`Địa chỉ có bằng chứng món hoặc vibe không khớp với chi nhánh đã chọn cho ${candidate.name}.`);
     }
     const index = entries.findIndex((entry) => entry.candidate.id === id);
     const entry = { ...entries[index], libraryId, approvedBy: entries[index]?.approvedBy ?? 'local-admin', candidate: mergeCandidate(entries[index]?.candidate, candidate) };

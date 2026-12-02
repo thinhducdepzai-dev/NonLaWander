@@ -31,6 +31,12 @@ II.7.e lưu ảnh đại diện tách khỏi nguồn xác minh dữ liệu. Ản
 
 Khi nhập đợt mới, phân loại nguồn theo chi nhánh, món hoặc hoạt động, và suất. Đối chiếu tên và địa chỉ trước khi sửa khóa ID hiện có trong `sourcedPlaces`. Một chi nhánh khác địa chỉ dùng khóa riêng. Mỗi suất dùng khóa riêng trong `sourcedSessions`, giữ khóa khi cập nhật cùng một suất và dẫn tới ID đúng nơi tổ chức. Cập nhật cùng khóa thay thông tin của mục hiện có. Nguồn ghi tên trang hoặc đơn vị, URL, ngày kiểm tra ISO và các trường đã đối chiếu. Chỉ cập nhật quan hệ món, hoạt động và phường khi có căn cứ. `cost` là chi phí dự kiến cho một người trong cả lượt ghé, `price` của suất là giá vé mỗi người. Giá từng món ghi riêng trong đối chiếu nguồn. Giá chưa biết để trống, giá miễn phí dùng `0`. Chạy `npm test` sau mỗi đợt nhập.
 
+### Món và vibe từ Discovery · 2.1a
+
+[JSON v1](docs/library-handoff-v1.md) có thể bàn giao món, hoạt động và vibe kèm URL, loại căn cứ và trích đoạn của đúng chi nhánh. Sau khi admin duyệt, Library tìm được địa điểm theo tên, món hoặc vibe có dấu hay không dấu. Mục chi tiết hiển thị bằng chứng và nguồn. Lô đã lưu thiếu trường mới vẫn mở được. Ghi chú tự do giữ để tham khảo.
+
+Chat và bộ lập lịch lọc theo bằng chứng khớp với yêu cầu. Đề xuất gửi model mang dữ kiện nguồn của đúng ID. Khi đưa ra lý do, Wander dùng URL từ dữ liệu đã duyệt. Giữ cách xác nhận ghi nháp của hai công cụ hiện hành.
+
 ### Sự kiện theo ngày
 
 Library có mục Sự kiện. Từ điều hướng chính, mặc định lọc từ hôm nay theo giờ Hà Nội đến hết ngày thứ 30 tiếp theo. Từ trong chuyến, mặc định dùng các ngày có trong khung chuyến. Một suất xuất hiện nếu giao với khoảng ngày đang xem, kể cả khi kéo qua nửa đêm. Quay lại từ chi tiết giữ khoảng ngày. Mỗi thẻ hiện tên, ngày, giờ, nơi tổ chức, cộng với giá vé mỗi người, miễn phí hoặc chưa biết giá.
@@ -86,7 +92,7 @@ Khi khách chọn Xem sự kiện hoặc nêu một suất phù hợp ở câu h
 3. **Gọi công cụ và quan sát.** Dùng ID từ kết quả Library và đọc kết quả bộ tính lịch trước khi đề xuất. Nếu trùng giờ hoặc khoảng trống không đủ cho chặng đi, hỏi lại ngay về điểm đang vướng. Nêu mốc giờ hoặc chặng cụ thể, chỉ đưa phương án sửa đã kiểm tra và giữ các lựa chọn còn hợp lệ. Hỏi lại nếu chưa có phương án khả thi.
 4. **Đầu ra.** Đưa danh sách đúng chi nhánh để khách chọn hoặc trả lời trong chat. Câu hỏi tham khảo chỉ đọc lịch, kể cả khi hỏi thử một phương án. Trong luồng lập lịch, khi khách chọn đủ cho phạm vi đang xếp, đọc lại phiên bản nháp và kiểm tra toàn bộ phương án. Nếu hợp lệ, tự ghi một lần và hiện Hoàn tác. Nếu nháp vừa đổi làm thay đổi tác động hoặc có xung đột mới, đưa kết quả kiểm tra mới cho khách quyết định trước khi ghi. Khách cập nhật bản chốt bằng thao tác riêng.
 
-Discovery bàn giao ứng viên để duyệt qua [JSON v1](docs/library-handoff-v1.md). Agent tìm trong Library của Wander và dùng ID Library, kể cả với mục demo có nhãn. Danh sách dẫn đến đúng chi nhánh, có nguồn, ảnh được phép hiển thị và giá theo người khi có. Link ảnh tham khảo giữ ở dạng liên kết. Phân biệt giá chưa biết với miễn phí và giữ trạng thái phường chưa xác minh. Việc đưa dữ kiện món và vibe trong ghi chú nguồn vào bộ lọc thuộc 2.1a. Khi thiếu dữ liệu, báo giới hạn của Library và hỏi khách có muốn đổi tiêu chí.
+Discovery bàn giao ứng viên để duyệt qua [JSON v1](docs/library-handoff-v1.md). Agent tìm trong Library của Wander và dùng ID Library, kể cả với mục demo có nhãn. Danh sách dẫn đến đúng chi nhánh, có nguồn, ảnh được phép hiển thị và giá theo người khi có. Link ảnh tham khảo giữ ở dạng liên kết. Phân biệt giá chưa biết với miễn phí và giữ trạng thái phường chưa xác minh. Dùng bằng chứng có cấu trúc ở 2.1a để lọc theo món và vibe. Khi thiếu dữ liệu, báo giới hạn của Library và hỏi khách có muốn đổi tiêu chí.
 
 **Giới hạn xử lý.** Phân loại theo số việc, mức phụ thuộc giữa các việc và xung đột với lịch. Lượt đơn giản có tối đa **3 lượt công cụ và 2 lượt model**. Lượt nhiều bước có tối đa **8 lượt công cụ và 4 lượt model**. Retry tính vào giới hạn tương ứng. Khi cần khách chọn hoặc trả lời, tạm dừng và tiếp tục từ trạng thái đã có ở lượt sau. Chi phí cộng dồn theo cùng yêu cầu qua nhiều tin nhắn và vẫn chịu trần Wander ở mục 8. Khi chạm trần, trả phần đã kiểm tra, nêu phần còn thiếu. Chỉ tự ghi khi đã đủ lựa chọn cần thiết và lịch qua kiểm tra.
 

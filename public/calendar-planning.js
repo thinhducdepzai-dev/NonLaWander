@@ -1,9 +1,10 @@
-import { areas, eventSessions, experienceById, experiences, placeById, libraryPlaces as places, transports, vibes } from './data.js';
+import { areas, eventSessions, experienceById, experiencePlaces, experiences, placeById, libraryPlaces as places, transports, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCosts, dayMinutes, dayStart, momentLabel, openingNote, placeCategory } from './calendar.js';
 import { sessionsInRange } from './library-events.js';
 import { candidateLimit } from './ai-options.js';
 import { optionContext, placeCandidate, sessionCandidate, sessionCandidateId } from './calendar-options.js';
 import { normalizeWardIds, wardPreference } from './wards.js';
+import { topicEvidenceFor, topicKey } from './library-topics.js';
 
 export const planningQuestions = [
   { key: 'people', title: 'Chuyến đi có bao nhiêu người?', label: 'Số người tham gia', type: 'number', required: true },
@@ -75,11 +76,21 @@ function choice(answers, key) {
   return { ids: ids.length || !custom ? ids : options.filter(({ label }) => fold(label) === fold(custom)).map(({ id }) => id), custom };
 }
 
+export function planningTopicEvidence(place, answers) {
+  const idea = choice(answers, 'idea');
+  return [...new Set([
+    ...[...idea.ids.map((id) => experienceById[id]?.name), idea.custom].flatMap((label) => topicEvidenceFor(place, label, 'topic')),
+    ...topicEvidenceFor(place, choice(answers, 'vibe').custom, 'vibe'),
+  ])];
+}
+
 function plansFor(answers, calendar, notes, geography) {
   const selectedVibes = choice(answers, 'vibe');
   const selectedAreas = choice(answers, 'area');
   const desiredPlaces = choice(answers, 'places');
   const desiredIdeas = choice(answers, 'idea');
+  const vibeMatches = places.filter((place) => topicEvidenceFor(place, selectedVibes.custom, 'vibe').length);
+  const vibeIds = new Set(vibeMatches.map(({ id }) => id));
   const hasPreference = (place) => selectedVibes.ids.some((id) => place.vibes.includes(id));
   const areaMatches = (place) => selectedAreas.ids.includes(place.area);
   const rank = (place) => geography.score(place) + 2 * Number(areaMatches(place)) + Number(hasPreference(place));
@@ -87,24 +98,27 @@ function plansFor(answers, calendar, notes, geography) {
   const exactPlace = places.find(({ name }) => fold(name) === fold(desiredPlaces.custom));
   if (desiredPlaces.custom && !exactPlace) notes.push(`Library demo chưa có “${desiredPlaces.custom}”.`);
   if (exactPlace && !desiredPlaces.ids.includes(exactPlace.id)) priorities.push({ label: exactPlace.name, candidates: [exactPlace] });
-  const exactIdea = experiences.find(({ name }) => fold(name) === fold(desiredIdeas.custom));
+  const exactIdea = experiences.find(({ name }) => topicKey(name) === topicKey(desiredIdeas.custom));
+  const customIdeas = !exactIdea && desiredIdeas.custom
+    ? places.filter((place) => topicEvidenceFor(place, desiredIdeas.custom, 'topic').length) : [];
   if (exactIdea && !desiredIdeas.ids.includes(exactIdea.id)) desiredIdeas.ids.push(exactIdea.id);
+  if (customIdeas.length) priorities.push({ label: desiredIdeas.custom, candidates: customIdeas });
   else if (desiredIdeas.custom && !exactIdea) notes.push(`Library demo chưa có dữ liệu cho “${desiredIdeas.custom}”.`);
   for (const id of desiredIdeas.ids) {
     if (id === 'event-session') continue;
     const idea = experienceById[id];
-    priorities.push({ label: idea.name, candidates: idea.placeIds.map((placeId) => placeById[placeId]).filter(Boolean) });
+    priorities.push({ label: idea.name, candidates: experiencePlaces(idea) });
   }
   if (selectedAreas.custom && !areas.some(({ label }) => fold(label) === fold(selectedAreas.custom))) {
     notes.push(`Library demo chưa nhận diện khu vực “${selectedAreas.custom}”.`);
   }
-  if (selectedVibes.custom && !vibes.some(({ label }) => fold(label) === fold(selectedVibes.custom))) {
+  if (selectedVibes.custom && !vibeIds.size && !vibes.some(({ label }) => fold(label) === fold(selectedVibes.custom))) {
     notes.push(`Đã lưu vibe “${selectedVibes.custom}”. Bộ demo chỉ xếp theo các vibe có trong Library.`);
   }
 
-  const ranked = places.toSorted((left, right) => rank(right) - rank(left));
+  const ranked = (vibeIds.size ? vibeMatches : places).toSorted((left, right) => rank(right) - rank(left));
   if (priorities.length) return priorities.map((item) => ({
-    ...item, candidates: item.candidates.toSorted((a, b) => rank(b) - rank(a)),
+    ...item, candidates: item.candidates.toSorted((a, b) => Number(vibeIds.has(b.id)) - Number(vibeIds.has(a.id)) || rank(b) - rank(a)),
   }));
   return [...new Set(calendar.events.filter((event) => !event.placeId && !event.location).map(({ category }) => category)), 'general']
     .filter((category) => category === 'general' || ranked.some((place) => placeCategory(place) === category))
@@ -196,10 +210,13 @@ export function planningOptionRequest(trip, calendar, answers) {
   const ranked = plans.flatMap(({ candidates }) => {
     const eligible = candidates.filter(({ id, cost, duration }) => !planned.has(id) && duration <= calendar.end - calendar.start &&
       (context.budget === null || context.knownCost + (cost ?? 0) <= context.budget));
+    const sourced = eligible.filter((place) => topicEvidenceFor(place, preferences.custom, 'vibe').length);
+    if (sourced.length) return sourced;
     const compatible = eligible.filter((place) => preferences.ids.some((id) => place.vibes.includes(id)));
     return compatible.length ? compatible : eligible;
   });
-  const places = [...new Map(ranked.map((place) => [place.id, place])).values()].map((place) => placeCandidate(place, geography));
+  const places = [...new Map(ranked.map((place) => [place.id, place])).values()]
+    .map((place) => placeCandidate(place, geography, planningTopicEvidence(place, answers)));
   const sessionOptions = (sessions ?? []).filter(({ id }) =>
     calendarCommand(calendar, { type: 'add-session', sessionId: id }, context.budget).issues?.length === 0)
     .map((session) => sessionCandidate(session, calendar, geography));

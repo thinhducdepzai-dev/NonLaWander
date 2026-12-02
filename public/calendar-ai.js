@@ -6,8 +6,9 @@ import { wardPreference, wards } from './wards.js';
 import { setupChatComposer } from './chat-composer.js';
 import { chatDocumentReply } from './chat-documents.js';
 import { activeChatModel } from './chat-models.js';
-import { candidateLimit, optionReason } from './ai-options.js';
+import { appendTopicCitations, candidateLimit, optionCitations, optionReason } from './ai-options.js';
 import { costImpact, legImpact, optionContext, placeCandidate, sessionCandidate } from './calendar-options.js';
+import { topicEvidenceFor, topicKey } from './library-topics.js';
 
 const fold = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const $ = (id) => document.getElementById(id);
@@ -209,19 +210,26 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
   const preferredIdea = fold(preferences.idea ?? '');
   const preferredMenu = !target && !match && experiences.find(({ name }) => preferredIdea.includes(fold(name)));
   const experience = menu || preferredMenu;
+  const topicMatches = new Map(places.map((place) => [place.id, topicEvidenceFor(place, text)]).filter(([, facts]) => facts.length));
   const selectedAreas = areas.filter(({ label }) => fold(preferences.area ?? '').includes(fold(label)));
   const selectedVibes = vibes.filter(({ label, id }) => text.includes(fold(label)) ||
     (id === 'slow' && /\b(yen tinh|doc sach|thu thai)\b/.test(text)) || fold(preferences.vibe ?? '').includes(fold(label)));
   const asksForFood = /\b(an gi|quan an|mon gi)\b/.test(text);
   const asksForAfternoon = /\bgoi y mot buoi chieu\b/.test(text);
-  const candidates = experience ? experiencePlaces(experience) : match ? [match] : places.filter((place) =>
+  const experienceCandidates = experience ? experiencePlaces(experience) : [];
+  const sharesTopic = menu && [...topicMatches.values()].some((facts) =>
+    facts.some(({ kind, label }) => kind === 'topic' && topicKey(label) === topicKey(menu.name)));
+  const candidates = match ? [match] : topicMatches.size && !target
+    ? [...new Set([...places.filter(({ id }) => topicMatches.has(id)), ...(sharesTopic ? experienceCandidates : [])])]
+    : experience ? experienceCandidates : places.filter((place) =>
     target ? placeCategory(place) === target.category
       : asksForFood ? placeCategory(place) === 'food' && (!/ho guom/.test(text) || place.area === 'lake')
         : asksForAfternoon || selectedAreas.length || selectedVibes.length || placeCategory(place) === 'cafe');
   const geography = wardPreference(preferences.wardIds);
   const score = (place) => geography.score(place) + 2 * Number(selectedAreas.some(({ id }) => place.area === id)) +
     Number(selectedVibes.some(({ id }) => place.vibes.includes(id)));
-  const related = candidates.toSorted((a, b) => score(b) - score(a));
+  const related = candidates.toSorted((a, b) =>
+    Number(topicMatches.has(b.id)) - Number(topicMatches.has(a.id)) || score(b) - score(a));
   if (action === 'attach' && hypothetical && target && !match) {
     const replacement = related.find(({ id }) => id !== target.placeId);
     if (replacement) return { command: { type: 'attach', id: target.id, placeId: replacement.id },
@@ -256,15 +264,20 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
     return { reply: 'Ngày đó nằm ngoài chuyến. Bạn muốn chọn ngày nào trong lịch?' };
   }
   const asksForSuggestion = /\b(goi y|cho minh|co .* nao|quan nao|nen di|kham pha)\b/.test(text);
-  if (related.length && (asksForSuggestion || asksForFood || match || experience)) {
+  if (related.length && (asksForSuggestion || asksForFood || match || experience || topicMatches.size)) {
     const compatible = related.filter((place) => selectedVibes.some(({ id }) => place.vibes.includes(id)));
-    const results = (limit > 3 && compatible.length && !match ? compatible : related).slice(0, limit);
-    const intro = asksForFood && /ho guom/.test(text) ? 'Quanh Hồ Gươm, Library demo có các lựa chọn ăn nhẹ này.'
+    const results = (limit > 3 && compatible.length && !match && !topicMatches.size ? compatible : related).slice(0, limit);
+    const grounded = results.filter(({ id }) => topicMatches.has(id))
+      .map((place) => placeCandidate(place, geography, topicMatches.get(place.id)));
+    const intro = grounded.length ? optionReason(grounded)
+      : asksForFood && /ho guom/.test(text) ? 'Quanh Hồ Gươm, Library demo có các lựa chọn ăn nhẹ này.'
       : asksForFood ? 'Bạn có thể thử các món này trong Library demo.'
       : asksForAfternoon ? 'Bạn có thể bắt đầu với một điểm dạo phố, tham quan hoặc nghỉ chân.'
         : 'Bạn có thể cân nhắc các địa điểm trong Library demo dưới đây.';
     const wardNote = geography.note(results, 'Các phường ưu tiên có ít điểm phù hợp với yêu cầu trong dữ liệu demo.');
-    return { reply: [intro, wardNote].filter(Boolean).join(' '), choices: results.map(({ id }) => id) };
+    const citations = optionCitations(grounded);
+    return { reply: [intro, wardNote].filter(Boolean).join(' '), choices: results.map(({ id }) => id),
+      ...(citations.length && { citations }) };
   }
   return { reply: 'Bản demo chưa xử lý được yêu cầu này. Mình có thể gợi ý địa điểm trong Library hoặc kiểm tra ngày giờ trong lịch chuyến.' };
 }
@@ -273,7 +286,7 @@ export function chatOptionRequest(message, response, trip, calendar, wardIds = t
   if (response.command || response.consultation || response.noModel ||
       (!/[?？]/.test(message) && editVerb.test(fold(message).trim()))) return;
   const geography = wardPreference(wardIds);
-  const places = (response.choices ?? []).map((id) => placeCandidate(placeById[id], geography));
+  const places = (response.choices ?? []).map((id) => placeCandidate(placeById[id], geography, topicEvidenceFor(placeById[id], message)));
   const sessions = (response.sessions ?? []).map((id) => {
     const session = eventSessionById[id];
     return sessionCandidate(session, calendar, geography);
@@ -351,7 +364,8 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
           attachment.title = attachmentName;
           row.append(attachment);
         }
-        if (text) row.append(body);
+        appendTopicCitations(body, entry.citations);
+        if (body.hasChildNodes()) row.append(body);
         for (const id of choices ?? []) {
           const item = places.find((place) => place.id === id);
           if (!item) continue;
@@ -468,15 +482,16 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
     if (suggestions?.options) {
       if (response.sessions?.length && response.reply) reply(response.reply);
       const geography = wardPreference(preferences.wardIds);
-      for (const { ids, reason } of suggestions.options) {
+      for (const { ids, reason, citations } of suggestions.options) {
         const choices = ids.filter((id) => !id.startsWith('session:'));
         const sessions = ids.filter((id) => id.startsWith('session:')).map((id) => id.slice('session:'.length));
         const wardNote = geography.note(recommendationLocations(choices, sessions));
-        reply([`${model.label} · ${reason}`, wardNote].filter(Boolean).join(' '), { choices, sessions, groundedRecommendation: true });
+        reply([`${model.label} · ${reason}`, wardNote].filter(Boolean).join(' '), { choices, sessions, citations, groundedRecommendation: true });
       }
     } else if (response.reply) {
       reply([suggestions?.notice, response.reply].filter(Boolean).join(' '),
-        { choices: response.choices, sessions: response.sessions, documentPlaces: response.documentPlaces, groundedRecommendation: true });
+        { choices: response.choices, sessions: response.sessions, documentPlaces: response.documentPlaces, citations: response.citations,
+          groundedRecommendation: true });
     }
     if (response.consultation) {
       const result = preview(response.consultation);

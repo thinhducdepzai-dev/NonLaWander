@@ -1,5 +1,5 @@
 import { calendarOf, sessionHasEnd, sessionTimeLabel } from './calendar.js';
-import { areas, eventSessionById, experienceById, experiencePlaces, experiences, placeById, libraryPlaces as places } from './data.js';
+import { areas, eventSessionById, experienceById, experiencePlaces, experiences, placeById, libraryPlaces as places, searchLibraryPlaces } from './data.js';
 import { icon } from './icons.js';
 import { hasKnownCost } from './planner.js';
 import { placeWard } from './wards.js';
@@ -28,12 +28,7 @@ function foldName(value) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim().replace(/\s+/g, ' ');
 }
 
-export function filterLibraryPlaces(query, group) {
-  const name = foldName(query);
-  const related = new Set(experiences.filter((item) => foldName(item.name).includes(name)).flatMap((item) => item.placeIds));
-  return places.filter((place) => (!group || place.category === group) &&
-    (foldName(place.name).includes(name) || related.has(place.id)));
-}
+export { searchLibraryPlaces as filterLibraryPlaces };
 
 function libraryPath(placeId, params) {
   const search = params.toString();
@@ -183,7 +178,7 @@ $('library-back').addEventListener('click', (event) => {
 
 function renderResults(restore = history.state?.placeMap) {
   const group = category.value;
-  const matching = filterLibraryPlaces(query.value, group);
+  const matching = searchLibraryPlaces(query.value, group);
   const name = foldName(query.value);
   const ideas = experiences.filter((item) => foldName(item.name).includes(name) &&
     (!group || experiencePlaces(item).some((place) => place.category === group)));
@@ -297,7 +292,7 @@ function renderSources(sources = []) {
       date.textContent = dateLabel(checkedOn);
       details.append('Đối chiếu ', date);
     }
-    const context = [coverage ?? supports?.map((key) => fields[key]).join(', '), note].filter(Boolean).join(' · ');
+    const context = [supports?.map((key) => fields[key]).join(', '), coverage, note].filter(Boolean).join(' · ');
     if (context) details.append(checkedOn ? ` · ${context}` : context);
     item.append(link);
     if (details.hasChildNodes()) item.append(details);

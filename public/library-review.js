@@ -1,5 +1,5 @@
 import { baseLibraryPlaces } from './data.js';
-import { fields, isFixture, validateBatch } from './library-handoff.js';
+import { fields, isFixture, topicEvidenceNote, validateBatch } from './library-handoff.js';
 import { approveLibrary, saveLocatedPin, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
 
 const $ = (id) => document.getElementById(id);
@@ -98,15 +98,29 @@ function sourceInfo({ url, note }) {
     rank: post ? Number(snippet) : profile ? 4 : 2 + Number(snippet) };
 }
 
-function sourceList(sources) {
+function sourceList(sources, topics = []) {
   const list = element('ul', undefined, 'review-sources');
-  const sorted = sources.map((source) => ({ source, ...sourceInfo(source) })).sort((a, b) => a.rank - b.rank);
+  const topicSources = new Map();
+  for (const { sourceUrl, checkedOn } of topics) {
+    if (!sources.some(({ url }) => url === sourceUrl) && !topicSources.has(sourceUrl)) {
+      topicSources.set(sourceUrl, { url: sourceUrl, checkedOn, supports: [] });
+    }
+  }
+  const sorted = [...sources, ...topicSources.values()].map((source) => ({ source, ...sourceInfo(source) })).sort((a, b) => a.rank - b.rank);
+  const shownTopics = new Set();
   for (const { source, label } of sorted) {
     const item = element('li');
     item.append(element('small', label, 'review-source-label'), externalLink(source.title ?? new URL(source.url).hostname, source.url));
     const coverage = source.supports.map((key) => fields[key]).join(', ');
-    item.append(element('p', [coverage, source.checkedOn && `Đối chiếu ${source.checkedOn}`].filter(Boolean).join(' · '), 'helper'));
+    if (coverage || source.checkedOn) item.append(element('p',
+      [coverage, source.checkedOn && `Đối chiếu ${source.checkedOn}`].filter(Boolean).join(' · '), 'helper'));
     if (source.note) item.append(element('p', source.note, 'review-quote'));
+    if (!shownTopics.has(source.url)) {
+      for (const fact of topics.filter(({ sourceUrl }) => sourceUrl === source.url)) {
+        item.append(element('p', topicEvidenceNote(fact), 'review-quote'));
+      }
+      shownTopics.add(source.url);
+    }
     list.append(item);
   }
   return list;
@@ -169,7 +183,7 @@ function candidateRow(candidate, plan) {
   select.addEventListener('change', changeSelection);
   const selectable = element('div', undefined, 'review-checkbox');
   selectable.append(select, label);
-  row.append(selectable, identity, sourceList(candidate.sources));
+  row.append(selectable, identity, sourceList(candidate.sources, candidate.topicEvidence));
   return row;
 }
 

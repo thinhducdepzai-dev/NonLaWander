@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { baseLibraryPlaces } from '../public/data.js';
 import { sourcedPlaces } from '../public/library-sources.js';
 
-import { fieldEvidence, fields, isFixture, rightsLabels, suggestMatch, validateBatch } from '../public/library-handoff.js';
+import { fieldEvidence, fields, isFixture, rightsLabels, suggestMatch, topicEvidenceNote, validateBatch } from '../public/library-handoff.js';
 
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replace(/[\\`*_[\]|]/g, '\\$&');
@@ -53,6 +53,10 @@ function report(batch) {
       const checked = entry.checkedOn ? ` · Đối chiếu ${entry.checkedOn}` : '';
       const note = entry.note ? ` · ${escape(entry.note)}` : '';
       details.push(`- S${index + 1} · ${link(entry.title ?? 'Nguồn', entry.url)} · Hỗ trợ ${entry.supports.map((key) => fields[key]).join(', ')}${checked}${note}`);
+    }
+    for (const fact of candidate.topicEvidence ?? []) {
+      const checked = fact.checkedOn ? ` · Đối chiếu ${fact.checkedOn}` : '';
+      details.push(`- ${escape(topicEvidenceNote(fact))} · ${link('Nguồn', fact.sourceUrl)}${checked}`);
     }
     details.push(imageDetails(image));
   }

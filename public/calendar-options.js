@@ -1,10 +1,12 @@
 import { calendarBudget, calendarCosts, calendarLegs, momentLabel, sessionHasEnd, sessionTiming } from './calendar.js';
 import { experiences, vibes } from './data.js';
 import { wardById, wardPreference } from './wards.js';
+import { topicKey } from './library-topics.js';
 
 const money = new Intl.NumberFormat('vi-VN');
 const vnd = (amount) => money.format(amount) + ' ₫';
 export const sessionCandidateId = (id) => 'session:' + id;
+const topicBasisRank = { offer: 0, description: 0, review: 1, roundup: 2 };
 
 function evidence(place) {
   return [...new Set([
@@ -14,9 +16,16 @@ function evidence(place) {
   ].filter(Boolean))].slice(0, 8);
 }
 
-export function placeCandidate(place, geography = wardPreference()) {
+export function placeCandidate(place, geography = wardPreference(), matchedTopics = []) {
+  const facts = new Map();
+  for (const fact of matchedTopics.toSorted((a, b) => topicBasisRank[a.basis] - topicBasisRank[b.basis])) {
+    const key = topicKey(fact.label);
+    if (!facts.has(key)) facts.set(key, fact);
+  }
+  const topicEvidence = [...facts.values()].slice(0, 3);
   return { id: place.id, name: place.name, duration: place.duration, price: place.cost ?? null,
-    evidence: evidence(place), ward: geography.describe(place) };
+    evidence: [...new Set([...topicEvidence.map(({ label }) => label), ...evidence(place)])].slice(0, 8),
+    ward: geography.describe(place), ...(topicEvidence.length && { topicEvidence }) };
 }
 
 export function sessionCandidate(session, calendar, geography = wardPreference()) {

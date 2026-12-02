@@ -1,12 +1,31 @@
+import { isTopicEvidence } from './library-handoff.js';
+import { topicBasisLabels } from './library-topics.js';
+
 export const candidateLimit = 8;
 
 export function optionReason(candidates, facts = []) {
-  return candidates.map(({ id, name, evidence, duration }) => {
+  return candidates.map(({ id, name, evidence, duration, topicEvidence }) => {
     const cited = facts.filter((fact) => fact.id === id).map((fact) => fact.evidence);
-    const known = cited.length ? cited : evidence.filter((entry) => entry !== 'Địa điểm').slice(0, 2);
+    const known = topicEvidence?.length ? topicEvidence.map(({ label }) => label)
+      : cited.length ? cited : evidence.filter((entry) => entry !== 'Địa điểm').slice(0, 2);
     const detail = known.length ? known.join(', ') : duration ? `thời lượng gợi ý ${duration} phút` : 'có trong Library';
     return `${name} · ${detail}.`;
   }).join(' ');
+}
+
+export function optionCitations(candidates) {
+  return candidates.flatMap(({ name, topicEvidence = [] }) => topicEvidence.map((fact) => ({ ...fact, name })));
+}
+
+export function appendTopicCitations(parent, citations) {
+  if (!Array.isArray(citations)) return;
+  for (const { name, label, basis, sourceUrl } of citations.filter(isTopicEvidence)) {
+    const link = document.createElement('a');
+    link.className = 'back-link';
+    link.href = sourceUrl;
+    link.textContent = [typeof name === 'string' && name, label, topicBasisLabels[basis]].filter(Boolean).join(' · ');
+    parent.append(' ', link);
+  }
 }
 
 export function checkedOptions(value, candidates) {
@@ -29,7 +48,9 @@ export function checkedOptions(value, candidates) {
     const facts = Array.isArray(cited) && cited.length <= 3 && cited.every((fact) =>
       ids.includes(fact?.id) && allowed.get(fact.id).evidence.includes(fact.evidence))
       ? cited.map(({ id, evidence }) => ({ id, evidence })) : [];
-    options.push({ ids, facts, reason: optionReason(ids.map((id) => allowed.get(id)), facts) });
+    const selected = ids.map((id) => allowed.get(id));
+    const citations = optionCitations(selected);
+    options.push({ ids, facts, reason: optionReason(selected, facts), ...(citations.length && { citations }) });
   }
   return options;
 }

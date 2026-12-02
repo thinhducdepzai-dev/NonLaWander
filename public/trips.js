@@ -1,7 +1,8 @@
 import { areas, experienceById, periodById, placeById, transports, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, dateOf, isCalendar, validCalendarRange } from './calendar.js';
 import { planningImpact } from './calendar-options.js';
-import { planCalendarDraft, planningForm, planningIssue, planningQuestions, updatePlanning } from './calendar-planning.js';
+import { optionCitations } from './ai-options.js';
+import { planCalendarDraft, planningForm, planningIssue, planningQuestions, planningTopicEvidence, updatePlanning } from './calendar-planning.js';
 import { appendVisit, dateIndex, draftBudget, moveVisit, newVisitId, placeCost, prepareRequest, previewReplacement } from './planner.js';
 import { normalizeWardIds } from './wards.js';
 
@@ -445,11 +446,13 @@ export function createTripStore(storage) {
       return { error: 'Chi phí đã biết của lịch hiện tại vượt ngân sách nhóm đã chọn. Hãy sửa ngân sách hoặc lịch trước khi áp dụng.' };
     }
     const impact = planningImpact(calendar, result, participantCount(trip.draft), participants, budget);
+    const changedPlaces = [...new Set(impact.changes.filter(({ sessionId }) => !sessionId).map(({ placeId }) => placeById[placeId]).filter(Boolean))];
+    const citations = optionCitations(changedPlaces.map((place) => ({ name: place.name, topicEvidence: planningTopicEvidence(place, planning.answers) })));
     const signature = JSON.stringify(impact.changes.map(({ title, placeId, sessionId, start, end }) => [title, placeId, sessionId, start, end]));
     const fingerprint = JSON.stringify([calendar, planning.answers, participantCount(trip.draft), calendarBudget(trip.draft),
       signature, impact.cost, impact.legs]);
     return { calendar, planning, result, participants, budget, fingerprint, signature,
-      impact: { times: impact.times, cost: impact.cost, legs: impact.legs, notes: result.notes } };
+      impact: { times: impact.times, cost: impact.cost, legs: impact.legs, notes: result.notes, ...(citations.length && { citations }) } };
   }
 
   function previewPlanning(id, candidateIds) {
