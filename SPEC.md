@@ -85,6 +85,32 @@ Nút cuối Xem phương án chỉ chuẩn bị phương án và hiện giờ, c
 
 Khi khách chọn Xem sự kiện hoặc nêu một suất phù hợp ở câu hỏi món và hoạt động, bộ demo xét các suất theo phường ưu tiên, khung chuyến và xung đột. Thiếu suất phù hợp thì ghi rõ lý do trong kết quả.
 
+### 2.4 · Quyền công cụ và ngân sách cho Agent 2.7b
+
+| Phạm vi | Đang có | Cần triển khai ở 2.7b |
+|---|---|---|
+| Chuyến và phiên bản nháp | Giao diện lấy chuyến đang mở từ kho trình duyệt và đối chiếu chuyến khi phản hồi AI trở về. `createTripStore` đọc theo ID, kiểm tra bản ghi và tính lại bằng `calendarCommand` hoặc `planCalendarDraft` trước khi so dấu kiểm của phương án xem trước. Backend kiểm tra cấu trúc đầu vào và ID trong danh sách ứng viên gửi model. | Bộ điều phối ở Wander lấy `tripId` từ chuyến đang mở đã được kho xác nhận, rồi gắn yêu cầu, lựa chọn và kết quả công cụ vào cặp `tripId` + `requestId`. Trước mỗi công cụ và khi nhận kết quả bất đồng bộ, bộ điều phối kiểm tra phạm vi đó và quyền của công cụ. Nếu model hoặc nội dung đầu vào chỉ định chuyến khác, từ chối trước khi đọc hay ghi chuyến đó. |
+| Kiểm tra và ghi lịch | Xem trước dùng bộ tính lịch. Chat và bộ lập lịch hiện ghi sau xác nhận. Bộ lập lịch lưu biên nhận cùng nháp, có hoàn tác và trả lại biên nhận khi xác nhận lặp trong cùng tiến độ đã lưu. Bản chốt được cập nhật qua thao tác riêng. | Đọc lịch, tìm Library và thử xếp chỉ đọc hoặc tính trên bản sao. Tư vấn luôn chỉ đọc lịch. Cổng ghi của kho chuyến kiểm tra lại `tripId`, quyền lập lịch, lựa chọn của khách và phiên bản nháp mới nhất. Khi đủ lựa chọn, chỉ ghi nếu toàn bộ phương án qua kiểm tra giờ, chặng đi, xung đột và ngân sách. |
+| Lượt model và chi phí | Backend giữ khóa API, dùng sổ SQLite Wander và giữ chỗ riêng cho mỗi lần gọi, kể cả retry. Sổ hiện thống kê theo công cụ và chế độ chạy. | Bộ điều phối đếm lượt công cụ. Backend kiểm tra trần lượt model và gắn mỗi lần giữ chỗ với yêu cầu và lượt xử lý tương ứng, kể cả retry. Lấy chi phí từ sổ Wander để cộng dồn qua các tin nhắn của cùng yêu cầu. |
+
+**Phiên bản và biên nhận.** Cổng ghi so phiên bản dựa trên dữ liệu ảnh hưởng đến lịch, gồm khung chuyến, các lượt ghé, mốc cố định và cấu hình tính lịch liên quan. Đổi tên chuyến giữ hiệu lực phương án. Khi phiên bản lệch, thử lại trên nháp mới nhất và kiểm tra lại các dữ kiện Library đã dùng. Nếu tác động đổi hoặc phát sinh xung đột, giữ lựa chọn còn hợp lệ và hỏi đúng phần bị ảnh hưởng trước khi lưu. Kho chuyến tuần tự hóa bước đọc, kiểm tra và ghi với các thao tác sửa nháp của cùng chuyến, kể cả ở tab khác. Một yêu cầu lập lịch chỉ có một lần ghi thành công. Lưu nháp, biên nhận và mã hoàn tác trong cùng lần ghi. Kiểm tra mã áp dụng ổn định theo chuyến và yêu cầu trước khi thử ghi lại. Cùng mã và cùng phương án trả biên nhận đã lưu, kể cả sau tải lại. Cùng mã với nội dung khác bị từ chối. Lỗi lưu giữ nháp cũ và chưa báo thành công. Agent chỉ ghi nháp. Lịch sử hội thoại và thao tác cập nhật bản chốt có luồng riêng.
+
+**Giới hạn qua các lượt chờ.** Mỗi lượt xử lý đơn giản tối đa **3 lượt công cụ và 2 lượt model**. Lượt nhiều bước tối đa **8 lượt công cụ và 4 lượt model**. Mỗi lần thử lại tính vào loại lượt tương ứng. Khi chờ khách chọn hoặc trả lời, lưu `requestId`, `turnId`, lựa chọn, kết quả đã kiểm tra và phần còn thiếu theo chuyến để tiếp tục sau tải lại. Câu trả lời thực sự tiếp nối mở lượt mới trong cùng yêu cầu. Tải lại hoặc gửi lại cùng thao tác giữ bộ đếm của lượt cũ.
+
+Trước mỗi lần gọi model, backend kiểm tra giới hạn lượt rồi giữ chỗ nguyên tử trong trần live chung **45 USD** theo mục 8. Chốt theo usage nếu có. Khoản đang giữ hoặc chưa rõ phí vẫn tính vào trần. Khi tạm dừng, giữ chi phí đã ghi theo yêu cầu. Phần việc chưa gọi model xét số dư khi tiếp tục. Khi hết lượt hoặc không đủ số dư, dừng lượt tương ứng và retry, trả phần đã kiểm tra, nêu phần thiếu và cho tiếp tục bằng luật hoặc thủ công. Chỉ ghi nháp khi đã đủ lựa chọn và phương án hoàn chỉnh qua kiểm tra.
+
+**Ranh giới hai repo.** Discovery tìm, đối chiếu chi nhánh và bàn giao ứng viên qua [JSON v1](docs/library-handoff-v1.md). Wander dùng Library đã duyệt để lọc ứng viên, kiểm tra lịch và dựng lý do từ dữ kiện của đúng ID Library. Model có thể chọn dữ kiện từ danh sách đã gửi. Trước khi dùng lý do hoặc ghi lịch, Wander đối chiếu với Library hiện hành và lấy URL, loại căn cứ, ngày đối chiếu nếu có từ bản ghi đã duyệt. Khi mất căn cứ, bỏ lý do và URL đó, dùng dữ kiện còn xác minh được. Nếu căn cứ đã mất ảnh hưởng lựa chọn hoặc làm phương án chưa thể kiểm tra, hỏi lại trước khi ghi. Luồng Agent không gọi Discovery trong lúc lập lịch.
+
+**Ca nghiệm thu bổ sung cho 2.7b.** Dùng fixture offline và theo dõi số lần gọi công cụ, model và ghi nháp.
+
+| Ca | Kỳ vọng |
+|---|---|
+| Sai chuyến | Đang ở A, lệnh công cụ nêu B hoặc kết quả của A về sau khi đã mở B. Từ chối lệnh sai phạm vi hoặc bỏ kết quả về muộn. Không đọc hay ghi B và không áp phương án cũ vào A. |
+| Nháp vừa đổi | Trong lúc chờ chọn quán, người dùng thêm hẹn trùng giờ. Kho đọc nháp mới và bộ tính lịch chỉ ra phần vướng. Hỏi lại về bữa tối, giữ lịch hẹn và các lựa chọn còn hợp lệ. Đổi tên chuyến đơn thuần vẫn cho dùng phương án đã kiểm tra. |
+| Gửi lặp | Gửi lại cùng mã áp dụng và phương án sau tải lại. Trả cùng biên nhận và mã hoàn tác, không gọi model hay ghi nháp thêm. Cùng mã với phương án đã sửa bị từ chối. |
+| Hết ngân sách giữa chừng | Sau khi khách trả lời, số dư sổ không đủ cho lượt model tiếp theo hoặc lần retry. Giữ chi phí đã ghi cùng yêu cầu, trả phần đã kiểm tra và nêu phần còn thiếu. Không gửi lượt bị từ chối và giữ nháp khi còn bước chưa kiểm tra. |
+| Mất dữ kiện nguồn | Gỡ căn cứ món của quán C giữa lúc gợi ý và áp dụng. Bỏ lý do và URL đã mất. Nếu khách chọn dựa trên món đó, hỏi lại và giữ nháp. Nếu mất chi tiết phụ, dùng dữ kiện còn đúng và thử xếp lại. |
+
 ### 2.7a · AI Agent theo chuyến
 
 **Đang có.** Chat dùng luật để nhận diện câu hỏi và lệnh sửa lịch. Lập lịch cùng AI dùng bộ câu hỏi theo thứ tự cố định. Cả hai có thể đưa danh sách rút gọn từ Library cho model chọn theo ID. Bộ tính lịch kiểm tra và xem trước tác động. Khách xác nhận trước khi ứng dụng ghi vào nháp. Mỗi chuyến lưu hội thoại, nháp và bản chốt riêng trên trình duyệt.
@@ -117,7 +143,7 @@ Discovery bàn giao ứng viên để duyệt qua [JSON v1](docs/library-handoff
 | Ghi nháp | Chuyến đang mở, phương án khách đã chọn, phiên bản đã kiểm tra và mã áp dụng ổn định | Biên nhận thay đổi và mã hoàn tác, hoặc lỗi nháp mới/xung đột/lưu thất bại | Chỉ ghi nháp của chuyến đó trong luồng lập lịch. Dùng bộ tính lịch và cơ chế lưu của `createTripStore`. Ghi thay đổi và biên nhận trong cùng một lần lưu. Cùng mã áp dụng chỉ trả lại biên nhận, kể cả sau tải lại |
 | Hoàn tác | ID chuyến, mã hoàn tác và yêu cầu của khách | Khôi phục nháp trước lần ghi hoặc báo đã có chỉnh sửa mới hơn | Chỉ ghi nháp đúng chuyến. Dùng `undoCalendar` và kiểm tra mã trước khi khôi phục |
 
-Mỗi lần gọi công cụ ghi đầu vào cần thiết, kết quả, quyền đọc/ghi, ID chuyến và phiên bản nháp liên quan để đối chiếu. Ứng dụng kiểm tra quyền và ID trước khi gọi. Mỗi lượt model giữ chỗ qua sổ Wander theo mục 8. Khi hết giới hạn hoặc gặp lỗi, khách vẫn có thể tiếp tục bằng luật hoặc thao tác thủ công.
+Mỗi lần gọi công cụ ghi đầu vào cần thiết, kết quả, quyền đọc/ghi, ID chuyến và phiên bản nháp liên quan để đối chiếu. Mục 2.4 quy định nơi kiểm tra quyền, lưu biên nhận và giữ giới hạn qua nhiều tin nhắn. Mỗi lượt model giữ chỗ qua sổ Wander theo mục 8. Khi hết giới hạn hoặc gặp lỗi, khách vẫn có thể tiếp tục bằng luật hoặc thao tác thủ công.
 
 **Ca nghiệm thu 2.7.** Dùng fixture offline cho cùng một ngày trong chuyến, với café 14:00–15:00 → hoạt động → lẩu hoặc nướng từ 19:00, ngân sách 200.000–300.000 ₫/người. Café A, hoạt động B và quán nướng C là các mục thử có ID riêng. Bản chốt và chuyến khác phải giữ nguyên trong mọi ca.
 
