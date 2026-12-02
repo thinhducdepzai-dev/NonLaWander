@@ -49,6 +49,8 @@ Phường của các mục demo Hoàn Kiếm được đối chiếu bằng tọ
 
 ## 4. Hỏi ý kiến AI và Lập lịch cùng AI
 
+Hai luồng hiện hành ở bước 1.7 dùng quy tắc xác nhận dưới đây. Quyền tự ghi nháp của Agent theo chuyến được đặc tả riêng ở mục 2.7a.
+
 Hai công cụ mặc định chạy luật cục bộ. Chế độ AI ở bước 1.7 gửi tối đa 8 ứng viên từ Library đã lọc theo yêu cầu, kèm thời gian chuyến, số người, ngân sách, phường ưu tiên và các khung đã bận. Chỉ gửi suất có đủ giờ và nằm trọn trong chuyến. Model trả 2–3 phương án khác tập ID khi đủ ứng viên, hoặc 1 khi chỉ có 1 ứng viên. Máy chủ và trình duyệt kiểm tra mọi ID theo đúng danh sách đã gửi. Lịch và các thời điểm áp dụng do bộ tính lịch quyết định. Desktop mở một panel bên phải lịch tại một thời điểm. Trên màn hình hẹp, panel mở toàn màn hình và khi đóng trả về đúng chuyến, ngày đang xem và nút đã mở công cụ.
 
 ### Hỏi ý kiến AI
@@ -73,11 +75,66 @@ Nút cuối Xem phương án chỉ chuẩn bị phương án và hiện giờ, c
 
 Khi khách chọn Xem sự kiện hoặc nêu một suất phù hợp ở câu hỏi món và hoạt động, bộ demo xét các suất theo phường ưu tiên, khung chuyến và xung đột. Thiếu suất phù hợp thì ghi rõ lý do trong kết quả.
 
+### 2.7a · AI Agent theo chuyến
+
+**Đang có.** Chat dùng luật để nhận diện câu hỏi và lệnh sửa lịch. Lập lịch cùng AI dùng bộ câu hỏi theo thứ tự cố định. Cả hai có thể đưa danh sách rút gọn từ Library cho model chọn theo ID. Bộ tính lịch kiểm tra và xem trước tác động. Khách xác nhận trước khi ứng dụng ghi vào nháp. Mỗi chuyến lưu hội thoại, nháp và bản chốt riêng trên trình duyệt.
+
+**Cần xây.** Agent dùng một vòng lặp theo chuyến đang mở. Mục này đặc tả hành vi và quyền công cụ. Thiết kế giao diện thuộc Giai đoạn 3.
+
+1. **Đầu vào.** Nhận tin nhắn hoặc lựa chọn của khách, mục đích tham khảo hay lập lịch và ID chuyến đang mở. Đọc ngữ cảnh chuyến trước khi quyết định bước tiếp theo. Giữ các lựa chọn còn hợp lệ qua nhiều lượt trong cùng chuyến.
+2. **Quyết định.** Nếu yêu cầu quá rộng, hỏi từng câu về thông tin có thể thay đổi kết quả, như vibe hoặc loại địa điểm. Dùng lại ngày, số người và sở thích đã biết. Nhận đáp án gợi ý, **Khác** và câu trả lời tự do. Khi rõ yêu cầu, tìm trong Library và thử xếp vào nháp hiện tại.
+3. **Gọi công cụ và quan sát.** Dùng ID từ kết quả Library và đọc kết quả bộ tính lịch trước khi đề xuất. Nếu trùng giờ hoặc khoảng trống không đủ cho chặng đi, hỏi lại ngay về điểm đang vướng. Nêu mốc giờ hoặc chặng cụ thể, chỉ đưa phương án sửa đã kiểm tra và giữ các lựa chọn còn hợp lệ. Hỏi lại nếu chưa có phương án khả thi.
+4. **Đầu ra.** Đưa danh sách đúng chi nhánh để khách chọn hoặc trả lời trong chat. Câu hỏi tham khảo chỉ đọc lịch, kể cả khi hỏi thử một phương án. Trong luồng lập lịch, khi khách chọn đủ cho phạm vi đang xếp, đọc lại phiên bản nháp và kiểm tra toàn bộ phương án. Nếu hợp lệ, tự ghi một lần và hiện Hoàn tác. Nếu nháp vừa đổi làm thay đổi tác động hoặc có xung đột mới, đưa kết quả kiểm tra mới cho khách quyết định trước khi ghi. Khách cập nhật bản chốt bằng thao tác riêng.
+
+Discovery bàn giao ứng viên để duyệt qua [JSON v1](docs/library-handoff-v1.md). Agent tìm trong Library của Wander và dùng ID Library, kể cả với mục demo có nhãn. Danh sách dẫn đến đúng chi nhánh, có nguồn, ảnh được phép hiển thị và giá theo người khi có. Link ảnh tham khảo giữ ở dạng liên kết. Phân biệt giá chưa biết với miễn phí và giữ trạng thái phường chưa xác minh. Việc đưa dữ kiện món và vibe trong ghi chú nguồn vào bộ lọc thuộc 2.1a. Khi thiếu dữ liệu, báo giới hạn của Library và hỏi khách có muốn đổi tiêu chí.
+
+**Giới hạn xử lý.** Phân loại theo số việc, mức phụ thuộc giữa các việc và xung đột với lịch. Lượt đơn giản có tối đa **3 lượt công cụ và 2 lượt model**. Lượt nhiều bước có tối đa **8 lượt công cụ và 4 lượt model**. Retry tính vào giới hạn tương ứng. Khi cần khách chọn hoặc trả lời, tạm dừng và tiếp tục từ trạng thái đã có ở lượt sau. Chi phí cộng dồn theo cùng yêu cầu qua nhiều tin nhắn và vẫn chịu trần Wander ở mục 8. Khi chạm trần, trả phần đã kiểm tra, nêu phần còn thiếu. Chỉ tự ghi khi đã đủ lựa chọn cần thiết và lịch qua kiểm tra.
+
+**Dời giờ và việc phát sinh.** Agent có thể tự xê dịch khoảng 5–10 phút cho điểm đang xếp mới hoặc lượt khách đã cho phép linh hoạt, trong khung khách yêu cầu và sau khi thử xếp thành công. Nếu cần dời lượt đã có mà chưa được phép hoặc cần đổi khung đã nêu, hỏi ngay. Đưa phương án đã kiểm tra, như giữ giờ và đổi sang quán gần hơn, hoặc giữ quán và lùi giờ. Giữ các lựa chọn khác còn hợp lệ. Xếp quanh cuộc hẹn cố định hoặc việc đột xuất có giờ bắt buộc. Nếu thiếu địa điểm làm ảnh hưởng chặng sau, hỏi đúng địa điểm đó. Nếu vẫn xung đột, hỏi khách muốn đổi, bỏ hay giữ mục nào.
+
+**Ngân sách và dữ kiện chưa xác minh.** Ngân sách chuyến áp dụng cho cả chuyến như mục 2. Mức khách nêu riêng cho một bữa áp dụng thêm cho bữa đó.
+
+- **“Quanh 200k/người”** là mục tiêu mềm. Ưu tiên gần 200.000 ₫ với biên độ MVP ±15% (170.000–230.000 ₫/người). Trong vùng này, cân nhắc độ phù hợp, quãng đường và chất lượng nguồn.
+- **“Tầm 200–300k/người”** ưu tiên phương án trong khoảng. Có thể đưa lựa chọn rẻ hơn nếu phù hợp và ghi rõ giá. 300.000 ₫/người là trần tự xếp đến khi khách nới.
+- **“Tối đa 200k/người”** đặt trần cứng 200.000 ₫/người.
+- Có thể đưa quán chưa xác minh giá vào danh sách. Nếu khách chọn quán đó cho bữa có ngân sách, hỏi khách chấp nhận giá chưa rõ hay muốn đổi sang quán có giá. Khi giá còn thiếu, chỉ báo phần chi phí đã biết. Nếu chưa biết thời gian di chuyển và có mốc sát phía sau, hỏi trước khi tự ghi. Dữ kiện thiếu nguồn giữ trạng thái “chưa xác minh”.
+
+| Công cụ | Đầu vào | Kết quả | Quyền và logic dùng lại |
+|---|---|---|---|
+| Đọc ngữ cảnh chuyến | ID chuyến đang mở và ngày đang xét | Khung giờ Hà Nội, phiên bản nháp, mốc cố định, ngân sách, số người, phương tiện, sở thích và lựa chọn đã có | Chỉ đọc đúng chuyến qua `createTripStore` và `calendarOf` |
+| Tìm Library | Món, vibe, khu vực, khung ngày/giờ và chi phí | ID địa điểm hoặc suất, chi nhánh, giờ, thời lượng, giá và trạng thái thiếu dữ liệu, nguồn, ảnh nếu có | Chỉ đọc danh mục đã duyệt. Dùng bộ lọc Library, phường và sự kiện hiện có |
+| Thử xếp hoặc thử sửa | Phiên bản nháp, ID đã chọn, khung giờ, phương tiện và ngân sách | Phương án, thay đổi giờ, chặng đi, chi phí người/nhóm, cảnh báo và xung đột cụ thể | Chỉ đọc và tính trên bản sao. Dùng `calendarCommand`, `calendarLegs` và `calendarCosts`. Giờ mở cửa thường là thông tin tham khảo |
+| Ghi nháp | Chuyến đang mở, phương án khách đã chọn, phiên bản đã kiểm tra và mã áp dụng ổn định | Biên nhận thay đổi và mã hoàn tác, hoặc lỗi nháp mới/xung đột/lưu thất bại | Chỉ ghi nháp của chuyến đó trong luồng lập lịch. Dùng bộ tính lịch và cơ chế lưu của `createTripStore`. Ghi thay đổi và biên nhận trong cùng một lần lưu. Cùng mã áp dụng chỉ trả lại biên nhận, kể cả sau tải lại |
+| Hoàn tác | ID chuyến, mã hoàn tác và yêu cầu của khách | Khôi phục nháp trước lần ghi hoặc báo đã có chỉnh sửa mới hơn | Chỉ ghi nháp đúng chuyến. Dùng `undoCalendar` và kiểm tra mã trước khi khôi phục |
+
+Mỗi lần gọi công cụ ghi đầu vào cần thiết, kết quả, quyền đọc/ghi, ID chuyến và phiên bản nháp liên quan để đối chiếu. Ứng dụng kiểm tra quyền và ID trước khi gọi. Mỗi lượt model giữ chỗ qua sổ Wander theo mục 8. Khi hết giới hạn hoặc gặp lỗi, khách vẫn có thể tiếp tục bằng luật hoặc thao tác thủ công.
+
+**Ca nghiệm thu 2.7.** Dùng fixture offline cho cùng một ngày trong chuyến, với café 14:00–15:00 → hoạt động → lẩu hoặc nướng từ 19:00, ngân sách 200.000–300.000 ₫/người. Café A, hoạt động B và quán nướng C là các mục thử có ID riêng. Bản chốt và chuyến khác phải giữ nguyên trong mọi ca.
+
+| Ca | Tin nhắn hoặc lựa chọn mẫu | Quyết định mong đợi | Trạng thái lịch sau cùng |
+|---|---|---|---|
+| Mơ hồ | “Xếp giúp mình một buổi đi chơi.” | Dùng lại ngày, số người và sở thích đã có. Hỏi một câu về vibe hoặc loại địa điểm, nhận đáp án gợi ý, Khác hoặc nhập tự do | Nháp giữ nguyên |
+| Đã rõ | “Tìm café 14–15h, sau đó hoạt động nhẹ, từ 19h ăn lẩu hoặc nướng, 200–300k/người.” | Xử lý nhiều bước vì giờ các điểm phụ thuộc nhau. Đưa lựa chọn đã kiểm tra, có nguồn, ảnh và giá khi có | Nháp giữ nguyên đến khi khách chọn đủ |
+| Tham khảo | “Nếu chọn quán nướng C lúc 19h thì có kịp đi từ hoạt động B không?” | Thử xếp và trả lời về giờ, chặng đi và chi phí đã biết | Nháp giữ nguyên |
+| Trùng lịch | “Chọn café A lúc 14h”, khi một lượt đã có lúc 14:30–15:10 chưa được phép dời | Hỏi ngay về phần trùng giờ. Chỉ đưa cách xử lý đã thử bằng bộ tính lịch và chờ khách quyết định nếu cần đổi khung hoặc dời lượt đã có | Nháp giữ nguyên cho đến khi khách quyết định |
+| Linh hoạt | “Xếp hoạt động B khoảng 16h, bắt đầu trong 16:00–16:30”, khi 16:08 là giờ phù hợp | Có thể chọn 16:08 sau khi thử xếp, vì vẫn trong khung đã cho | Khi đủ lựa chọn, nháp ghi B lúc 16:08 |
+| Hai điểm quá xa | “Giữ hoạt động B đến 18:50 và quán C lúc 19h”, khi chặng cần 25 phút | Hỏi ngay về khoảng trống 10 phút. Thử giữ giờ và chọn quán gần hơn hoặc giữ quán C và lùi giờ trước khi đề xuất | Nháp giữ nguyên, giữ các lựa chọn chưa vướng |
+| Việc đột xuất | “Mình phải dự cuộc hẹn 18:30–19:00 trước bữa tối”, chưa có địa điểm | Giữ khung hẹn và hỏi địa điểm để tính chặng tới quán. Nếu vẫn vướng, hỏi khách muốn đổi, bỏ hay giữ mục nào | Giữ mốc hẹn trong phương án, chưa ghi nháp khi còn vướng |
+| Nháp vừa đổi | “Chọn quán C”, sau khi thao tác khác vừa thêm lịch hẹn lúc 19h | Đọc lại nháp, phát hiện trùng và hỏi lại về bữa tối | Giữ lịch hẹn mới, chưa ghi phương án cũ |
+| Mục tiêu mềm | “Quanh 200k/người”, có các phương án 205k, 225k và 235k | Ưu tiên biên độ 170–230k/người. So 205k và 225k theo độ phù hợp, chặng đi và nguồn | Chưa ghi đến khi khách chọn đủ |
+| Ngân sách khoảng | “Tầm 200–300k/người”, có các phương án 185k, 250k và 310k | Ưu tiên 250k. Có thể đưa 185k nếu phù hợp và ghi rõ giá. Xếp 310k cần khách nới trần | Có thể ghi phương án 185k hoặc 250k khi đủ lựa chọn và qua kiểm tra |
+| Trần cứng | “Tối đa 200k/người”, có phương án 195k và 205k | Đưa phương án 195k nếu khả thi. Loại phương án 205k khỏi kết quả tự xếp | Chỉ ghi phương án hợp lệ trong trần |
+| Thiếu giá | “Chọn quán C cho bữa nướng tối đa 200k/người”, khi chưa xác minh giá quán C | Ghi rõ trạng thái và hỏi khách chấp nhận giá chưa rõ hay muốn quán có giá | Giữ nháp trong lúc chờ trả lời |
+| Thiếu thời gian đi | “Rời hoạt động B lúc 18:50 và tới quán C lúc 19h”, khi chưa xác minh được chặng | Nêu chặng chưa xác minh và hỏi trước khi tự ghi vì mốc đến sát giờ | Giữ nháp và các lựa chọn chưa vướng |
+| Chọn đủ | “Lấy café A 14–15h, hoạt động B và quán nướng C lúc 19h”, với tổng giá thử 250.000 ₫/người | Kiểm tra phiên bản nháp, khung giờ, chặng và tổng giá. Ghi cả ba mục trong một lần và hiện Hoàn tác | Tải lại vẫn có đúng ba mục mới. Hoàn tác khôi phục nháp trước đó |
+| Gửi lặp | Gửi lại thao tác chọn đủ cho cùng phương án sau tải lại | Trả lại biên nhận đã lưu | Vẫn chỉ có một lần cập nhật, không sinh thêm lượt ghé |
+| Chạm trần | Mock tra café cho việc đơn giản, rồi xếp cả buổi cho việc nhiều bước. Mỗi ca có retry và còn một bước thiếu | Dừng ở giới hạn 3 công cụ/2 model hoặc 8 công cụ/4 model tương ứng. Trả phần đã kiểm tra, nêu phần thiếu. Khi khách trả lời, tiếp tục từ trạng thái cũ và cộng dồn chi phí | Giữ nháp trong lúc còn thiếu lựa chọn hoặc kiểm tra |
+
 ## 5. Lịch theo giờ
 
 Một ngày một cột trên desktop. Chuyến 2–7 ngày hiện các ngày của chuyến. Chuyến dài hơn chia trang tối đa bảy ngày, có nhãn khoảng ngày và nút trước/sau. Mobile hiện một ngày và dải chọn ngày. Làm mờ phần ngày đầu/cuối nằm ngoài khung chuyến. Chỉ ghi sự kiện trong khung hợp lệ.
 
-Thanh công cụ chuyến gồm Tạo sự kiện, Thư viện, Hỏi ý kiến AI và Lập lịch cùng AI, ở bên trái trên desktop. Tạo bằng nút hoặc kéo chọn giờ. Sự kiện có tên, danh mục, giờ bắt đầu và kết thúc với thời lượng dương. Danh mục gồm Tham quan, Ăn uống, Cà phê, Giải trí, Di chuyển, Nghỉ ngơi và Khác. Vị trí là tùy chọn. Khách có thể tạo “Ăn trưa” trước rồi gắn quán, giữ ID và khung giờ khi vừa. Nếu chưa vừa, hiển thị tác động và xin xác nhận trước khi đổi giờ.
+Thanh công cụ chuyến gồm Tạo sự kiện, Thư viện, Hỏi ý kiến AI và Lập lịch cùng AI, ở bên trái trên desktop. Tạo bằng nút hoặc kéo chọn giờ. Sự kiện có tên, danh mục, giờ bắt đầu và kết thúc với thời lượng dương. Danh mục gồm Tham quan, Ăn uống, Cà phê, Giải trí, Di chuyển, Nghỉ ngơi và Khác. Vị trí là tùy chọn. Khách có thể tạo “Ăn trưa” trước rồi gắn quán, giữ ID và khung giờ khi vừa. Trong luồng hiện hành, nếu chưa vừa, hiển thị tác động và xin xác nhận trước khi đổi giờ. Agent theo chuyến dùng quyền dời giờ ở mục 2.7a.
 
 Di chuyển là sự kiện có khung giờ đi lại riêng. Cho nhập điểm đi và điểm đến nếu biết. Với hai lượt ghé và một sự kiện Di chuyển trùng chặng, dùng thời gian đã dành cho chặng một lần. Chặng đi bộ ước tính giữa hai nơi dùng dữ liệu hiện có. Thời gian ước tính để ở trạng thái chưa xác định khi thiếu hai đầu chặng.
 
