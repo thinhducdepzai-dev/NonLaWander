@@ -8,7 +8,7 @@ export const rightsLabels = { license: 'Giấy phép', permission: 'Cho phép s�
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = (value) => typeof value === 'string' && value.trim().length > 0 && !/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(value);
 const isId = (value) => typeof value === 'string' && /^[a-z0-9]+(?:[-_.:][a-z0-9]+)*$/.test(value);
-const isVnd = (value) => Number.isSafeInteger(value) && value >= 0;
+export const isVnd = (value) => Number.isSafeInteger(value) && value >= 0;
 const isCoordinates = (value) => isRecord(value) && Number.isFinite(value.lat) && Math.abs(value.lat) <= 90 &&
   Number.isFinite(value.lon) && Math.abs(value.lon) <= 180;
 
@@ -30,6 +30,12 @@ export function isTopicEvidence(fact) {
     (fact.kind === 'vibe' ? fact.basis === 'description' && isText(fact.quote) : ['offer', 'review', 'roundup'].includes(fact.basis)) &&
     (!Object.hasOwn(fact, 'quote') || isText(fact.quote) && fact.quote.length <= 320) &&
     (!Object.hasOwn(fact, 'checkedOn') || isDate(fact.checkedOn)) && isWebUrl(fact.sourceUrl) && fact.sourceUrl.length <= 2048;
+}
+
+export function isPriceEvidence(fact) {
+  return isRecord(fact) && isVnd(fact.amount) && isWebUrl(fact.url) &&
+    ['title', 'note'].every((key) => !Object.hasOwn(fact, key) || isText(fact[key])) &&
+    (!Object.hasOwn(fact, 'checkedOn') || isDate(fact.checkedOn));
 }
 
 export function topicEvidenceNote(fact) {

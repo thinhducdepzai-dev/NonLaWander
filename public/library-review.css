@@ -43,6 +43,9 @@
 .review-pin { font-size: .875rem; color: var(--gold); }
 .review-choice { display: grid; gap: .35rem; margin-block: .55rem; font-size: .875rem; }
 .review-choice select { min-width: 0; width: 100%; min-height: 44px; font: inherit; color: inherit; }
+.review-price-title { display: block; color: var(--gold); margin-top: .55rem; }
+.review-price time { white-space: nowrap; }
+.review-price select { scroll-margin-block-end: 6rem; }
 .review-sources li + li { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 .review-source-label { display: block; color: var(--muted); }
 .review-quote { margin-top: .3rem; }

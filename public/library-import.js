@@ -1,4 +1,4 @@
-import { fieldEvidence, fields, isFixture, sameBranchAddress, suggestMatch, topicEvidenceNote, validateBatch } from './library-handoff.js';
+import { fieldEvidence, fields, isFixture, isPriceEvidence, isVnd, sameBranchAddress, suggestMatch, topicEvidenceNote, validateBatch } from './library-handoff.js';
 import { mergeTopicEvidence } from './library-topics.js';
 
 export const libraryStorageKey = 'nonla-wander-library-v1';
@@ -13,15 +13,44 @@ export function readLibrary(storage) {
     || !/^[a-z0-9-]+$/.test(entry.libraryId))) throw new Error('Dữ liệu Library cục bộ không hợp lệ.');
   validateBatch({ version, candidates: entries.map(({ candidate }) => candidate) });
   if (entries.some(({ candidate }) => isFixture(candidate))) throw new Error('Library cục bộ chứa mục dữ liệu thử.');
+  if (entries.some(({ priceEvidence, activePrice }) =>
+    (priceEvidence !== undefined && (!Array.isArray(priceEvidence) || !priceEvidence.every(isPriceEvidence))) ||
+    (activePrice !== undefined && !isVnd(activePrice)))) throw new Error('Dữ liệu giá Library cục bộ không hợp lệ.');
   return entries;
 }
 
-function sourceKey(value) {
+export function sourceKey(value) {
   const url = new URL(value);
   for (const key of [...url.searchParams.keys()]) {
     if (/^(?:utm_|fbclid$|gclid$)/i.test(key)) url.searchParams.delete(key);
   }
   return url.href;
+}
+
+const priceField = 'pricePerPersonVnd';
+const supportsPrice = ({ supports }) => supports?.includes(priceField);
+
+function withoutPriceSupport(source) {
+  return supportsPrice(source) ? { ...source, supports: source.supports.filter((key) => key !== priceField) } : source;
+}
+
+export function priceEvidenceFor(candidate) {
+  return mergePriceEvidence(candidate.sources.filter(supportsPrice).map(({ url, title, checkedOn, note }) =>
+    ({ amount: candidate[priceField], url, ...(title && { title }), ...(checkedOn && { checkedOn }), ...(note && { note }) })));
+}
+
+export function currentPriceEvidence(place) {
+  return (place.priceEvidence ?? []).filter(({ amount }) => amount === place.cost);
+}
+
+function mergePriceEvidence(facts) {
+  const byAmountAndUrl = new Map();
+  for (const fact of facts) {
+    const key = JSON.stringify([fact.amount, sourceKey(fact.url)]);
+    const prior = byAmountAndUrl.get(key);
+    if (!prior || (fact.checkedOn ?? '') > (prior.checkedOn ?? '')) byAmountAndUrl.set(key, fact);
+  }
+  return [...byAmountAndUrl.values()];
 }
 
 function mergeSources(sources) {
@@ -48,16 +77,21 @@ function locatedPinIsValid(pin) {
 
 export function materializeLibrary(base, entries) {
   const result = new Map(base.map((place) => [place.id, place]));
-  for (const { libraryId, candidate } of entries) {
+  for (const { libraryId, candidate, priceEvidence } of entries) {
     const evidence = fieldEvidence(candidate);
     const place = { ...(result.get(libraryId) ?? {
       id: libraryId, name: candidate.name, category: 'Địa điểm', icon: 'landmark', duration: 45, durationEstimated: true, vibes: [],
     }) };
     if (evidence.address.length) place.address ??= candidate.address;
     if (evidence.branch.length) place.branch ??= candidate.branch;
-    if (place.cost == null && evidence.pricePerPersonVnd.length) place.cost = candidate.pricePerPersonVnd;
+    if (place.cost == null && evidence.pricePerPersonVnd.length) {
+      place.cost = candidate.pricePerPersonVnd;
+      place.importedPrice = true;
+    }
     if (!hasCoordinates(place) && evidence.coordinates.length) Object.assign(place, { lat: candidate.coordinates.lat, lon: candidate.coordinates.lon });
-    place.sources = mergeSources([...(place.sources ?? []), ...candidate.sources]);
+    const priceSources = (priceEvidence ?? []).map(({ url, title }) => ({ url, title }));
+    place.sources = mergeSources([...(place.sources ?? []), ...candidate.sources.map(withoutPriceSupport), ...priceSources]);
+    if (priceEvidence?.length) place.priceEvidence = mergePriceEvidence([...(place.priceEvidence ?? []), ...priceEvidence]);
     if (candidate.topicEvidence?.length && sameBranchAddress(place.address, candidate.address)) {
       place.topicEvidence = mergeTopicEvidence([...(place.topicEvidence ?? []), ...candidate.topicEvidence]);
       place.sources = mergeSources([...place.sources, ...candidate.topicEvidence.map((fact) => ({
@@ -65,6 +99,14 @@ export function materializeLibrary(base, entries) {
       }))]);
     }
     result.set(libraryId, place);
+  }
+  for (const { libraryId, activePrice } of entries) {
+    if (activePrice === undefined) continue;
+    const place = result.get(libraryId);
+    if (place.cost !== activePrice) {
+      place.cost = activePrice;
+      place.importedPrice = true;
+    }
   }
   const manuallyPinnedIds = new Set(entries.filter(({ reviewedPin }) => reviewedPin && hasCoordinates(reviewedPin))
     .map(({ libraryId }) => libraryId));
@@ -112,7 +154,10 @@ function mergeCandidate(prior, candidate) {
   for (const key of Object.keys(fields)) {
     if (originalEvidence[key].length || (!newEvidence[key].length && Object.hasOwn(prior, key))) current[key] = prior[key];
   }
-  current.sources = mergeSources([...prior.sources, ...candidate.sources]);
+  const sources = current[priceField] === candidate[priceField]
+    ? candidate.sources
+    : candidate.sources.map(withoutPriceSupport).filter(({ supports }) => supports.length);
+  current.sources = mergeSources([...prior.sources, ...sources]);
   if (prior.topicEvidence?.length || candidate.topicEvidence?.length) {
     current.topicEvidence = mergeTopicEvidence([...(prior.topicEvidence ?? []), ...(candidate.topicEvidence ?? [])]);
   }
@@ -125,7 +170,7 @@ export function approveLibrary(storage, base, batch, selections) {
   const entries = readLibrary(storage);
   const approved = [];
   let places = materializeLibrary(base, entries);
-  for (const [id, selection] of selections) {
+  for (const [id, selection, priceChoice] of selections) {
     const candidate = candidates.get(id);
     if (!candidate) throw new Error('Ứng viên đã chọn không thuộc tệp hiện tại.');
     if (isFixture(candidate)) throw new Error('Dữ liệu thử chỉ được xem trước, không thể thêm vào Library.');
@@ -140,14 +185,29 @@ export function approveLibrary(storage, base, batch, selections) {
     } else {
       throw new Error(`Hãy kiểm tra lại chi nhánh đã chọn cho ${candidate.name}.`);
     }
-    const existingAddress = places.find(({ id }) => id === libraryId)?.address;
+    const existing = places.find(({ id }) => id === libraryId);
+    const existingAddress = existing?.address;
     if (candidate.topicEvidence?.length && existingAddress && !sameBranchAddress(existingAddress, candidate.address)) {
       throw new Error(`Địa chỉ có bằng chứng món hoặc vibe không khớp với chi nhánh đã chọn cho ${candidate.name}.`);
     }
+    const incomingPrices = priceEvidenceFor(candidate);
+    if (incomingPrices.length && existingAddress && candidate.address && !sameBranchAddress(existingAddress, candidate.address)) {
+      throw new Error(`Địa chỉ trên lô giá không khớp với chi nhánh đã chọn cho ${candidate.name}.`);
+    }
+    const incomingPrice = incomingPrices[0]?.amount;
+    if (priceChoice && (incomingPrice === undefined || existing?.cost == null ||
+        priceChoice.current !== existing.cost || priceChoice.incoming !== incomingPrice)) {
+      throw new Error(`Giá của ${candidate.name} vừa thay đổi. Hãy mở lại tệp để đối chiếu rồi chọn giá.`);
+    }
     const index = entries.findIndex((entry) => entry.candidate.id === id);
     const entry = { ...entries[index], libraryId, approvedBy: entries[index]?.approvedBy ?? 'local-admin', candidate: mergeCandidate(entries[index]?.candidate, candidate) };
+    if (incomingPrices.length) entry.priceEvidence = mergePriceEvidence([...(entry.priceEvidence ?? []), ...incomingPrices]);
     if (index >= 0) entries[index] = entry;
     else entries.push(entry);
+    if (incomingPrice !== undefined) {
+      const first = entries.find((entry) => entry.libraryId === libraryId);
+      first.activePrice = priceChoice ? incomingPrice : existing?.cost ?? incomingPrice;
+    }
     places = materializeLibrary(base, entries);
     approved.push({ candidateId: id, libraryId });
   }

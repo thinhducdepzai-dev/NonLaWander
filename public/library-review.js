@@ -1,6 +1,6 @@
 import { baseLibraryPlaces } from './data.js';
 import { fields, isFixture, topicEvidenceNote, validateBatch } from './library-handoff.js';
-import { approveLibrary, saveLocatedPin, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
+import { approveLibrary, currentPriceEvidence, priceEvidenceFor, saveLocatedPin, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
 
 const $ = (id) => document.getElementById(id);
 const file = $('review-file');
@@ -126,6 +126,23 @@ function sourceList(sources, topics = []) {
   return list;
 }
 
+const priceLabel = (amount) => currency.format(amount) + '/người';
+
+function priceLine(label, amount, facts, fallback = '') {
+  const line = element('p', '', 'helper');
+  line.append(element('strong', label + ' · ' + priceLabel(amount)));
+  for (const { title, url, checkedOn } of facts) {
+    line.append(' · ', externalLink(title ?? new URL(url).hostname, url));
+    if (checkedOn) {
+      const date = element('time', checkedOn);
+      date.dateTime = checkedOn;
+      line.append(' ', date);
+    }
+  }
+  if (!facts.length && fallback) line.append(' · ', fallback);
+  return line;
+}
+
 function candidateRow(candidate, plan) {
   const row = element('li', undefined, 'review-row');
   const select = document.createElement('input');
@@ -143,8 +160,9 @@ function candidateRow(candidate, plan) {
   if (plan.action === 'merge') identity.append(element('p', `Library · ${plan.places[0].id}`, 'helper'));
   if (!fixture && plan.reason) identity.append(element('p', plan.reason, 'helper'));
 
+  const selectedPlace = () => plan.action === 'merge' ? plan.places[0] : plan.places.find(({ id }) => id === choice?.value);
   function hasPin() {
-    const place = plan.action === 'merge' ? plan.places[0] : plan.places.find(({ id }) => id === choice?.value);
+    const place = selectedPlace();
     return (place && hasCoordinates(place)) || (candidate.coordinates && candidate.sources.some(({ supports }) => supports.includes('coordinates')));
   }
   const pin = element('p', 'Chờ ghim vị trí', 'review-pin');
@@ -160,12 +178,45 @@ function candidateRow(candidate, plan) {
       select.disabled = !choice.value || !allowed;
       select.checked = !!choice.value && allowed;
       pin.hidden = !!hasPin();
+      renderPrice();
       changeSelection();
     });
     field.append(choice);
     identity.append(field);
   }
-  if (Object.hasOwn(candidate, 'pricePerPersonVnd')) identity.append(element('p', `${currency.format(candidate.pricePerPersonVnd)}/người`, 'helper'));
+  const price = element('div', '', 'review-price');
+  const incoming = priceEvidenceFor(candidate);
+  const incomingPrice = incoming[0]?.amount;
+  let priceSelect;
+  function renderPrice() {
+    const place = selectedPlace();
+    priceSelect = undefined;
+    price.replaceChildren();
+    if (incomingPrice === undefined || place?.cost == null || incomingPrice === place.cost) {
+      if (Object.hasOwn(candidate, 'pricePerPersonVnd')) {
+        price.append(priceLine('Giá trong lô', candidate.pricePerPersonVnd, [], incoming.length ? '' : 'Chưa có nguồn hỗ trợ'));
+      }
+      return;
+    }
+    const heading = element('strong', 'Xung đột giá', 'review-price-title');
+    const current = priceLine('Đang dùng', place.cost, currentPriceEvidence(place),
+      place.importedPrice ? 'Cần đối chiếu lại nguồn' : 'Ước tính demo');
+    current.id = select.id + '-price-current';
+    const proposed = priceLine('Lô mới', incomingPrice, incoming);
+    proposed.id = select.id + '-price-incoming';
+    price.append(heading, current, proposed);
+    if (fixture || !allowed) return;
+    const field = element('label', 'Giá dùng để tính lịch', 'review-choice');
+    priceSelect = document.createElement('select');
+    priceSelect.dataset.priceChoice = '';
+    priceSelect.setAttribute('aria-describedby', current.id + ' ' + proposed.id);
+    priceSelect.add(new Option('Giữ ' + priceLabel(place.cost), 'keep'));
+    priceSelect.add(new Option('Dùng ' + priceLabel(incomingPrice), 'incoming'));
+    priceSelect.addEventListener('change', changeSelection);
+    field.append(priceSelect);
+    price.append(field);
+  }
+  identity.append(price);
   if (candidate.image) {
     const image = element('p', undefined, 'helper');
     image.append(externalLink('Ảnh tham khảo', candidate.image.referenceUrl));
@@ -176,11 +227,13 @@ function candidateRow(candidate, plan) {
   pin.hidden = fixture || !!hasPin();
   select.disabled = !allowed || fixture || plan.action === 'choose';
   const changeSelection = () => {
-    if (select.checked) selections.set(candidate.id, choice?.value ?? (plan.action === 'new' ? 'new' : 'auto'));
+    const priceChoice = priceSelect?.value === 'incoming' ? { current: selectedPlace().cost, incoming: incomingPrice } : undefined;
+    if (select.checked) selections.set(candidate.id, [choice?.value ?? (plan.action === 'new' ? 'new' : 'auto'), priceChoice]);
     else selections.delete(candidate.id);
     syncSelection();
   };
   select.addEventListener('change', changeSelection);
+  renderPrice();
   const selectable = element('div', undefined, 'review-checkbox');
   selectable.append(select, label);
   row.append(selectable, identity, sourceList(candidate.sources, candidate.topicEvidence));
@@ -271,7 +324,7 @@ file.addEventListener('change', async () => {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!allowed || !batch || busy || !selections.size) return;
-  const chosen = new Map(selections);
+  const chosen = [...selections].map(([id, [selection, priceChoice]]) => [id, selection, priceChoice]);
   busy = true;
   file.disabled = true;
   syncSelection();

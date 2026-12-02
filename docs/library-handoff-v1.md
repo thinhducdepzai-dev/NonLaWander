@@ -63,6 +63,12 @@ Ví dụ từ fixture:
 
 Chỉ xuất bằng chứng đã qua đối chiếu đúng chi nhánh. Snippet, menu chung và link thương hiệu giữ ở phần tham khảo. Giữ nguyên `version: 1` và danh sách trường trong `sources[].supports`. Lô cũ có thể bỏ `topicEvidence`. Wander dùng trường này sau khi admin duyệt và giữ `sources[].note` để đọc. Nếu địa điểm đích đã có địa chỉ, bước ghép bằng chứng kiểm tra địa chỉ sau chuẩn hóa. Nhập lại cùng ứng viên giữ ID và gộp bằng chứng theo chủ đề, loại căn cứ và URL.
 
+## Đối chiếu giá giữa các lô · 2.1b
+
+JSON v1 vẫn bàn giao một `pricePerPersonVnd` và đánh dấu các nguồn hỗ trợ mức đó trong `sources[].supports`. Khi duyệt, Wander lưu riêng mức giá, URL và ngày đối chiếu của từng nguồn. Một URL có thể có các mức khác nhau qua từng lô. Nhập lại cùng mức giá và URL giữ một bằng chứng, ưu tiên ngày đối chiếu mới nhất.
+
+Nếu giá có nguồn khác giá đang dùng cho chi nhánh, màn duyệt hiển thị hai mức và nguồn tương ứng. Mặc định giữ giá đang dùng. Admin có thể chọn giá của lô mới trước khi duyệt. Library dùng giá đã chọn để tính lịch và hiển thị các mức đã ghi nhận cùng đúng nguồn. Dữ liệu Library cũ giữ giá đã dùng. Khi thiếu dữ liệu để gắn chính xác nguồn với giá đã lưu, hiển thị trạng thái cần đối chiếu lại. Nhập lại lô có nguồn cho đúng mức giá sẽ bổ sung bằng chứng.
+
 ## Cách đọc kết quả
 
 - **Có thể khớp ID** khi tên và địa chỉ ứng viên đều có nguồn, và tổ hợp đó khớp duy nhất với một địa chỉ trong `sourcedPlaces`. So khớp sau khi chuẩn hóa dấu, dấu câu và nhãn số nhà đầu dòng. Đây là đề xuất ghép.

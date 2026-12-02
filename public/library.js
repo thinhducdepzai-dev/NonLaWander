@@ -5,7 +5,7 @@ import { hasKnownCost } from './planner.js';
 import { placeWard } from './wards.js';
 import { eventDateFilters, eventLibraryHref, libraryEventRange, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { fields } from './library-handoff.js';
-import { hasCoordinates, isLocalLibrary } from './library-import.js';
+import { currentPriceEvidence, hasCoordinates, isLocalLibrary, sourceKey } from './library-import.js';
 import { libraryImage, sessionImage } from './library-images.js';
 
 const $ = (id) => document.getElementById(id);
@@ -276,7 +276,8 @@ function renderSession(session, params) {
   }
 }
 
-function renderSources(sources = []) {
+function renderSources(sources = [], place) {
+  const pricesBySource = Map.groupBy(place?.priceEvidence ?? [], ({ url }) => sourceKey(url));
   $('library-sources').hidden = !sources.length;
   $('library-source-list').replaceChildren(...sources.map(({ title, url, checkedOn, coverage, supports, note }) => {
     const item = document.createElement('li');
@@ -296,6 +297,13 @@ function renderSources(sources = []) {
     if (context) details.append(checkedOn ? ` · ${context}` : context);
     item.append(link);
     if (details.hasChildNodes()) item.append(details);
+    for (const fact of pricesBySource.get(sourceKey(url)) ?? []) {
+      const price = document.createElement('p');
+      price.className = 'helper';
+      price.textContent = [`${currency.format(fact.amount)}/người`, fact.amount === place.cost ? 'Giá đang dùng' : 'Giá khác đã ghi nhận',
+        fact.checkedOn && `Đối chiếu ${dateLabel(fact.checkedOn)}`].filter(Boolean).join(' · ');
+      item.append(price);
+    }
     return item;
   }));
 }
@@ -397,7 +405,18 @@ function renderDetail(place) {
   $('library-detail-area').textContent = areaLabels.get(place.area) ?? 'Chưa có khu vực';
   const ward = placeWard(place.id);
   $('library-detail-ward').textContent = ward ? `Phường ${ward.name}` : 'Chưa xác minh phường';
-  $('library-detail-cost').textContent = placeCost(place);
+  const price = $('library-detail-cost');
+  price.textContent = placeCost(place);
+  const evidence = currentPriceEvidence(place);
+  for (const { url, title, checkedOn } of evidence) {
+    const link = document.createElement('a');
+    link.className = 'back-link';
+    link.href = url;
+    link.textContent = title ?? new URL(url).hostname;
+    price.append(' · ', link);
+    if (checkedOn) price.append(` (${dateLabel(checkedOn)})`);
+  }
+  if (hasKnownCost(place) && !evidence.length && place.importedPrice) price.append(' · Cần đối chiếu lại nguồn');
   $('library-detail-duration').textContent = Number.isFinite(place.duration) ? `${place.durationEstimated ? 'Gợi ý xếp lịch · ' : ''}Khoảng ${place.duration} phút` : 'Chưa có thời lượng';
   $('library-detail-note').hidden = !place.crowd;
   $('library-detail-note').textContent = place.crowd ? `Ghi chú demo: ${place.crowd}.` : '';
@@ -650,6 +669,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   $('library-detail').hidden = isList;
   $('library-event-missing-end').hidden = true;
   let sources;
+  let sourcePlace;
   let image;
 
   let addFocus;
@@ -695,6 +715,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
     const id = findPlaceId(path);
     const place = Object.hasOwn(placeById, id) ? placeById[id] : null;
     sources = place?.sources;
+    sourcePlace = place;
     image = place?.image;
     renderDetail(place);
     addFocus = renderActions(place, params);
@@ -708,7 +729,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
       }
     }
   }
-  renderSources(sources);
+  renderSources(sources, sourcePlace);
   renderDetailImage(image);
 
   const heading = $(isList ? 'library-title' : 'library-detail-title');
