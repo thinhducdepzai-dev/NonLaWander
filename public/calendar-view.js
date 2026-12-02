@@ -678,7 +678,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       if (panel === 'planning') planning.render();
     });
   }
-  const chat = setupCalendarChat({ getTrip: () => trip, getCalendar: () => calendar, save: saveChat,
+  const chat = setupCalendarChat({ getTrip: () => trip, readTrip: trips.get, getCalendar: () => calendar, save: saveChat,
     preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, models,
     isActive: () => !confirmed && panel === 'ai' });
   const planning = setupCalendarPlanning({ getTrip: () => trip, getCalendar: () => calendar, undo: undoCalendar,

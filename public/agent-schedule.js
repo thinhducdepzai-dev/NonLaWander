@@ -1,0 +1,219 @@
+import { areas, experiences, searchLibraryPlaces, vibes } from './data.js';
+import { calendarBudget, calendarCommand, calendarCosts, calendarOf, dateOf, dayOf, dayStart, momentLabel, placeCategory, wallMinute } from './calendar.js';
+import { costImpact, legImpact, placeCandidate } from './calendar-options.js';
+import { matchesTopic, topicEvidenceFor, topicKey } from './library-topics.js';
+import { wardPreference, wards } from './wards.js';
+
+const fold = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+const groupMatch = {
+  cafe: (place) => placeCategory(place) === 'cafe' || matchesTopic(place.name, 'cà phê'),
+  food: (place) => placeCategory(place) === 'food' || place.vibes.includes('food'),
+  activity: (place) => ['sight', 'fun'].includes(placeCategory(place)) || place.vibes.includes('culture'),
+};
+
+export function agentCriteria(text, catalog, custom = false) {
+  const words = topicKey(text);
+  const named = catalog.filter(({ name }) => matchesTopic(words, name));
+  const addresses = named.filter(({ address }) => address && matchesTopic(words, address));
+  const exact = addresses.length ? addresses : named;
+  const groups = [];
+  if (/\bca phe\b/u.test(words)) groups.push('cafe');
+  if (/\b(an gi|quan an|an (?:trua|toi|sang|ngon)|bua (?:trua|toi|sang))\b/u.test(words)) groups.push('food');
+  if (/\b(hoat dong|tham quan|van hoa|giai tri)\b/u.test(words)) groups.push('activity');
+  const specific = [...words.matchAll(/\b(lau|nuong|bun cha|ca phe trung)\b/gu)].map(([term]) => term);
+  const ideas = experiences.filter(({ name }) => matchesTopic(words, name) &&
+    !(specific.includes('ca phe trung') && topicKey(name) === 'uong ca phe'));
+  const vibeIds = vibes.filter(({ label }) => matchesTopic(words, label)).map(({ id }) => id);
+  const specificVibe = /\b(?:yen tinh de doc sach|ngam pho buoi toi)\b/u.test(words);
+  const sourced = catalog.filter((place) => topicEvidenceFor(place, words).length);
+  const placeIds = new Set(sourced.map(({ id }) => id));
+  for (const query of [...ideas.map(({ name }) => name), ...specific, ...(custom ? [text] : [])]) {
+    for (const { id } of searchLibraryPlaces(query, '', catalog)) placeIds.add(id);
+  }
+  const strict = Boolean(ideas.length || specific.length || specificVibe || sourced.length ||
+    custom && !vibeIds.length && !groups.length);
+  const exactIds = exact.map(({ id }) => id);
+  return { exactIds, groups, vibeIds, placeIds, strict,
+    hasCriteria: Boolean(exactIds.length || strict || groups.length || vibeIds.length) };
+}
+
+export function agentSearch({ text, custom }, catalog, trip) {
+  const filter = agentCriteria(text, catalog, custom);
+  const requestedWards = wards.filter(({ name }) => matchesTopic(text, name)).map(({ id }) => id);
+  const geography = wardPreference(requestedWards.length ? requestedWards : trip.wardIds);
+  const requestedAreas = areas.filter(({ label }) => matchesTopic(text, label)).map(({ id }) => id);
+  const matches = (place) => filter.placeIds.has(place.id) || (!filter.strict &&
+    (filter.groups.some((group) => groupMatch[group](place)) || filter.vibeIds.some((id) => place.vibes.includes(id))));
+  const candidates = catalog.filter((place) => filter.exactIds.includes(place.id) || matches(place));
+  const score = (place) => geography.score(place) + 2 * Number(requestedAreas.includes(place.area)) +
+    2 * Number(filter.placeIds.has(place.id));
+  candidates.sort((a, b) => Number(filter.exactIds.includes(b.id)) - Number(filter.exactIds.includes(a.id)) || score(b) - score(a));
+  const rows = candidates.slice(0, 8).map((place) => placeCandidate(place, geography, topicEvidenceFor(place, text)));
+  return { rows, exactIds: filter.exactIds };
+}
+
+export function splitAgentStages(message) {
+  return message.split(/\s*(?:→|->)\s*|\s+(?:rồi|sau đó|tiếp theo)\s+|,\s*(?=(?:từ|tu|lúc|luc)\s+\d{1,2}(?:h|:))/iu)
+    .map((part) => part.trim().replace(/,$/u, '')).filter(Boolean);
+}
+
+const clock = '(\\d{1,2})(?::([0-5]\\d)|h([0-5]\\d)?| +gio)';
+const toMinute = (h, m) => Number(h) <= 23 || h === '24' && Number(m ?? 0) === 0 ? Number(h) * 60 + Number(m ?? 0) : NaN;
+const dateHint = /\b(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?)\b/u;
+const weekdayHint = /\b(chu nhat|thu (?:hai|ba|tu|nam|sau|bay|[2-7]))\b/u;
+const weekdays = ['chu nhat', 'hai', 'ba', 'tu', 'nam', 'sau', 'bay'];
+
+export function hasAgentDate(text) {
+  const normalized = fold(text);
+  return dateHint.test(normalized) || weekdayHint.test(normalized);
+}
+
+export function agentDate(text, calendar) {
+  const normalized = fold(text);
+  const [, iso, day, month, explicitYear] = dateHint.exec(normalized) ?? [];
+  const namedDay = weekdayHint.exec(normalized)?.[1].replace('thu ', '');
+  const weekday = /^[2-7]$/u.test(namedDay) ? Number(namedDay) - 1 : weekdays.indexOf(namedDay);
+  const first = dayStart(calendar.start);
+  const last = dayStart(calendar.end - 1);
+  const weekdayOf = (minute) => ((dayOf(minute) + 4) % 7 + 7) % 7;
+  const fits = (minute) => minute >= first && minute <= last && (weekday < 0 || weekdayOf(minute) === weekday);
+  const readDate = (year) => wallMinute(iso ?? `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`, '00:00');
+  if (iso || explicitYear) {
+    const minute = readDate(explicitYear);
+    return fits(minute) ? minute : null;
+  }
+  if (!day) {
+    if (weekday < 0) return first === last ? first : null;
+    const match = first + ((weekday - weekdayOf(first) + 7) % 7) * 1440;
+    return match <= last && match + 7 * 1440 > last ? match : null;
+  }
+  const year = Number(dateOf(first).slice(0, 4));
+  const finalYear = Number(dateOf(last).slice(0, 4));
+  const matches = [];
+  for (let index = year; index <= finalYear && matches.length < 2; index++) {
+    const minute = readDate(index);
+    if (fits(minute)) matches.push(minute);
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export function agentWindow(text, day, calendar) {
+  const normalized = fold(text);
+  const span = new RegExp(`\\b(\\d{1,2})(?::([0-5]\\d)|h([0-5]\\d)?)?\\s*(?:[-–—]|den)\\s*${clock}\\b`, 'u').exec(normalized);
+  if (span) {
+    const from = toMinute(span[1], span[2] ?? span[3]);
+    const to = toMinute(span[4], span[5] ?? span[6]);
+    return { start: day + from, end: day + to, exact: false, range: true };
+  }
+  const time = new RegExp(`\\b${clock}\\b`, 'u').exec(normalized);
+  const hours = Math.min(day + 1440, calendar.end);
+  if (time) {
+    const start = day + toMinute(time[1], time[2] ?? time[3]);
+    const prefix = normalized.slice(0, time.index);
+    return { start, end: hours, exact: !/\b(?:tu|sau|khoang|tam) *$/u.test(prefix),
+      flexible: /\b(?:khoang|tam) *$/u.test(prefix) };
+  }
+  const period = /\b(?:buoi|vao) (sang|chieu|toi)\b/u.exec(normalized)?.[1];
+  const range = { sang: [6, 12], chieu: [12, 18], toi: [18, 24] }[period] ?? [0, 24];
+  return { start: Math.max(day + range[0] * 60, calendar.start), end: Math.min(day + range[1] * 60, hours) };
+}
+
+export function agentBudget(message, trip) {
+  const text = fold(message);
+  const range = /\b(\d+)\s*k?\s*[-–—]\s*(\d+)\s*(k|nghin|ngan|dong|đ)(?=\s|\/|[,.)]|$)/u.exec(text);
+  const single = /\b(quanh|khoang|tam|toi da|ngan sach|duoi)\s*(\d+)\s*(k|nghin|ngan|dong|đ)(?=\s|\/|[,.)]|$)/u.exec(text);
+  const per = /\b(\d+)\s*(k|nghin|ngan|dong|đ)\s*(?:\/\s*nguoi|moi nguoi)/u.exec(text);
+  const amount = (value, unit) => Number(value) * (['k', 'nghin', 'ngan'].includes(unit) ? 1000 : 1);
+  const value = single ? amount(single[2], single[3]) : per ? amount(per[1], per[2]) : null;
+  const target = single && /^(quanh|khoang|tam)$/u.test(single[1]) && Number.isSafeInteger(value) ? value : null;
+  const limits = range ? { min: amount(range[1], range[3]), cap: amount(range[2], range[3]) }
+    : target !== null ? { min: Math.ceil(target * .85), cap: Math.floor(target * 1.15) }
+      : { min: 0, cap: value };
+  const meal = /\b(?:ngan sach (?:cho )?bua|bua (?:sang|trua|toi) (?:quanh|khoang|tam|toi da|duoi|ngan sach|\d))\b/u.test(text);
+  const configured = calendarBudget(trip.draft);
+  const cap = Number.isSafeInteger(limits.cap) ? limits.cap : null;
+  const budget = cap === null || meal ? configured : configured === null ? cap : Math.min(configured, cap);
+  return { budget, mealCap: meal ? cap : null, min: limits.min, target };
+}
+
+export function draftContext(trip) {
+  const calendar = calendarOf(trip.draft);
+  return JSON.stringify([calendar, calendarBudget(trip.draft), trip.draft.participants ?? 1, trip.draft.form.transport,
+    trip.wardIds, trip.planning?.answers, trip.savedExperienceIds]);
+}
+
+function startsFor(calendar, window) {
+  if (window.exact) return [window.start];
+  if (window.flexible || window.range) return Array.from({ length: 11 }, (_, i) => window.start + i);
+  const gaps = [window.start, ...calendar.events.filter(({ end }) => end >= window.start && end < window.end)
+    .map(({ end }) => end).slice(0, 8)];
+  return [...new Set(gaps.flatMap((start) => [start, start + 5, start + 10]))].sort((a, b) => a - b);
+}
+
+function unknownLeg(calendar, visit, legs) {
+  const relevant = legs.filter(({ from, to }) => from.id === visit.id || to.id === visit.id);
+  const tight = relevant.find(({ from, to, minutes, explicit, unknown }) =>
+    !explicit && (minutes === null || unknown) && to.start - from.end <= 30);
+  if (tight) return { reason: `Chưa xác định thời gian đi từ “${tight.from.title}” đến “${tight.to.title}”.` };
+  const anchor = calendar.events.find((event) => event.fixed && !event.placeId &&
+    ((event.start >= visit.end && event.start - visit.end <= 30) || (visit.start >= event.end && visit.start - event.end <= 30)));
+  return anchor ? { reason: `Chưa tính được chặng đi với “${anchor.title}”.`, anchorId: anchor.id } : null;
+}
+
+export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, allowUnknownPrice }) {
+  const inspect = (id, start, maxEnd = window.end) => {
+    const place = catalog[id];
+    if (!place) return { reason: 'Địa điểm này không còn trong Library.' };
+    if (mealCap !== null && place.cost > mealCap) return { reason: `${place.name} vượt ngân sách của bữa này.` };
+    if (start + place.duration > maxEnd) return { reason: `${place.name} cần khoảng ${place.duration} phút và không vừa khung đã nêu.` };
+    const event = { category: placeCategory(place), title: place.name, placeId: id, start, end: start + place.duration };
+    const result = calendarCommand(calendar, { type: 'create', event }, budget, catalog);
+    const reason = result.error || result.issues?.[0]?.message;
+    if (reason) return { reason };
+    if (budget !== null && result.costs.total > budget) return { reason: 'Chi phí đã biết của lịch vượt ngân sách.' };
+    const missingLeg = unknownLeg(calendar, result.event, result.afterLegs);
+    if (missingLeg) return missingLeg;
+    if ((budget !== null || mealCap !== null) && place.cost == null && !allowUnknownPrice) {
+      return { reason: `${place.name} chưa có giá. Bạn chấp nhận giá chưa rõ hay muốn chọn nơi có giá?`, price: { id, start } };
+    }
+    return { id, start, result, candidate: candidates.find((row) => row.id === id) };
+  };
+  const ids = pick ? [pick.id] : criteria.exactIds.length ? criteria.exactIds : candidates.map(({ id }) => id);
+  const attempts = startsFor(calendar, window);
+  const tries = ids.flatMap((id) => {
+    const outcomes = (pick && Number.isFinite(pick.start) ? [pick.start] : attempts).map((start) =>
+      inspect(id, start, pick?.revised ? Math.min(calendar.end, dayStart(start) + 1440) : window.end));
+    return [outcomes.find(({ result }) => result) ?? outcomes[0]];
+  }).filter(Boolean);
+  const valid = tries.filter(({ result }) => result);
+  if (valid.length) return { valid };
+  const first = tries[0];
+  if (!first || !ids.length) return { reason: 'Library chưa có địa điểm phù hợp với phần này.' };
+  if (first.price || first.anchorId) return first;
+  const alternatives = [];
+  if (Number.isFinite(window.start)) {
+    const original = ids[0];
+    for (const { id } of candidates.filter(({ id }) => id !== original)) {
+      const option = inspect(id, window.start);
+      if (option.result) { alternatives.push(option); break; }
+    }
+    if (catalog[original]) {
+      const limit = Math.min(calendar.end, dayStart(window.start) + 1440);
+      const later = startsFor(calendar, { start: window.start + 5, end: limit }).flatMap((start) => [start, start + 15, start + 30]);
+      for (const start of [...new Set(later)].sort((a, b) => a - b)) {
+        const option = inspect(original, start, limit);
+        if (option.result) { alternatives.push(option); break; }
+      }
+    }
+  }
+  return { reason: first.reason, alternatives };
+}
+
+export function describeAgentRoute(initial, current, additions, catalog, trip, budget) {
+  const people = trip.draft.participants ?? 1;
+  const lines = additions.map(({ event, opening }) =>
+    `${event.title} · ${momentLabel(event.start)} đến ${momentLabel(event.end)}${opening ? ` (${opening})` : ''}`);
+  return [...lines, costImpact(calendarCosts(initial.events, undefined, catalog),
+    calendarCosts(current.events, undefined, catalog), people, people, budget),
+  ...new Set(legImpact([], additions.flatMap(({ afterLegs }) => afterLegs)))].filter(Boolean).join('\n');
+}

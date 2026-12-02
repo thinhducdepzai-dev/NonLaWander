@@ -1,0 +1,300 @@
+import { agentLimits } from './agent-limits.js';
+import { agentBudget, agentCriteria, agentDate, agentSearch, agentTry, agentWindow, describeAgentRoute, draftContext, hasAgentDate, splitAgentStages } from './agent-schedule.js';
+import { optionCitations } from './ai-options.js';
+import { calendarOf, momentLabel } from './calendar.js';
+import { optionContext } from './calendar-options.js';
+import { experienceById, loadLibrary, vibes } from './data.js';
+import { matchesTopic, topicKey } from './library-topics.js';
+
+const newPlanningRequest = /^(?:xep|lap lich|len lich|tim|goi y)\b|\b(?:xep giup|lap lich|len lich|goi y|co kip)\b/u;
+const restartPlanning = /^(?:xep|lap lich|len lich)\b/u;
+const legacyEdit = /^(?:(?:hay|vui long|nho|minh muon|toi muon) )*(?:dung |khong )?(?:them|tao|xoa|bo su kien|doi|dich|thay|gan)\b/u;
+const tripReferences = /(?:#trip\/|\b(?:tripid|trip-id|id chuyến|chuyến id)\s*[:=]?\s*|\bchuyến\s+(?=[a-f0-9]{32}\b))([a-z0-9-]+)/giu;
+const initialOptions = ['Thư thả', 'Văn hóa', 'Ăn ngon', 'Khác'].map((text) => ({ label: text, text }));
+const cancelWords = /^(?:huy|bo qua yeu cau nay|dung lai)$/u;
+const moneyMention = /\b\d+\s*(?:k|nghìn|ngàn|đồng|đ)(?=\s|\/|[,.)]|$)/iu;
+
+function chosenOption(options, text) {
+  const item = /^(?:chon (?:phuong an )?)?(\d+)$/u.exec(text);
+  if (item) return options[Number(item[1]) - 1];
+  const name = text.replace(/^(?:chon|lay|giu) /u, '');
+  const matches = options.filter((option) => topicKey(option.name) === name);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+export function isTripAgentMessage(message, state, legacy) {
+  const text = topicKey(message);
+  if ([...message.matchAll(tripReferences)].length) return true;
+  if (legacyEdit.test(text) || legacy?.sessions !== undefined || legacy?.noModel) return false;
+  return Boolean(state?.awaiting || state?.running || newPlanningRequest.test(text) ||
+    (message.includes('→') && splitAgentStages(message).length > 1));
+}
+
+export function beginTripAgent(tripId, message, previous, calendar) {
+  const text = topicKey(message);
+  const continuing = previous?.tripId === tripId && (previous.awaiting || previous.running);
+  if (continuing && previous.running && previous.message === message) return previous;
+  const request = continuing && (!restartPlanning.test(text) || previous.awaiting?.type === 'custom')
+    ? structuredClone(previous) : { tripId, requestId: crypto.randomUUID(), stages: splitAgentStages(message), picks: [], budgetText: message };
+  if (moneyMention.test(message)) request.budgetText = message;
+  const awaiting = request.awaiting;
+  const choice = awaiting?.type === 'choose' && chosenOption(awaiting.options, text);
+  request.awaiting = null;
+  if (awaiting?.type === 'topic' && text === 'khac') request.awaiting = { type: 'custom', stage: awaiting.stage };
+  else if (awaiting?.type === 'date') request.dates = { ...request.dates, [awaiting.stage]: message };
+  else if (awaiting?.type === 'anchor') request.anchor = { id: awaiting.anchorId, location: message };
+  else if (awaiting?.type === 'transport' && text === 'di bo') request.transport = 'walk';
+  else if (choice) request.picks[awaiting.stage] = choice;
+  else if (awaiting?.type === 'price' && text === 'chap nhan gia chua ro') {
+    request.picks[awaiting.stage] = { ...awaiting.pick, allowUnknownPrice: true };
+  } else if (awaiting?.type === 'price' && text === 'chon noi co gia') {
+    request.picks[awaiting.stage] = null;
+    request.knownPriceStage = awaiting.stage;
+  } else if (awaiting && awaiting.type !== 'retry') {
+    const stage = awaiting.stage ?? 0;
+    if (awaiting.type === 'topic' || awaiting.type === 'custom') {
+      request.stages[stage] += ` · ${message}`;
+      request.customStage = initialOptions.some(({ label }) => topicKey(label) === text) ? undefined : stage;
+    } else if (/^(?:(?:luc|tu|khoang) )?\d/u.test(text)) {
+      request.stages[stage] += ` · ${message}`;
+      request.timeOverride = { stage, text: message };
+      request.picks[stage] = null;
+    } else {
+      request.stages[stage] = message;
+      request.picks[stage] = null;
+    }
+  }
+  const complicated = request.stages.length > 1 || Boolean(calendar?.events.length && /\d\s*(?:h|:)/iu.test(message)) ||
+    Boolean(awaiting && !['topic', 'custom', 'date'].includes(awaiting.type));
+  return { ...request, turnId: crypto.randomUUID(), message, running: true, toolsUsed: 0,
+    level: complicated ? 'multi' : 'simple' };
+}
+
+export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = loadLibrary, count }) {
+  const operations = {
+    read: (trip) => ({ trip, calendar: structuredClone(calendarOf(trip.draft)), version: draftContext(trip) }),
+    find: (trip, { text, custom, calendar, budget }) => {
+      const library = catalog();
+      if (!agentCriteria(text, library, custom).hasCriteria) {
+        const preference = contextPreference(trip);
+        if (!preference || !agentCriteria(preference, library).hasCriteria) return { needsTopic: true };
+        text = `${text} ${preference}`;
+      }
+      const criteria = { text, custom };
+      const places = Object.fromEntries(library.map((place) => [place.id, place]));
+      return { ...agentSearch(criteria, library, trip), criteria, context: optionContext(trip, calendar, { budget, catalog: places }) };
+    },
+    try: (trip, { criteria, step, calendar, initialVersion, ...input }) => {
+      const latest = calendarOf(trip.draft);
+      const version = draftContext(trip);
+      // The scoped store is read again before every trial. Rebase the first step on the
+      // current draft. Later steps must reuse only previously checked visits.
+      if (version !== initialVersion && step > 0) return { changed: true };
+      let draft = version === initialVersion ? calendar : latest;
+      if (!latest?.mode) return { changed: true };
+      const library = catalog();
+      const places = Object.fromEntries(library.map((place) => [place.id, place]));
+      if (input.usedPlaces.some(([id, snapshot]) => JSON.stringify(places[id]) !== snapshot)) return { changed: true };
+      const verified = agentSearch(criteria, library, trip);
+      const fresh = new Map(verified.rows.map((row) => [row.id, row]));
+      const candidates = input.candidates.flatMap((old) => {
+        const row = fresh.get(old.id);
+        if (!row || old.topicEvidence?.length && !old.topicEvidence.some(({ label }) =>
+          row.topicEvidence?.some((fact) => topicKey(label) === topicKey(fact.label)))) return [];
+        return [row];
+      });
+      if (input.pick && !candidates.some(({ id }) => id === input.pick.id)) {
+        return { reason: 'Căn cứ của địa điểm đã chọn không còn khớp Library. Bạn muốn tìm nơi khác hay đổi tiêu chí?' };
+      }
+      if (input.transport !== 'walk' && tripTransport(trip, criteria.text) !== 'walk') return { reason: transportNotice };
+      if (input.anchor) {
+        const locations = library.filter(({ name }) => topicKey(input.anchor.location) === topicKey(name));
+        if (locations.length !== 1) return { reason: 'Bạn có thể chọn một địa điểm cụ thể trong Library cho cuộc hẹn không?',
+          anchorId: input.anchor.id };
+        draft = { ...draft, events: draft.events.map((event) => event.id === input.anchor.id && !event.placeId && event.fixed
+          ? { ...event, placeId: locations[0].id } : event) };
+      }
+      const day = agentDate(input.date, latest);
+      if (day === null) return { reason: 'Khung chuyến vừa đổi. Bạn muốn xếp vào ngày nào trong chuyến?' };
+      const window = agentWindow(input.timeText, day, latest);
+      if (!window.exact && !window.range && !window.flexible) window.start = Math.max(window.start, input.earliest ?? draft.start);
+      if (input.earliest > input.originalWindow.start && input.originalWindow.exact && !input.pick) {
+        return { reason: 'Mốc giờ đã nêu trùng với lượt ghé trước. Bạn muốn đổi giờ hay đổi địa điểm?' };
+      }
+      if (!Number.isFinite(window.start) || !Number.isFinite(window.end) || window.end <= window.start) {
+        return { reason: 'Khung giờ chưa hợp lệ trong chuyến. Bạn muốn thử giờ nào?' };
+      }
+      const { budget, mealCap, min, target } = agentBudget(input.budgetText, trip);
+      const meal = mealCap !== null && (input.final || /\b(?:bua|an|pho|lau|nuong)\b/u.test(topicKey(criteria.text)));
+      const rows = input.knownPrice ? candidates.filter(({ price }) => price !== null) : candidates;
+      const outcome = agentTry({ calendar: structuredClone(draft), catalog: places, window, candidates: rows, pick: input.pick,
+        criteria: { exactIds: input.knownPrice ? [] : verified.exactIds.filter((id) => rows.some((row) => row.id === id)) }, budget,
+        mealCap: meal ? mealCap : null,
+        allowUnknownPrice: input.pick?.allowUnknownPrice });
+      const total = (plan) => meal ? plan.candidate?.price ?? -Infinity : plan.result.costs.total;
+      if (outcome.valid && (meal || mealCap === null && input.final) && (min || target !== null)) {
+        outcome.valid.sort((a, b) => Number(total(b) >= min) - Number(total(a) >= min) ||
+          (target === null ? 0 : Math.abs(total(a) - target) - Math.abs(total(b) - target)));
+      }
+      return { ...outcome, baseline: latest, version, budget, trip, places };
+    },
+  };
+  return (call) => {
+    if (call.tripId !== scope.tripId || call.requestId !== scope.requestId || call.turnId !== scope.turnId ||
+      activeTripId() !== scope.tripId) return { error: 'scope' };
+    if (!Object.hasOwn(operations, call.tool)) return { error: 'tool' };
+    const trip = getTrip(scope.tripId);
+    if (trip?.id !== scope.tripId) return { error: 'scope' };
+    if (!count(call.tool)) return { error: 'limit' };
+    return operations[call.tool](trip, call);
+  };
+}
+
+const transportNotice = 'Hiện chỉ kiểm tra được lịch đi bộ. Bạn muốn thử phương án đi bộ hay tự xếp chặng di chuyển?';
+function tripTransport(trip, message) {
+  const text = topicKey(message);
+  if (/\b(?:taxi|xe dap|xe may|o to|grab|xe buyt)\b/u.test(text)) return 'other';
+  if (/\bdi bo\b/u.test(text)) return 'walk';
+  const preference = trip.planning?.answers?.transport;
+  return (preference?.custom && topicKey(preference.custom) !== 'di bo') ? 'other'
+    : preference?.ids?.[0] ?? trip.draft.form.transport;
+}
+
+function contextPreference(trip) {
+  const preference = trip.planning?.answers?.vibe;
+  const theme = experienceById[trip.savedExperienceIds?.[0]]?.name;
+  return [theme, preference?.custom, ...vibes.filter(({ id }) => (preference?.ids ?? trip.draft.form.vibes).includes(id))
+    .map(({ label }) => label)].filter(Boolean).join(' ');
+}
+
+const limited = 'Đã hết lượt công cụ cho lần xử lý này. Mình có thể kiểm tra tiếp khi bạn trả lời.';
+
+export async function runTripAgent({ state, activeTripId, getTrip, catalog = loadLibrary, model, onTool = () => true }) {
+  const scope = { tripId: state.tripId, requestId: state.requestId, turnId: state.turnId, level: state.level };
+  const request = structuredClone(state);
+  if (activeTripId() !== scope.tripId) return { discarded: true };
+  const answer = (reply, { awaiting = null, prompts = [], choices, citations } = {}) => ({
+    reply, prompts, choices, citations, state: { ...request, awaiting, running: false },
+  });
+  if ([...request.message.matchAll(tripReferences)].some(([, id]) => id.toLowerCase() !== scope.tripId)) {
+    return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi gửi lại.');
+  }
+  if (cancelWords.test(topicKey(request.message))) return { ...answer('Đã dừng yêu cầu này.'), state: null };
+  const dispatch = createTripAgentTools({ scope, activeTripId, getTrip, catalog, count(tool) {
+    if (request.toolsUsed >= agentLimits[scope.level].tools || !onTool(request.toolsUsed + 1, tool)) return false;
+    request.toolsUsed++;
+    return true;
+  } });
+  const call = (tool, input) => dispatch({ ...scope, tool, ...input });
+  const current = call('read');
+  if (current.error === 'scope') return { discarded: true };
+  if (current.error) return answer(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
+  let { trip, calendar, version } = current;
+  if (!calendar?.mode) return answer('Hãy thiết lập ngày và giờ chuyến trước để mình kiểm tra lịch.');
+  if (request.awaiting?.type === 'custom') return answer('Bạn muốn không gian hoặc loại địa điểm nào? Hãy mô tả trong ô chat.',
+    { awaiting: request.awaiting });
+  if (request.transport !== 'walk' && tripTransport(trip, request.stages.join(' ')) !== 'walk') return answer(transportNotice,
+    { awaiting: { type: 'transport', stage: 0 }, prompts: [{ label: 'Đi bộ', text: 'Đi bộ' }] });
+  if (request.stages.length > 3) return answer('Bạn muốn kiểm tra tối đa ba lượt ghé nào trước?');
+
+  const dateHints = request.stages.filter(hasAgentDate);
+  let baseline = calendar;
+  const budgetText = request.budgetText ?? request.stages.join(' ');
+  let budget = agentBudget(budgetText, trip).budget;
+  const checked = [];
+  let notice = '';
+  const partial = (reply, options) => {
+    const summary = checked.length ? 'Đã kiểm tra được:\n' +
+      describeAgentRoute(baseline, calendar, checked.map(({ result }) => result), checked.at(-1).places, trip, budget) + '\n' : '';
+    const choices = [...new Set([...checked.map(({ id }) => id), ...(options?.choices ?? [])])];
+    const citations = [...optionCitations(checked.map(({ candidate }) => candidate).filter(Boolean)), ...(options?.citations ?? [])];
+    return answer([notice, summary + reply].filter(Boolean).join(' '), { ...options, choices, citations });
+  };
+  for (const [step, text] of request.stages.entries()) {
+    const date = request.dates?.[step] || (hasAgentDate(text) ? text : dateHints.length === 1 ? dateHints[0] : '');
+    const search = call('find', { text, custom: request.customStage === step, calendar, budget });
+    if (search.error === 'scope') return { discarded: true };
+    if (search.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
+    if (search.needsTopic) return partial('Bạn muốn một buổi đi chơi theo vibe nào?', {
+      awaiting: { type: 'topic', stage: step }, prompts: initialOptions,
+    });
+    if (agentDate(date, baseline) === null) return partial('Bạn muốn xếp vào ngày nào trong chuyến? Hãy nhập ngày/tháng.',
+      { awaiting: { type: 'date', stage: step } });
+    const { criteria } = search;
+    const pick = request.picks[step];
+    if (!search.rows.length) return partial('Library chưa có địa điểm đủ căn cứ cho phần này. Bạn muốn thử món hoặc hoạt động nào khác?', {
+      awaiting: { type: 'change', stage: step },
+    });
+    let candidates = search.rows;
+    if (model && !notice && !pick) {
+      const input = { task: 'chat', request: criteria.text.slice(0, 600), context: search.context,
+        candidates, agent: scope };
+      const ranked = await model(input);
+      if (activeTripId() !== scope.tripId) return { discarded: true };
+      if (ranked.code === 'agent-scope') return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi thử lại.');
+      if (ranked.usage) request.usage = ranked.usage;
+      if (ranked.notice) notice = ranked.notice;
+      const order = [...new Set((ranked.options ?? []).flatMap(({ ids }) => ids))];
+      const rank = (id) => order.includes(id) ? order.indexOf(id) : order.length;
+      candidates = candidates.toSorted((a, b) => rank(a.id) - rank(b.id));
+    }
+    const day = agentDate(date, baseline);
+    const timeText = request.timeOverride?.stage === step ? request.timeOverride.text : text;
+    const originalWindow = agentWindow(timeText, day, baseline);
+    const usedPlaces = checked.map(({ id, places }) => [id, JSON.stringify(places[id])]);
+    const result = call('try', { criteria, step, calendar, initialVersion: version, candidates, pick, date, timeText,
+      originalWindow, earliest: checked.at(-1)?.result.event.end, budgetText, usedPlaces, final: step === request.stages.length - 1,
+      knownPrice: request.knownPriceStage === step, transport: request.transport, anchor: request.anchor });
+    if (result.error === 'scope') return { discarded: true };
+    if (result.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
+    if (result.changed) return answer('Lịch nháp hoặc dữ kiện Library vừa đổi. Bạn có thể kiểm tra lại theo dữ liệu mới.', {
+      awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }],
+    });
+    const updated = result.version && result.version !== version;
+    if (updated) {
+      notice = [notice, 'Lịch nháp vừa đổi. Mình đã kiểm tra trên bản mới nhất.'].filter(Boolean).join(' ');
+      version = result.version;
+      baseline = result.baseline;
+      calendar = baseline;
+      trip = result.trip;
+      budget = result.budget;
+    }
+    if (!result.valid?.length) {
+      if (!result.anchorId) request.picks[step] = null;
+      if (result.anchorId) return partial(`${result.reason} Cuộc hẹn đó diễn ra ở đâu?`,
+        { awaiting: { type: 'anchor', stage: step, anchorId: result.anchorId } });
+      if (result.price) return partial(result.reason, { awaiting: { type: 'price', stage: step, pick: result.price },
+        prompts: ['Chấp nhận giá chưa rõ', 'Chọn nơi có giá'].map((text) => ({ label: text, text })) });
+      const alternatives = result.alternatives ?? [];
+      if (alternatives.length) {
+        const labels = alternatives.map(({ result }, index) => `${index + 1}. ${result.event.title} · ${momentLabel(result.event.start)}`);
+        return partial(`${result.reason} Bạn muốn thử phương án nào?\n${labels.join('\n')}`, {
+          awaiting: { type: 'choose', stage: step, options: alternatives.map(({ id, start, result }) =>
+            ({ id, start, name: result.event.title, revised: true })) },
+          prompts: labels.map((label, index) => ({ label, text: String(index + 1) })),
+          choices: alternatives.map(({ id }) => id),
+          citations: optionCitations(alternatives.map(({ candidate }) => candidate).filter(Boolean)),
+        });
+      }
+      return partial(`${result.reason} Bạn muốn đổi giờ hay đổi địa điểm?`, { awaiting: { type: 'change', stage: step } });
+    }
+    const [first] = result.valid;
+    if (step === request.stages.length - 1) {
+      const options = result.valid.slice(0, 3);
+      const routes = options.map(({ result: visit }, index) => `${options.length > 1 ? `Phương án ${index + 1}\n` : ''}` +
+        describeAgentRoute(baseline, visit.calendar, [...checked.map(({ result }) => result), visit], result.places, trip, budget));
+      return answer([notice, routes.join('\n\n')].filter(Boolean).join('\n'), {
+        awaiting: options.length > 1 ? { type: 'choose', stage: step, options: options.map(({ id, start, result }) =>
+          ({ id, start, name: result.event.title })) } : null,
+        prompts: options.length > 1 ? options.map((_, index) =>
+          ({ label: `Chọn phương án ${index + 1}`, text: String(index + 1) })) : [],
+        choices: [...new Set([...checked, ...options].map(({ id }) => id))],
+        citations: optionCitations([...checked, ...options].map(({ candidate }) => candidate).filter(Boolean)),
+      });
+    }
+    checked.push({ ...first, places: result.places });
+    request.picks[step] = { ...pick, id: first.id, start: first.start };
+    calendar = first.result.calendar;
+  }
+  return answer('Bạn muốn mình kiểm tra địa điểm hoặc hoạt động nào?');
+}

@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { agentLimits } from './public/agent-limits.js';
 import { candidateLimit, checkedOptions } from './public/ai-options.js';
 import { isTopicEvidence } from './public/library-handoff.js';
 import { describeWard, normalizeWardIds, wardById } from './public/wards.js';
@@ -17,7 +18,12 @@ export function createWanderLedger(path, { limit = wanderLimit } = {}) {
       id INTEGER PRIMARY KEY, at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
       task TEXT NOT NULL, mode TEXT NOT NULL, amount INTEGER NOT NULL,
       state TEXT NOT NULL DEFAULT 'reserved', input INTEGER, cached INTEGER, output INTEGER
-    )`);
+    );
+    CREATE TABLE IF NOT EXISTS wander_agent_attempts (
+      attempt_id INTEGER PRIMARY KEY, trip_id TEXT NOT NULL, request_id TEXT NOT NULL,
+      turn_id TEXT NOT NULL, level TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS wander_agent_request ON wander_agent_attempts (request_id, turn_id)`);
   const reserve = db.prepare(`INSERT INTO wander_ai_attempts (task, mode, amount)
     SELECT ?, ?, ? WHERE ? + (SELECT coalesce(sum(amount),0) FROM wander_ai_attempts WHERE mode = ?) <= ?`);
   const settle = db.prepare(`UPDATE wander_ai_attempts SET amount=?, state=?, input=?, cached=?, output=? WHERE id=? AND state='reserved'`);
@@ -27,16 +33,51 @@ export function createWanderLedger(path, { limit = wanderLimit } = {}) {
       sum(CASE WHEN state='unknown' THEN amount ELSE 0 END) AS unknown,
       sum(coalesce(input,0)) AS input, sum(coalesce(cached,0)) AS cached, sum(coalesce(output,0)) AS output
     FROM wander_ai_attempts GROUP BY mode, task ORDER BY mode, task`);
+  const requestScope = db.prepare('SELECT trip_id FROM wander_agent_attempts WHERE request_id=? LIMIT 1');
+  const turnScope = db.prepare(`SELECT count(*) AS attempts, min(level) AS level
+    FROM wander_agent_attempts WHERE request_id=? AND turn_id=?`);
+  const linkAttempt = db.prepare('INSERT INTO wander_agent_attempts VALUES (?, ?, ?, ?, ?)');
+  const requestUsage = db.prepare(`SELECT count(*) AS attempts,
+    coalesce(sum(CASE WHEN state='settled' THEN amount ELSE 0 END),0) AS spent,
+    coalesce(sum(CASE WHEN state='reserved' THEN amount ELSE 0 END),0) AS reserved,
+    coalesce(sum(CASE WHEN state='unknown' THEN amount ELSE 0 END),0) AS unknown
+    FROM wander_agent_attempts JOIN wander_ai_attempts ON attempt_id=id
+    WHERE trip_id=? AND request_id=?`);
+  function reserveAttempt(task, mode, amount) {
+    const result = reserve.run(task, mode, amount, amount, mode, limit);
+    return result.changes ? result.lastInsertRowid : null;
+  }
   return {
-    reserve(task, mode, amount) {
-      const result = reserve.run(task, mode, amount, amount, mode, limit);
-      return result.changes ? result.lastInsertRowid : null;
+    reserve: reserveAttempt,
+    reserveAgent(task, mode, amount, { tripId, requestId, turnId, level }) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const bound = requestScope.get(requestId);
+        const turn = turnScope.get(requestId, turnId);
+        let result;
+        if (bound && bound.trip_id !== tripId) result = { code: 'agent-scope' };
+        else if ((turn.level && turn.level !== level) || turn.attempts >= agentLimits[level].model) result = { code: 'agent-turn' };
+        else {
+          const id = reserveAttempt(task, mode, amount);
+          if (id === null) result = { code: 'budget' };
+          else {
+            linkAttempt.run(id, tripId, requestId, turnId, level);
+            result = { id };
+          }
+        }
+        db.exec('COMMIT');
+        return result;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
     },
     settle(id, usage, reserved) {
       settle.run(usage?.cost ?? reserved, usage ? 'settled' : 'unknown',
         usage?.input ?? null, usage?.cached ?? null, usage?.output ?? null, id);
     },
     stats: () => summary.all(),
+    agentUsage: ({ tripId, requestId }) => requestUsage.get(tripId, requestId),
     close: () => db.close(),
   };
 }
@@ -54,9 +95,19 @@ function usageCost(value, reserved) {
 
 const quantity = (v) => Number.isSafeInteger(v) && v >= 0;
 const label = (v, limit = 120) => typeof v === 'string' && v.length <= limit ? v.trim() : '';
+const scopeId = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value);
+
+function normalizedAgent(value) {
+  const { tripId, requestId, turnId, level } = value ?? {};
+  if (![tripId, requestId, turnId].every(scopeId) || typeof level !== 'string' || !Object.hasOwn(agentLimits, level)) return null;
+  return { tripId, requestId, turnId, level };
+}
+
 function normalizedRequest(value) {
   if (!['chat', 'planning'].includes(value?.task) || !label(value.request, 600) ||
       !Array.isArray(value.candidates) || !value.candidates.length || value.candidates.length > candidateLimit) return null;
+  const agent = value.agent === undefined ? undefined : normalizedAgent(value.agent);
+  if (agent === null || (agent && value.task !== 'chat')) return null;
   const context = value.context;
   if (!Number.isSafeInteger(context?.start) || !Number.isSafeInteger(context.end) ||
       context.end <= context.start || !quantity(context.people) || !context.people ||
@@ -84,7 +135,7 @@ function normalizedRequest(value) {
   }
   const ranges = Array.isArray(context.busy) ? context.busy.slice(0, 32).filter((item) => Array.isArray(item) &&
     item.length === 2 && item.every(Number.isSafeInteger) && item[0] < item[1]) : [];
-  return { task: value.task, request: value.request, candidates,
+  return { task: value.task, request: value.request, candidates, ...(agent && { agent }),
     context: { start: context.start, end: context.end, people: context.people, budget: context.budget,
       knownCost: context.knownCost, wardIds, wards: wardIds.map((id) => wardById[id].name),
       busy: ranges, transport: label(context.transport, 32) } };
@@ -144,19 +195,23 @@ export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis
     async suggest(input) {
       const value = normalizedRequest(input);
       if (!value) return { code: 'input' };
+      const withUsage = (result) => value.agent ? { ...result, usage: account.agentUsage(value.agent) } : result;
       for (let attempt = 0; attempt < 2; attempt++) {
-        const id = account.reserve(value.task, mode, maxCallCost);
-        if (id === null) return { code: 'budget' };
+        const reservation = value.agent ? account.reserveAgent(value.task, mode, maxCallCost, value.agent)
+          : { id: account.reserve(value.task, mode, maxCallCost) };
+        if (reservation.code === 'agent-scope') return { code: reservation.code };
+        if (reservation.code || reservation.id === null) return withUsage({ code: reservation.code ?? 'budget' });
+        const { id } = reservation;
         let result;
         try { result = await call(value); } catch (error) {
           result = { retryable: error instanceof TypeError || error?.name === 'TimeoutError' || error?.name === 'AbortError' };
         }
         account.settle(id, result.usage, maxCallCost);
         const options = checkedOptions(result.payload, value.candidates);
-        if (options) return { options };
+        if (options) return withUsage({ options });
         if (!result.retryable) break;
       }
-      return { code: 'provider' };
+      return withUsage({ code: 'provider' });
     },
   };
 }
@@ -200,5 +255,5 @@ export async function handleWanderAi(request, response, ai, path) {
   let input;
   try { input = JSON.parse(raw); } catch { return send(400, { code: 'input' }); }
   const result = await ai.suggest(input);
-  return send(result.options ? 200 : { budget: 429, input: 400, provider: 502 }[result.code] ?? 503, result);
+  return send(result.options ? 200 : { budget: 429, 'agent-turn': 429, 'agent-scope': 403, input: 400, provider: 502 }[result.code] ?? 503, result);
 }

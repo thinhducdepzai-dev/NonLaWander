@@ -215,10 +215,10 @@ export function hasKnownCost(place) {
   return Number.isFinite(place.cost) && place.cost >= 0;
 }
 
-export function placeCost(placeId, prices) {
+export function placeCost(placeId, prices, catalog = placeById) {
   if (prices && Object.hasOwn(prices, placeId)) return prices[placeId];
-  const place = placeById[placeId];
-  return hasKnownCost(place) ? place.cost : null;
+  const place = catalog[placeId];
+  return place && hasKnownCost(place) ? place.cost : null;
 }
 
 export function draftBudget(plan, form) {

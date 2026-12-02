@@ -48,8 +48,8 @@ export function sessionTimeLabel(session, withYear = false) {
 
 export const calendarCostKey = (event) => event.sessionId ? `session:${event.sessionId}` : event.placeId;
 
-export function calendarEventCost(event, prices) {
-  if (!event.sessionId) return event.placeId ? placeCost(event.placeId, prices) : null;
+export function calendarEventCost(event, prices, catalog = placeById) {
+  if (!event.sessionId) return event.placeId ? placeCost(event.placeId, prices, catalog) : null;
   const key = calendarCostKey(event);
   return prices && Object.hasOwn(prices, key) ? prices[key] : eventSessionById[event.sessionId]?.price ?? null;
 }
@@ -80,13 +80,13 @@ export function calendarOf(version) {
 
 const isMoment = (minute) => Number.isSafeInteger(minute) && Math.abs(minute) <= 144_000_000_000;
 export const validCalendarRange = (start, end) => isMoment(start) && isMoment(end) && start < end;
-const knownPlace = (id) => !id || (typeof id === 'string' && Object.hasOwn(placeById, id));
+const knownPlace = (id, catalog) => !id || (typeof id === 'string' && Object.hasOwn(catalog, id));
 
-function validEvent(event) {
+function validEvent(event, catalog = placeById) {
   return event && typeof event.id === 'string' && /^[a-z0-9-]+$/.test(event.id) &&
     typeof event.title === 'string' && !!event.title.trim() && event.title.length <= 120 &&
     Object.hasOwn(eventCategories, event.category) && validCalendarRange(event.start, event.end) &&
-    knownPlace(event.placeId) && (event.category === 'session'
+    knownPlace(event.placeId, catalog) && (event.category === 'session'
       ? typeof event.sessionId === 'string' && /^[a-z0-9-]+$/.test(event.sessionId) && event.fixed === true
       : event.sessionId === undefined) && ['location', 'from', 'to'].every((key) => event[key] === undefined ||
       (typeof event[key] === 'string' && event[key].length <= 120));
@@ -94,20 +94,20 @@ function validEvent(event) {
 
 export function isCalendar(calendar) {
   if (!calendar || !validCalendarRange(calendar.start, calendar.end) || ![null, 'manual', 'ai'].includes(calendar.mode) ||
-      !Array.isArray(calendar.events) || !calendar.events.every(validEvent)) return false;
+      !Array.isArray(calendar.events) || !calendar.events.every((event) => validEvent(event))) return false;
   const ids = calendar.events.map(({ id }) => id);
   const sessions = calendar.events.flatMap(({ sessionId }) => sessionId ? [sessionId] : []);
   return new Set(ids).size === ids.length && new Set(sessions).size === sessions.length;
 }
 
-function endpoint(value) {
+function endpoint(value, catalog) {
   const name = value?.trim().toLowerCase();
-  return Object.values(placeById).find((place) => place.id === value || place.name.toLowerCase() === name);
+  return Object.values(catalog).find((place) => place.id === value || place.name.toLowerCase() === name);
 }
 
-export function travelEstimate(event) {
-  const from = endpoint(event.from);
-  const to = endpoint(event.to);
+export function travelEstimate(event, catalog = placeById) {
+  const from = endpoint(event.from, catalog);
+  const to = endpoint(event.to, catalog);
   return from && to ? walkMinutes(from, to) : null;
 }
 
@@ -115,7 +115,7 @@ function issue(code, ids, message) {
   return { code, ids, message };
 }
 
-export function calendarLegs(events) {
+export function calendarLegs(events, catalog = placeById) {
   const sorted = orderedEvents(events);
   const places = sorted.filter((event) => event.placeId);
   const trips = sorted.filter(({ category }) => category === 'travel');
@@ -123,36 +123,36 @@ export function calendarLegs(events) {
     const from = places[index];
     if (dayOf(from.end) !== dayOf(to.start)) return [];
     const withinGap = trips.filter((travel) => travel.start >= from.end && travel.end <= to.start);
-    const explicit = withinGap.find((travel) => endpoint(travel.from)?.id === from.placeId && endpoint(travel.to)?.id === to.placeId);
-    const unknown = withinGap.find((travel) => travelEstimate(travel) === null);
-    const minutes = walkMinutes(placeById[from.placeId], placeById[to.placeId]);
+    const explicit = withinGap.find((travel) => endpoint(travel.from, catalog)?.id === from.placeId && endpoint(travel.to, catalog)?.id === to.placeId);
+    const unknown = withinGap.find((travel) => travelEstimate(travel, catalog) === null);
+    const minutes = catalog[from.placeId] && catalog[to.placeId] ? walkMinutes(catalog[from.placeId], catalog[to.placeId]) : null;
     return [{ from, to, minutes, explicit, unknown }];
   });
 }
 
-export function calendarCosts(events, prices) {
+export function calendarCosts(events, prices, catalog = placeById) {
   let total = 0;
   let missingCostCount = 0;
   for (const event of events) {
     if (!calendarCostKey(event)) continue;
-    const cost = calendarEventCost(event, prices);
+    const cost = calendarEventCost(event, prices, catalog);
     if (cost === null) missingCostCount++;
     else total += cost;
   }
   return { total, missingCostCount };
 }
 
-export function openingNote(event) {
+export function openingNote(event, catalog = placeById) {
   if (!event.placeId || event.sessionId) return '';
-  const place = placeById[event.placeId];
-  if (!place.hours?.length) return 'Chưa có giờ mở cửa.';
+  const place = catalog[event.placeId];
+  if (!place?.hours?.length) return 'Chưa có giờ mở cửa.';
   const day = dayStart(event.start);
   const fits = openingHours(place, dateOf(event.start)).some(({ start, end }) =>
     wallMinute(dateOf(day), start) <= event.start && event.end <= wallMinute(dateOf(day), end));
   return fits ? '' : 'Ngoài giờ mở cửa tham khảo.';
 }
 
-function conflicts(calendar, budget) {
+function conflicts(calendar, budget, catalog) {
   const events = orderedEvents(calendar.events);
   const issues = [];
   for (const [index, event] of events.entries()) {
@@ -160,10 +160,11 @@ function conflicts(calendar, budget) {
       const bounds = event.sessionId ? ` Suất từ ${momentLabel(event.start)} đến ${momentLabel(event.end)}. Chuyến từ ${momentLabel(calendar.start)} đến ${momentLabel(calendar.end)}.` : '';
       issues.push(issue('range', [event.id], `“${event.title}” nằm ngoài thời gian chuyến.${bounds}`));
     }
-    if (event.placeId && !event.sessionId && event.end - event.start < placeById[event.placeId].duration) {
-      issues.push(issue('duration', [event.id], `${placeById[event.placeId].name} cần khoảng ${placeById[event.placeId].duration} phút, khung này có ${event.end - event.start} phút.`));
+    const place = catalog[event.placeId];
+    if (place && !event.sessionId && event.end - event.start < place.duration) {
+      issues.push(issue('duration', [event.id], `${place.name} cần khoảng ${place.duration} phút, khung này có ${event.end - event.start} phút.`));
     }
-    const estimate = event.category === 'travel' && travelEstimate(event);
+    const estimate = event.category === 'travel' && travelEstimate(event, catalog);
     if (typeof estimate === 'number' && event.end - event.start < estimate) {
       issues.push(issue('travel', [event.id], `Chặng “${event.title}” cần khoảng ${estimate} phút đi bộ.`));
     }
@@ -173,14 +174,14 @@ function conflicts(calendar, budget) {
       issues.push(issue('overlap', [event.id, next.id].sort(), `“${first}” trùng giờ với “${second}”.`));
     }
   }
-  for (const { from, to, minutes, explicit, unknown } of calendarLegs(events)) {
+  for (const { from, to, minutes, explicit, unknown } of calendarLegs(events, catalog)) {
     if (explicit || unknown || minutes === null) continue;
     const busy = events.filter((event) => event.id !== from.id && event.id !== to.id && event.start < to.start && event.end > from.end);
     const open = busy.reduce((gap, event) => gap - Math.max(0, Math.min(to.start, event.end) - Math.max(from.end, event.start)), to.start - from.end);
     if (open < minutes) issues.push(issue('walk', [from.id, to.id, ...busy.map(({ id }) => id)],
       `Cần khoảng ${minutes} phút đi bộ từ “${from.title}” đến “${to.title}”.`));
   }
-  const { total } = calendarCosts(events);
+  const { total } = calendarCosts(events, undefined, catalog);
   if (Number.isFinite(budget) && total > budget) {
     issues.push(issue('budget', [], `Chi phí đã biết ${total.toLocaleString('vi-VN')} ₫/người vượt ngân sách ${budget.toLocaleString('vi-VN')} ₫/người.`));
   }
@@ -193,7 +194,7 @@ export function calendarBudget(version) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export function calendarCommand(calendar, command, budget) {
+export function calendarCommand(calendar, command, budget, catalog = placeById) {
   const target = calendar.events.find((event) => event.id === command.id);
   if (!['create', 'add-session'].includes(command.type) && !target) return { error: 'Sự kiện này đã thay đổi hoặc đã bị xóa.' };
   if (target?.sessionId && command.type !== 'remove') {
@@ -222,7 +223,7 @@ export function calendarCommand(calendar, command, budget) {
     case 'remove': break;
     default: return { error: 'Thao tác này chưa được hỗ trợ.' };
   }
-  if (next && (!validEvent(next) || (next.sessionId && command.type !== 'add-session'))) return { error: 'Nhập tên và chọn thời điểm kết thúc sau bắt đầu.' };
+  if (next && (!validEvent(next, catalog) || (next.sessionId && command.type !== 'add-session'))) return { error: 'Nhập tên và chọn thời điểm kết thúc sau bắt đầu.' };
   if (target?.fixed && next?.id === target.id && next.start !== target.start) {
     return { error: 'Giờ bắt đầu của sự kiện cố định phải được giữ nguyên.' };
   }
@@ -230,16 +231,16 @@ export function calendarCommand(calendar, command, budget) {
   if (next && events.some((event) => event.id === next.id)) return { error: 'ID sự kiện đã được sử dụng.' };
   if (next) events.push(next);
   const candidate = { ...calendar, events: orderedEvents(events) };
-  const before = conflicts(calendar, budget);
-  const after = conflicts(candidate, budget);
+  const before = conflicts(calendar, budget, catalog);
+  const after = conflicts(candidate, budget, catalog);
   const issues = after.filter((entry) => entry.ids.includes(next?.id) || !before.some((old) =>
     old.code === entry.code && old.message === entry.message && JSON.stringify(old.ids) === JSON.stringify(entry.ids)));
   const start = next?.start ?? target.start;
   const end = next?.end ?? target.end;
-  const beforeLegs = calendarLegs(calendar.events).filter(({ from, to, explicit, unknown }) => target &&
+  const beforeLegs = calendarLegs(calendar.events, catalog).filter(({ from, to, explicit, unknown }) => target &&
     (from.id === target.id || to.id === target.id || (explicit ?? unknown)?.id === target.id ||
       (from.end <= target.end && target.start <= to.start)));
-  const afterLegs = calendarLegs(candidate.events).filter(({ from, to, explicit, unknown }) =>
+  const afterLegs = calendarLegs(candidate.events, catalog).filter(({ from, to, explicit, unknown }) =>
     from.id === next?.id || to.id === next?.id || (explicit ?? unknown)?.id === next?.id ||
     (from.end <= end && start <= to.start) || (target && from.end <= target.end && target.start <= to.start));
   const connected = new Set([...beforeLegs, ...afterLegs].flatMap(({ from, to, explicit, unknown }) => [
@@ -247,9 +248,9 @@ export function calendarCommand(calendar, command, budget) {
   ]));
   const relevant = calendar.events.filter((event) => connected.has(event.id) ||
     (event.start < end && event.end > start) || (target && event.start < target.end && event.end > target.start));
-  const beforeCosts = calendarCosts(calendar.events);
-  const costs = calendarCosts(candidate.events);
-  const opening = next ? openingNote(next) : '';
+  const beforeCosts = calendarCosts(calendar.events, undefined, catalog);
+  const costs = calendarCosts(candidate.events, undefined, catalog);
+  const opening = next ? openingNote(next, catalog) : '';
   const generatedId = next?.id !== target?.id ? next?.id : null;
   const issuesForReview = issues.map(({ code, ids, message }) =>
     JSON.stringify([code, ids.map((id) => id === generatedId ? '' : id).sort(), message])).sort();

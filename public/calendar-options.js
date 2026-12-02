@@ -36,10 +36,11 @@ export function sessionCandidate(session, calendar, geography = wardPreference()
 }
 
 export function optionContext(trip, calendar, { people = trip.draft.participants ?? 1, budget = calendarBudget(trip.draft),
-  wardIds = trip.wardIds, transport = 'walk' } = {}) {
+  wardIds = trip.wardIds, transport = 'walk', catalog } = {}) {
   return { start: calendar.start, end: calendar.end, people, budget, transport, wardIds,
     wards: (wardIds ?? []).map((id) => wardById[id]?.name).filter(Boolean),
-    knownCost: calendarCosts(calendar.events).total, busy: calendar.events.slice(0, 32).map(({ start, end }) => [start, end]) };
+    knownCost: calendarCosts(calendar.events, undefined, catalog).total,
+    busy: calendar.events.slice(0, 32).map(({ start, end }) => [start, end]) };
 }
 
 export function costImpact(before, after, oldPeople, people, budget) {

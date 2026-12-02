@@ -1173,6 +1173,7 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 .calendar-messages .calendar-message-user { margin-inline-start: 1.65rem; background: var(--accent-soft); border-bottom-right-radius: 3px; }
 .calendar-messages .calendar-message-demo { margin-inline-end: 1.65rem; border-bottom-left-radius: 3px; }
 .calendar-messages .text-button { margin: .45rem .4rem 0 0; min-height: 2.75rem; text-align: start; }
+.calendar-agent-reply { white-space: pre-line; }
 .calendar-messages .chat-place-with-image { gap: .55rem; }
 .chat-place-with-image img { width: 3rem; height: 2rem; object-fit: cover; border-radius: var(--small-radius); }
 .calendar-proposal { margin-top: .75rem; }

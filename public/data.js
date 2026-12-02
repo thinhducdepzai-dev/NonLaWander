@@ -50,7 +50,7 @@ export const wardLibraryPlaces = [
 ];
 
 export const baseLibraryPlaces = applyLibraryUpdates([...demoPlaces, ...wardLibraryPlaces], sourcedPlaces);
-function loadLibrary() {
+export function loadLibrary() {
   try {
     return materializeLibrary(baseLibraryPlaces, readLibrary(globalThis.localStorage));
   } catch {
@@ -89,10 +89,10 @@ export function experiencePlaces(experience) {
   return [...new Set([...experience.placeIds.map((id) => placeById[id]).filter(Boolean), ...verified])];
 }
 
-export function searchLibraryPlaces(query, group) {
+export function searchLibraryPlaces(query, group, catalog = libraryPlaces) {
   const name = topicKey(query);
   const related = new Set(experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds));
-  return libraryPlaces.filter((place) => (!group || place.category === group) &&
+  return catalog.filter((place) => (!group || place.category === group) &&
     (topicKey(place.name).includes(name) || related.has(place.id) ||
       place.topicEvidence?.some(({ label }) => topicKey(label).includes(name) || matchesTopic(name, label))));
 }

@@ -1,5 +1,5 @@
-import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, libraryPlaces as places, placeById, vibes } from './data.js';
-import { availableStart, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
+import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
+import { availableStart, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
 import { eventLibraryHref, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { libraryImage } from './library-images.js';
 import { wardPreference, wards } from './wards.js';
@@ -9,6 +9,7 @@ import { activeChatModel } from './chat-models.js';
 import { appendTopicCitations, candidateLimit, optionCitations, optionReason } from './ai-options.js';
 import { costImpact, legImpact, optionContext, placeCandidate, sessionCandidate } from './calendar-options.js';
 import { topicEvidenceFor, topicKey } from './library-topics.js';
+import { beginTripAgent, isTripAgentMessage, runTripAgent } from './trip-agent.js';
 
 const fold = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const $ = (id) => document.getElementById(id);
@@ -314,7 +315,7 @@ export function chatRecommendationText(entry, wardIds, calendar) {
   return [prefix.trimEnd(), optionReason(candidates), wardNote].filter(Boolean).join(' ');
 }
 
-export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, choosePlace, undo, ai, models, isActive }) {
+export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, preview, apply, choosePlace, undo, ai, models, isActive }) {
   const input = $('calendar-message');
   const history = $('calendar-chat-history');
   const form = $('calendar-message-form');
@@ -341,10 +342,12 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
     $('calendar-chat-prompts').hidden = !!chat.messages.length;
     $('calendar-chat-context').hidden = !context;
     $('calendar-chat-context-name').textContent = context ? `Đang hỏi về “${context.title}”` : '';
-    const signature = JSON.stringify([trip.id, chat.messages, trip.draft.calendarUndoId, trip.wardIds]);
+    const signature = JSON.stringify([trip.id, chat.messages, trip.draft.calendarUndoId, trip.wardIds, chat.agent?.turnId, pending]);
     if (signature !== rendered) {
       const nearEnd = history.scrollHeight - history.clientHeight - history.scrollTop < 80;
       const switchedTrip = rendered === undefined || !rendered.startsWith(`["${trip.id}",`);
+      const agentPlaces = chat.messages.some((entry) => entry.agentPlaces?.length)
+        ? new Map(loadLibrary().map((place) => [place.id, place])) : null;
       rendered = signature;
       $('calendar-messages').replaceChildren(...chat.messages.map((entry) => {
         const { author, attachmentName, choices, documentPlaces, sessions, undoId } = entry;
@@ -355,6 +358,7 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
         speaker.className = 'sr-only';
         speaker.textContent = author === 'you' ? 'Bạn: ' : 'Trợ lý: ';
         const body = document.createElement('p');
+        if (entry.agentTurn) body.className = 'calendar-agent-reply';
         body.textContent = text;
         row.append(speaker);
         if (attachmentName) {
@@ -366,6 +370,30 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
         }
         appendTopicCitations(body, entry.citations);
         if (body.hasChildNodes()) row.append(body);
+        if (entry.agentTurn === chat.agent?.turnId && chat.agent?.awaiting && !chat.agent.running) {
+          for (const { label, text } of entry.prompts ?? []) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'text-button';
+            button.dataset.agentAnswer = text;
+            button.textContent = label;
+            button.disabled = pending;
+            row.append(button);
+          }
+        }
+        for (const id of entry.agentPlaces ?? []) {
+          const place = agentPlaces?.get(id);
+          if (!place) continue;
+          const link = document.createElement('a');
+          link.className = 'text-button chat-session-link';
+          link.href = `#library/${encodeURIComponent(id)}?fromTrip=${encodeURIComponent(trip.id)}`;
+          link.textContent = place.address ? `${place.name} · ${place.address}` : place.name;
+          if (place.image) {
+            link.classList.add('chat-place-with-image');
+            link.prepend(libraryImage(place.image));
+          }
+          row.append(link);
+        }
         for (const id of choices ?? []) {
           const item = places.find((place) => place.id === id);
           if (!item) continue;
@@ -436,6 +464,48 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
       ...legImpact(result.beforeLegs, result.afterLegs), result.opening].filter(Boolean).join(' ');
   }
 
+  async function sendAgentMessage(message, trip, chat, model) {
+    const current = readTrip(trip.id);
+    if (!current) return;
+    const conversation = { ...chat, ...current.conversation };
+    const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft));
+    requests.add(trip.id);
+    let storageFailed = false;
+    const activeTripId = () => isActive() && getTrip()?.id;
+    const persist = (value) => {
+      if (activeTripId() !== trip.id) return false;
+      if (save(value)) return true;
+      storageFailed = true;
+      return false;
+    };
+    try {
+      if (!persist({ ...conversation, agent, proposal: null })) return;
+      const result = await runTripAgent({ state: agent, activeTripId, getTrip: readTrip,
+        model: model.provider === 'demo' ? undefined : ai.options,
+        onTool: (toolsUsed) => {
+          const latest = readTrip(trip.id)?.conversation;
+          if (latest?.agent?.turnId !== agent.turnId || latest.agent.toolsUsed >= toolsUsed) return false;
+          return persist({ ...latest, agent: { ...latest.agent, toolsUsed } });
+        },
+      });
+      if (storageFailed || result.discarded || activeTripId() !== trip.id) return;
+      const latest = readTrip(trip.id)?.conversation;
+      if (latest?.agent?.turnId !== agent.turnId) return;
+      const reply = { author: 'demo', text: result.reply, groundedRecommendation: true,
+        citations: result.citations, agentPlaces: result.choices, prompts: result.prompts, agentTurn: agent.turnId };
+      if (!persist({ ...latest, agent: result.state, proposal: null, messages: [...latest.messages, { author: 'you', text: message }, reply] })) return;
+      history.scrollTop = history.scrollHeight;
+      composer.clear();
+      input.focus({ preventScroll: true });
+    } finally {
+      requests.delete(trip.id);
+      if (activeTripId() === trip.id) {
+        render();
+        if (storageFailed) composer.showError(saveError);
+      }
+    }
+  }
+
   async function sendMessage(message) {
     const trip = getTrip();
     if (requests.has(trip.id)) return;
@@ -457,6 +527,7 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
     const model = activeChatModel(models, chat.modelId);
     const response = (attachment ? chatDocumentReply(message, attachment) : null) ??
       calendarDemoReply(message, calendar, chat.contextId, preferences);
+    if (!attachment && isTripAgentMessage(message, chat.agent, response)) return sendAgentMessage(message, trip, chat, model);
     let suggestions;
     const shortlist = model.provider !== 'demo' && !attachment && chatOptionRequest(message,
       calendarDemoReply(message, calendar, chat.contextId, preferences, candidateLimit), trip, calendar, preferences.wardIds);
@@ -542,6 +613,12 @@ export function setupCalendarChat({ getTrip, getCalendar, save, preview, apply, 
     input.focus();
   });
   $('calendar-messages').addEventListener('click', (event) => {
+    const answer = event.target.closest('[data-agent-answer]');
+    if (answer && !composer.attachment() && !composer.isReading()) {
+      if (!input.value) sendMessage(answer.dataset.agentAnswer);
+      else input.focus();
+      return;
+    }
     const place = event.target.closest('[data-chat-place]');
     if (place) choosePlace(place.dataset.chatPlace, state().contextId);
     const button = event.target.closest('[data-chat-undo]');
