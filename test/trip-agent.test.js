@@ -453,3 +453,21 @@ test('the commit gate rechecks walking and the total group budget with the curre
   dinner.lat = lat;
   assert.equal((await apply(final)).receipt.added.length, 3);
 });
+
+test('a flexible start window allows a visit to finish after the latest start, keeping the existing event', async () => {
+  const { id, browser, turn, apply } = selectionFixture();
+  const existing = await browser.changeCalendar(id, { type: 'create', event: {
+    title: 'Nghỉ', category: 'rest', start: at('15:15'), end: at('16:08'),
+  } });
+  const offered = await turn('Xếp Dạo quanh Hồ Gươm khoảng 16h, bắt đầu trong 16:00–16:30');
+  assert.equal(offered.cards[0].start, at('16:08'));
+  assert.equal(offered.cards[0].end, at('17:03'));
+  assert.deepEqual(browser.get(id).draft, existing.trip.draft);
+  const applied = await apply(await turn('1'));
+  assert.deepEqual(applied.trip.draft.calendar.events, [existing.event, applied.receipt.added[0]]);
+  assert.equal(applied.receipt.added[0].start, at('16:08'));
+  const wholeVisit = await turn('Xếp Dạo quanh Hồ Gươm trong 18:00–18:30');
+  assert.match(wholeVisit.reply, /không vừa khung đã nêu/u);
+  assert.ok(wholeVisit.cards.every(({ start }) => start > at('18:00')));
+  assert.equal(browser.get(id).draft.calendar.events.length, 2);
+});

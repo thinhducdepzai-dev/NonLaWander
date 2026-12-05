@@ -141,13 +141,14 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
       if (input.earliest > input.originalWindow.start && input.originalWindow.exact && !input.pick) {
         return { reason: 'Mốc giờ đã nêu trùng với lượt ghé trước. Bạn muốn đổi giờ hay đổi địa điểm?' };
       }
-      if (!Number.isFinite(window.start) || !Number.isFinite(window.end) || window.end <= window.start) {
+      if (!Number.isFinite(window.start) || !Number.isFinite(window.end) || window.end <= window.start ||
+        window.latestStart !== undefined && (!Number.isFinite(window.latestStart) || window.latestStart < window.start)) {
         return { reason: 'Khung giờ chưa hợp lệ trong chuyến. Bạn muốn thử giờ nào?' };
       }
       const { budget, mealCap, min, target } = agentBudget(input.budgetText, trip);
       const meal = mealCap !== null && (input.final || /\b(?:bua|an|pho|lau|nuong)\b/u.test(topicKey(criteria.text)));
       const rows = input.knownPrice ? candidates.filter(({ price }) => price !== null) : candidates;
-      const constraints = { end: window.end, mealCap: meal ? mealCap : null };
+      const constraints = { end: window.end, latestStart: window.latestStart, mealCap: meal ? mealCap : null };
       const outcome = agentTry({ calendar: structuredClone(draft), catalog: places, window, candidates: rows, pick: input.pick,
         criteria: { exactIds: input.knownPrice ? [] : verified.exactIds.filter((id) => rows.some((row) => row.id === id)) }, budget,
         mealCap: meal ? mealCap : null,
@@ -390,7 +391,8 @@ export function replayAgentPlan(trip, plan, library) {
       return { stage, reason: 'Bằng chứng của địa điểm đã chọn vừa thay đổi.' };
     }
     const outcome = agentTry({ calendar, catalog: places, criteria: { exactIds: [id] }, candidates: [candidate],
-      window: { start, end: constraints.end, exact: true }, pick: { id, start, revised }, budget: plan.budget,
+      window: { start, end: constraints.end, latestStart: constraints.latestStart, exact: true },
+      pick: { id, start, revised }, budget: plan.budget,
       mealCap: constraints.mealCap, allowUnknownPrice, repair: false });
     const visit = outcome.valid?.[0]?.result;
     if (!visit || agentVisitImpact(visit, trip, places[id]) !== selection.impact) {

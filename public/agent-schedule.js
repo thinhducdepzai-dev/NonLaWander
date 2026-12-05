@@ -100,14 +100,17 @@ export function agentDate(text, calendar) {
 
 export function agentWindow(text, day, calendar) {
   const normalized = fold(text);
+  const hours = Math.min(day + 1440, calendar.end);
   const span = new RegExp(`\\b(\\d{1,2})(?::([0-5]\\d)|h([0-5]\\d)?)?\\s*(?:[-–—]|den)\\s*${clock}\\b`, 'u').exec(normalized);
   if (span) {
     const from = toMinute(span[1], span[2] ?? span[3]);
     const to = toMinute(span[4], span[5] ?? span[6]);
+    if (/\bbat dau (?:trong(?: khoang)?|tu) *$/u.test(normalized.slice(0, span.index))) {
+      return { start: day + from, end: hours, latestStart: day + to, exact: false, range: true };
+    }
     return { start: day + from, end: day + to, exact: false, range: true };
   }
   const time = new RegExp(`\\b${clock}\\b`, 'u').exec(normalized);
-  const hours = Math.min(day + 1440, calendar.end);
   if (time) {
     const start = day + toMinute(time[1], time[2] ?? time[3]);
     const prefix = normalized.slice(0, time.index);
@@ -175,9 +178,10 @@ function unknownLeg(calendar, visit, legs) {
 
 export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, allowUnknownPrice,
   repair = true }) {
-  const inspect = (id, start, maxEnd = window.end) => {
+  const inspect = (id, start, maxEnd = window.end, revised = false) => {
     const place = catalog[id];
     if (!place) return { reason: 'Địa điểm này không còn trong Library.' };
+    if (!revised && start > (window.latestStart ?? Infinity)) return { reason: 'Giờ bắt đầu nằm ngoài khoảng đã nêu.' };
     if (mealCap !== null && place.cost > mealCap) return { reason: `${place.name} vượt ngân sách của bữa này.` };
     if (start + place.duration > maxEnd) return { reason: `${place.name} cần khoảng ${place.duration} phút và không vừa khung đã nêu.` };
     const event = { category: placeCategory(place), title: place.name, placeId: id, start, end: start + place.duration };
@@ -196,7 +200,7 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
   const attempts = startsFor(calendar, window);
   const tries = ids.flatMap((id) => {
     const outcomes = (pick && Number.isFinite(pick.start) ? [pick.start] : attempts).map((start) =>
-      inspect(id, start, pick?.revised ? Math.min(calendar.end, dayStart(start) + 1440) : window.end));
+      inspect(id, start, pick?.revised ? Math.min(calendar.end, dayStart(start) + 1440) : window.end, pick?.revised));
     return [outcomes.find(({ result }) => result) ?? outcomes[0]];
   }).filter(Boolean);
   const valid = tries.filter(({ result }) => result);
@@ -215,7 +219,7 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
       const limit = Math.min(calendar.end, dayStart(window.start) + 1440);
       const later = startsFor(calendar, { start: window.start + 5, end: limit }).flatMap((start) => [start, start + 15, start + 30]);
       for (const start of [...new Set(later)].sort((a, b) => a - b)) {
-        const option = inspect(original, start, limit);
+        const option = inspect(original, start, limit, true);
         if (option.result) { alternatives.push(option); break; }
       }
     }
