@@ -164,7 +164,7 @@ function mergeCandidate(prior, candidate) {
   return current;
 }
 
-export function approveLibrary(storage, base, batch, selections) {
+export function approveLibrary(storage, base, batch, selections, { reviewerId = 'local-admin' } = {}) {
   validateBatch(batch);
   const candidates = new Map(batch.candidates.map((candidate) => [candidate.id, candidate]));
   const entries = readLibrary(storage);
@@ -194,13 +194,16 @@ export function approveLibrary(storage, base, batch, selections) {
     if (incomingPrices.length && existingAddress && candidate.address && !sameBranchAddress(existingAddress, candidate.address)) {
       throw new Error(`Địa chỉ trên lô giá không khớp với chi nhánh đã chọn cho ${candidate.name}.`);
     }
+    if (existingAddress && fieldEvidence(candidate).address.length && !sameBranchAddress(existingAddress, candidate.address)) {
+      throw new Error(`Địa chỉ từ nguồn không khớp với chi nhánh đã chọn cho ${candidate.name}.`);
+    }
     const incomingPrice = incomingPrices[0]?.amount;
     if (priceChoice && (incomingPrice === undefined || existing?.cost == null ||
         priceChoice.current !== existing.cost || priceChoice.incoming !== incomingPrice)) {
       throw new Error(`Giá của ${candidate.name} vừa thay đổi. Hãy mở lại tệp để đối chiếu rồi chọn giá.`);
     }
     const index = entries.findIndex((entry) => entry.candidate.id === id);
-    const entry = { ...entries[index], libraryId, approvedBy: entries[index]?.approvedBy ?? 'local-admin', candidate: mergeCandidate(entries[index]?.candidate, candidate) };
+    const entry = { ...entries[index], libraryId, approvedBy: entries[index]?.approvedBy ?? reviewerId, candidate: mergeCandidate(entries[index]?.candidate, candidate) };
     if (incomingPrices.length) entry.priceEvidence = mergePriceEvidence([...(entry.priceEvidence ?? []), ...incomingPrices]);
     if (index >= 0) entries[index] = entry;
     else entries.push(entry);
@@ -215,13 +218,13 @@ export function approveLibrary(storage, base, batch, selections) {
   return approved;
 }
 
-export function saveReviewedPin(storage, libraryId, lat, lon) {
+export function saveReviewedPin(storage, libraryId, lat, lon, { reviewerId = 'local-admin', reviewedAt = new Date().toISOString() } = {}) {
   if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180)
     throw new Error('Tọa độ ngoài phạm vi bản đồ.');
   const entries = readLibrary(storage);
   const target = entries.find(entry => entry.libraryId === libraryId);
   if (!target) throw new Error('Địa điểm chưa được duyệt.');
-  target.reviewedPin = { lat, lon, reviewedBy: 'local-admin', reviewedAt: new Date().toISOString() };
+  target.reviewedPin = { lat, lon, reviewedBy: reviewerId, reviewedAt };
   storage.setItem(libraryStorageKey, JSON.stringify({ version: 1, entries }));
 }
 

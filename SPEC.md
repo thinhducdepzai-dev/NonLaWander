@@ -41,6 +41,12 @@ Chat và bộ lập lịch lọc theo bằng chứng khớp với yêu cầu. Đ
 
 Mỗi mức giá đã duyệt lưu cùng URL và ngày đối chiếu của nguồn, kể cả khi cùng URL báo mức mới. Màn duyệt mặc định giữ giá đang dùng và cho admin chọn giá của lô mới nếu có xung đột. Library hiển thị nguồn của giá đang dùng và các mức khác đã ghi nhận. Giá được chọn dùng cho nháp, còn bản chốt giữ giá đã lưu khi chốt. Giá của Library cũ vẫn đọc được và ghi cần đối chiếu lại nếu nguồn chưa gắn được chính xác với mức giá.
 
+### Duyệt thủ công Library dùng chung · 2.5
+
+Máy chủ là nơi ghi Library đã duyệt. Trình duyệt gửi lô JSON v1 và lựa chọn của người duyệt. Máy chủ lấy danh tính và quyền `library:review` từ phiên đã xác thực, đối chiếu chi nhánh và mức giá trên danh mục mới nhất, rồi ghi cả danh mục và quyết định trong cùng giao dịch SQLite. Mỗi quyết định lưu ứng viên và nguồn lúc duyệt, ID Library đích, ID người duyệt và thời điểm ghi. Tái duyệt cùng chi nhánh giữ ID, dữ kiện món/vibe, nguồn giá theo mức và ghim đã chỉnh. Ứng viên fixture bị chặn khi ghi.
+
+Các phiên đọc danh mục công bố trên máy chủ. Kho cũ tiếp tục phục vụ các địa điểm chỉ có trong hồ sơ ban đầu. Cùng một ID thì dữ liệu máy chủ được ưu tiên. Quyết định duyệt và hồ sơ người duyệt chỉ lưu ở máy chủ, còn chuyến tiếp tục lưu riêng ở trình duyệt. Bản hiện tại có cổng kiểm tra quyền và ca giả lập. Việc mở quyền ghi thực tế chờ chốt danh tính, phiên và cấp quyền người duyệt.
+
 ### Sự kiện theo ngày
 
 Library có mục Sự kiện. Từ điều hướng chính, mặc định lọc từ hôm nay theo giờ Hà Nội đến hết ngày thứ 30 tiếp theo. Từ trong chuyến, mặc định dùng các ngày có trong khung chuyến. Một suất xuất hiện nếu giao với khoảng ngày đang xem, kể cả khi kéo qua nửa đêm. Quay lại từ chi tiết giữ khoảng ngày. Mỗi thẻ hiện tên, ngày, giờ, nơi tổ chức, cộng với giá vé mỗi người, miễn phí hoặc chưa biết giá.

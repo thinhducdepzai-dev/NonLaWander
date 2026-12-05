@@ -21,12 +21,12 @@
   <main id="review-main" class="wrapper review-page" tabindex="-1">
     <header class="library-heading">
       <h1>Duyệt Discovery</h1>
-      <p>Chọn ứng viên để thêm vào Library dùng chung giữa các chuyến trên trình duyệt này.</p>
+      <p>Xem ứng viên và nguồn trước khi ghi vào Library dùng chung.</p>
     </header>
     <section class="review-file" aria-labelledby="review-file-label">
       <label id="review-file-label" for="review-file">Chọn tệp bàn giao</label>
-      <input id="review-file" type="file" accept=".json,application/json" aria-describedby="review-file-help">
-      <p id="review-file-help" class="helper">Chọn tệp library-handoff-v1.json để xem trước.</p>
+      <input id="review-file" type="file" accept=".json,application/json" aria-describedby="review-access" disabled>
+      <p id="review-access" class="helper" role="status">Đang kiểm tra quyền duyệt.</p>
     </section>
     <p id="review-error" class="field-error" role="alert" hidden></p>
     <p id="review-message" role="status" aria-atomic="true"></p>
@@ -36,7 +36,7 @@
         <p id="review-total" class="helper"></p>
       </div>
       <ol id="review-rows" aria-labelledby="review-results-title"></ol>
-      <div class="review-actions">
+      <div id="review-actions" class="review-actions" hidden>
         <p id="review-selected" role="status" aria-atomic="true">Đã chọn 0</p>
         <button id="review-publish" type="submit" class="primary-button" disabled>Duyệt và thêm vào Library</button>
       </div>

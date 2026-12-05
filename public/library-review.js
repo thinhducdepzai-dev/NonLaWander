@@ -1,28 +1,40 @@
-import { baseLibraryPlaces } from './data.js';
+import { baseLibraryPlaces, loadLibrary } from './data.js';
 import { fields, isFixture, topicEvidenceNote, validateBatch } from './library-handoff.js';
-import { approveLibrary, currentPriceEvidence, priceEvidenceFor, saveLocatedPin, saveReviewedPin, hasCoordinates, isLocalLibrary, materializeLibrary, readLibrary, reviewCandidate } from './library-import.js';
+import { currentPriceEvidence, priceEvidenceFor, hasCoordinates, materializeLibrary, reviewCandidate } from './library-import.js';
 
 const $ = (id) => document.getElementById(id);
 const file = $('review-file');
 const form = $('review-form');
 const rows = $('review-rows');
 const publish = $('review-publish');
-const allowed = isLocalLibrary(location.hostname);
+const reviewUrl = '/api/library/review';
 const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 const selections = new Map();
 let batch;
 let busy = false;
 let loadId = 0;
+let allowed = false;
+let entries = [];
 const locating = new Set();
 const lookupStatus = new Map();
 
-function withLibraryLock(save) {
-  return navigator.locks ? navigator.locks.request('nonla-wander-library', save) : save();
+async function reviewRequest(path = '', body) {
+  const response = await fetch(reviewUrl + path, {
+    cache: 'no-store', signal: AbortSignal.timeout(body ? 12_000 : 3000),
+    ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error ?? 'Kho Library dùng chung chưa sẵn sàng.');
+  if (result.entries) entries = result.entries;
+  return result;
+}
+
+function reviewPlaces() {
+  return allowed ? materializeLibrary(baseLibraryPlaces, entries) : loadLibrary();
 }
 
 function refreshPins() {
-  const entries = readLibrary(localStorage);
-  renderPendingPins(entries, materializeLibrary(baseLibraryPlaces, entries));
+  renderPendingPins(entries, reviewPlaces());
 }
 
 async function locatePlace(place) {
@@ -31,15 +43,11 @@ async function locatePlace(place) {
   lookupStatus.set(place.id, 'Đang tìm vị trí…');
   refreshPins();
   try {
-    const params = new URLSearchParams({ name: place.name, address: place.address });
-    const response = await fetch('/api/library-position?' + params, { signal: AbortSignal.timeout(12_000) });
-    if (!response.ok) throw new Error('Tra vị trí thất bại.');
-    const point = await response.json();
-    if (!point) {
+    const { found } = await reviewRequest('/locate', { libraryId: place.id });
+    if (!found) {
       lookupStatus.set(place.id, 'Chờ ghim vị trí · Chưa tìm thấy kết quả khớp tên và địa chỉ.');
-      return false;
     }
-    return await withLibraryLock(() => saveLocatedPin(localStorage, baseLibraryPlaces, place, point));
+    return found;
   } catch {
     lookupStatus.set(place.id, 'Chờ ghim vị trí · Chưa tra được. Bạn có thể thử lại hoặc đặt ghim.');
     return false;
@@ -155,7 +163,7 @@ function candidateRow(candidate, plan) {
   identity.append(title, element('p', [candidate.branch, candidate.address].filter(Boolean).join(' · ') || 'Chưa có địa chỉ', 'helper'));
   const fixture = isFixture(candidate);
   const caption = fixture ? 'Dữ liệu thử · Chỉ xem trước' : plan.action === 'merge' ? 'Bổ sung nguồn'
-    : plan.action === 'new' ? 'Thêm địa điểm' : 'Cần chọn chi nhánh';
+    : plan.action === 'new' ? 'Ứng viên mới' : 'Cần đối chiếu chi nhánh';
   identity.append(element('strong', caption, 'review-action'));
   if (plan.action === 'merge') identity.append(element('p', `Library · ${plan.places[0].id}`, 'helper'));
   if (!fixture && plan.reason) identity.append(element('p', plan.reason, 'helper'));
@@ -171,6 +179,7 @@ function candidateRow(candidate, plan) {
   if (!fixture && plan.action === 'choose' && (plan.places.length || plan.allowNew)) {
     const field = element('label', 'Chi nhánh nhận nguồn', 'review-choice');
     choice = document.createElement('select');
+    choice.disabled = !allowed;
     choice.add(new Option('Bỏ qua', ''));
     for (const place of plan.places) choice.add(new Option(`${place.name} · ${place.address ?? 'Chưa có địa chỉ'} · ${place.id}`, place.id));
     if (plan.allowNew) choice.add(new Option('Thêm địa điểm tại địa chỉ trong tệp', 'new'));
@@ -281,8 +290,7 @@ function renderPendingPins(entries, places) {
 }
 
 function render() {
-  const entries = readLibrary(localStorage);
-  const places = materializeLibrary(baseLibraryPlaces, entries);
+  const places = reviewPlaces();
   renderPendingPins(entries, places);
   rows.replaceChildren(...batch.candidates.map((candidate) => candidateRow(candidate, reviewCandidate(candidate, places, entries))));
   $('review-total').textContent = `${batch.candidates.length} ứng viên`;
@@ -290,16 +298,22 @@ function render() {
   syncSelection();
 }
 
-file.disabled = !allowed;
-if (!allowed) feedback('', 'Màn duyệt chỉ mở trên localhost.');
-else {
+async function refreshAccess() {
   try {
-    const entries = readLibrary(localStorage);
-    renderPendingPins(entries, materializeLibrary(baseLibraryPlaces, entries));
-  } catch (error) {
-    feedback('', error.message);
+    const access = await reviewRequest();
+    allowed = access.canApprove === true;
+    $('review-access').textContent = allowed ? 'Chọn tệp library-handoff-v1.json để xem trước.' : 'Chỉ xem trước. Cần phiên có quyền duyệt để lưu.';
+  } catch {
+    allowed = false;
+    $('review-access').textContent = 'Chưa kiểm tra được quyền duyệt. Bạn vẫn có thể xem trước tệp.';
   }
+  if (!allowed) entries = [];
+  $('review-actions').hidden = !allowed;
 }
+
+await refreshAccess();
+refreshPins();
+file.disabled = false;
 
 file.addEventListener('change', async () => {
   const version = ++loadId;
@@ -311,8 +325,9 @@ file.addEventListener('change', async () => {
   if (!selected) return;
   try {
     const parsed = JSON.parse((await selected.text()).replace(/^\uFEFF/, ''));
-    if (version !== loadId) return;
     validateBatch(parsed);
+    await refreshAccess();
+    if (version !== loadId) return;
     batch = parsed;
     render();
     feedback(parsed.candidates.length ? '' : 'Tệp này chưa có ứng viên.');
@@ -329,20 +344,22 @@ form.addEventListener('submit', async (event) => {
   file.disabled = true;
   syncSelection();
   try {
-    const save = () => approveLibrary(localStorage, baseLibraryPlaces, batch, chosen);
-    const approved = await withLibraryLock(save);
+    const { approved } = await reviewRequest('', { batch, selections: chosen });
     const ids = new Set(approved.map(({ libraryId }) => libraryId));
-    const places = materializeLibrary(baseLibraryPlaces, readLibrary(localStorage));
+    const places = reviewPlaces();
     const toLocate = places.filter((place) => ids.has(place.id) && !hasCoordinates(place) && place.address);
     selections.clear();
     render();
     if (toLocate.length) feedback(`Đã duyệt ${approved.length} mục. Đang tìm vị trí cho ${toLocate.length} mục…`);
     for (const place of toLocate) await locatePlace(place);
-    const current = materializeLibrary(baseLibraryPlaces, readLibrary(localStorage));
+    const current = reviewPlaces();
     const waiting = current.filter((place) => ids.has(place.id) && !hasCoordinates(place)).length;
     render();
     feedback(`Đã duyệt ${approved.length} mục.${waiting ? ` ${waiting} mục chờ ghim vị trí.` : ''}`);
   } catch (error) {
+    await refreshAccess();
+    selections.clear();
+    render();
     feedback('', error.message);
   } finally {
     busy = false;
@@ -395,11 +412,9 @@ pinForm.onsubmit = async event => {
   if (!allowed) return;
   const id = targetPlace.id, lat = pinForm.elements.lat.valueAsNumber, lon = pinForm.elements.lon.valueAsNumber;
   try {
-    const save = () => saveReviewedPin(localStorage, id, lat, lon);
-    await withLibraryLock(save);
+    await reviewRequest('/pin', { libraryId: id, lat, lon });
     dialog.close();
-    const entries = readLibrary(localStorage);
-    renderPendingPins(entries, materializeLibrary(baseLibraryPlaces, entries));
+    refreshPins();
     feedback('Đã lưu vị trí vào Library.');
   } catch (error) { $('pin-error').textContent = error.message; }
 };

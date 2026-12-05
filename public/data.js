@@ -1,6 +1,7 @@
 import { applyLibraryUpdates, sourcedPlaces, sourcedSessions } from './library-sources.js';
 import { materializeLibrary, readLibrary } from './library-import.js';
 import { topicKey, matchesTopic } from './library-topics.js';
+import { fetchSharedPlaces } from './shared-library.js';
 
 export const periods = [
   { id: 'morning', label: 'Sáng', icon: 'sunrise', start: '08:00', end: '11:00' },
@@ -50,12 +51,15 @@ export const wardLibraryPlaces = [
 ];
 
 export const baseLibraryPlaces = applyLibraryUpdates([...demoPlaces, ...wardLibraryPlaces], sourcedPlaces);
+// Load the shared catalog before trip validation resolves saved place IDs.
+const sharedPlaces = typeof document === 'undefined' ? [] : await fetchSharedPlaces({
+  getItem: (key) => globalThis.localStorage.getItem(key),
+  setItem: (key, value) => globalThis.localStorage.setItem(key, value),
+});
 export function loadLibrary() {
-  try {
-    return materializeLibrary(baseLibraryPlaces, readLibrary(globalThis.localStorage));
-  } catch {
-    return baseLibraryPlaces;
-  }
+  let localPlaces = baseLibraryPlaces;
+  try { localPlaces = materializeLibrary(baseLibraryPlaces, readLibrary(globalThis.localStorage)); } catch { /* Legacy storage is optional. */ }
+  return [...new Map([...localPlaces, ...sharedPlaces].map((place) => [place.id, place])).values()];
 }
 export const libraryPlaces = loadLibrary();
 export const placeById = Object.fromEntries(libraryPlaces.map((place) => [place.id, place]));

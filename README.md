@@ -15,15 +15,27 @@ Mở [http://127.0.0.1:3000](http://127.0.0.1:3000). Có thể đổi cổng b�
 npm test
 ```
 
-## Duyệt kết quả Discovery trên máy local
+## Duyệt kết quả Discovery và Library dùng chung
 
-Mở [Duyệt Discovery](http://127.0.0.1:3000/library-review.html) sau khi chạy `npm run dev`. Có thể mở từ Library chung. Dùng **Chọn tệp bàn giao** để xem trước tệp `../NonLa-Discovery/output/pilot-ca-phe-trung-i3d/library-handoff-v1.json`. Chọn các mục muốn ghi, chọn chi nhánh khi cần rồi bấm **Duyệt và thêm vào Library**. Dữ liệu fixture được xem trước và bị chặn khi ghi.
+Mở [Duyệt Discovery](http://127.0.0.1:3000/library-review.html) sau khi chạy `npm run dev`. Dùng **Chọn tệp bàn giao** để xem trước JSON v1. Phiên có quyền duyệt có thể chọn mục, đối chiếu chi nhánh, chọn giá khi có xung đột rồi bấm **Duyệt và thêm vào Library**. Ứng viên mang nhãn fixture chỉ dùng để xem trước.
 
-Danh mục được lưu trong `localStorage` của trình duyệt tại cùng địa chỉ web. Library chung và các chuyến đều thấy kết quả sau khi tải lại. Mỗi chuyến vẫn có thao tác lưu riêng. Màn duyệt giữ ngày và đoạn trích nguồn, giữ ID và tọa độ của chi nhánh hiện có. Mục thiếu tọa độ hiện **Chờ ghim vị trí**. Ảnh trong tệp được liên kết để tham khảo.
+Máy chủ lưu danh mục và nhật ký duyệt trong SQLite. Chỉ định `NONLA_LIBRARY_DB` tới tệp SQLite bền vững ngoài thư mục `public/`, riêng với sổ chi phí AI. Ví dụ `NONLA_LIBRARY_DB=/đường/dẫn/library.sqlite npm run dev`. Nếu bỏ cấu hình, dùng kho rỗng trong bộ nhớ. Các phiên thấy cùng danh mục khi mở hoặc tải lại app. Trình duyệt giữ một bản đọc gần nhất để mở chuyến khi máy chủ tạm thời mất kết nối. Nháp, lịch đã chốt, mục lưu theo chuyến và hội thoại vẫn ở trình duyệt.
+
+Wander chưa có đăng nhập hay phiên ứng dụng. Máy chủ mặc định chỉ cho đọc danh mục và xem trước tệp. Các thao tác duyệt, đặt ghim và tìm vị trí yêu cầu ID người dùng đã xác thực và quyền `library:review` từ máy chủ. Trước khi mở ghi cần chốt nhà cung cấp danh tính, cách cấp/thu hồi quyền và cách xác minh phiên trên địa chỉ triển khai. Chạy ca có và thiếu quyền bằng danh tính giả lập và SQLite cô lập:
+
+```sh
+node --test test/library-review-server.test.js
+```
+
+### Library cũ trên trình duyệt
+
+Khóa `nonla-wander-library-v1` vẫn được đọc để chuyến cũ nhận ra địa điểm. Khi cả máy chủ và trình duyệt có cùng ID, dùng dữ liệu đã duyệt trên máy chủ. Dữ liệu cũ ở nguyên hồ sơ trình duyệt cho tới khi được đưa vào danh mục chung qua một quyết định duyệt có danh tính.
+
+Nếu cần chia sẻ dữ liệu cũ sau khi có quyền ghi, sao lưu riêng giá trị khóa này từ hồ sơ gốc. Dùng bản sao để đối chiếu mã ứng viên, ID Library, địa chỉ, bằng chứng, mức giá đang chọn và ghim. Duyệt lại các lô nguồn còn lưu trên kho thử theo cùng thứ tự. Chọn lại mức giá có nguồn và sao chép ghim do admin chỉnh qua màn duyệt. Đối chiếu `placeId` với ID nhận được trước khi lặp lại trên kho chung. Dừng ở các mục lệch ID, sai chi nhánh hoặc thiếu lô nguồn để admin xử lý riêng. Khóa chuyến không nằm trong bản sao dùng để chuyển Library.
 
 ### Tự ghim khi duyệt
 
-Nếu tệp v1 có tọa độ với `sources[].supports` chứa `coordinates`, màn duyệt dùng tọa độ đó cho địa điểm chưa có ghim. Vị trí admin đã chỉnh được giữ khi nhập lại. Nếu thiếu tọa độ, màn duyệt có thể tra theo tên và địa chỉ ở Hà Nội. Dùng **Tìm vị trí** để thử lại trên mục đã duyệt. Khi thiếu kết quả đáng tin cậy, mục vẫn **Chờ ghim vị trí** và có nút **Đặt ghim**.
+Nếu tệp v1 có tọa độ với `sources[].supports` chứa `coordinates`, máy chủ dùng tọa độ đó cho địa điểm chưa có ghim. Vị trí admin đã chỉnh được giữ khi nhập lại. Nếu thiếu tọa độ, màn duyệt có thể tra theo tên và địa chỉ ở Hà Nội. Dùng **Tìm vị trí** để thử lại trên mục đã duyệt. Khi thiếu kết quả đáng tin cậy, mục vẫn **Chờ ghim vị trí** và có nút **Đặt ghim**.
 
 Để bật tra cứu qua máy chủ tương thích Nominatim, đặt `LIBRARY_GEOCODER_URL` thành URL endpoint `/search`. Ví dụ dành cho đợt thử local với lô nhỏ:
 
