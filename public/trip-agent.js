@@ -1,8 +1,8 @@
 import { agentLimits } from './agent-limits.js';
 import { agentBudget, agentCriteria, agentDate, agentEvidence, agentSearch, agentTry, agentVisitImpact, agentWindow,
-  describeAgentRoute, draftContext, hasAgentDate, splitAgentStages } from './agent-schedule.js';
+  describeAgentRoute, draftContext, hasAgentDate, pickupRequest, splitAgentStages } from './agent-schedule.js';
 import { optionCitations } from './ai-options.js';
-import { calendarOf, momentLabel } from './calendar.js';
+import { calendarCommand, calendarOf, momentLabel, timeOf } from './calendar.js';
 import { optionContext } from './calendar-options.js';
 import { experienceById, loadLibrary, vibes } from './data.js';
 import { matchesTopic, topicKey } from './library-topics.js';
@@ -15,6 +15,8 @@ const tripReferences = /(?:#trip\/|\b(?:tripid|trip-id|id chuyến|chuyến id)\
 const initialOptions = ['Thư thả', 'Văn hóa', 'Ăn ngon', 'Khác'].map((text) => ({ label: text, text }));
 const cancelWords = /^(?:huy|bo qua yeu cau nay|dung lai)$/u;
 const moneyMention = /\b\d+\s*(?:k|nghìn|ngàn|đồng|đ)(?=\s|\/|[,.)]|$)/iu;
+const dinnerStage = /\b(?:bua toi|an toi|lau|nuong|pho|bun cha)\b/u;
+const pickupMinutes = 5;
 
 function planningIntent(message) {
   const text = topicKey(message);
@@ -52,8 +54,17 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   if (moneyMention.test(message)) request.budgetText = message;
   const awaiting = request.awaiting;
   const choice = awaiting?.type === 'choose' && chosenOption(awaiting.options, text);
+  const pickup = continuing && pickupRequest(message);
+  const mealStage = pickup ? request.stages.findLastIndex((stage) => dinnerStage.test(topicKey(stage)) ||
+    agentWindow(stage, 0, { start: 0, end: 1440 }).start === pickup.dinnerStart) : -1;
   request.awaiting = null;
-  if (awaiting?.type === 'topic' && text === 'khac') request.awaiting = { type: 'custom', stage: awaiting.stage };
+  if (pickup && mealStage >= 0) {
+    request.pickup = { ...pickup, stage: mealStage };
+    request.timeOverride = { stage: mealStage, text: `lúc ${timeOf(pickup.dinnerStart)}` };
+    request.picks[mealStage] = null;
+  } else if (awaiting?.type === 'pickup' && !cancelWords.test(text)) {
+    request.pickup.location = message.replace(/^(?:ở|tại)\s+/iu, '').trim();
+  } else if (awaiting?.type === 'topic' && text === 'khac') request.awaiting = { type: 'custom', stage: awaiting.stage };
   else if (awaiting?.type === 'date') request.dates = { ...request.dates, [awaiting.stage]: message };
   else if (awaiting?.type === 'anchor') request.anchor = { id: awaiting.anchorId, location: message };
   else if (awaiting?.type === 'transport' && text === 'di bo') request.transport = 'walk';
@@ -146,6 +157,9 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
         return { reason: 'Khung giờ chưa hợp lệ trong chuyến. Bạn muốn thử giờ nào?' };
       }
       const { budget, mealCap, min, target } = agentBudget(input.budgetText, trip);
+      const pickup = input.pickup && trialPickup(draft, places, input.pickup, day, budget, scope.requestId);
+      if (pickup?.reason) return pickup;
+      if (pickup) draft = pickup.calendar;
       const meal = mealCap !== null && (input.final || /\b(?:bua|an|pho|lau|nuong)\b/u.test(topicKey(criteria.text)));
       const rows = input.knownPrice ? candidates.filter(({ price }) => price !== null) : candidates;
       const constraints = { end: window.end, latestStart: window.latestStart, mealCap: meal ? mealCap : null };
@@ -158,7 +172,7 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
         outcome.valid.sort((a, b) => Number(total(b) >= min) - Number(total(a) >= min) ||
           (target === null ? 0 : Math.abs(total(a) - target) - Math.abs(total(b) - target)));
       }
-      return { ...outcome, baseline: latest, version, budget, trip, places, constraints };
+      return { ...outcome, baseline: latest, version, budget, trip, places, constraints, pickup };
     },
   };
   return (call) => {
@@ -175,6 +189,30 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
     });
     return counted ? operations[call.tool](trip, call) : { error: 'limit' };
   };
+}
+
+function trialPickup(calendar, places, pickup, day, budget, requestId) {
+  const label = topicKey(pickup.location);
+  const locations = Object.values(places).filter((place) =>
+    [place.name, place.address, `${place.name} ${place.address ?? ''}`].some((text) => text && topicKey(text) === label));
+  const [place] = locations;
+  if (locations.length !== 1 || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) {
+    return { reason: 'Chưa xác định được vị trí. Bạn đón bạn ở đâu? Hãy ghi tên hoặc địa chỉ có tọa độ trong Library.',
+      needsPickupLocation: true };
+  }
+  const start = day + pickup.start;
+  const saved = calendar.events.find((event) => event.start === start && event.placeId === place.id);
+  if (saved) return { calendar };
+  // This checkpoint lives only in the trial. A pickup uses a short stop rather than the venue's visit duration or price.
+  const placeId = `agent-pickup-${requestId}`;
+  places[placeId] = { ...place, id: placeId, duration: pickupMinutes, cost: 0 };
+  const title = `Đón bạn tại ${place.name}`.slice(0, 120);
+  const event = { id: placeId, title, category: 'other', placeId, fixed: true, start, end: start + pickupMinutes };
+  const attempt = calendarCommand(calendar, { type: 'create', event }, budget, places);
+  const issue = attempt.error || attempt.issues?.[0]?.message;
+  if (issue) return { reason: `Mốc đón bạn ${timeOf(start)} bị vướng. ${issue}` };
+  return { calendar: attempt.calendar, pending: true,
+    summary: `Giữ mốc đón bạn ${timeOf(start)} tại ${place.name}. Tạm tính ${pickupMinutes} phút tại điểm đón.` };
 }
 
 const transportNotice = 'Hiện chỉ kiểm tra được lịch đi bộ. Bạn muốn thử phương án đi bộ hay tự xếp chặng di chuyển?';
@@ -218,6 +256,14 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if (current.error) return answer(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
   let { trip, calendar, version } = current;
   if (!calendar?.mode) return answer('Hãy thiết lập ngày và giờ chuyến trước để mình kiểm tra lịch.');
+  if (request.pickup && !request.pickup.location) {
+    const { start, dinnerStart, stage } = request.pickup;
+    const names = request.picks.filter(Boolean).map(({ name }) => name);
+    return answer([
+      `Bạn đón bạn ở đâu lúc ${timeOf(start)}? Mình cần nơi đón để kiểm tra có kịp bữa tối ${timeOf(dinnerStart)} hay không.`,
+      names.length && `Vẫn giữ lựa chọn ${names.join(', ')}.`,
+    ].filter(Boolean).join(' '), { awaiting: { type: 'pickup', stage } });
+  }
   if (request.awaiting?.type === 'custom') return answer('Bạn muốn không gian hoặc loại địa điểm nào? Hãy mô tả trong ô chat.',
     { awaiting: request.awaiting });
   if (request.awaiting?.type === 'choose') return answer('Hãy chọn một địa điểm trong danh sách.', {
@@ -274,7 +320,8 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const usedPlaces = checked.map(({ id, places }) => [id, JSON.stringify(places[id])]);
     const result = await call('try', { criteria, step, calendar, initialVersion: version, candidates, pick, date, timeText,
       originalWindow, earliest: checked.at(-1)?.result.event.end, budgetText, usedPlaces, final: step === request.stages.length - 1,
-      knownPrice: request.knownPriceStage === step, transport: request.transport, anchor: request.anchor });
+      knownPrice: request.knownPriceStage === step, transport: request.transport, anchor: request.anchor,
+      pickup: request.pickup?.stage === step ? request.pickup : undefined });
     if (result.error === 'scope') return { discarded: true };
     if (result.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
     if (result.changed) return answer('Lịch nháp hoặc dữ kiện Library vừa đổi. Bạn có thể kiểm tra lại theo dữ liệu mới.', {
@@ -290,6 +337,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       budget = result.budget;
     }
     if (!result.valid?.length) {
+      if (result.needsPickupLocation) return partial(result.reason, { awaiting: { type: 'pickup', stage: step } });
       if (!result.anchorId) request.picks[step] = null;
       if (result.anchorId && request.autoSave) return partial(`${result.reason} Hãy gắn địa điểm cho cuộc hẹn trên lịch rồi kiểm tra lại.`,
         { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
@@ -321,7 +369,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
         return offer(impactChanged ? 'Giờ, chặng đi, giá hoặc bằng chứng của mục này vừa thay đổi.' : '',
           step, result.valid, result, pick?.revised);
       }
-      checked.push({ ...first, places: result.places, selection: selected, criteria, constraints: result.constraints,
+      checked.push({ ...first, places: result.places, selection: selected, criteria, constraints: result.constraints, pickup: result.pickup,
         allowUnknownPrice: Boolean(pick.allowUnknownPrice) });
       calendar = first.result.calendar;
       continue;
@@ -344,6 +392,11 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     calendar = first.result.calendar;
   }
   if (request.autoSave && checked.length === request.stages.length) {
+    const pickup = checked.find((entry) => entry.pickup?.pending)?.pickup;
+    if (pickup) {
+      return partial(`${pickup.summary} Để lưu, hãy tạo mốc đón bạn trên lịch nháp với thời lượng thực tế, rồi bấm Kiểm tra lại.`,
+        { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
+    }
     const steps = checked.map(({ selection, criteria, constraints, allowUnknownPrice }) =>
       ({ selection, criteria, constraints, allowUnknownPrice }));
     return answer(describeAgentRoute(baseline, calendar, checked.map(({ result }) => result), checked.at(-1).places, trip, budget), {
@@ -359,10 +412,14 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const selected = request.picks.filter(Boolean).map(({ name }) => name);
     return answer([
       notice,
+      result.pickup?.summary,
+      result.pickup?.pending && !result.valid?.length && reason.includes('phút đi bộ') &&
+        `Chưa kịp bữa tối lúc ${timeOf(request.pickup.dinnerStart)}.`,
       reason,
       `Đã chọn ${selected.length}/${request.stages.length} địa điểm${selected.length ? ` · ${selected.join(', ')}` : ''}`,
       `Chọn cho mục ${stage + 1}: ${request.stages[stage]}`,
-      'Khi chọn đủ, các lượt sẽ tự lưu vào nháp nếu lịch vẫn hợp lệ.',
+      result.pickup?.pending ? 'Chọn phương án đã kiểm tra. Mốc đón bạn cần có trên lịch nháp trước khi tự lưu.'
+        : 'Khi chọn đủ, các lượt sẽ tự lưu vào nháp nếu lịch vẫn hợp lệ.',
     ].filter(Boolean).join('\n'), { ...choiceCards(choices), awaiting: { type: 'choose', stage, options: choices } });
   }
 }

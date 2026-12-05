@@ -471,3 +471,45 @@ test('a flexible start window allows a visit to finish after the latest start, k
   assert.ok(wholeVisit.cards.every(({ start }) => start > at('18:00')));
   assert.equal(browser.get(id).draft.calendar.events.length, 2);
 });
+
+test('a pickup message preserves the first two selections and checks dinner around the fixed pickup before any write', async () => {
+  const { id, browser, catalog, turn, ai } = selectionFixture();
+  const original = browser.get(id);
+  const { lat, lon, ...spot } = catalog.find((place) => place.id === 'ho-guom');
+  catalog.push({ ...spot, id: 'pickup-fixture', name: 'Điểm Đón Xa', lat: 21.075, lon });
+  const meal = catalog.find((place) => place.id === 'pho-gia-truyen');
+  for (const [suffix, label] of [['lau', 'lẩu'], ['nuong', 'nướng']]) {
+    catalog.push({ ...meal, id: `dinner-${suffix}`, name: `Bếp thử ${label}`, cost: 200_000,
+      topicEvidence: [{ kind: 'topic', label, basis: 'offer', sourceUrl: `https://example.invalid/${suffix}` }] });
+  }
+  const request = 'Xếp cà phê trứng 14–15h → Dạo quanh Hồ Gươm lúc 15:30 → từ 19h ăn lẩu hoặc nướng, 200–300k/người';
+  const initial = await turn(request);
+  await turn('1');
+  const dinner = await turn('1');
+  assert.ok(dinner.cards.every(({ start }) => start === at('19:00')));
+
+  const question = await turn('18h tôi phải qua đón bạn, giữ bữa tối 19h');
+  assert.match(question.reply, /đón bạn ở đâu lúc 18:00.*bữa tối 19:00/su);
+  assert.equal(question.state.requestId, initial.state.requestId);
+  assert.equal(question.state.awaiting.type, 'pickup');
+  assert.deepEqual(question.state.picks.slice(0, 2), dinner.state.picks.slice(0, 2));
+  assert.equal(question.cards, undefined);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+
+  const options = await turn('Điểm Đón Xa');
+  assert.match(options.reply, /Giữ mốc đón bạn 18:00.*Chưa kịp bữa tối lúc 19:00.*phút đi bộ/su);
+  assert.equal(options.state.requestId, initial.state.requestId);
+  assert.deepEqual(options.state.picks.slice(0, 2), dinner.state.picks.slice(0, 2));
+  assert.ok(options.cards.length);
+  assert.ok(options.cards.every(({ start }) => start > at('19:00')));
+  assert.equal(options.plan, undefined);
+
+  const selected = await turn('1');
+  assert.match(selected.reply, /thời lượng thực tế/u);
+  assert.equal(selected.plan, undefined);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+  assert.equal(browser.get(id).agentReceipts, undefined);
+  assert.equal(ai.stats()[0].spent, 0);
+});

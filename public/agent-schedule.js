@@ -60,6 +60,19 @@ export function splitAgentStages(message) {
 
 const clock = '(\\d{1,2})(?::([0-5]\\d)|h([0-5]\\d)?| +gio)';
 const toMinute = (h, m) => Number(h) <= 23 || h === '24' && Number(m ?? 0) === 0 ? Number(h) * 60 + Number(m ?? 0) : NaN;
+const pickupClock = new RegExp(`^\\s*${clock}\\s+(?:(?:toi|minh) )?phai (?:qua )?don ban\\b`, 'u');
+const dinnerClock = new RegExp(`\\bgiu (?:bua toi|gio an toi)(?: luc)?\\s+${clock}\\b`, 'u');
+
+export function pickupRequest(message) {
+  const normalized = fold(message);
+  const pickup = pickupClock.exec(normalized);
+  const dinner = dinnerClock.exec(normalized);
+  if (!pickup || !dinner) return null;
+  const minutes = ([, hour, colon, h]) => toMinute(hour, colon ?? h);
+  const start = minutes(pickup);
+  const dinnerStart = minutes(dinner);
+  return Number.isFinite(start) && Number.isFinite(dinnerStart) ? { start, dinnerStart } : null;
+}
 const dateHint = /\b(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?)\b/u;
 const weekdayHint = /\b(chu nhat|thu (?:hai|ba|tu|nam|sau|bay|[2-7]))\b/u;
 const weekdays = ['chu nhat', 'hai', 'ba', 'tu', 'nam', 'sau', 'bay'];
