@@ -669,21 +669,30 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   }
 
   const ai = createAiClient();
-  const models = availableChatModels({ demo: true });
-  let aiMode;
-  let checkedAi = false;
-  function checkAi() {
-    if (checkedAi) return;
-    checkedAi = true;
-    ai.available().then((mode) => {
-      aiMode = mode;
-      if (mode) models.push(...availableChatModels({ [mode]: true }));
-      if (panel === 'ai') chat.render();
-      if (panel === 'planning') planning.render();
+  let statusView;
+  function checkAi(retry = false) {
+    const { checking, mode } = ai.availability;
+    if (!retry && !checking && mode !== undefined) return;
+    const id = trip.id;
+    const tool = panel;
+    const request = ai.available({ retry });
+    if (statusView?.request === request && statusView.id === id && statusView.tool === tool) return;
+    const view = statusView = { request, id, tool };
+    const render = tool === 'ai' ? chat.render : planning.render;
+    if (retry) render();
+    request.then(() => {
+      if (statusView !== view) return;
+      statusView = undefined;
+      if (trip?.id === id && panel === tool && !confirmed) render();
     });
   }
+  function getModels() {
+    const { mode } = ai.availability;
+    return availableChatModels({ demo: true, ...(mode && { [mode]: true }) });
+  }
   const chat = setupCalendarChat({ getTrip: () => trip, readTrip: trips.get, getCalendar: () => calendar, save: saveChat,
-    preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, models, allowAutoSave: trips.canApplyAgent,
+    preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, getModels, allowAutoSave: trips.canApplyAgent,
+    retryAi: () => checkAi(true),
     refresh(value) {
       if (value?.id !== trip?.id || confirmed) return;
       handleUpdate(value);
@@ -699,7 +708,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     },
     isActive: () => !confirmed && panel === 'ai' });
   const planning = setupCalendarPlanning({ getTrip: () => trip, getCalendar: () => calendar, undo: undoCalendar,
-    ai, getAiMode: () => aiMode, isActive: () => !confirmed && panel === 'planning',
+    ai, getAiMode: () => ai.availability.mode, isActive: () => !confirmed && panel === 'planning',
     preview: (id, candidates) => trips.previewPlanning(id, candidates),
     async save(change) {
       const value = await trips.savePlanning(trip.id, change);

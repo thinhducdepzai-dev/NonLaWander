@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function setupChatComposer({ getTrip, models, selectModel }) {
+export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi, selectModel }) {
   const form = $('calendar-message-form');
   const input = $('calendar-message');
   const error = $('calendar-chat-error');
@@ -56,6 +56,12 @@ export function setupChatComposer({ getTrip, models, selectModel }) {
   });
   $('calendar-ai').querySelector('[data-calendar-close-panel]').addEventListener('click', () => closeMenu());
   const modelOptions = menus.get(select);
+  const modelStatus = $('calendar-chat-model-status');
+  const retryButton = $('calendar-chat-retry-ai');
+  retryButton.addEventListener('click', () => {
+    const { checking, mode } = getAvailability();
+    if (!checking && mode === null) retryAi();
+  });
   function addModel(model) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -64,11 +70,14 @@ export function setupChatComposer({ getTrip, models, selectModel }) {
     button.innerHTML = icon('check');
     button.append(model.label);
     button.addEventListener('click', async () => {
-      if (!await selectModel(model.id)) showError('Chưa lưu được lựa chọn model. Hãy thử lại.');
+      const selectedTrip = tripId;
+      const saved = await selectModel(model.id);
+      if (getTrip()?.id !== selectedTrip) return;
+      if (!saved) showError('Chưa lưu được lựa chọn model. Hãy thử lại.');
       else showError('');
       closeMenu(true);
     });
-    modelOptions.append(button);
+    modelOptions.insertBefore(button, modelStatus);
   }
 
   function showError(message) {
@@ -124,12 +133,22 @@ export function setupChatComposer({ getTrip, models, selectModel }) {
         if (!drafts.has(tripId)) drafts.set(tripId, { message: '' });
         input.value = current().message;
       }
-      for (const model of models) {
-        if (![...modelOptions.children].some(({ dataset }) => dataset.modelId === model.id)) addModel(model);
-      }
+      const models = getModels();
+      const buttons = modelOptions.querySelectorAll('[data-model-id]');
+      for (const button of buttons) if (!models.some(({ id }) => id === button.dataset.modelId)) button.remove();
+      for (const model of models) if (![...buttons].some(({ dataset }) => dataset.modelId === model.id)) addModel(model);
       const model = activeChatModel(models, trip.conversation?.modelId);
       $('calendar-chat-model-label').textContent = model.label;
-      for (const button of modelOptions.children) button.setAttribute('aria-pressed', button.dataset.modelId === model.id);
+      for (const button of modelOptions.querySelectorAll('[data-model-id]')) {
+        button.setAttribute('aria-pressed', button.dataset.modelId === model.id);
+      }
+      const { checking, mode } = getAvailability();
+      const statusText = checking ? 'Đang kiểm tra AI…' : mode === null
+        ? 'AI chưa sẵn sàng. Bạn vẫn có thể dùng Demo cục bộ.' : mode ? 'AI đã sẵn sàng.' : '';
+      if (modelStatus.textContent !== statusText) modelStatus.textContent = statusText;
+      if (mode && document.activeElement === retryButton) modelOptions.querySelector('[aria-pressed="true"]')?.focus();
+      retryButton.hidden = mode !== null;
+      retryButton.setAttribute('aria-disabled', checking);
       renderDraft();
     },
     attachment() {

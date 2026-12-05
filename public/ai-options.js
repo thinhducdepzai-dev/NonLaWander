@@ -56,14 +56,21 @@ export function checkedOptions(value, candidates) {
 }
 
 export function createAiClient(fetcher = globalThis.fetch) {
-  let capability;
+  let mode;
+  let checking;
   return {
-    available() {
-      capability ??= fetcher('/api/wander-ai/status', { cache: 'no-store' })
+    get availability() { return { mode, checking: Boolean(checking) }; },
+    available({ retry = false } = {}) {
+      if (checking) return checking;
+      if (!retry && mode !== undefined) return Promise.resolve(mode);
+      checking = Promise.resolve()
+        .then(() => fetcher('/api/wander-ai/status', { cache: 'no-store' }))
         .then((response) => response.ok ? response.json() : null)
         .then((result) => ['mock', 'openai'].includes(result?.mode) ? result.mode : null)
-        .catch(() => null);
-      return capability;
+        .catch(() => null)
+        .then((result) => { mode = result; return mode; })
+        .finally(() => { checking = undefined; });
+      return checking;
     },
     async options(input) {
       try {

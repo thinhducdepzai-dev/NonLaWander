@@ -161,6 +161,35 @@ test('backend and browser both reject unknown IDs and permutations of the same o
   assert.equal(await offline.available(), null);
 });
 
+test('AI status retries recover in the same client and share a single pending GET', async () => {
+  let calls = 0;
+  let respond;
+  const ai = createAiClient((path, options) => {
+    assert.equal(path, '/api/wander-ai/status');
+    assert.deepEqual(options, { cache: 'no-store' });
+    calls++;
+    if (calls === 1) return Promise.reject(new TypeError('offline'));
+    if (calls === 2) return Response.json({ mode: 'off' });
+    return new Promise((resolve) => { respond = resolve; });
+  });
+  assert.deepEqual(ai.availability, { mode: undefined, checking: false });
+  assert.equal(await ai.available(), null);
+  assert.equal(await ai.available(), null);
+  assert.equal(calls, 1);
+  assert.equal(await ai.available({ retry: true }), null);
+  const request = ai.available({ retry: true });
+  assert.equal(ai.available({ retry: true }), request);
+  assert.equal(ai.available(), request);
+  assert.deepEqual(ai.availability, { mode: null, checking: true });
+  await Promise.resolve();
+  assert.equal(calls, 3);
+  respond(Response.json({ mode: 'mock' }));
+  assert.equal(await request, 'mock');
+  assert.deepEqual(ai.availability, { mode: 'mock', checking: false });
+  assert.equal(await ai.available(), 'mock');
+  assert.equal(calls, 3);
+});
+
 test('budget reservations are atomic, survive reopening, and gate retries after ambiguous failures', async (t) => {
   const { input } = tripFixture();
   const folder = mkdtempSync(join(tmpdir(), 'wander-budget-'));

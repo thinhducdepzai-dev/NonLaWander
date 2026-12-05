@@ -1147,9 +1147,11 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 .chat-icon-button:hover, .chat-icon-button[aria-expanded="true"] { background: var(--accent-soft); }
 #calendar-chat-model { min-height: 2.75rem; max-width: 100%; border-radius: 999px; gap: .3rem; padding-inline: .58rem; }
 .chat-options { position: absolute; z-index: 6; inset-block-end: calc(100% + .5rem); inset-inline-start: 0; min-width: max-content; padding: .4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.chat-model-tool .chat-options { inset-inline: auto 0; }
+.chat-model-tool .chat-options { inset-inline: auto 0; width: min(16rem, calc(100vw - 5rem)); min-width: 0; }
 .chat-options .text-button { min-height: 2.75rem; width: 100%; justify-content: start; border-color: transparent; }
 .chat-options .helper { padding: .12rem .5rem .3rem; font-size: .75rem; }
+#calendar-chat-model-status:empty { display: none; }
+#calendar-chat-retry-ai[aria-disabled="true"] { color: var(--muted); cursor: wait; }
 .chat-model-option[aria-pressed="false"] svg { visibility: hidden; }
 .chat-attachment { display: flex; align-items: center; gap: .35rem; min-width: 0; max-width: 100%; width: fit-content; padding-inline: .55rem .05rem; border: 1px solid var(--line); border-radius: 999px; color: var(--accent-strong); background: var(--accent-soft); font-size: .83rem; }
 #calendar-chat-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -317,14 +317,16 @@ export function chatRecommendationText(entry, wardIds, calendar) {
 }
 
 export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, preview, apply, applyAgent, allowAutoSave,
-  refresh, choosePlace, undo, ai, models, isActive }) {
+  refresh, choosePlace, undo, ai, getModels, retryAi, isActive }) {
   const input = $('calendar-message');
   const history = $('calendar-chat-history');
   const form = $('calendar-message-form');
   const send = form.querySelector('[type="submit"]');
   const requests = new Set();
   const saveError = 'Chưa lưu được hội thoại. Nội dung đang soạn vẫn còn. Hãy thử gửi lại.';
-  const composer = setupChatComposer({ getTrip, models, selectModel: (id) => save((chat) => ({ ...chat, modelId: id })) });
+  const composer = setupChatComposer({ getTrip, getModels, getAvailability: () => ai.availability,
+    retryAi: () => { if (isActive()) retryAi(); },
+    selectModel: (id) => save((chat) => ({ ...chat, modelId: id })) });
   let rendered;
   function state() {
     return { messages: [], ...getTrip().conversation };
@@ -615,7 +617,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       idea: experienceById[trip.savedExperienceIds[0]]?.name,
     };
     if (!preferences.wardIds.length) preferences.wardIds = trip.wardIds;
-    const model = activeChatModel(models, chat.modelId);
+    const model = activeChatModel(getModels(), chat.modelId);
     const response = (attachment ? chatDocumentReply(message, attachment) : null) ??
       calendarDemoReply(message, calendar, chat.contextId, preferences);
     if (!attachment && (selection || isTripAgentMessage(message, chat.agent, response))) {
@@ -635,7 +637,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       if (getTrip()?.id !== trip.id || !isActive()) return;
       if (JSON.stringify(getCalendar()) !== JSON.stringify(calendar) || JSON.stringify(optionContext(getTrip(), getCalendar(), { wardIds: preferences.wardIds })) !==
           JSON.stringify(shortlist.context) || state().contextId !== chat.contextId ||
-          activeChatModel(models, state().modelId).id !== model.id || composer.isReading() || composer.attachment() !== attachment) {
+          activeChatModel(getModels(), state().modelId).id !== model.id || composer.isReading() || composer.attachment() !== attachment) {
         return composer.showError('Chuyến vừa thay đổi. Tin nhắn vẫn còn để bạn gửi lại.');
       }
     }
