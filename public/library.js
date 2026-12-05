@@ -583,11 +583,11 @@ export function setupLibraryActions({ trips, createTrip, tripHash, savedItemsHas
     else (saveSelect.value ? saveSelect : saveCreate).focus();
   });
 
-  $('library-save-form').addEventListener('submit', (event) => {
+  $('library-save-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     if (savePanel.hidden || !(experience || place)) return;
     const id = libraryTripId ?? saveSelect.value;
-    const trip = experience ? trips.setSavedExperience(id, experience.id, true) : trips.setSavedPlace(id, place.id, true);
+    const trip = await (experience ? trips.setSavedExperience(id, experience.id, true) : trips.setSavedPlace(id, place.id, true));
     if (!trip) {
       renderSaveTrips();
       saveError.textContent = 'Chuyến đã thay đổi. Hãy kiểm tra rồi lưu lại.';
@@ -599,9 +599,9 @@ export function setupLibraryActions({ trips, createTrip, tripHash, savedItemsHas
     showStorageStatus();
   });
 
-  saveCreate.addEventListener('click', () => {
+  saveCreate.addEventListener('click', async () => {
     if (savePanel.hidden || !(experience || place) || libraryTripId) return;
-    const trip = trips.create(experience ? { savedExperienceId: experience.id } : { savedPlaceId: place.id });
+    const trip = await trips.create(experience ? { savedExperienceId: experience.id } : { savedPlaceId: place.id });
     setSaveOpen(false);
     renderSavedStatus();
     showStorageStatus();

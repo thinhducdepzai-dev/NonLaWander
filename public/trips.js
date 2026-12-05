@@ -1,10 +1,13 @@
-import { areas, experienceById, periodById, placeById, transports, vibes } from './data.js';
+import { areas, experienceById, loadLibrary, periodById, placeById, transports, vibes } from './data.js';
+import { agentLimits } from './agent-limits.js';
+import { agentBudget, draftContext } from './agent-schedule.js';
 import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, dateOf, isCalendar, validCalendarRange } from './calendar.js';
 import { planningImpact } from './calendar-options.js';
 import { optionCitations } from './ai-options.js';
 import { planCalendarDraft, planningForm, planningIssue, planningQuestions, planningTopicEvidence, updatePlanning } from './calendar-planning.js';
 import { appendVisit, dateIndex, draftBudget, moveVisit, newVisitId, placeCost, prepareRequest, previewReplacement } from './planner.js';
 import { normalizeWardIds } from './wards.js';
+import { replayAgentPlan } from './trip-agent.js';
 
 export const legacyStorageKey = 'nonla-wander-v1';
 export const tripStoragePrefix = 'nonla-wander-v2:';
@@ -114,6 +117,21 @@ function newTrip(id, name = defaultName, draft = blankDraft()) {
 function planSnapshot(version) {
   return { form: version.form, plan: version.plan, participants: participantCount(version),
     ...(version.calendar ? { calendar: version.calendar } : {}) };
+}
+
+// All browser writers take the same origin lock before reading or changing a trip.
+// Synchronous store methods remain useful inside the lock and in isolated tests.
+export function createBrowserTripStore(storage, locks) {
+  const store = createTripStore(storage);
+  const transact = (work) => locks ? locks.request('nonla-wander-trip-storage', work) : Promise.resolve(work());
+  const readers = new Set(['list', 'get', 'previewReplacement', 'previewPlanning', 'previewCalendar']);
+  for (const [name, method] of Object.entries(store)) {
+    if (typeof method === 'function' && !readers.has(name)) store[name] = (...args) => transact(() => method(...args));
+  }
+  store.canApplyAgent = Boolean(locks);
+  // Refuse automatic writes on origins where the browser cannot serialize tabs.
+  if (!locks) store.applyAgent = async () => ({ error: 'Mở Wander trên localhost hoặc HTTPS để tự lưu phương án.' });
+  return store;
 }
 
 function tripPrices(plan) {
@@ -361,7 +379,7 @@ export function createTripStore(storage) {
     const draft = calendarChange({ ...trip.draft, form }, result.calendar, calendar);
     const change = { ...result, undoId: draft.calendarUndoId };
     const next = { ...trip, draft };
-    if (withConversation) next.conversation = withConversation(change);
+    if (withConversation) next.conversation = withConversation(change, trip.conversation);
     const saved = write(next, Boolean(withConversation));
     return saved ? { ...change, trip: saved } : { storageFailed: true };
   }
@@ -370,6 +388,8 @@ export function createTripStore(storage) {
     const trip = get(id);
     if (!isCalendar(trip?.draft.calendarUndo)) return null;
     if (expected && trip.draft.calendarUndoId !== expected) return null;
+    const agentReceipt = Object.values(trip.agentReceipts ?? {}).find((receipt) => receipt?.undoId === trip.draft.calendarUndoId);
+    if (agentReceipt && agentReceipt.after !== JSON.stringify(planSnapshot(trip.draft))) return null;
     const { calendarUndo, calendarUndoId, calendarUndoPreferences, ...draft } = trip.draft;
     if (calendarUndoPreferences) {
       const { people, budget, previousPeople, previousBudget } = calendarUndoPreferences;
@@ -381,7 +401,40 @@ export function createTripStore(storage) {
     }
     const planning = trip.planning?.result?.undoId === calendarUndoId && calendarUndoId
       ? { ...trip.planning, result: { undone: true } } : trip.planning;
-    return write({ ...trip, planning, draft: { ...draft, calendar: calendarUndo } });
+    return write({ ...trip, planning, draft: { ...draft, calendar: calendarUndo } }, Boolean(agentReceipt));
+  }
+
+  function applyAgent(id, plan, { withConversation, activeTripId, catalog = loadLibrary } = {}) {
+    if (id !== plan?.tripId || activeTripId?.() !== id || !/^[a-z0-9-]+$/u.test(plan?.requestId ?? '')) return { error: 'scope' };
+    const trip = readTrip(id);
+    if (!trip) return { error: 'scope' };
+    const signature = JSON.stringify(plan.selections);
+    const previous = Object.hasOwn(trip.agentReceipts ?? {}, plan.requestId) && trip.agentReceipts[plan.requestId];
+    if (previous) return previous.signature === signature ? { receipt: previous, trip, replayed: true } : { error: 'duplicate' };
+    const agent = trip.conversation?.agent;
+    if (!agent?.autoSave || !agent.running || agent.tripId !== id || agent.requestId !== plan.requestId ||
+      agent.turnId !== plan.turnId || !agent.stages.length || plan.steps.length !== agent.stages.length ||
+      agent.stages.some((_, index) => {
+        const pick = agent.picks[index];
+        const step = plan.steps[index];
+        return !pick || pick.id !== step?.selection?.id || pick.start !== step.selection.start ||
+          Boolean(pick.allowUnknownPrice) !== step.allowUnknownPrice;
+      }) || JSON.stringify(agent.picks) !== signature || typeof withConversation !== 'function') return { error: 'selection' };
+    if (agent.toolsUsed >= agentLimits[agent.level].tools) return { retry: true, reason: 'Đã hết lượt công cụ cho lần xử lý này.' };
+    if (unsaved.has(id)) return { storageFailed: true };
+    if (draftContext(trip) !== plan.version) {
+      const updated = replayAgentPlan(trip, { ...plan, budget: agentBudget(agent.budgetText, trip).budget }, catalog());
+      return { retry: true, stage: updated.stage, reason: updated.reason };
+    }
+    const { calendar, stage, reason } = replayAgentPlan(trip, plan, catalog());
+    if (!calendar) return { retry: true, stage, reason };
+    const before = calendarOf(trip.draft);
+    const draft = calendarChange(trip.draft, calendar, before);
+    const added = calendar.events.filter(({ id }) => !before.events.some((old) => old.id === id));
+    const receipt = { signature, added, undoId: draft.calendarUndoId, after: JSON.stringify(planSnapshot(draft)) };
+    const saved = write({ ...trip, draft, agentReceipts: { ...trip.agentReceipts, [plan.requestId]: receipt },
+      conversation: withConversation({ ...trip.conversation, agent: { ...agent, toolsUsed: agent.toolsUsed + 1 } }, receipt) }, true);
+    return saved ? { receipt, trip: saved } : { storageFailed: true };
   }
 
   function withCalendarPreferences(draft, { participants, budget }) {
@@ -399,7 +452,8 @@ export function createTripStore(storage) {
 
   function saveConversation(id, conversation, preferences = {}, { requireStorage = false } = {}) {
     const trip = get(id);
-    return trip && write({ ...trip, conversation: structuredClone(conversation),
+    const next = trip && (typeof conversation === 'function' ? conversation(trip.conversation) : conversation);
+    return next && write({ ...trip, conversation: structuredClone(next),
       draft: withCalendarPreferences(trip.draft, preferences) }, requireStorage);
   }
 
@@ -496,7 +550,8 @@ export function createTripStore(storage) {
   return {
     list, get, create, rename, saveDraft, setParticipants, setSavedPlace, setSavedExperience, addVisit, moveVisit: moveDraftVisit,
     previewReplacement: previewDraftReplacement, replaceVisit: replaceDraftVisit, confirm, migrateLegacy,
-    setCalendarSetup, setCalendarRange, setCalendarMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation,
+    setCalendarSetup, setCalendarRange, setCalendarMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation, applyAgent,
+    previewCalendar: (id, command) => changeCalendar(id, command, { preview: true }),
     setCalendarTool, savePlanning, previewPlanning, applyPlanning, setTripWards,
     get storageProblem() { return readFailed || unsaved.size > 0; },
   };

@@ -1,4 +1,4 @@
-import { eventSessionById, placeById } from './data.js';
+import { eventSessionById, loadLibrary, placeById } from './data.js';
 import { clock, dateIndex, inspectPlan, newVisitId, openingHours, placeCost, walkMinutes } from './planner.js';
 
 export const dayMinutes = 1440;
@@ -94,7 +94,10 @@ function validEvent(event, catalog = placeById) {
 
 export function isCalendar(calendar) {
   if (!calendar || !validCalendarRange(calendar.start, calendar.end) || ![null, 'manual', 'ai'].includes(calendar.mode) ||
-      !Array.isArray(calendar.events) || !calendar.events.every((event) => validEvent(event))) return false;
+      !Array.isArray(calendar.events)) return false;
+  const catalog = calendar.events.some((event) => event?.placeId && !knownPlace(event.placeId, placeById))
+    ? Object.fromEntries(loadLibrary().map((place) => [place.id, place])) : placeById;
+  if (!calendar.events.every((event) => validEvent(event, catalog))) return false;
   const ids = calendar.events.map(({ id }) => id);
   const sessions = calendar.events.flatMap(({ sessionId }) => sessionId ? [sessionId] : []);
   return new Set(ids).size === ids.length && new Set(sessions).size === sessions.length;

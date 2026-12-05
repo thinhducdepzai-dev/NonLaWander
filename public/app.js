@@ -5,7 +5,7 @@ import { setupHomeMotion } from './home.js';
 import { icon } from './icons.js';
 import { experienceHref, experiencePlaceLabel, getLibraryReturn, renderLibrary, setupLibraryActions, tripLibraryHref } from './library.js';
 import { dateIndex } from './planner.js';
-import { createTripStore, hasDraftChanges } from './trips.js';
+import { createBrowserTripStore, hasDraftChanges } from './trips.js';
 
 const $ = (id) => document.getElementById(id);
 setupHomeMotion($('home-view'));
@@ -20,7 +20,7 @@ function browserStorage() {
   }
 }
 
-const trips = createTripStore(browserStorage());
+const trips = createBrowserTripStore(browserStorage(), navigator.locks);
 let activeTrip = null;
 let viewingConfirmed = false;
 let libraryReturn = null;
@@ -72,13 +72,13 @@ function renderSavedPlaces() {
   }));
 }
 
-$('trip-saved-list').addEventListener('click', (event) => {
+$('trip-saved-list').addEventListener('click', async (event) => {
   const button = event.target.closest('.trip-saved-remove');
   if (!button || !activeTrip) return;
   const { placeId } = button.dataset;
   const index = activeTrip.savedPlaceIds.indexOf(placeId);
-  const trip = trips.setSavedPlace(activeTrip.id, placeId, false);
-  if (!trip) return;
+  const trip = await trips.setSavedPlace(activeTrip.id, placeId, false);
+  if (!trip || activeTrip?.id !== trip.id) return;
   activeTrip = trip;
   renderSavedPlaces();
   showStorageStatus();
@@ -105,13 +105,13 @@ function renderSavedExperiences() {
   }));
 }
 
-$('trip-experiences-list').addEventListener('click', (event) => {
+$('trip-experiences-list').addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-experience-id]');
   if (!button || !activeTrip) return;
   const { experienceId } = button.dataset;
   const index = activeTrip.savedExperienceIds.indexOf(experienceId);
-  const trip = trips.setSavedExperience(activeTrip.id, experienceId, false);
-  if (!trip) return;
+  const trip = await trips.setSavedExperience(activeTrip.id, experienceId, false);
+  if (!trip || activeTrip?.id !== trip.id) return;
   activeTrip = trip;
   renderSavedExperiences();
   showStorageStatus();
@@ -269,8 +269,8 @@ function renderRoute(focus = false, previousHash = '') {
   showStorageStatus();
 }
 
-function createTrip(resume) {
-  const trip = trips.create();
+async function createTrip(resume) {
+  const trip = await trips.create();
   location.hash = tripHash(trip.id, false, resume?.(trip.id));
   announce('Đã tạo chuyến đi mới.');
 }
@@ -291,8 +291,10 @@ const hourlyCalendar = setupCalendarView({
 });
 
 $('rename-trip').addEventListener('click', () => toggleRename($('rename-form').hidden));
-$('trip-name').addEventListener('input', (event) => {
-  activeTrip = trips.rename(activeTrip.id, event.target.value) ?? activeTrip;
+$('trip-name').addEventListener('input', async (event) => {
+  const renamed = await trips.rename(activeTrip.id, event.target.value);
+  if (!renamed || activeTrip?.id !== renamed.id) return;
+  activeTrip = renamed;
   updateTripControls();
   showStorageStatus();
 });
@@ -307,5 +309,5 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
   $('main-content').focus();
 });
 window.addEventListener('hashchange', (event) => renderRoute(true, new URL(event.oldURL).hash));
-trips.migrateLegacy();
+await trips.migrateLegacy();
 renderRoute();

@@ -72,7 +72,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   $('calendar-known-places').replaceChildren(...places.map((place) => new Option(place.name)));
 
   function handleUpdate(value) {
-    if (!value) return;
+    if (!value || value.id !== trip?.id) return;
     trip = value;
     calendar = calendarOf(confirmed ? trip.confirmed : trip.draft);
     updated(trip);
@@ -95,7 +95,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       ...(calendar ? rangeInput(calendar) : {}), ...trip.calendarSetup };
   }
 
-  function mountStage(focus) {
+  async function mountStage(focus) {
     const setup = !calendar || (!calendar.mode && trip.calendarSetup?.editingRange);
     const mode = !setup && !calendar.mode;
     $('calendar-setup').hidden = !setup;
@@ -123,7 +123,9 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       const params = new URLSearchParams(href.split('?')[1]);
       params.delete('add');
       const returnHref = `${href.split('?')[0]}?${params}`;
-      const result = apply({ type: 'add-session', sessionId: session.id });
+      const id = trip.id;
+      const result = await apply({ type: 'add-session', sessionId: session.id });
+      if (trip?.id !== id) return;
       $('trip-library-return').href = returnHref;
       history.replaceState(history.state, '', tripHash(trip.id, false, returnHref));
       if (result.trip) {
@@ -139,12 +141,12 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     }
   }
 
-  rangeForm.addEventListener('input', () => {
+  rangeForm.addEventListener('input', async () => {
     const input = Object.fromEntries(new FormData(rangeForm));
-    handleUpdate(trips.setCalendarSetup(trip.id, { ...input, editingRange: true }));
+    handleUpdate(await trips.setCalendarSetup(trip.id, { ...input, editingRange: true }));
     fieldError('', '');
   });
-  rangeForm.addEventListener('submit', (event) => {
+  rangeForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const input = Object.fromEntries(new FormData(rangeForm));
     const start = wallMinute(input.startDate, input.startTime);
@@ -156,17 +158,17 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       rangeForm.elements[startError ? 'startDate' : 'endDate'].focus();
       return;
     }
-    handleUpdate(trips.setCalendarRange(trip.id, start, end));
+    handleUpdate(await trips.setCalendarRange(trip.id, start, end));
     mountStage(true);
   });
-  $('calendar-back-to-time').addEventListener('click', () => {
-    handleUpdate(trips.setCalendarSetup(trip.id, { ...rangeInput(calendar), editingRange: true }));
+  $('calendar-back-to-time').addEventListener('click', async () => {
+    handleUpdate(await trips.setCalendarSetup(trip.id, { ...rangeInput(calendar), editingRange: true }));
     mountStage(true);
   });
-  $('calendar-mode').addEventListener('click', (event) => {
+  $('calendar-mode').addEventListener('click', async (event) => {
     const mode = event.target.closest('[data-calendar-mode]')?.dataset.calendarMode;
     if (!mode) return;
-    handleUpdate(trips.setCalendarMode(trip.id, mode));
+    handleUpdate(await trips.setCalendarMode(trip.id, mode));
     panel = mode === 'ai' && !pendingSession ? 'planning' : undefined;
     mountStage(true);
   });
@@ -183,11 +185,13 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   }
 
   function preview(command) {
-    return trips.changeCalendar(trip.id, command, { preview: true });
+    return trips.previewCalendar(trip.id, command);
   }
 
-  function apply(command, options) {
-    const result = trips.changeCalendar(trip.id, command, options);
+  async function apply(command, options) {
+    const id = trip.id;
+    const result = await trips.changeCalendar(id, command, options);
+    if (trip?.id !== id || confirmed) return {};
     if (result.trip) {
       handleUpdate(result.trip);
       if (result.event) {
@@ -248,8 +252,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     $('calendar-ward-title').focus();
   });
   $('calendar-close-wards').addEventListener('click', () => wardDialog.close());
-  $('calendar-save-wards').addEventListener('click', () => {
-    handleUpdate(trips.setTripWards(trip.id, pendingWards));
+  $('calendar-save-wards').addEventListener('click', async () => {
+    handleUpdate(await trips.setTripWards(trip.id, pendingWards));
     renderWardSummary();
     if (panel === 'planning') planning.render();
     wardDialog.close();
@@ -266,7 +270,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   costSettings.querySelector('summary').addEventListener('click', () => {
     if (!costSettings.open && trip) updateCostFields();
   });
-  costForm.addEventListener('submit', (event) => {
+  costForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const fields = costForm.elements;
     const participants = fields.participants.valueAsNumber;
@@ -283,7 +287,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       badField.focus();
       return;
     }
-    handleUpdate(trips.setCalendarPreferences(trip.id, { participants, budget }));
+    handleUpdate(await trips.setCalendarPreferences(trip.id, { participants, budget }));
     renderCosts(trip.draft);
     $('calendar-confirm').disabled = !!trip.confirmed && !hasDraftChanges(trip);
     costSettings.open = false;
@@ -512,7 +516,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     else if (!workspace.hidden) $('calendar-title').focus({ preventScroll: true });
     restoreFocus = null;
   });
-  $('calendar-event-actions').addEventListener('click', (event) => {
+  $('calendar-event-actions').addEventListener('click', async (event) => {
     const action = event.target.closest('[data-event-action]')?.dataset.eventAction;
     const entry = currentEvent(formContext.id);
     if (!action || !entry || confirmed) return;
@@ -523,7 +527,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       return;
     }
     if (action === 'remove') {
-      const result = apply({ type: 'remove', id: entry.id });
+      const result = await apply({ type: 'remove', id: entry.id });
       if (result.trip) { dialog.close(); announce('Đã xóa sự kiện. Có thể hoàn tác.'); }
       else feedback(errorText(result), true);
       return;
@@ -531,7 +535,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     editor(action, entry);
   });
 
-  eventForm.addEventListener('submit', (event) => {
+  eventForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const input = Object.fromEntries(new FormData(eventForm));
     const start = wallMinute(input.startDate, input.startTime);
@@ -547,7 +551,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       showAttachment(selectedPlace, { ...current, start, end }, true);
       return;
     }
-    const result = apply(command);
+    const result = await apply(command);
     if (!result.trip) return feedback(errorText(result), true);
     finishEditing(result.event);
   });
@@ -597,12 +601,12 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     extra.textContent = alternative ? `Gắn và kéo dài tới ${timeOf(candidateEnd)}` : '';
   }
 
-  function attach(alternative) {
+  async function attach(alternative) {
     const pending = attachment;
     const command = alternative ? pending.alternative : pending.command;
     if (!command) return;
     const expected = alternative ? pending.alternativeResult.fingerprint : pending.options.expected;
-    const result = apply(command, { expected });
+    const result = await apply(command, { expected });
     if (result.trip) return finishEditing(result.event);
     if (result.stale) {
       const latest = trips.get(trip.id);
@@ -645,17 +649,17 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     }));
   }
 
-  function saveChat(chatState) {
-    const saved = trips.saveConversation(trip.id, chatState, {}, { requireStorage: true });
-    if (!saved) return false;
+  async function saveChat(chatState) {
+    const saved = await trips.saveConversation(trip.id, chatState, {}, { requireStorage: true });
+    if (!saved || trip?.id !== saved.id || confirmed) return false;
     handleUpdate(saved);
     chat.render();
     return true;
   }
 
-  function undoCalendar(expected) {
-    const value = trips.undoCalendar(trip.id, expected);
-    if (!value) return false;
+  async function undoCalendar(expected) {
+    const value = await trips.undoCalendar(trip.id, expected);
+    if (!value || trip?.id !== value.id || confirmed) return false;
     handleUpdate(value);
     $('calendar-session-status').hidden = true;
     feedback('');
@@ -679,22 +683,35 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     });
   }
   const chat = setupCalendarChat({ getTrip: () => trip, readTrip: trips.get, getCalendar: () => calendar, save: saveChat,
-    preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, models,
+    preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, models, allowAutoSave: trips.canApplyAgent,
+    refresh(value) {
+      if (value?.id !== trip?.id || confirmed) return;
+      handleUpdate(value);
+      renderLayout(false);
+    },
+    async applyAgent(id, plan, options) {
+      const result = await trips.applyAgent(id, plan, options);
+      if (result.trip && trip?.id === id && !confirmed) {
+        handleUpdate(result.trip);
+        renderLayout(false);
+      }
+      return result;
+    },
     isActive: () => !confirmed && panel === 'ai' });
   const planning = setupCalendarPlanning({ getTrip: () => trip, getCalendar: () => calendar, undo: undoCalendar,
     ai, getAiMode: () => aiMode, isActive: () => !confirmed && panel === 'planning',
     preview: (id, candidates) => trips.previewPlanning(id, candidates),
-    save(change) {
-      const value = trips.savePlanning(trip.id, change);
-      if (value) {
+    async save(change) {
+      const value = await trips.savePlanning(trip.id, change);
+      if (value && trip?.id === value.id && !confirmed) {
         handleUpdate(value);
         renderWardSummary();
         planning.render();
       }
     },
-    apply(options) {
-      const result = trips.applyPlanning(trip.id, options);
-      if (result.trip) {
+    async apply(options) {
+      const result = await trips.applyPlanning(trip.id, options);
+      if (result.trip && trip?.id === result.trip.id && !confirmed) {
         handleUpdate(result.trip);
         renderLayout(false);
         const firstChange = calendar.events.find((event) =>
@@ -733,14 +750,21 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     if (panel === 'library') renderLibraryPanel();
   }
 
-  function setPanel(next, contextId = null) {
+  async function setPanel(next, contextId = null) {
     const previous = panel;
     if (!previous) calendarScroll = scroller.scrollTop;
     const previousContext = panelEvent;
     panel = next;
     panelEvent = contextId;
-    handleUpdate(trips.setCalendarTool(trip.id, next === 'ai' || next === 'planning' ? next : null));
-    if (next === 'ai' && contextId) handleUpdate(trips.saveConversation(trip.id, { ...trip.conversation, contextId }));
+    const id = trip.id;
+    const saved = await trips.setCalendarTool(id, next === 'ai' || next === 'planning' ? next : null);
+    if (trip?.id !== id || panel !== next || confirmed) return;
+    handleUpdate(saved);
+    if (next === 'ai' && contextId) {
+      const withContext = await trips.saveConversation(id, (chat) => ({ ...chat, contextId }));
+      if (trip?.id !== id || panel !== next || confirmed) return;
+      handleUpdate(withContext);
+    }
     if (next === 'library' && contextId !== previousContext) {
       $('calendar-library-query').value = '';
       libraryGroup.value = '';
@@ -772,13 +796,13 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     if (id) offerPlace(id);
   });
 
-  $('calendar-undo').addEventListener('click', () => {
-    undoCalendar();
+  $('calendar-undo').addEventListener('click', async () => {
+    if (!await undoCalendar()) feedback('Lịch nháp đã có chỉnh sửa mới hơn. Không thể hoàn tác lượt trước.');
     if ($('calendar-undo').disabled) $('calendar-title').focus();
   });
-  $('calendar-confirm').addEventListener('click', () => {
-    const saved = trips.confirm(trip.id);
-    if (saved) {
+  $('calendar-confirm').addEventListener('click', async () => {
+    const saved = await trips.confirm(trip.id);
+    if (saved && trip?.id === saved.id && !confirmed) {
       handleUpdate(saved);
       location.hash = tripHash(trip.id, true);
       announce('Đã lưu phiên bản chốt.');
@@ -846,7 +870,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     $('calendar-drag-preview').hidden = true;
   }
   window.addEventListener('pointercancel', clearDrag);
-  window.addEventListener('pointerup', (event) => {
+  window.addEventListener('pointerup', async (event) => {
     if (!drag || drag.pointer !== event.pointerId) return;
     const active = drag.active;
     const point = pointerTime(event);
@@ -861,7 +885,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       editor('create', target);
       return;
     }
-    const result = apply({ type: action.type, id: action.entry.id, ...target });
+    const result = await apply({ type: action.type, id: action.entry.id, ...target });
     if (!result.trip) feedback(errorText(result));
     else {
       feedback('');
@@ -887,6 +911,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
         if (wardDialog.open) wardDialog.close();
         setOverlay(false);
         trip = undefined;
+        panel = undefined;
         lastResume = undefined;
         return;
       }

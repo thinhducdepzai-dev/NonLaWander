@@ -226,9 +226,11 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     $('calendar-planning-preview-title').focus({ preventScroll: true });
   }
 
-  function confirmOption() {
-    const selected = shown.options[shown.selected];
-    const outcome = apply({ candidateIds: selected.ids, expected: selected.fingerprint });
+  async function confirmOption() {
+    const pending = shown;
+    const selected = pending.options[pending.selected];
+    const outcome = await apply({ candidateIds: selected.ids, expected: selected.fingerprint });
+    if (shown !== pending || !isActive()) return;
     if (outcome.trip) {
       shown = undefined;
       render();
@@ -352,9 +354,9 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     }
     showOptions();
   });
-  $('calendar-planning-undo').addEventListener('click', () => {
+  $('calendar-planning-undo').addEventListener('click', async () => {
     const receipt = planningForm(getTrip()).result;
-    if (receipt?.undoId && undo(receipt.undoId)) {
+    if (receipt?.undoId && await undo(receipt.undoId)) {
       error.textContent = 'Đã hoàn tác lần lập lịch.';
       title.focus({ preventScroll: true });
     }

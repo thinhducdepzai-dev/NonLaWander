@@ -63,8 +63,8 @@ export function setupChatComposer({ getTrip, models, selectModel }) {
     button.dataset.modelId = model.id;
     button.innerHTML = icon('check');
     button.append(model.label);
-    button.addEventListener('click', () => {
-      if (!selectModel(model.id)) showError('Chưa lưu được lựa chọn model. Hãy thử lại.');
+    button.addEventListener('click', async () => {
+      if (!await selectModel(model.id)) showError('Chưa lưu được lựa chọn model. Hãy thử lại.');
       else showError('');
       closeMenu(true);
     });

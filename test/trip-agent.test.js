@@ -5,7 +5,7 @@ import { beginTripAgent, createTripAgentTools, isTripAgentMessage, runTripAgent 
 import { createAiClient } from '../public/ai-options.js';
 import { calendarOf, wallMinute } from '../public/calendar.js';
 import { baseLibraryPlaces } from '../public/data.js';
-import { createTripStore } from '../public/trips.js';
+import { createBrowserTripStore, createTripStore, tripStoragePrefix } from '../public/trips.js';
 import { createWanderAi, createWanderLedger, handleWanderAi, maxCallCost } from '../wander-ai.mjs';
 
 const at = (time) => wallMinute('2026-12-18', time);
@@ -274,4 +274,182 @@ test('sourced dinner options respect soft, range and hard budgets in the café t
   assert.deepEqual(hard.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-a']);
   assert.match(hard.reply, /185\.000 ₫\/người/u);
   assert.deepEqual(store.get(id), original);
+});
+
+const itinerary = 'Xếp cà phê trứng 14–15h → Dạo quanh Hồ Gươm lúc 16h → Phở Bát Đàn lúc 19h, 200–300k/người';
+
+function serialLocks() {
+  let last = Promise.resolve();
+  return { request(_name, work) {
+    const result = last.then(work);
+    last = result.catch(() => {});
+    return result;
+  } };
+}
+
+function selectionFixture() {
+  const { id, adapter, store, catalog, ai, model } = fixture();
+  const locks = serialLocks();
+  const browser = createBrowserTripStore(adapter, locks);
+  const otherTab = createBrowserTripStore(adapter, locks);
+  const activeTripId = () => id;
+  const modelInput = { activeTripId, getTrip: browser.get, model, catalog: () => catalog };
+  const save = (agent) => browser.saveConversation(id, (chat) => ({ ...chat, agent }));
+  const turn = async (message) => {
+    const current = browser.get(id);
+    const state = beginTripAgent(id, message, current.conversation?.agent, calendarOf(current.draft), { allowAutoSave: true });
+    await save(state);
+    const result = await runTripAgent({ ...modelInput, state });
+    await save(result.plan ? { ...state, toolsUsed: result.state.toolsUsed } : result.state);
+    return result;
+  };
+  const apply = ({ plan, state, reply }, tab = browser, options) => tab.applyAgent(id, plan, {
+    activeTripId, catalog: () => catalog,
+    withConversation: (chat, { undoId }) => ({ ...chat, agent: { ...state, toolsUsed: chat.agent.toolsUsed },
+      messages: [...(chat?.messages ?? []), { text: reply, undoId }] }),
+    ...options,
+  });
+  return { id, browser, otherTab, turn, apply, adapter, store, catalog, ai };
+}
+
+test('each itinerary stage requires a choice and two tabs save one trip record with a durable receipt and undo', async () => {
+  const { id, browser, otherTab, adapter, turn, apply, ai } = selectionFixture();
+  const original = browser.get(id);
+  const other = await browser.create();
+  const first = await turn(itinerary);
+  assert.match(first.reply, /0\/3.*tự lưu vào nháp/su);
+  assert.equal(first.cards[0].id, 'dinh-cafe');
+  assert.equal(first.cards[0].citations[0].sourceUrl, verifiedDish.sourceUrl);
+  const second = await turn('1');
+  assert.match(second.reply, /1\/3/su);
+  assert.equal(second.cards[0].id, 'ho-guom');
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  const third = await turn('Chọn Dạo quanh Hồ Gươm');
+  assert.match(third.reply, /2\/3/su);
+  assert.equal(third.cards[0].id, 'pho-gia-truyen');
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  const all = await turn('1');
+  assert.equal(all.plan.steps.length, 3);
+  const attemptsBefore = ai.stats()[0].attempts;
+  let writes = 0;
+  const setItem = adapter.setItem;
+  adapter.setItem = (key, value) => {
+    if (key === tripStoragePrefix + id) writes++;
+    return setItem(key, value);
+  };
+  const [one, two] = await Promise.all([apply(all), apply(all, otherTab)]);
+  assert.equal(writes, 1);
+  assert.equal(one.replayed, undefined);
+  assert.equal(two.replayed, true);
+  assert.deepEqual(two.receipt, one.receipt);
+  const fresh = createTripStore(adapter);
+  const saved = fresh.get(id);
+  assert.equal(saved.conversation.agent.toolsUsed, 8);
+  assert.deepEqual(saved.draft.calendar.events.map(({ placeId, start }) => [placeId, start]), [
+    ['dinh-cafe', at('14:00')], ['ho-guom', at('16:00')], ['pho-gia-truyen', at('19:00')],
+  ]);
+  assert.equal(new Set(saved.draft.calendar.events.map(({ id }) => id)).size, 3);
+  assert.deepEqual(saved.confirmed, original.confirmed);
+  assert.deepEqual(fresh.get(other.id), other);
+  assert.equal(saved.conversation.messages[0].undoId, one.receipt.undoId);
+  assert.deepEqual((await apply(all, otherTab)).receipt, one.receipt);
+  const different = structuredClone(all);
+  different.plan.selections[0].start += 15;
+  assert.equal((await apply(different, otherTab)).error, 'duplicate');
+  assert.equal(ai.stats()[0].attempts, attemptsBefore);
+  assert.deepEqual(fresh.undoCalendar(id, one.receipt.undoId).draft, original.draft);
+  assert.equal((await apply(all, otherTab)).replayed, true);
+  assert.deepEqual(fresh.get(id).draft, original.draft);
+});
+
+test('consultation stays read-only even when the user asks a hypothetical about an offered itinerary', async () => {
+  const { id, browser, turn } = selectionFixture();
+  const saved = browser.get(id);
+  await turn(itinerary);
+  const answer = await turn('Nếu chọn Cà phê Đinh lúc 14h thì có kịp không?');
+  assert.equal(answer.state.autoSave, false);
+  assert.equal(answer.plan, undefined);
+  assert.match(answer.reply, /Cà phê Đinh/u);
+  assert.deepEqual(browser.get(id).draft, saved.draft);
+  assert.deepEqual(browser.get(id).confirmed, saved.confirmed);
+});
+
+test('a concurrent fixed event blocks commit, keeps the café and activity, and only asks again about dinner', async () => {
+  const { id, browser, otherTab, turn, apply } = selectionFixture();
+  const confirmed = browser.get(id).confirmed;
+  for (const message of [itinerary, '1', '1']) await turn(message);
+  const final = await turn('1');
+  const [edit, outcome] = await Promise.all([
+    otherTab.changeCalendar(id, { type: 'create', event: { title: 'Hẹn cố định', category: 'other', fixed: true,
+      start: at('19:00'), end: at('19:30') } }),
+    apply(final),
+  ]);
+  assert.ok(edit.trip);
+  assert.equal(outcome.retry, true);
+  assert.equal(outcome.stage, 2);
+  assert.match(outcome.reason, /Hẹn cố định.*trùng giờ.*Phở Bát Đàn/su);
+  assert.deepEqual(browser.get(id).draft, edit.trip.draft);
+  assert.equal(browser.get(id).agentReceipts, undefined);
+  await browser.saveConversation(id, (chat) => ({ ...chat, agent: { ...final.state, awaiting: { type: 'retry' } } }));
+  const recheck = await turn('Kiểm tra lại');
+  assert.equal(recheck.state.awaiting.stage, 2);
+  assert.deepEqual(recheck.state.picks.slice(0, 2).map(({ id }) => id), ['dinh-cafe', 'ho-guom']);
+  const repaired = await turn('1');
+  assert.ok(repaired.plan);
+  const result = await apply(repaired);
+  assert.equal(result.receipt.added.length, 3);
+  assert.ok(result.trip.draft.calendar.events.some(({ title, fixed }) => title === 'Hẹn cố định' && fixed));
+  assert.deepEqual(result.trip.confirmed, confirmed);
+  await otherTab.setCalendarPreferences(id, { budget: 300_000 });
+  assert.equal(await browser.undoCalendar(id, result.receipt.undoId), null);
+  assert.equal(browser.get(id).draft.calendar.events.length, 4);
+});
+
+test('wrong trip, stale Library evidence and a failed storage write leave both calendars untouched', async () => {
+  const { id, browser, adapter, catalog, turn, apply } = selectionFixture();
+  const original = browser.get(id);
+  const other = await browser.create();
+  for (const message of [itinerary, '1', '1']) await turn(message);
+  const final = await turn('1');
+  assert.equal((await apply(final, browser, { activeTripId: () => other.id })).error, 'scope');
+  const place = catalog.find(({ id }) => id === 'dinh-cafe');
+  place.topicEvidence = [verifiedVibe];
+  const stale = await apply(final);
+  assert.equal(stale.retry, true);
+  assert.equal(stale.stage, 0);
+  assert.match(stale.reason, /Bằng chứng/u);
+  place.topicEvidence = [verifiedVibe, verifiedDish];
+  const setItem = adapter.setItem;
+  adapter.setItem = () => { throw new Error('quota'); };
+  assert.equal((await apply(final)).storageFailed, true);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+  assert.equal(browser.get(id).agentReceipts, undefined);
+  assert.deepEqual(browser.get(other.id), other);
+  adapter.setItem = setItem;
+  assert.equal((await apply(final)).receipt.added.length, 3);
+});
+
+test('the commit gate rechecks walking and the total group budget with the current Library', async () => {
+  const { id, browser, catalog, turn, apply } = selectionFixture();
+  await browser.setCalendarPreferences(id, { participants: 3, budget: 300_000 });
+  const original = browser.get(id);
+  for (const message of [itinerary, '1', '1']) await turn(message);
+  const final = await turn('1');
+  assert.match(final.reply, /Ngân sách nhóm 900\.000 ₫/u);
+  const dinner = catalog.find(({ id }) => id === 'pho-gia-truyen');
+  const { cost, lat } = dinner;
+  dinner.cost = 350_000;
+  const overBudget = await apply(final);
+  assert.equal(overBudget.stage, 2);
+  assert.match(overBudget.reason, /vượt ngân sách/u);
+  dinner.cost = cost;
+  dinner.lat = 21.2;
+  const walking = await apply(final);
+  assert.equal(walking.stage, 2);
+  assert.match(walking.reason, /phút đi bộ/u);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+  dinner.lat = lat;
+  assert.equal((await apply(final)).receipt.added.length, 3);
 });

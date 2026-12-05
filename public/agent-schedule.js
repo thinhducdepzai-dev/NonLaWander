@@ -1,5 +1,6 @@
 import { areas, experiences, searchLibraryPlaces, vibes } from './data.js';
-import { calendarBudget, calendarCommand, calendarCosts, calendarOf, dateOf, dayOf, dayStart, momentLabel, placeCategory, wallMinute } from './calendar.js';
+import { calendarBudget, calendarCommand, calendarCosts, calendarOf, dateOf, dayOf, dayStart, momentLabel, placeCategory,
+  timeOf, wallMinute } from './calendar.js';
 import { costImpact, legImpact, placeCandidate } from './calendar-options.js';
 import { matchesTopic, topicEvidenceFor, topicKey } from './library-topics.js';
 import { wardPreference, wards } from './wards.js';
@@ -142,6 +143,18 @@ export function draftContext(trip) {
     trip.wardIds, trip.planning?.answers, trip.savedExperienceIds]);
 }
 
+export function agentVisitImpact(visit, trip, place) {
+  const { event, opening, afterLegs } = visit;
+  return JSON.stringify([event.title, event.placeId, event.start, event.end, opening, place.address, place.cost ?? null,
+    trip.draft.participants ?? 1, afterLegs.map(({ from, to, minutes, explicit, unknown }) =>
+      [from.placeId, from.end, to.placeId, to.start, minutes, explicit?.id, unknown?.id])]);
+}
+
+export function agentEvidence(candidate) {
+  return candidate.topicEvidence?.map(({ kind, label, sourceUrl, basis, quote }) =>
+    JSON.stringify([kind, label, sourceUrl, basis, quote])).sort() ?? [];
+}
+
 function startsFor(calendar, window) {
   if (window.exact) return [window.start];
   if (window.flexible || window.range) return Array.from({ length: 11 }, (_, i) => window.start + i);
@@ -160,7 +173,8 @@ function unknownLeg(calendar, visit, legs) {
   return anchor ? { reason: `Chưa tính được chặng đi với “${anchor.title}”.`, anchorId: anchor.id } : null;
 }
 
-export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, allowUnknownPrice }) {
+export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, allowUnknownPrice,
+  repair = true }) {
   const inspect = (id, start, maxEnd = window.end) => {
     const place = catalog[id];
     if (!place) return { reason: 'Địa điểm này không còn trong Library.' };
@@ -189,7 +203,7 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
   if (valid.length) return { valid };
   const first = tries[0];
   if (!first || !ids.length) return { reason: 'Library chưa có địa điểm phù hợp với phần này.' };
-  if (first.price || first.anchorId) return first;
+  if (!repair || first.price || first.anchorId) return first;
   const alternatives = [];
   if (Number.isFinite(window.start)) {
     const original = ids[0];
@@ -211,8 +225,10 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
 
 export function describeAgentRoute(initial, current, additions, catalog, trip, budget) {
   const people = trip.draft.participants ?? 1;
-  const lines = additions.map(({ event, opening }) =>
-    `${event.title} · ${momentLabel(event.start)} đến ${momentLabel(event.end)}${opening ? ` (${opening})` : ''}`);
+  const lines = additions.map(({ event, opening }) => {
+    const end = dayOf(event.start) === dayOf(event.end) ? timeOf(event.end) : momentLabel(event.end);
+    return `${event.title} · ${momentLabel(event.start)} đến ${end}${opening ? ` (${opening})` : ''}`;
+  });
   return [...lines, costImpact(calendarCosts(initial.events, undefined, catalog),
     calendarCosts(current.events, undefined, catalog), people, people, budget),
   ...new Set(legImpact([], additions.flatMap(({ afterLegs }) => afterLegs)))].filter(Boolean).join('\n');
