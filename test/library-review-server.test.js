@@ -97,6 +97,43 @@ test('2.5 · server rechecks reviewer permissions before an approval or a pin', 
   assert.deepEqual(await server.get(reviewUrl, 'session=reviewer-a'), { canApprove: true, entries: [] });
 });
 
+test('2.5 · revoking review permission blocks the same signed-in session on its next write', async (t) => {
+  const database = await scope(t);
+  const store = createLibraryReviewStore(database, { now: () => new Date(at) });
+  t.after(() => store.close());
+  const grants = new Set();
+  const server = fixtureServer(store, {
+    authenticate(request) {
+      const session = authenticate(request);
+      return session && { id: session.id, permissions: grants.has(session.id) ? ['library:review'] : [] };
+    },
+  });
+  const cookie = 'session=viewer';
+  const input = { ...bodyFor(cafe), reviewerId: 'reviewer-a', permissions: ['library:review'] };
+  assert.equal((await server.post(reviewUrl, input)).status, 401);
+  assert.equal((await server.post(reviewUrl, input, cookie)).status, 403);
+
+  grants.add('viewer');
+  assert.equal((await server.get(reviewUrl, cookie)).canApprove, true);
+  const first = await server.post(reviewUrl, input, cookie);
+  assert.equal(first.status, 200);
+  const { approved: [{ libraryId }] } = await first.json();
+  const published = store.published();
+
+  grants.delete('viewer');
+  assert.deepEqual(await server.get(reviewUrl, cookie), { canApprove: false });
+  assert.equal((await server.post(reviewUrl, bodyFor(changedPrice), cookie)).status, 403);
+  const pin = { libraryId, lat: 21.03, lon: 105.84 };
+  assert.equal((await server.post(reviewUrl + '/pin', pin, cookie)).status, 403);
+  assert.equal((await server.post(reviewUrl + '/locate', { libraryId }, cookie)).status, 403);
+  assert.deepEqual(store.published(), published);
+
+  const audit = new DatabaseSync(database, { readOnly: true });
+  t.after(() => audit.close());
+  const decisions = audit.prepare('SELECT candidate_id, library_id, reviewer_id, reviewed_at FROM library_review_decisions').all();
+  assert.deepEqual(decisions.map(Object.values), [[cafe.id, libraryId, 'viewer', at]]);
+});
+
 test('2.5 · two sessions share one SQLite catalog and retain decisions, branches, evidence and pins', async (t) => {
   const database = await scope(t);
   const store = createLibraryReviewStore(database, { now: () => new Date(at) });

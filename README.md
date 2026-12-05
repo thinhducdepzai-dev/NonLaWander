@@ -21,11 +21,26 @@ Mở [Duyệt Discovery](http://127.0.0.1:3000/library-review.html) sau khi ch�
 
 Máy chủ lưu danh mục và nhật ký duyệt trong SQLite. Chỉ định `NONLA_LIBRARY_DB` tới tệp SQLite bền vững ngoài thư mục `public/`, riêng với sổ chi phí AI. Ví dụ `NONLA_LIBRARY_DB=/đường/dẫn/library.sqlite npm run dev`. Nếu bỏ cấu hình, dùng kho rỗng trong bộ nhớ. Các phiên thấy cùng danh mục khi mở hoặc tải lại app. Trình duyệt giữ một bản đọc gần nhất để mở chuyến khi máy chủ tạm thời mất kết nối. Nháp, lịch đã chốt, mục lưu theo chuyến và hội thoại vẫn ở trình duyệt.
 
-Wander chưa có đăng nhập hay phiên ứng dụng. Máy chủ mặc định chỉ cho đọc danh mục và xem trước tệp. Các thao tác duyệt, đặt ghim và tìm vị trí yêu cầu ID người dùng đã xác thực và quyền `library:review` từ máy chủ. Trước khi mở ghi cần chốt nhà cung cấp danh tính, cách cấp/thu hồi quyền và cách xác minh phiên trên địa chỉ triển khai. Chạy ca có và thiếu quyền bằng danh tính giả lập và SQLite cô lập:
+Wander chưa có đăng nhập hay phiên ứng dụng. Máy chủ mặc định chỉ cho đọc danh mục và xem trước tệp. Các thao tác duyệt, đặt ghim và tìm vị trí yêu cầu ID người dùng đã xác thực và quyền `library:review` từ máy chủ. Chạy các ca cấp và thu hồi quyền bằng danh tính giả lập và SQLite cô lập.
 
 ```sh
 node --test test/library-review-server.test.js
 ```
+
+### Xác thực người duyệt · phương án chờ duyệt
+
+Với nhóm nhỏ dùng được tài khoản Google, đề xuất **Google OpenID Connect** và phiên riêng của Wander trong SQLite. Backend xác minh chữ ký, issuer, audience, hạn token và nonce qua thư viện OIDC rồi gắn phiên với cặp `issuer` và `sub` đã xác minh. Cookie chỉ mang mã phiên ngẫu nhiên, dùng `HttpOnly`, `Secure` và `SameSite=Lax`. Nhật ký lấy ID người duyệt từ phiên phía máy chủ. [Tài liệu Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
+
+Người vận hành cấp hoặc gỡ `library:review` trong danh sách quyền phía máy chủ theo ID đã xác minh. Backend đọc quyền hiện hành mỗi lần duyệt, đặt ghim hoặc tìm vị trí. Gỡ quyền có hiệu lực ở yêu cầu ghi tiếp theo, kể cả khi cookie phiên vẫn còn hạn. `401` dùng cho yêu cầu thiếu phiên hợp lệ và `403` cho phiên hợp lệ đã thiếu hoặc mất quyền.
+
+Trước khi nối provider, chốt các cấu hình sau.
+
+- Nhóm duyệt dùng Google Workspace nội bộ hay tài khoản Google được mời. Chỉ định người có trách nhiệm cấp và thu hồi quyền, cùng danh sách tài khoản ban đầu.
+- Google Cloud project, OAuth web client ID và client secret giữ ở backend, cấu hình consent và URL callback đăng ký chính xác theo từng môi trường.
+- Origin HTTPS của Wander và cách reverse proxy chuyển tiếp yêu cầu. Backend dùng origin đã cấu hình để kiểm tra các yêu cầu ghi cùng nguồn.
+- Thời hạn và cách hủy phiên, đường dẫn SQLite bền vững cho phiên, danh sách quyền và Library.
+
+Giữ chế độ xem trước cho đến khi cấu hình thật được xác nhận. Bộ xác thực tại `scripts/ci/library-review-sessions.mjs` chỉ dùng cho test và máy chủ Playwright.
 
 ### Library cũ trên trình duyệt
 
