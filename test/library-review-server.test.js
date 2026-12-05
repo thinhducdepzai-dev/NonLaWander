@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
+import { authenticate } from '../scripts/ci/library-review-sessions.mjs';
 import { approveLibrary, currentPriceEvidence, libraryStorageKey, readLibrary, saveReviewedPin } from '../public/library-import.js';
 import { fetchSharedPlaces, sharedLibraryCacheKey } from '../public/shared-library.js';
 
@@ -73,12 +74,6 @@ async function scope(t) {
   t.after(() => rm(dir, { recursive: true, force: true }));
   return join(dir, 'library.sqlite');
 }
-
-const authenticate = (request) => new Map([
-  ['session=reviewer-a', { id: 'reviewer-a', permissions: ['library:review'] }],
-  ['session=reviewer-b', { id: 'reviewer-b', permissions: ['library:review'] }],
-  ['session=viewer', { id: 'viewer', permissions: [] }],
-]).get(request.headers.cookie);
 
 test('2.5 · server rechecks reviewer permissions before an approval or a pin', async (t) => {
   const store = createLibraryReviewStore(':memory:');

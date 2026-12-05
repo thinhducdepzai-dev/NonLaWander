@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { open } from 'node:fs/promises';
-import { extname } from 'node:path';
+import { extname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { configuredWanderAi, handleWanderAi } from './wander-ai.mjs';
 import { createLibraryGeocoder } from './library-geocoder.mjs';
 import { createLibraryReviewHandler, createLibraryReviewStore } from './library-review-server.mjs';
@@ -10,12 +11,6 @@ const mapAssets = new Map([
   ['vendor/leaflet.js', new URL('./node_modules/leaflet/dist/leaflet-src.esm.js', import.meta.url)],
   ['vendor/leaflet.css', new URL('./node_modules/leaflet/dist/leaflet.css', import.meta.url)],
 ]);
-const host = process.env.HOST || '127.0.0.1';
-const port = Number(process.env.PORT || 3000);
-const findLibraryLocation = createLibraryGeocoder(process.env.LIBRARY_GEOCODER_URL);
-const handleLibrary = createLibraryReviewHandler(createLibraryReviewStore(process.env.NONLA_LIBRARY_DB || ':memory:'), {
-  findLocation: findLibraryLocation,
-});
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -27,8 +22,19 @@ const contentTypes = {
   '.woff2': 'font/woff2',
 };
 
-const ai = configuredWanderAi(process.env);
-createServer(async (request, response) => {
+export function createWanderServer({ env = process.env, authenticateLibraryReviewer } = {}) {
+  const ai = configuredWanderAi(env);
+  const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:');
+  const handleLibrary = createLibraryReviewHandler(store, {
+    authenticate: authenticateLibraryReviewer,
+    findLocation: createLibraryGeocoder(env.LIBRARY_GEOCODER_URL),
+  });
+  const server = createServer((request, response) => serve(request, response, ai, handleLibrary));
+  server.once('close', () => store.close());
+  return server;
+}
+
+async function serve(request, response, ai, handleLibrary) {
   const [pathname] = request.url.split('?', 1);
   if (pathname.startsWith('/api/wander-ai/')) {
     try { await handleWanderAi(request, response, ai, pathname); }
@@ -70,6 +76,12 @@ createServer(async (request, response) => {
   } catch (error) {
     response.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
   }
-}).listen(port, host, () => {
-  console.log(`NonLa Wander đang chạy tại http://${host}:${port}`);
-});
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const host = process.env.HOST || '127.0.0.1';
+  const port = Number(process.env.PORT || 3000);
+  createWanderServer().listen(port, host, () => {
+    console.log(`NonLa Wander đang chạy tại http://${host}:${port}`);
+  });
+}

@@ -26,7 +26,9 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Check Library map navigation
         run: |
-          PORT=4319 node server.mjs &
-          trap 'kill "$!"' EXIT
+          library_tmp=$(mktemp -d)
+          node scripts/ci/library-map-server.mjs "$library_tmp/library.sqlite" &
+          library_pid=$!
+          trap 'kill "$library_pid" 2>/dev/null || true; wait "$library_pid" 2>/dev/null || true; rm -rf "$library_tmp"' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4319/ -o /dev/null
           python scripts/ci/map_navigation.py
