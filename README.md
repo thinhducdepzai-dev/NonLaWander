@@ -19,7 +19,7 @@ npm test
 
 Mở [Duyệt Discovery](http://127.0.0.1:3000/library-review.html) sau khi chạy `npm run dev`. Dùng **Chọn tệp bàn giao** để xem trước JSON v1. Phiên có quyền duyệt có thể chọn mục, đối chiếu chi nhánh, chọn giá khi có xung đột rồi bấm **Duyệt và thêm vào Library**. Ứng viên mang nhãn fixture chỉ dùng để xem trước.
 
-Máy chủ lưu danh mục và nhật ký duyệt trong SQLite. Chỉ định `NONLA_LIBRARY_DB` tới tệp SQLite bền vững ngoài thư mục `public/`, riêng với sổ chi phí AI. Ví dụ `NONLA_LIBRARY_DB=/đường/dẫn/library.sqlite npm run dev`. Nếu bỏ cấu hình, dùng kho rỗng trong bộ nhớ. Các phiên thấy cùng danh mục khi mở hoặc tải lại app. Trình duyệt giữ một bản đọc gần nhất để mở chuyến khi máy chủ tạm thời mất kết nối. Nháp, lịch đã chốt, mục lưu theo chuyến và hội thoại vẫn ở trình duyệt.
+Máy chủ lưu danh mục và nhật ký duyệt trong SQLite. Chỉ định `NONLA_LIBRARY_DB` tới tệp SQLite bền vững ngoài thư mục `public/`, riêng với sổ chi phí AI. Ví dụ `NONLA_LIBRARY_DB=/đường/dẫn/library.sqlite npm run dev`. Nếu bỏ cấu hình, dùng kho rỗng trong bộ nhớ. Các phiên thấy cùng danh mục khi mở hoặc tải lại app. Bản đọc gần nhất chỉ dùng để mở lại địa điểm trong chuyến cũ. Library, bản đồ và hai công cụ AI dùng danh mục vừa đọc từ máy chủ. Kho trống hiện trạng thái trống. Nếu đọc lỗi, ứng dụng báo tải lại để thử lại. Nháp, lịch đã chốt, mục lưu theo chuyến và hội thoại vẫn ở trình duyệt.
 
 ### Google OpenID Connect trên localhost
 
@@ -54,7 +54,7 @@ Máy chủ dùng authorization code với state, nonce và PKCE, xác minh Googl
 
 ### Library cũ trên trình duyệt
 
-Khóa `nonla-wander-library-v1` vẫn được đọc để chuyến cũ nhận ra địa điểm. Khi cả máy chủ và trình duyệt có cùng ID, dùng dữ liệu đã duyệt trên máy chủ. Dữ liệu cũ ở nguyên hồ sơ trình duyệt cho tới khi được đưa vào danh mục chung qua một quyết định duyệt có danh tính.
+Khóa `nonla-wander-library-v1` vẫn được đọc để chuyến cũ nhận ra địa điểm và giữ ghim cũ trong hồ sơ đã lưu. Danh mục khám phá và gợi ý mới lấy từ kho dùng chung. Khi cả máy chủ và trình duyệt có cùng ID, dùng dữ liệu đã duyệt trên máy chủ. Dữ liệu cũ ở nguyên hồ sơ trình duyệt cho tới khi được đưa vào danh mục chung qua một quyết định duyệt có danh tính.
 
 Nếu cần chia sẻ dữ liệu cũ sau khi có quyền ghi, sao lưu riêng giá trị khóa này từ hồ sơ gốc. Dùng bản sao để đối chiếu mã ứng viên, ID Library, địa chỉ, bằng chứng, mức giá đang chọn và ghim. Duyệt lại các lô nguồn còn lưu trên kho thử theo cùng thứ tự. Chọn lại mức giá có nguồn và sao chép ghim do admin chỉnh qua màn duyệt. Đối chiếu `placeId` với ID nhận được trước khi lặp lại trên kho chung. Dừng ở các mục lệch ID, sai chi nhánh hoặc thiếu lô nguồn để admin xử lý riêng. Khóa chuyến không nằm trong bản sao dùng để chuyển Library.
 
@@ -100,7 +100,9 @@ Khi có dữ liệu hợp lệ từ phiên bản trước trên cùng trình duy
 
 ## AI cho chuyến đi · Bước 1.7
 
-Mặc định chạy luật cục bộ. Chế độ giả lập dùng cùng API nội bộ để thử hai công cụ mà không cần khóa hoặc có phí.
+Mặc định chạy luật cục bộ. Chế độ giả lập dùng cùng API nội bộ để thử hai công cụ bằng danh mục đã duyệt. Chế độ model độc lập với nguồn dữ liệu.
+
+Để dùng bộ mẫu, chạy launcher riêng theo [hướng dẫn pilot 2.7e](docs/agent-pilot-2.7e.md). Dùng SQLite tạm và hồ sơ trình duyệt thử. Launcher đánh dấu kho thử để `npm run dev` thông thường bỏ qua nội dung nếu được trỏ nhầm vào kho đó.
 
 ```sh
 NONLA_LLM_MODE=off npm run dev

@@ -1,4 +1,4 @@
-import { baseLibraryPlaces, loadLibrary } from './data.js';
+import { baseLibraryPlaces, loadLibrary, reviewLibraryBase, usesTestLibrary } from './data.js';
 import { fields, isFixture, topicEvidenceNote, validateBatch } from './library-handoff.js';
 import { currentPriceEvidence, priceEvidenceFor, hasCoordinates, materializeLibrary, reviewCandidate } from './library-import.js';
 
@@ -30,7 +30,7 @@ async function reviewRequest(path = '', body) {
 }
 
 function reviewPlaces() {
-  return allowed ? materializeLibrary(baseLibraryPlaces, entries) : loadLibrary();
+  return allowed ? materializeLibrary(usesTestLibrary ? baseLibraryPlaces : reviewLibraryBase, entries) : loadLibrary();
 }
 
 function refreshPins() {

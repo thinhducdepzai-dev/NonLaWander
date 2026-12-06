@@ -22,7 +22,7 @@ TILE = base64.b64decode(
 )
 START_SERVER = """
 import { createWanderServer } from './server.mjs';
-const server = createWanderServer({ env: { NONLA_LIBRARY_DB: process.argv[1], NONLA_LLM_MODE: 'mock' } });
+const server = createWanderServer({ testData: true, env: { NONLA_LIBRARY_DB: process.argv[1], NONLA_LLM_MODE: 'mock' } });
 server.listen(0, '127.0.0.1', () => console.log(server.address().port));
 """
 

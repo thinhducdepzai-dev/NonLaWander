@@ -9,7 +9,7 @@ import { createWanderAi, createWanderLedger, maxCallCost } from '../wander-ai.mj
 
 export function seedPilotLibrary(path) {
   if (existsSync(path)) return;
-  const library = createLibraryReviewStore(path);
+  const library = createLibraryReviewStore(path, { testData: true });
   const fixture = (id, name, address, url, evidence, extra = {}) => ({
     id, name, address, sources: [{ url, supports: ['name', 'address',
       ...('coordinates' in extra ? ['coordinates'] : []), ...('pricePerPersonVnd' in extra ? ['pricePerPersonVnd'] : [])] }],
@@ -55,7 +55,7 @@ export function createAgentPilotServer(directory, { fetcher = fixtureFetch, key 
   const ledger = createWanderLedger(ledgerPath, { limit: 3_640_000, maxAttempts: 12 });
   try {
     const ai = createWanderAi({ mode: 'openai', key, ledger, fetcher });
-    const server = createWanderServer({ ai, env: { NONLA_LIBRARY_DB: libraryPath } });
+    const server = createWanderServer({ testData: true, ai, env: { NONLA_LIBRARY_DB: libraryPath } });
     return { server, ledgerPath };
   } catch (error) {
     ledger.close();

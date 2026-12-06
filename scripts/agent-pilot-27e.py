@@ -22,7 +22,7 @@ import { createWanderServer } from './server.mjs';
 import { seedPilotLibrary } from './scripts/agent-pilot-27e-server.mjs';
 const path = process.argv[1];
 seedPilotLibrary(path);
-const server = createWanderServer({ env: { NONLA_LIBRARY_DB: path, NONLA_LLM_MODE: 'mock' } });
+const server = createWanderServer({ testData: true, env: { NONLA_LIBRARY_DB: path, NONLA_LLM_MODE: 'mock' } });
 server.listen(0, '127.0.0.1', () => console.log(server.address().port));
 """
 SEED_TRIP = """async () => {

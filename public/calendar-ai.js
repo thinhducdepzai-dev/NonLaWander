@@ -1,4 +1,4 @@
-import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
+import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
 import { availableStart, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
 import { eventLibraryHref, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { libraryImage } from './library-images.js';
@@ -236,15 +236,19 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
     const replacement = related.find(({ id }) => id !== target.placeId);
     if (replacement) return { command: { type: 'attach', id: target.id, placeId: replacement.id },
       label: `Thử ${replacement.name} cho “${target.title}”.` };
-    return { reply: 'Chưa có địa điểm khác phù hợp trong dữ liệu demo. Bạn muốn thử nhóm địa điểm nào?' };
+    return { reply: 'Chưa có địa điểm khác phù hợp trong Library. Bạn muốn thử nhóm địa điểm nào?' };
   }
   if (namedEdit && target) return { reply: 'Bạn muốn đổi giờ hay đổi địa điểm? Hãy nêu giờ hoặc tên nơi bạn muốn thử.' };
   const wantsTime = /\b(tao|them|giu|muon|xep)\b/.test(text);
+  if (!places.length && (!experience || !menu || !wantsTime || isQuestion)) {
+    return { reply: libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
+      : 'Library chưa có địa điểm được duyệt.' };
+  }
   if (experience && !related.length) {
-    if (!menu || !wantsTime || isQuestion) return { reply: `Dữ liệu demo chưa có địa điểm cho ${experience.name}. Bạn có thể giữ một khung giờ để chọn địa điểm sau.` };
+    if (!menu || !wantsTime || isQuestion) return { reply: `Library chưa có địa điểm cho ${experience.name}. Bạn có thể giữ một khung giờ để chọn địa điểm sau.` };
     const start = requestedStart(text, parsed, calendar, 60);
     if (start === null) return { reply: 'Khung bạn nêu chưa nằm trong chuyến. Bạn muốn thử ngày hoặc giờ nào?' };
-    return { reply: `Dữ liệu demo chưa có địa điểm cho ${menu.name}. Mình có thể giữ khung để bạn tự chọn quán sau.`,
+    return { reply: `Library chưa có địa điểm cho ${menu.name}. Mình có thể giữ khung để bạn tự chọn quán sau.`,
       command: { type: 'create', event: { title: menu.name, category: menu.kind === 'Món ăn' ? 'food' : 'other', start, end: start + 60 } },
       label: `Giữ khung “${menu.name}”.` };
   }
@@ -272,24 +276,24 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
     const grounded = results.filter(({ id }) => topicMatches.has(id))
       .map((place) => placeCandidate(place, geography, topicMatches.get(place.id)));
     const intro = grounded.length ? optionReason(grounded)
-      : asksForFood && /ho guom/.test(text) ? 'Quanh Hồ Gươm, Library demo có các lựa chọn ăn nhẹ này.'
-      : asksForFood ? 'Bạn có thể thử các món này trong Library demo.'
+      : asksForFood && /ho guom/.test(text) ? 'Quanh Hồ Gươm, Library có các lựa chọn ăn nhẹ này.'
+      : asksForFood ? 'Bạn có thể thử các món này trong Library.'
       : asksForAfternoon ? 'Bạn có thể bắt đầu với một điểm dạo phố, tham quan hoặc nghỉ chân.'
-        : 'Bạn có thể cân nhắc các địa điểm trong Library demo dưới đây.';
+        : 'Bạn có thể cân nhắc các địa điểm trong Library dưới đây.';
     const wardNote = geography.note(results, 'Các phường ưu tiên có ít điểm phù hợp với yêu cầu trong dữ liệu demo.');
     const citations = optionCitations(grounded);
     return { reply: [intro, wardNote].filter(Boolean).join(' '), choices: results.map(({ id }) => id),
       ...(citations.length && { citations }) };
   }
-  return { reply: 'Bản demo chưa xử lý được yêu cầu này. Mình có thể gợi ý địa điểm trong Library hoặc kiểm tra ngày giờ trong lịch chuyến.' };
+  return { reply: 'Wander chưa xử lý được yêu cầu này. Mình có thể gợi ý địa điểm trong Library hoặc kiểm tra ngày giờ trong lịch chuyến.' };
 }
 
 export function chatOptionRequest(message, response, trip, calendar, wardIds = trip.wardIds) {
   if (response.command || response.consultation || response.noModel ||
       (!/[?？]/.test(message) && editVerb.test(fold(message).trim()))) return;
   const geography = wardPreference(wardIds);
-  const places = (response.choices ?? []).map((id) => placeCandidate(placeById[id], geography, topicEvidenceFor(placeById[id], message)));
-  const sessions = (response.sessions ?? []).map((id) => {
+  const places = (response.choices ?? []).filter(isDiscoverablePlace).map((id) => placeCandidate(placeById[id], geography, topicEvidenceFor(placeById[id], message)));
+  const sessions = (response.sessions ?? []).filter((id) => eventSessions.some((session) => session.id === id)).map((id) => {
     const session = eventSessionById[id];
     return sessionCandidate(session, calendar, geography);
   }).filter(Boolean);

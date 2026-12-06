@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { authenticate } from '../scripts/ci/library-review-sessions.mjs';
 import { approveLibrary, currentPriceEvidence, libraryStorageKey, readLibrary, saveReviewedPin } from '../public/library-import.js';
-import { fetchSharedPlaces, sharedLibraryCacheKey } from '../public/shared-library.js';
+import { cachedSharedPlaces, readSharedLibrary, sharedLibraryCacheKey } from '../public/shared-library.js';
 
 const reviewUrl = '/api/library/review';
 const at = '2026-12-05T02:00:00.000Z';
@@ -161,7 +161,7 @@ test('2.5 · two sessions share one SQLite catalog and retain decisions, branche
   const id = saved.approved[0].libraryId;
   assert.deepEqual(saved.approved, repeated.approved);
   const [sessionA, sessionB] = await Promise.all([
-    fetchSharedPlaces(memory(), a.request), fetchSharedPlaces(memory(), b.request),
+    readSharedLibrary(a.request).then(({ places }) => places), readSharedLibrary(b.request).then(({ places }) => places),
   ]);
   assert.deepEqual(sessionA, sessionB);
   assert.deepEqual(sessionA.map(({ id, address }) => [id, address]), [[id, cafe.address]]);
@@ -261,7 +261,7 @@ test('2.5 · old v1 and a copy of browser Library retain the placeId on reopen',
   assert.deepEqual(place.topicEvidence, cafe.topicEvidence);
   assert.deepEqual(currentPriceEvidence(place).map(({ url }) => url), [urlB]);
   assert.deepEqual(createTripStore(second).list(), []);
-  const fallback = await fetchSharedPlaces(second, async () => { throw new Error('offline'); });
+  const fallback = cachedSharedPlaces(second);
   assert.ok(fallback.some(({ id }) => id === libraryId));
   assert.ok(second.getItem(sharedLibraryCacheKey));
   browser(copied);

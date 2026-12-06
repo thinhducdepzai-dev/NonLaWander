@@ -1,7 +1,7 @@
 import { applyLibraryUpdates, sourcedPlaces, sourcedSessions } from './library-sources.js';
 import { materializeLibrary, readLibrary } from './library-import.js';
 import { topicKey, matchesTopic } from './library-topics.js';
-import { fetchSharedPlaces, sharedLibraryCacheKey } from './shared-library.js';
+import { cachedSharedPlaces, readSharedLibrary, rememberSharedPlaces } from './shared-library.js';
 
 export const periods = [
   { id: 'morning', label: 'Sáng', icon: 'sunrise', start: '08:00', end: '11:00' },
@@ -51,29 +51,56 @@ export const wardLibraryPlaces = [
 ];
 
 export const baseLibraryPlaces = applyLibraryUpdates([...demoPlaces, ...wardLibraryPlaces], sourcedPlaces);
-// Load the shared catalog before trip validation resolves saved place IDs.
+export const reviewLibraryBase = applyLibraryUpdates(
+  [{ id: 'nha-hat-lon', name: 'Nhà hát Lớn Hà Nội', category: 'Kiến trúc', icon: 'landmark', vibes: [],
+    duration: 35, durationEstimated: true }], sourcedPlaces);
 const libraryCache = {
   getItem: (key) => globalThis.localStorage.getItem(key),
   setItem: (key, value) => globalThis.localStorage.setItem(key, value),
 };
-let sharedPlaces = typeof document === 'undefined' ? [] : await fetchSharedPlaces(libraryCache);
+
+let sharedPlaces = [];
+export let libraryReadFailed = false;
+// Node's test runner and explicit test servers opt in independently of the model.
+export let usesTestLibrary = typeof document === 'undefined' && Boolean(globalThis.process?.env.NODE_TEST_CONTEXT);
+if (typeof document !== 'undefined') {
+  try {
+    const snapshot = await readSharedLibrary();
+    ({ places: sharedPlaces, testData: usesTestLibrary } = snapshot);
+    rememberSharedPlaces(libraryCache, sharedPlaces);
+  } catch { libraryReadFailed = true; }
+}
+
+let legacyPlaces = [];
+try {
+  const entries = readLibrary(globalThis.localStorage);
+  const ids = new Set(entries.map(({ libraryId }) => libraryId));
+  legacyPlaces = materializeLibrary(baseLibraryPlaces, entries).filter(({ id }) => ids.has(id));
+} catch { /* Legacy storage is optional. */ }
+const historicalPlaces = new Map([...baseLibraryPlaces, ...cachedSharedPlaces(libraryCache), ...legacyPlaces].map((place) => [place.id, place]));
 const knownSharedPlaces = new Map(sharedPlaces.map(({ id, name }) => [id, name]));
+
 export function loadLibrary() {
-  let localPlaces = baseLibraryPlaces;
-  try { localPlaces = materializeLibrary(baseLibraryPlaces, readLibrary(globalThis.localStorage)); } catch { /* Legacy storage is optional. */ }
-  return [...new Map([...localPlaces, ...sharedPlaces].map((place) => [place.id, place])).values()];
+  return usesTestLibrary ? [...new Map([...baseLibraryPlaces, ...legacyPlaces, ...sharedPlaces].map((place) => [place.id, place])).values()]
+    : [...sharedPlaces];
 }
 export const libraryPlaces = loadLibrary();
-export const placeById = Object.fromEntries(libraryPlaces.map((place) => [place.id, place]));
+export const placeById = Object.fromEntries([...historicalPlaces, ...libraryPlaces.map((place) => [place.id, place])]);
+export function isDiscoverablePlace(id) {
+  return libraryPlaces.some((place) => place.id === id);
+}
+
 export async function refreshAgentLibrary(ids, request) {
   const relevant = ids.filter((id) => knownSharedPlaces.has(id));
   if (!relevant.length) return { library: loadLibrary() };
   try {
-    const latest = await fetchSharedPlaces(null, request, { requireFresh: true });
+    const snapshot = await readSharedLibrary(request);
+    if (snapshot.testData !== usesTestLibrary) return { reason: 'Nguồn Library đã đổi. Hãy tải lại trang trước khi lưu.' };
+    const latest = snapshot.places;
     const currentIds = new Set(latest.map(({ id }) => id));
     const missing = relevant.find((id) => !currentIds.has(id));
     if (missing) return { reason: `Chưa xác minh được “${knownSharedPlaces.get(missing)}” trong Library dùng chung.` };
-    try { libraryCache.setItem(sharedLibraryCacheKey, JSON.stringify({ version: 1, places: latest })); } catch { /* Cache is optional. */ }
+    rememberSharedPlaces(libraryCache, latest);
     sharedPlaces = latest;
     for (const { id, name } of latest) knownSharedPlaces.set(id, name);
     const library = loadLibrary();
@@ -85,15 +112,17 @@ export async function refreshAgentLibrary(ids, request) {
     return { reason: 'Chưa đọc được Library dùng chung để xác minh các địa điểm trong phương án.' };
   }
 }
-export const places = demoPlaces.map(({ id }) => placeById[id]);
+export const places = libraryPlaces;
 // Fictional times and tickets for testing. Venue names refer to existing Library entries.
-export const eventSessions = applyLibraryUpdates([
+const historicalSessions = applyLibraryUpdates([
   { id: 'hoa-nhac-20261218-1730', name: 'Hòa nhạc cuối tuần', date: '2026-12-18', starts: '17:30', ends: '19:00', placeId: 'nha-hat-lon', price: 120_000 },
   { id: 'hoa-nhac-20261218-1930', name: 'Hòa nhạc cuối tuần', date: '2026-12-18', starts: '19:30', ends: '21:00', placeId: 'nha-hat-lon', price: 180_000 },
   { id: 'ky-uc-pho-20261219-1600', name: 'Ký ức phố cổ', date: '2026-12-19', starts: '16:00', ends: '17:00', placeId: 'ma-may', price: 0 },
   { id: 'dem-nghe-thuat-20261219-2330', name: 'Đêm nghệ thuật', date: '2026-12-19', starts: '23:30', endDate: '2026-12-20', ends: '00:30', placeId: 'nha-hat-lon' },
 ], sourcedSessions);
-export const eventSessionById = Object.fromEntries(eventSessions.map((session) => [session.id, session]));
+export const eventSessions = historicalSessions.filter(({ id, placeId }) =>
+  usesTestLibrary || Object.hasOwn(sourcedSessions, id) && isDiscoverablePlace(placeId));
+export const eventSessionById = Object.fromEntries(historicalSessions.map((session) => [session.id, session]));
 export const periodById = Object.fromEntries(periods.map((period) => [period.id, period]));
 
 // Liên kết demo dựa trên tên, nhóm hoặc vibe đã có của địa điểm.
@@ -112,12 +141,13 @@ export const experienceById = Object.fromEntries(experiences.map((item) => [item
 export function experiencePlaces(experience) {
   const verified = libraryPlaces.filter((place) => place.topicEvidence?.some(({ kind, label }) =>
     kind === 'topic' && topicKey(label) === topicKey(experience.name)));
-  return [...new Set([...experience.placeIds.map((id) => placeById[id]).filter(Boolean), ...verified])];
+  return [...new Set([...(usesTestLibrary ? experience.placeIds.map((id) => placeById[id]).filter(Boolean) : []), ...verified])];
 }
 
 export function searchLibraryPlaces(query, group, catalog = libraryPlaces) {
   const name = topicKey(query);
-  const related = new Set(experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds));
+  const related = new Set(usesTestLibrary
+    ? experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds) : []);
   return catalog.filter((place) => (!group || place.category === group) &&
     (topicKey(place.name).includes(name) || related.has(place.id) ||
       place.topicEvidence?.some(({ label }) => topicKey(label).includes(name) || matchesTopic(name, label))));

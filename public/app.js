@@ -1,6 +1,6 @@
 import { calendarOf } from './calendar.js';
 import { setupCalendarView } from './calendar-view.js';
-import { areas, experienceById, placeById } from './data.js';
+import { areas, experienceById, isDiscoverablePlace, placeById } from './data.js';
 import { setupHomeMotion } from './home.js';
 import { icon } from './icons.js';
 import { experienceHref, experiencePlaceLabel, getLibraryReturn, renderLibrary, setupLibraryActions, tripLibraryHref } from './library.js';
@@ -62,6 +62,7 @@ function renderSavedPlaces() {
     const area = areas.find((entry) => entry.id === place.area)?.label;
     details.querySelector('small').textContent = [place.category, area].filter(Boolean).join(' · ');
     const add = item.querySelector('.trip-saved-add');
+    add.hidden = !isDiscoverablePlace(placeId);
     add.href = tripLibraryHref(id, placeId, true);
     add.textContent = viewingConfirmed ? 'Thêm vào nháp' : 'Thêm vào lịch';
     add.setAttribute('aria-label', `Thêm ${place.name} ${viewingConfirmed ? 'vào nháp' : 'vào lịch'}`);

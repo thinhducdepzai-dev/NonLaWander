@@ -1,5 +1,5 @@
 import { calendarOf, sessionHasEnd, sessionTimeLabel } from './calendar.js';
-import { areas, eventSessionById, experienceById, experiencePlaces, experiences, placeById, libraryPlaces as places, searchLibraryPlaces } from './data.js';
+import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, searchLibraryPlaces, usesTestLibrary } from './data.js';
 import { icon } from './icons.js';
 import { hasKnownCost } from './planner.js';
 import { placeWard } from './wards.js';
@@ -81,11 +81,11 @@ function findSessionId(path) {
 export function getLibraryReturn(href) {
   const [path, search] = (href ?? '').split('?', 2);
   const idSession = findSessionId(path);
-  const session = Object.hasOwn(eventSessionById, idSession) && eventSessionById[idSession];
+  const session = eventSessions.find(({ id }) => id === idSession);
   if (path === eventsPath || session) return { href, session: new URLSearchParams(search).get('add') === '1' ? session : undefined };
   if (path === '#library') return { href };
   const id = findPlaceId(path);
-  if (id && Object.hasOwn(placeById, id)) {
+  if (id && isDiscoverablePlace(id)) {
     return { href, place: placeById[id] };
   }
   return null;
@@ -180,7 +180,7 @@ function renderResults(restore = history.state?.placeMap) {
   const group = category.value;
   const matching = searchLibraryPlaces(query.value, group);
   const name = foldName(query.value);
-  const ideas = experiences.filter((item) => foldName(item.name).includes(name) &&
+  const ideas = (usesTestLibrary ? experiences : experiences.filter((item) => experiencePlaces(item).length)).filter((item) => foldName(item.name).includes(name) &&
     (!group || experiencePlaces(item).some((place) => place.category === group)));
   $('library-experiences').replaceChildren(...ideas.map((item) => {
     const row = libraryCard(item, libraryHref(experiencePath(item.id)), `${item.kind} · ${experiencePlaceLabel(item)}`);
@@ -201,6 +201,8 @@ function renderResults(restore = history.state?.placeMap) {
   $('library-experience-results').hidden = mapMode || !ideas.length;
   $('library-result-count').textContent = `${matching.length} địa điểm`;
   $('library-place-results').hidden = !matching.length;
+  $('library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
+    : !places.length ? 'Library chưa có địa điểm được duyệt.' : 'Không tìm thấy kết quả. Hãy thử từ khóa khác hoặc xóa bộ lọc.';
   $('library-empty').hidden = !!(matching.length || (!mapMode && ideas.length));
   $('library-reset').disabled = !query.value && !group;
 }
@@ -212,7 +214,8 @@ function renderEventResults(from, to) {
   const range = from === to ? dateLabel(from) : `${dateLabel(from)} – ${dateLabel(to)}`;
   $('library-event-count').textContent = listing.length
     ? `${listing.length} suất · ${range} · Giờ Hà Nội`
-    : `Không có suất ${from === to ? 'ngày' : 'từ'} ${range} theo giờ Hà Nội. Hãy đổi khoảng ngày.`;
+    : libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
+      : `Không có suất ${from === to ? 'ngày' : 'từ'} ${range} theo giờ Hà Nội. Hãy đổi khoảng ngày.`;
   $('library-event-results').replaceChildren(...listing.map((session) => {
     const href = eventLibraryHref({ sessionId: session.id, tripId: libraryTripId, from, to });
     const venue = placeById[session.placeId];
@@ -393,7 +396,7 @@ function renderDetail(place) {
     ? place.description || 'Chưa có mô tả.'
     : 'Địa điểm này không có trong thư viện. Bạn có thể quay về danh sách để chọn điểm khác.';
   $('library-detail-category').hidden = !place?.category;
-  $('library-detail-demo').hidden = !place || !!place.sources?.length;
+  $('library-detail-demo').hidden = !place || isDiscoverablePlace(place.id) && !usesTestLibrary || !!place.sources?.length;
   $('library-detail-content').hidden = !place;
   $('library-experience-places').hidden = true;
   if (!place) return;
@@ -663,6 +666,8 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
     history.replaceState({ ...history.state, mapParent: mapOrigin.list }, '', hash);
   }
   mapOrigin = null;
+  const trip = libraryTripId && getTrip(libraryTripId);
+  const historicalEvents = trip ? [trip.draft, trip.confirmed].flatMap((version) => calendarOf(version)?.events ?? []) : [];
   const sessionId = findSessionId(path);
   const experienceId = findExperienceId(path);
   $('library-view').hidden = !isList;
@@ -675,7 +680,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   let addFocus;
   if (isList) {
     $('library-intro').hidden = showingEvents;
-    $('library-list-demo').hidden = showingEvents;
+    $('library-list-demo').hidden = showingEvents || !usesTestLibrary;
     $('library-events-tab').href = eventLibraryHref({ tripId: libraryTripId });
     $('library-events-tab').setAttribute('aria-current', showingEvents ? 'page' : 'false');
     $('library-places-tab').setAttribute('aria-current', showingEvents ? 'false' : 'page');
@@ -690,7 +695,6 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
     }
     if (showingEvents) {
       for (const id of ['library-empty', 'library-experience-results', 'library-place-results']) $(id).hidden = true;
-      const trip = libraryTripId && getTrip(libraryTripId);
       const dates = libraryEventRange(params.get('from'), params.get('to'))
         ? { from: params.get('from'), to: params.get('to') } : eventDateFilters(trip ? calendarOf(trip.draft) : null);
       eventFrom.value = dates.from;
@@ -699,11 +703,12 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
       renderEventResults(dates.from, dates.to);
     } else renderResults();
   } else if (sessionId) {
-    const session = Object.hasOwn(eventSessionById, sessionId) ? eventSessionById[sessionId] : null;
+    const session = eventSessions.find(({ id }) => id === sessionId) ??
+      (historicalEvents.some(({ sessionId: savedId }) => savedId === sessionId) ? eventSessionById[sessionId] : null);
     sources = session?.sources;
     image = session && sessionImage(session, placeById[session.placeId]);
     renderSession(session, params);
-    addFocus = renderActions(null, params, null, session);
+    addFocus = renderActions(null, params, null, eventSessions.includes(session) ? session : null);
   } else if (experienceId) {
     $('library-event-detail').hidden = true;
     const experience = Object.hasOwn(experienceById, experienceId) ? experienceById[experienceId] : null;
@@ -713,13 +718,15 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   } else {
     $('library-event-detail').hidden = true;
     const id = findPlaceId(path);
-    const place = Object.hasOwn(placeById, id) ? placeById[id] : null;
+    const available = isDiscoverablePlace(id);
+    const historical = trip?.savedPlaceIds.includes(id) || historicalEvents.some(({ placeId }) => placeId === id);
+    const place = available || historical ? placeById[id] : null;
     sources = place?.sources;
     sourcePlace = place;
     image = place?.image;
     renderDetail(place);
-    addFocus = renderActions(place, params);
-    if (place && hasCoordinates(place)) {
+    addFocus = renderActions(available ? place : null, params);
+    if (available && hasCoordinates(place)) {
       if (params.get('view') === 'map') {
         $('library-back-label').textContent = 'Quay lại bản đồ';
         $('library-back').href = history.state?.mapParent || mapUrl(null, { pin: id });

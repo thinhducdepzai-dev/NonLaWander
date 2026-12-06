@@ -6,6 +6,8 @@ Chạy ngày 06/12/2026 trên nền `b7a88dd816ed0db0e6ed29958a3690f67dc0bb9c`. 
 
 Mở **Hỏi ý kiến AI** và chọn **AI giả lập**. Script dùng endpoint Wander thật với `NONLA_LLM_MODE=mock` trên cổng loopback riêng. Mỗi ca dùng một hồ sơ trình duyệt mới và một chuyến ngày 18/12/2026, 08:00–23:00 giờ Hà Nội, 1 người, đi bộ, nháp trống và bản chốt trống đã lưu. Script nạp Library thử qua kho duyệt vào SQLite tạm, kiểm tra trạng thái lịch trong kho chuyến trên trình duyệt và chặn trình duyệt tải tài nguyên ngoài app. Sổ model mock dùng SQLite trong bộ nhớ.
 
+Launcher 2.7e mở danh mục mẫu một cách tường minh và đánh dấu SQLite là kho thử. Chế độ mock và chế độ live dùng cùng danh mục thử trên máy chủ pilot. Chạy `npm run dev` với mock hoặc OpenAI vẫn dùng danh mục đã duyệt của máy chủ thường.
+
 Cà phê Đinh và Dạo quanh Hồ Gươm lấy từ dữ liệu demo sẵn có. Căn cứ món và vibe của Cà phê Đinh, hai chi nhánh Bếp thử và Điểm Đón Xa là fixture. Các URL `example.invalid` dùng để kiểm tra địa chỉ liên kết trong giao diện. Giá và tọa độ bổ sung chỉ dùng để thử lịch.
 
 ## Ba ca qua Chrome

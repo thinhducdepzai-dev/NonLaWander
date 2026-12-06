@@ -1,4 +1,4 @@
-import { eventSessionById, loadLibrary, placeById } from './data.js';
+import { eventSessionById, eventSessions, loadLibrary, placeById } from './data.js';
 import { clock, dateIndex, inspectPlan, newVisitId, openingHours, placeCost, walkMinutes } from './planner.js';
 
 export const dayMinutes = 1440;
@@ -215,7 +215,7 @@ export function calendarCommand(calendar, command, budget, catalog = placeById) 
       next = { ...command.event, id: command.event?.id ?? newVisitId() };
       break;
     case 'add-session': {
-      const session = Object.hasOwn(eventSessionById, command.sessionId) && eventSessionById[command.sessionId];
+      const session = eventSessions.find(({ id }) => id === command.sessionId);
       if (!session) return { error: 'Không tìm thấy suất sự kiện trong Library.' };
       if (!sessionHasEnd(session)) return { error: sessionNeedsEnd };
       if (calendar.events.some((event) => event.sessionId === session.id)) return { error: 'Suất này đã có trong lịch nháp.' };

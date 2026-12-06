@@ -559,7 +559,7 @@ test('photography at a café requires a café, while a separate photo stop remai
   assert.match(next.reply, /Cà phê Đinh/);
   assert.ok(next.choices.some(id => !id.includes('cafe')));
   catalog.splice(0, catalog.length);
-  assert.match((await run(prepare('Gợi ý quán café để chụp ảnh'))).reply, /chưa có địa điểm đủ căn cứ/);
+  assert.match((await run(prepare('Gợi ý quán café để chụp ảnh'))).reply, /chưa có địa điểm được duyệt/);
 });
 
 const mealBudgetPrompt = 'Tìm café 14–15h, sau đó hoạt động nhẹ, từ 19h ăn lẩu hoặc nướng, tầm 200–300k/người.';

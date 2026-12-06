@@ -4,7 +4,7 @@ import { agentBudget, agentCriteria, agentDate, agentEvidence, agentSearch, agen
 import { optionCitations } from './ai-options.js';
 import { calendarCommand, calendarOf, momentLabel, timeOf } from './calendar.js';
 import { optionContext } from './calendar-options.js';
-import { experienceById, loadLibrary, vibes } from './data.js';
+import { experienceById, libraryReadFailed, loadLibrary, placeById, vibes } from './data.js';
 import { matchesTopic, topicKey } from './library-topics.js';
 
 const newPlanningRequest = /^(?:xep|lap lich|len lich|tim|goi y|tu van|tham khao|lay|chon)\b|\b(?:xep giup|lap lich|len lich|goi y|co kip)\b/u;
@@ -122,13 +122,15 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
     read: (trip) => ({ trip, calendar: structuredClone(calendarOf(trip.draft)), version: draftContext(trip) }),
     find: (trip, { text, custom, calendar, budget }) => {
       const library = catalog();
+      if (!library.length) return { unavailable: libraryReadFailed
+        ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.' : 'Library chưa có địa điểm được duyệt.' };
       if (!agentCriteria(text, library, custom).hasCriteria) {
         const preference = contextPreference(trip);
         if (!preference || !agentCriteria(preference, library).hasCriteria) return { needsTopic: true };
         text = `${text} ${preference}`;
       }
       const criteria = { text, custom };
-      const places = Object.fromEntries(library.map((place) => [place.id, place]));
+      const places = { ...placeById, ...Object.fromEntries(library.map((place) => [place.id, place])) };
       return { ...agentSearch(criteria, library, trip), criteria, context: optionContext(trip, calendar, { budget, catalog: places }) };
     },
     try: (trip, { criteria, step, calendar, initialVersion, ...input }) => {
@@ -140,7 +142,7 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
       let draft = version === initialVersion ? calendar : latest;
       if (!latest?.mode) return { changed: true };
       const library = catalog();
-      const places = Object.fromEntries(library.map((place) => [place.id, place]));
+      const places = { ...placeById, ...Object.fromEntries(library.map((place) => [place.id, place])) };
       if (input.usedPlaces.some(([id, snapshot]) => JSON.stringify(places[id]) !== snapshot)) return { changed: true };
       const verified = agentSearch(criteria, library, trip);
       const fresh = new Map(verified.rows.map((row) => [row.id, row]));
@@ -315,6 +317,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const search = await call('find', { text, custom: request.customStage === step, calendar, budget });
     if (search.error === 'scope') return { discarded: true };
     if (search.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
+    if (search.unavailable) return partial(search.unavailable);
     if (search.needsMeal) return partial('Bạn muốn ăn bữa chính hay ăn nhẹ?', {
       awaiting: { type: 'meal', stage: step }, prompts: ['Bữa chính', 'Ăn nhẹ', 'Khác'].map((text) => ({ label: text, text })),
     });
@@ -496,7 +499,7 @@ function choiceCards(options) {
 export function replayAgentPlan(trip, plan, library, request) {
   let calendar = calendarOf(trip.draft);
   if (!calendar?.mode) return { reason: 'Khung thời gian của chuyến vừa thay đổi.' };
-  const places = Object.fromEntries(library.map((place) => [place.id, place]));
+  const places = { ...placeById, ...Object.fromEntries(library.map((place) => [place.id, place])) };
   for (const [stage, step] of plan.steps.entries()) {
     const { selection, constraints, criteria, allowUnknownPrice } = step;
     const { id, start, revised } = selection;

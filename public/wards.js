@@ -1,4 +1,4 @@
-import { experiences, libraryPlaces, placeById } from './data.js';
+import { experiencePlaces, experiences, libraryPlaces, placeById, usesTestLibrary } from './data.js';
 
 export const wardSources = {
   boundaries: 'https://www.openstreetmap.org/copyright',
@@ -23,7 +23,7 @@ const wardForPlace = {
   'dong-xuan': '00070', 'cho-dem': '00070',
 };
 
-const placeWardId = (id) => placeById[id]?.wardId ?? wardForPlace[id];
+const placeWardId = (id) => placeById[id]?.wardId ?? (usesTestLibrary ? wardForPlace[id] : undefined);
 export const placeWard = (id) => {
   const wardId = placeWardId(id);
   return Object.hasOwn(wardById, wardId) ? wardById[wardId] : undefined;
@@ -34,7 +34,7 @@ export const normalizeWardIds = (ids) => Array.isArray(ids)
 export function wardLibrary(id) {
   const places = libraryPlaces.filter((place) => placeWardId(place.id) === id);
   const ids = new Set(places.map((place) => place.id));
-  return { places, experiences: experiences.filter((item) => item.placeIds.some((placeId) => ids.has(placeId))) };
+  return { places, experiences: experiences.filter((item) => experiencePlaces(item).some(({ id }) => ids.has(id))) };
 }
 
 export function describeWard(ward, selected) {

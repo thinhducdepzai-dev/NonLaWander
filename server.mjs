@@ -23,10 +23,11 @@ const contentTypes = {
   '.woff2': 'font/woff2',
 };
 
-export function createWanderServer({ env = process.env, authenticateLibraryReviewer, ai = configuredWanderAi(env) } = {}) {
-  const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:');
+export function createWanderServer({ env = process.env, authenticateLibraryReviewer, testData = false, ai = configuredWanderAi(env) } = {}) {
+  const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:', { testData });
   const google = authenticateLibraryReviewer ? null : createGoogleReviewerAuth(env);
   const handleLibrary = createLibraryReviewHandler(store, {
+    testData,
     authenticate: authenticateLibraryReviewer ?? google?.authenticate,
     findLocation: createLibraryGeocoder(env.LIBRARY_GEOCODER_URL),
     origin: google ? googleLocalOrigin : undefined,

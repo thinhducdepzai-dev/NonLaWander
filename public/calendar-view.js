@@ -1,4 +1,4 @@
-import { eventSessionById, placeById, libraryPlaces as places } from './data.js';
+import { eventSessionById, libraryReadFailed, placeById, libraryPlaces as places } from './data.js';
 import { eventLibraryHref } from './library-events.js';
 import { icon } from './icons.js';
 import { filterLibraryPlaces, libraryGroups } from './library.js';
@@ -636,6 +636,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     const results = filterLibraryPlaces(query, libraryGroup.value);
     const event = currentEvent(panelEvent);
     $('calendar-library-context').textContent = event ? `Chọn địa điểm cho “${event.title}”` : 'Chọn một địa điểm để đặt vào lịch nháp.';
+    $('calendar-library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
+      : !places.length ? 'Library chưa có địa điểm được duyệt.' : 'Không tìm thấy địa điểm phù hợp.';
     $('calendar-library-empty').hidden = !!results.length;
     $('calendar-library-results').replaceChildren(...results.map((place) => {
       const row = document.createElement('li');

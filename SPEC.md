@@ -47,6 +47,12 @@ Máy chủ là nơi ghi Library đã duyệt. Trình duyệt gửi lô JSON v1 v
 
 Các phiên đọc danh mục công bố trên máy chủ. Kho cũ tiếp tục phục vụ các địa điểm chỉ có trong hồ sơ ban đầu. Cùng một ID thì dữ liệu máy chủ được ưu tiên. Quyết định duyệt và hồ sơ người duyệt chỉ lưu ở máy chủ, còn chuyến tiếp tục lưu riêng ở trình duyệt. Google OpenID Connect dành cho localhost dùng phiên SQLite, với ID Google của Thịnh cấu hình phía máy chủ và cấp quyền qua terminal. Backend kiểm tra quyền hiện hành ở mỗi yêu cầu ghi. Phiên vẫn hợp lệ sau khi bị gỡ `library:review` nhận `403` ở yêu cầu ghi tiếp theo. Khi thiếu cấu hình Google, màn duyệt ở chế độ xem trước. Xem [cấu hình localhost](README.md#google-openid-connect-trên-localhost).
 
+### Tách dữ liệu thử khỏi Library dùng thường · 2.8a
+
+Library, tìm kiếm, bản đồ, shortlist của hai công cụ AI và gợi ý bằng luật dùng địa điểm đã duyệt từ SQLite dùng chung. Kho trống hiển thị trạng thái trống. Lỗi đọc có thông báo riêng và cho tải lại để thử. Chế độ chạy model độc lập với nguồn địa điểm. Launcher pilot và CI bật dữ liệu mẫu trong phiên thử riêng. Kho SQLite thử có dấu nhận diện và không được xuất bản qua máy chủ thường.
+
+Danh mục mẫu tích hợp, dữ liệu Library cũ và bản đọc dùng chung đã lưu trong trình duyệt chỉ giúp nhận diện lượt ghé, địa điểm đã lưu, bản chốt và ghim thuộc hồ sơ cũ. Chỉ quyết định duyệt đủ căn cứ mới đưa địa điểm vào danh mục dùng chung. Khách vẫn thao tác trên lịch chuyến. Bản ghi thiếu nguồn cần đối chiếu riêng trên bản sao trước khi duyệt ở 2.8b.
+
 ### Sự kiện theo ngày
 
 Library có mục Sự kiện. Từ điều hướng chính, mặc định lọc từ hôm nay theo giờ Hà Nội đến hết ngày thứ 30 tiếp theo. Từ trong chuyến, mặc định dùng các ngày có trong khung chuyến. Một suất xuất hiện nếu giao với khoảng ngày đang xem, kể cả khi kéo qua nửa đêm. Quay lại từ chi tiết giữ khoảng ngày. Mỗi thẻ hiện tên, ngày, giờ, nơi tổ chức, cộng với giá vé mỗi người, miễn phí hoặc chưa biết giá.

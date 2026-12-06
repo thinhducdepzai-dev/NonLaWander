@@ -1,4 +1,4 @@
-import { periods, places, placeById } from './data.js';
+import { isDiscoverablePlace, periods, places, placeById } from './data.js';
 
 const dayInMs = 86_400_000;
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -156,7 +156,7 @@ export function createPlan(request) {
 
   let balance = request.budget;
   const used = new Set();
-  const chosen = request.mustVisit.map((id) => placeById[id]).filter(Boolean);
+  const chosen = request.mustVisit.filter(isDiscoverablePlace).map((id) => placeById[id]).filter(Boolean);
   const priority = chosen.map((place) => ({
     place,
     choices: slots.filter((slot) => tryInsert(slot, place)).length,

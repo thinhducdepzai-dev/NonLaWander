@@ -1,4 +1,4 @@
-import { areas, eventSessions, experienceById, experiencePlaces, experiences, placeById, libraryPlaces as places, transports, vibes } from './data.js';
+import { areas, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, transports, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCosts, dayMinutes, dayStart, momentLabel, openingNote, placeCategory } from './calendar.js';
 import { sessionsInRange } from './library-events.js';
 import { candidateLimit } from './ai-options.js';
@@ -94,26 +94,26 @@ function plansFor(answers, calendar, notes, geography) {
   const hasPreference = (place) => selectedVibes.ids.some((id) => place.vibes.includes(id));
   const areaMatches = (place) => selectedAreas.ids.includes(place.area);
   const rank = (place) => geography.score(place) + 2 * Number(areaMatches(place)) + Number(hasPreference(place));
-  const priorities = desiredPlaces.ids.map((id) => ({ label: placeById[id].name, candidates: [placeById[id]] }));
+  const priorities = desiredPlaces.ids.filter(isDiscoverablePlace).map((id) => ({ label: placeById[id].name, candidates: [placeById[id]] }));
   const exactPlace = places.find(({ name }) => fold(name) === fold(desiredPlaces.custom));
-  if (desiredPlaces.custom && !exactPlace) notes.push(`Library demo chưa có “${desiredPlaces.custom}”.`);
+  if (desiredPlaces.custom && !exactPlace) notes.push(`Library chưa có “${desiredPlaces.custom}”.`);
   if (exactPlace && !desiredPlaces.ids.includes(exactPlace.id)) priorities.push({ label: exactPlace.name, candidates: [exactPlace] });
   const exactIdea = experiences.find(({ name }) => topicKey(name) === topicKey(desiredIdeas.custom));
   const customIdeas = !exactIdea && desiredIdeas.custom
     ? places.filter((place) => topicEvidenceFor(place, desiredIdeas.custom, 'topic').length) : [];
   if (exactIdea && !desiredIdeas.ids.includes(exactIdea.id)) desiredIdeas.ids.push(exactIdea.id);
   if (customIdeas.length) priorities.push({ label: desiredIdeas.custom, candidates: customIdeas });
-  else if (desiredIdeas.custom && !exactIdea) notes.push(`Library demo chưa có dữ liệu cho “${desiredIdeas.custom}”.`);
+  else if (desiredIdeas.custom && !exactIdea) notes.push(`Library chưa có dữ liệu cho “${desiredIdeas.custom}”.`);
   for (const id of desiredIdeas.ids) {
     if (id === 'event-session') continue;
     const idea = experienceById[id];
     priorities.push({ label: idea.name, candidates: experiencePlaces(idea) });
   }
   if (selectedAreas.custom && !areas.some(({ label }) => fold(label) === fold(selectedAreas.custom))) {
-    notes.push(`Library demo chưa nhận diện khu vực “${selectedAreas.custom}”.`);
+    notes.push(`Library chưa nhận diện khu vực “${selectedAreas.custom}”.`);
   }
   if (selectedVibes.custom && !vibeIds.size && !vibes.some(({ label }) => fold(label) === fold(selectedVibes.custom))) {
-    notes.push(`Đã lưu vibe “${selectedVibes.custom}”. Bộ demo chỉ xếp theo các vibe có trong Library.`);
+    notes.push(`Đã lưu vibe “${selectedVibes.custom}”. Wander chỉ xếp theo các vibe có trong Library.`);
   }
 
   const ranked = (vibeIds.size ? vibeMatches : places).toSorted((left, right) => rank(right) - rank(left));
@@ -233,11 +233,13 @@ export function planningOptionRequest(trip, calendar, answers) {
 export function planCalendarDraft(calendar, answers, candidateIds) {
   const budget = answers.budget === '' ? null : Number(answers.budget);
   const notes = [];
+  if (libraryReadFailed) notes.push('Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.');
+  else if (!places.length) notes.push('Library chưa có địa điểm được duyệt.');
   const added = [];
   const attached = [];
   const transport = choice(answers, 'transport');
   if (transport.ids.some((id) => id !== 'walk') || transport.custom && fold(transport.custom) !== 'di bo') {
-    notes.push('Chưa xếp địa điểm tự động cho phương tiện này. Dữ liệu demo hiện chỉ tính được đường đi bộ.');
+    notes.push('Chưa xếp địa điểm tự động cho phương tiện này. Wander hiện chỉ tính được đường đi bộ.');
     return { calendar, added, attached, notes };
   }
   const geography = wardPreference(answers.area.wardIds);
@@ -280,13 +282,13 @@ export function planCalendarDraft(calendar, answers, candidateIds) {
     const attachment = attachAtExistingTime(next, eligible, budget);
     const result = attachment ?? (!attachOnly && fitNewVisit(next, eligible, budget, geography));
     if (!result) {
-      notes.push(eligible.length ? `Chưa xếp được ${label} trong khung giờ và ngân sách còn lại.` : `Chưa tìm được địa điểm mới cho ${label} trong Library demo.`);
+      notes.push(eligible.length ? `Chưa xếp được ${label} trong khung giờ và ngân sách còn lại.` : `Chưa tìm được địa điểm mới cho ${label} trong Library.`);
       continue;
     }
     next = result.calendar;
     const { event } = result;
     const wardNote = geography.note([placeById[event.placeId]],
-      candidateIds ? '' : 'Library demo chưa có điểm phù hợp hơn trong phường đã chọn cho yêu cầu hoặc khung giờ này.');
+      candidateIds ? '' : 'Library chưa có điểm phù hợp hơn trong phường đã chọn cho yêu cầu hoặc khung giờ này.');
     if (wardNote) notes.push(wardNote);
     const when = momentLabel(event.start);
     if (attachment) attached.push(`${placeById[event.placeId].name} vào “${event.title}” · ${when}`);
