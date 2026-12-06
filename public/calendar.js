@@ -108,6 +108,11 @@ function endpoint(value, catalog) {
   return Object.values(catalog).find((place) => place.id === value || place.name.toLowerCase() === name);
 }
 
+export function calendarPlaceReferences(events) {
+  return events.flatMap(({ placeId, category, from, to }) => category === 'travel'
+    ? [placeId, endpoint(from, placeById)?.id, endpoint(to, placeById)?.id] : [placeId]).filter(Boolean);
+}
+
 export function travelEstimate(event, catalog = placeById) {
   const from = endpoint(event.from, catalog);
   const to = endpoint(event.to, catalog);
