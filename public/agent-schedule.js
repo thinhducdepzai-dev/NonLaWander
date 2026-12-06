@@ -7,7 +7,8 @@ import { wardPreference, wards } from './wards.js';
 
 const fold = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 const groupMatch = {
-  cafe: (place) => placeCategory(place) === 'cafe' || matchesTopic(place.name, 'cà phê'),
+  cafe: (place) => placeCategory(place) === 'cafe' || matchesTopic(place.name, 'cà phê') ||
+    place.topicEvidence?.some(({ kind, label }) => kind === 'topic' && matchesTopic(label, 'cà phê')),
   food: (place) => placeCategory(place) === 'food' || place.vibes.includes('food'),
   activity: (place) => ['sight', 'fun'].includes(placeCategory(place)) || place.vibes.includes('culture'),
 };
@@ -19,7 +20,7 @@ export function agentCriteria(text, catalog, custom = false) {
   const exact = addresses.length ? addresses : named;
   const groups = [];
   if (/\bca phe\b/u.test(words)) groups.push('cafe');
-  if (/\b(an gi|quan an|an (?:trua|toi|sang|ngon)|bua (?:trua|toi|sang))\b/u.test(words)) groups.push('food');
+  if (/\b(an gi|di an|bua chinh|an nhe|quan an|an (?:trua|toi|sang|ngon)|bua (?:trua|toi|sang))\b/u.test(words)) groups.push('food');
   if (/\b(hoat dong|tham quan|van hoa|giai tri)\b/u.test(words)) groups.push('activity');
   const specific = [...words.matchAll(/\b(lau|nuong|bun cha|ca phe trung)\b/gu)].map(([term]) => term);
   const ideas = experiences.filter(({ name }) => matchesTopic(words, name) &&
@@ -38,6 +39,18 @@ export function agentCriteria(text, catalog, custom = false) {
     hasCriteria: Boolean(exactIds.length || strict || groups.length || vibeIds.length) };
 }
 
+function mainDishEvidence(place) {
+  return (place.topicEvidence ?? []).filter(({ kind, label }) =>
+    kind === 'topic' && /\b(?:lau|nuong|pho|bun|com)\b/u.test(topicKey(label)));
+}
+
+function mealKind(place) {
+  if (topicKey(place.category) === 'an nhe') return 'snack';
+  const knownMeal = experiences.some(({ id, placeIds }) => ['pho', 'bun-cha'].includes(id) && placeIds.includes(place.id));
+  if (knownMeal || topicKey(place.category) === 'bua chinh' || mainDishEvidence(place).length) return 'main';
+  return null;
+}
+
 export function agentSearch({ text, custom }, catalog, trip) {
   const filter = agentCriteria(text, catalog, custom);
   const requestedWards = wards.filter(({ name }) => matchesTopic(text, name)).map(({ id }) => id);
@@ -45,12 +58,31 @@ export function agentSearch({ text, custom }, catalog, trip) {
   const requestedAreas = areas.filter(({ label }) => matchesTopic(text, label)).map(({ id }) => id);
   const matches = (place) => filter.placeIds.has(place.id) || (!filter.strict &&
     (filter.groups.some((group) => groupMatch[group](place)) || filter.vibeIds.some((id) => place.vibes.includes(id))));
-  const candidates = catalog.filter((place) => filter.exactIds.includes(place.id) || matches(place));
+  const words = topicKey(text);
+  const cafe = filter.groups.includes('cafe');
+  const photo = cafe && matchesTopic(words, 'chụp ảnh');
+  const meal = /\b(?:an gi|di an|bua chinh|an nhe)\b/u.test(words);
+  const kind = meal && (matchesTopic(words, 'ăn nhẹ') ? 'snack' : matchesTopic(words, 'bữa chính') ? 'main' : null);
+  let candidates = catalog.filter((place) => filter.exactIds.includes(place.id) || matches(place));
+  if (cafe || meal) {
+    const specific = filter.exactIds.length || (cafe && filter.strict && !photo) || /\b(?:ca phe trung|lau|nuong|bun cha|pho)\b/u.test(words);
+    candidates = (specific ? candidates : catalog).filter((place) =>
+      cafe ? groupMatch.cafe(place) : mealKind(place) && (!kind || mealKind(place) === kind));
+  }
+  const photoEvidence = (place) => topicEvidenceFor(place, text, 'vibe').filter(({ label }) => matchesTopic(label, 'chụp ảnh'));
+  const verified = photo ? candidates.filter((place) => photoEvidence(place).length) : [];
+  if (verified.length) candidates = verified;
+  const needsMeal = meal && !kind && !filter.exactIds.length && !/\b(?:lau|nuong|pho|bun cha)\b/u.test(words) &&
+    new Set(candidates.map(mealKind)).size > 1;
   const score = (place) => geography.score(place) + 2 * Number(requestedAreas.includes(place.area)) +
     2 * Number(filter.placeIds.has(place.id));
   candidates.sort((a, b) => Number(filter.exactIds.includes(b.id)) - Number(filter.exactIds.includes(a.id)) || score(b) - score(a));
-  const rows = candidates.slice(0, 8).map((place) => placeCandidate(place, geography, topicEvidenceFor(place, text)));
-  return { rows, exactIds: filter.exactIds };
+  const rows = candidates.slice(0, 8).map((place) => {
+    const facts = topicEvidenceFor(place, text);
+    const supporting = meal ? mainDishEvidence(place) : null;
+    return placeCandidate(place, geography, facts.length ? facts : supporting ?? []);
+  });
+  return { rows, exactIds: filter.exactIds, needsMeal, cafe, photo, photoUnknown: photo && !verified.length, meal };
 }
 
 export function splitAgentStages(message) {

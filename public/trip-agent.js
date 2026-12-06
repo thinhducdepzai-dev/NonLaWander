@@ -39,7 +39,7 @@ export function isTripAgentMessage(message, state, legacy) {
   if ([...message.matchAll(tripReferences)].length) return true;
   if (legacyEdit.test(text) || legacy?.sessions !== undefined || legacy?.noModel) return false;
   return Boolean(state?.awaiting || state?.running || newPlanningRequest.test(text) ||
-    (message.includes('→') && splitAgentStages(message).length > 1));
+    (splitAgentStages(message).length > 1 && (message.includes('→') || /\b(?:uong|quan) ca phe\b/u.test(text))));
 }
 
 export function beginTripAgent(tripId, message, previous, calendar, { allowAutoSave = false } = {}) {
@@ -65,6 +65,10 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   } else if (awaiting?.type === 'pickup' && !cancelWords.test(text)) {
     request.pickup.location = message.replace(/^(?:ở|tại)\s+/iu, '').trim();
   } else if (awaiting?.type === 'topic' && text === 'khac') request.awaiting = { type: 'custom', stage: awaiting.stage };
+  else if (awaiting?.type === 'meal') {
+    if (text === 'khac') request.awaiting = { type: 'mealCustom', stage: awaiting.stage };
+    else request.stages[awaiting.stage] += ` · ${message}`;
+  } else if (awaiting?.type === 'mealCustom') request.stages[awaiting.stage] = message;
   else if (awaiting?.type === 'date') request.dates = { ...request.dates, [awaiting.stage]: message };
   else if (awaiting?.type === 'anchor') request.anchor = { id: awaiting.anchorId, location: message };
   else if (awaiting?.type === 'transport' && text === 'di bo') request.transport = 'walk';
@@ -265,6 +269,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       names.length && `Vẫn giữ lựa chọn ${names.join(', ')}.`,
     ].filter(Boolean).join(' '), { awaiting: { type: 'pickup', stage } });
   }
+  if (request.awaiting?.type === 'mealCustom') return answer('Bạn muốn ăn món gì?', { awaiting: request.awaiting });
   if (request.awaiting?.type === 'custom') return answer('Bạn muốn không gian hoặc loại địa điểm nào? Hãy mô tả trong ô chat.',
     { awaiting: request.awaiting });
   if (request.awaiting?.type === 'choose') return answer('Hãy chọn một địa điểm trong danh sách.', {
@@ -292,6 +297,9 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const search = await call('find', { text, custom: request.customStage === step, calendar, budget });
     if (search.error === 'scope') return { discarded: true };
     if (search.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
+    if (search.needsMeal) return partial('Bạn muốn ăn bữa chính hay ăn nhẹ?', {
+      awaiting: { type: 'meal', stage: step }, prompts: ['Bữa chính', 'Ăn nhẹ', 'Khác'].map((text) => ({ label: text, text })),
+    });
     if (search.needsTopic) return partial('Bạn muốn một buổi đi chơi theo vibe nào?', {
       awaiting: { type: 'topic', stage: step }, prompts: initialOptions,
     });
@@ -303,6 +311,12 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       awaiting: { type: 'change', stage: step },
     });
     let candidates = search.rows;
+    if (matchesTopic(text, 'chỗ khác')) {
+      candidates = candidates.filter(({ id }) => !checked.some((visit) => visit.id === id));
+      if (!candidates.length) return partial('Library chưa có địa điểm khác phù hợp. Bạn muốn đổi tiêu chí nào?', {
+        awaiting: { type: 'change', stage: step },
+      });
+    }
     if (model && !notice && !pick) {
       const input = { task: 'chat', request: criteria.text.slice(0, 600), context: search.context,
         candidates, agent: scope };
@@ -364,7 +378,19 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       }
       return partial(`${result.reason} Bạn muốn đổi giờ hay đổi địa điểm?`, { awaiting: { type: 'change', stage: step } });
     }
+    if (search.meal) {
+      const hoursRank = (visit) => !visit.result.opening ? 0 : visit.result.opening.startsWith('Chưa') ? 1 : 2;
+      result.valid.sort((a, b) => hoursRank(a) - hoursRank(b));
+    }
     const [first] = result.valid;
+    if (!request.autoSave && !pick && (search.photoUnknown || !planningIntent(request.budgetText) &&
+        search.cafe && (search.photo || step < request.stages.length - 1))) {
+      const choices = result.valid.slice(0, 3).map((option) => makeChoice(option, result));
+      return partial([search.photoUnknown && 'Chưa có nguồn xác minh góc chụp ảnh ở các quán này.',
+        `Bạn có thể chọn trong ${choices.length} quán café dưới đây hoặc nhập tiêu chí khác.`].filter(Boolean).join(' '), {
+        ...choiceCards(choices), awaiting: { type: 'choose', stage: step, options: choices },
+      });
+    }
     if (request.autoSave) {
       const selected = makeChoice(first, result, pick?.revised);
       const impactChanged = pick?.impact && (pick.impact !== selected.impact ||
@@ -386,7 +412,8 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       return answer([notice, routes.join('\n\n')].filter(Boolean).join('\n'), {
         awaiting: options.length > 1 ? { type: 'choose', stage: step, options: options.map(({ id, start, result }) =>
           ({ id, start, name: result.event.title })) } : null,
-        prompts: options.length > 1 ? options.map((_, index) =>
+        ...(search.meal && options.length > 1 ? choiceCards(options.map((option) => makeChoice(option, result))) : {}),
+        prompts: !search.meal && options.length > 1 ? options.map((_, index) =>
           ({ label: `Xem phương án ${index + 1}`, text: String(index + 1) })) : [],
         choices: [...new Set([...checked, ...options].map(({ id }) => id))],
         citations: optionCitations([...checked, ...options].map(({ candidate }) => candidate).filter(Boolean)),

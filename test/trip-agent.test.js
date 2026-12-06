@@ -265,12 +265,17 @@ test('sourced dinner options respect soft, range and hard budgets in the café t
       topicEvidence: [{ kind: 'topic', label: 'lẩu', basis: 'offer', sourceUrl: 'https://example.invalid/dinner-' + label }] });
   }
   const request = 'Tìm cà phê trứng 14–15h → Dạo quanh Hồ Gươm lúc 16h → từ 19h ăn lẩu hoặc nướng, ';
-  const soft = await run(prepare(request + 'quanh 200k/người'));
+  async function dinner(budget) {
+    const cafes = await run(prepare(request + budget));
+    assert.deepEqual(cafes.cards.map(({ id }) => id), ['dinh-cafe']);
+    return run(prepare('1', cafes.state));
+  }
+  const soft = await dinner('quanh 200k/người');
   assert.deepEqual(soft.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-b', 'dinner-a']);
-  const range = await run(prepare(request + 'tầm 200–300k/người'));
+  const range = await dinner('tầm 200–300k/người');
   assert.deepEqual(range.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-b', 'dinner-c', 'dinner-d']);
   assert.ok(range.citations.some(({ sourceUrl }) => sourceUrl === 'https://example.invalid/dinner-D'));
-  const hard = await run(prepare(request + 'tối đa 200k/người'));
+  const hard = await dinner('tối đa 200k/người');
   assert.deepEqual(hard.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-a']);
   assert.match(hard.reply, /185\.000 ₫\/người/u);
   assert.deepEqual(store.get(id), original);
@@ -513,4 +518,46 @@ test('a pickup message preserves the first two selections and checks dinner arou
   assert.deepEqual(browser.get(id).confirmed, original.confirmed);
   assert.equal(browser.get(id).agentReceipts, undefined);
   assert.equal(ai.stats()[0].spent, 0);
+});
+
+test('date advice uses its one remaining model call on cafés and keeps the selected branch during local meal fallback', async () => {
+  const { store, id, catalog, prepare, run, model } = fixture();
+  const initial = store.get(id);
+  const calls = [];
+  const options = { model: (input) => {
+    calls.push(input.candidates.map(({ id }) => id));
+    return calls.length === 1 ? model(input) : { notice: 'Đã hết lượt AI của pilot. Đang dùng luật cục bộ.' };
+  } };
+  const message = 'Tôi đang có ý muốn một cái date với người yêu, ở một quán cafe không gian đẹp chụp ảnh được và tôi định đi từ 10h ra đó chụp ảnh rồi đi ăn gì đó ngon ngon, gợi ý cho tôi nhé';
+  const cafes = await run(prepare(message), options);
+  assert.deepEqual(calls, [['dinh-cafe', 'giang-cafe']]);
+  assert.match(cafes.reply, /Chưa có nguồn xác minh góc chụp ảnh/);
+  assert.equal(cafes.cards.length, 2);
+  const meal = await run(prepare('1', cafes.state), options);
+  assert.deepEqual(meal.prompts.map(p => p.text), ['Bữa chính', 'Ăn nhẹ', 'Khác']);
+  assert.equal(calls.length, 1);
+  const pho = catalog.find(p => p.id === 'pho-gia-truyen');
+  catalog.push({ ...pho, id: 'test-lunch', name: 'Bếp trưa', category: 'Bữa chính', hours: [{ start: '10:00', end: '15:00' }] });
+  const lunch = await run(prepare('Bữa chính', meal.state), options);
+  assert.equal(lunch.state.picks[0].id, 'dinh-cafe');
+  assert.deepEqual(lunch.cards.map(card => card.id), ['test-lunch', 'pho-gia-truyen']);
+  assert.match(lunch.reply, /hết lượt.*Cà phê Đinh.*Ngoài giờ mở cửa tham khảo/s);
+  assert.deepEqual(store.get(id), initial);
+});
+
+test('photography at a café requires a café, while a separate photo stop remains a second visit', async () => {
+  const { catalog, prepare, run } = fixture();
+  const cafe = catalog.find(p => p.id === 'giang-cafe');
+  cafe.topicEvidence = [{ ...verifiedVibe, label: 'chụp ảnh', sourceUrl: 'https://example.invalid/giang-photo' }];
+  const same = await run(prepare('Gợi ý quán café để chụp ảnh'));
+  assert.equal(same.state.stages.length, 1);
+  assert.deepEqual(same.cards.map(c => c.id), ['giang-cafe']);
+  assert.equal(same.cards[0].citations[0].sourceUrl, cafe.topicEvidence[0].sourceUrl);
+  const separate = await run(prepare('Uống café rồi đi chụp ảnh ở chỗ khác'));
+  assert.equal(separate.state.stages.length, 2);
+  const next = await run(prepare('1', separate.state));
+  assert.match(next.reply, /Cà phê Đinh/);
+  assert.ok(next.choices.some(id => !id.includes('cafe')));
+  catalog.splice(0, catalog.length);
+  assert.match((await run(prepare('Gợi ý quán café để chụp ảnh'))).reply, /chưa có địa điểm đủ căn cứ/);
 });

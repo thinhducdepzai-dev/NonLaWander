@@ -518,7 +518,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       const source = document.createElement('a');
       source.className = 'back-link';
       source.href = place.sources[0].url;
-      source.textContent = `Nguồn · ${place.sources[0].title}`;
+      source.textContent = place.sources[0].title || `Nguồn · ${place.name}`;
       item.append(source);
     }
     item.append(button);
