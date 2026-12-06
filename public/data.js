@@ -1,7 +1,7 @@
 import { applyLibraryUpdates, sourcedPlaces, sourcedSessions } from './library-sources.js';
 import { materializeLibrary, readLibrary } from './library-import.js';
 import { topicKey, matchesTopic } from './library-topics.js';
-import { fetchSharedPlaces } from './shared-library.js';
+import { fetchSharedPlaces, sharedLibraryCacheKey } from './shared-library.js';
 
 export const periods = [
   { id: 'morning', label: 'Sáng', icon: 'sunrise', start: '08:00', end: '11:00' },
@@ -52,10 +52,12 @@ export const wardLibraryPlaces = [
 
 export const baseLibraryPlaces = applyLibraryUpdates([...demoPlaces, ...wardLibraryPlaces], sourcedPlaces);
 // Load the shared catalog before trip validation resolves saved place IDs.
-const sharedPlaces = typeof document === 'undefined' ? [] : await fetchSharedPlaces({
+const libraryCache = {
   getItem: (key) => globalThis.localStorage.getItem(key),
   setItem: (key, value) => globalThis.localStorage.setItem(key, value),
-});
+};
+let sharedPlaces = typeof document === 'undefined' ? [] : await fetchSharedPlaces(libraryCache);
+const knownSharedPlaces = new Map(sharedPlaces.map(({ id, name }) => [id, name]));
 export function loadLibrary() {
   let localPlaces = baseLibraryPlaces;
   try { localPlaces = materializeLibrary(baseLibraryPlaces, readLibrary(globalThis.localStorage)); } catch { /* Legacy storage is optional. */ }
@@ -63,6 +65,26 @@ export function loadLibrary() {
 }
 export const libraryPlaces = loadLibrary();
 export const placeById = Object.fromEntries(libraryPlaces.map((place) => [place.id, place]));
+export async function refreshAgentLibrary(ids, request) {
+  const relevant = ids.filter((id) => knownSharedPlaces.has(id));
+  if (!relevant.length) return { library: loadLibrary() };
+  try {
+    const latest = await fetchSharedPlaces(null, request, { requireFresh: true });
+    const currentIds = new Set(latest.map(({ id }) => id));
+    const missing = relevant.find((id) => !currentIds.has(id));
+    if (missing) return { reason: `Chưa xác minh được “${knownSharedPlaces.get(missing)}” trong Library dùng chung.` };
+    try { libraryCache.setItem(sharedLibraryCacheKey, JSON.stringify({ version: 1, places: latest })); } catch { /* Cache is optional. */ }
+    sharedPlaces = latest;
+    for (const { id, name } of latest) knownSharedPlaces.set(id, name);
+    const library = loadLibrary();
+    libraryPlaces.splice(0, libraryPlaces.length, ...library);
+    // Keep IDs already known to this session available for reading older trips.
+    for (const place of library) placeById[place.id] = place;
+    return { library };
+  } catch {
+    return { reason: 'Chưa đọc được Library dùng chung để xác minh các địa điểm trong phương án.' };
+  }
+}
 export const places = demoPlaces.map(({ id }) => placeById[id]);
 // Fictional times and tickets for testing. Venue names refer to existing Library entries.
 export const eventSessions = applyLibraryUpdates([

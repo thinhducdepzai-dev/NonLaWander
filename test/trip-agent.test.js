@@ -677,3 +677,60 @@ test('raising the meal cap in chat keeps the café and activity picks and leaves
   assert.equal((await apply(selected)).receipt.added.length, 3);
   assert.deepEqual(browser.get(id).confirmed, original.confirmed);
 });
+
+test('Agent replays a fresh catalog before saving with both budget scopes and current source evidence', async () => {
+  const { id, browser, turn, apply, catalog } = mealBudgetFixture();
+  await browser.setCalendarPreferences(id, { budget: 330_000 });
+  const original = browser.get(id);
+  for (const text of [mealBudgetPrompt.replace('Tìm', 'Xếp'), 'Chọn Cà phê Đinh', 'Chọn Dạo quanh Hồ Gươm']) await turn(text);
+  const final = await turn('1');
+  const refresh = (change) => async (ids) => {
+    assert.deepEqual(ids, ['dinh-cafe', 'ho-guom', 'pho-gia-truyen']);
+    const library = structuredClone(catalog);
+    change(library.find(({ id }) => id === 'pho-gia-truyen'));
+    return { library };
+  };
+  const meal = await apply(final, browser, { refreshCatalog: refresh((place) => { place.cost = 310_000; }) });
+  assert.equal(meal.stage, 2);
+  assert.match(meal.reason, /310\.000 .*vượt ngân sách bữa này 300\.000/u);
+  const total = await apply(final, browser, { refreshCatalog: refresh((place) => { place.cost = 260_000; }) });
+  assert.equal(total.stage, 2);
+  assert.match(total.reason, /335\.000 .*vượt ngân sách 330\.000/u);
+  const missingEvidence = await apply(final, browser, { refreshCatalog: refresh((place) => { place.topicEvidence = []; }) });
+  assert.equal(missingEvidence.stage, 2);
+  assert.match(missingEvidence.reason, /Bằng chứng.*thay đổi/u);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+  assert.equal(browser.get(id).agentReceipts, undefined);
+});
+
+test('fresh catalog failure keeps the draft while unrelated changes and repeat submissions permit one write', async () => {
+  const { id, adapter, browser, otherTab, turn, apply, catalog } = mealBudgetFixture();
+  const original = browser.get(id);
+  for (const text of [mealBudgetPrompt.replace('Tìm', 'Xếp'), 'Chọn Cà phê Đinh', 'Chọn Dạo quanh Hồ Gươm']) await turn(text);
+  const final = await turn('1');
+  const failed = await apply(final, browser, { refreshCatalog: async () => ({ reason: 'Chưa đọc được Library dùng chung.' }) });
+  assert.equal(failed.retry, true);
+  assert.equal(failed.stage, undefined);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+
+  const library = structuredClone(catalog);
+  library.find(({ id }) => id === 'trang-tien').cost = 100_000;
+  let reads = 0;
+  let writes = 0;
+  const { setItem } = adapter;
+  adapter.setItem = (key, value) => {
+    if (key === tripStoragePrefix + id) writes++;
+    return setItem(key, value);
+  };
+  const refreshCatalog = async () => { reads++; return { library }; };
+  const [saved, repeated] = await Promise.all([apply(final, browser, { refreshCatalog }), apply(final, otherTab, { refreshCatalog })]);
+  assert.equal(writes, 1);
+  assert.equal(reads, 1);
+  assert.equal(repeated.replayed, true);
+  assert.deepEqual(repeated.receipt, saved.receipt);
+  const reopened = createTripStore(adapter);
+  assert.deepEqual(reopened.get(id).confirmed, original.confirmed);
+  reopened.undoCalendar(id, saved.receipt.undoId);
+  assert.deepEqual(reopened.get(id).draft, original.draft);
+});

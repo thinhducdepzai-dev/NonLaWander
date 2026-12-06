@@ -1,7 +1,7 @@
-import { areas, experienceById, loadLibrary, periodById, placeById, transports, vibes } from './data.js';
+import { areas, experienceById, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
 import { agentLimits } from './agent-limits.js';
 import { draftContext } from './agent-schedule.js';
-import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, dateOf, isCalendar, validCalendarRange } from './calendar.js';
+import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, calendarPlaceReferences, dateOf, isCalendar, validCalendarRange } from './calendar.js';
 import { planningImpact } from './calendar-options.js';
 import { optionCitations } from './ai-options.js';
 import { planCalendarDraft, planningForm, planningIssue, planningQuestions, planningTopicEvidence, updatePlanning } from './calendar-planning.js';
@@ -129,8 +129,11 @@ export function createBrowserTripStore(storage, locks) {
     if (typeof method === 'function' && !readers.has(name)) store[name] = (...args) => transact(() => method(...args));
   }
   store.canApplyAgent = Boolean(locks);
+  const applyAgent = store.applyAgent;
   // Refuse automatic writes on origins where the browser cannot serialize tabs.
-  if (!locks) store.applyAgent = async () => ({ error: 'Mở Wander trên localhost hoặc HTTPS để tự lưu phương án.' });
+  store.applyAgent = locks ? (id, plan, options = {}) => applyAgent(id, plan, {
+    ...(!options.catalog && { refreshCatalog: refreshAgentLibrary }), ...options,
+  }) : async () => ({ error: 'Mở Wander trên localhost hoặc HTTPS để tự lưu phương án.' });
   return store;
 }
 
@@ -404,7 +407,7 @@ export function createTripStore(storage) {
     return write({ ...trip, planning, draft: { ...draft, calendar: calendarUndo } }, Boolean(agentReceipt));
   }
 
-  function applyAgent(id, plan, { withConversation, activeTripId, catalog = loadLibrary } = {}) {
+  function applyAgent(id, plan, { withConversation, activeTripId, catalog = loadLibrary, refreshCatalog } = {}) {
     if (id !== plan?.tripId || activeTripId?.() !== id || !/^[a-z0-9-]+$/u.test(plan?.requestId ?? '')) return { error: 'scope' };
     const trip = readTrip(id);
     if (!trip) return { error: 'scope' };
@@ -422,13 +425,15 @@ export function createTripStore(storage) {
       }) || JSON.stringify(agent.picks) !== signature || typeof withConversation !== 'function') return { error: 'selection' };
     if (agent.toolsUsed >= agentLimits[agent.level].tools) return { retry: true, reason: 'Đã hết lượt công cụ cho lần xử lý này.' };
     if (unsaved.has(id)) return { storageFailed: true };
-    if (draftContext(trip) !== plan.version) {
-      const updated = replayAgentPlan(trip, plan, catalog(), agent);
-      return { retry: true, stage: updated.stage, reason: updated.reason };
+    const before = calendarOf(trip.draft);
+    if (refreshCatalog) {
+      const ids = [...new Set([...plan.steps.map(({ selection }) => selection.id),
+        ...calendarPlaceReferences(before?.events ?? [])])];
+      return refreshCatalog(ids).then(({ library, reason }) => reason ? { retry: true, reason } :
+        applyAgent(id, plan, { withConversation, activeTripId, catalog: () => library }));
     }
     const { calendar, stage, reason } = replayAgentPlan(trip, plan, catalog(), agent);
-    if (!calendar) return { retry: true, stage, reason };
-    const before = calendarOf(trip.draft);
+    if (!calendar || draftContext(trip) !== plan.version) return { retry: true, stage, reason };
     const draft = calendarChange(trip.draft, calendar, before);
     const added = calendar.events.filter(({ id }) => !before.events.some((old) => old.id === id));
     const receipt = { signature, added, undoId: draft.calendarUndoId, after: JSON.stringify(planSnapshot(draft)) };
