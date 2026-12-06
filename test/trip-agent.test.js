@@ -259,7 +259,7 @@ test('sourced dinner options respect soft, range and hard budgets in the café t
   const original = store.get(id);
   cafe.cost = 30_000;
   activity.cost = 0;
-  const meals = [[155_000, 'A'], [175_000, 'B'], [205_000, 'C'], [220_000, 'D'], [280_000, 'E']];
+  const meals = [[185_000, 'A'], [195_000, 'B'], [205_000, 'C'], [250_000, 'D'], [310_000, 'E']];
   for (const [cost, label] of meals) {
     catalog.push({ ...cafe, id: 'dinner-' + label.toLowerCase(), name: 'Bếp thử ' + label, cost, icon: 'food',
       topicEvidence: [{ kind: 'topic', label: 'lẩu', basis: 'offer', sourceUrl: 'https://example.invalid/dinner-' + label }] });
@@ -271,13 +271,13 @@ test('sourced dinner options respect soft, range and hard budgets in the café t
     return run(prepare('1', cafes.state));
   }
   const soft = await dinner('quanh 200k/người');
-  assert.deepEqual(soft.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-b', 'dinner-a']);
+  assert.deepEqual(soft.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-a', 'dinner-b', 'dinner-c']);
   const range = await dinner('tầm 200–300k/người');
-  assert.deepEqual(range.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-b', 'dinner-c', 'dinner-d']);
+  assert.deepEqual(range.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-c', 'dinner-d', 'dinner-a']);
   assert.ok(range.citations.some(({ sourceUrl }) => sourceUrl === 'https://example.invalid/dinner-D'));
   const hard = await dinner('tối đa 200k/người');
-  assert.deepEqual(hard.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-a']);
-  assert.match(hard.reply, /185\.000 ₫\/người/u);
+  assert.deepEqual(hard.choices.filter((candidate) => candidate.startsWith('dinner-')), ['dinner-a', 'dinner-b']);
+  assert.match(hard.reply, /200\.000 ₫\/người/u);
   assert.deepEqual(store.get(id), original);
 });
 
@@ -560,4 +560,120 @@ test('photography at a café requires a café, while a separate photo stop remai
   assert.ok(next.choices.some(id => !id.includes('cafe')));
   catalog.splice(0, catalog.length);
   assert.match((await run(prepare('Gợi ý quán café để chụp ảnh'))).reply, /chưa có địa điểm đủ căn cứ/);
+});
+
+const mealBudgetPrompt = 'Tìm café 14–15h, sau đó hoạt động nhẹ, từ 19h ăn lẩu hoặc nướng, tầm 200–300k/người.';
+
+function mealBudgetFixture(cost = 250_000) {
+  const fixture = selectionFixture();
+  const { catalog } = fixture;
+  const cafe = catalog.find(({ id }) => id === 'dinh-cafe');
+  catalog.find(({ id }) => id === 'ho-guom').cost = 20_000;
+  catalog.splice(catalog.findIndex(({ id }) => id === 'pho-gia-truyen'), 1, { ...cafe, id: 'pho-gia-truyen', name: 'Bếp Lẩu Thử', category: 'Ăn uống', icon: 'food', cost,
+    topicEvidence: [{ kind: 'topic', label: 'lẩu', basis: 'offer', sourceUrl: 'https://example.invalid/budget-dinner' }] });
+  return fixture;
+}
+
+test('meal budget follows the dinner card while advice uses the configured trip budget', async () => {
+  const { browser, id, turn } = mealBudgetFixture();
+  await browser.setCalendarPreferences(id, { budget: 400_000 });
+  const original = browser.get(id);
+  const first = await turn(mealBudgetPrompt);
+  assert.ok(first.cards.some(({ id }) => id === 'dinh-cafe'));
+  assert.deepEqual(first.state.budgets.meals[2], { min: 200_000, max: 300_000, cap: 300_000 });
+  const dinner = await turn('Chọn Cà phê Đinh');
+  assert.deepEqual(dinner.state.budgets, first.state.budgets);
+  assert.deepEqual(dinner.state.picks.slice(0, 2).map(({ id }) => id), ['dinh-cafe', 'ho-guom']);
+  assert.equal(dinner.cards[0].id, 'pho-gia-truyen');
+  assert.match(dinner.reply, /200\.000–300\.000.*325\.000.*400\.000/su);
+  const selected = await turn('1');
+  assert.equal(selected.plan, undefined);
+  assert.match(selected.reply, /325\.000 ₫/u);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+});
+
+test('applying selected cards rechecks trip budget separately and writes one undoable receipt', async () => {
+  const { id, browser, turn, apply } = mealBudgetFixture();
+  await browser.setCalendarPreferences(id, { budget: 400_000 });
+  const original = browser.get(id);
+  for (const message of [mealBudgetPrompt.replace('Tìm', 'Xếp'), 'Chọn Cà phê Đinh', 'Chọn Dạo quanh Hồ Gươm']) {
+    await turn(message);
+    assert.deepEqual(browser.get(id).draft, original.draft);
+  }
+  const selected = await turn('1');
+  assert.equal(selected.plan.steps[2].selection.id, 'pho-gia-truyen');
+  assert.match(selected.reply, /325\.000 ₫/u);
+  await browser.setCalendarPreferences(id, { budget: 320_000 });
+  const blocked = await apply(selected);
+  assert.equal(blocked.stage, 2);
+  assert.match(blocked.reason, /325\.000 .*vượt ngân sách 320\.000/u);
+  assert.equal(browser.get(id).draft.calendar.events.length, 0);
+  await browser.setCalendarPreferences(id, { budget: 400_000 });
+  const applied = await apply(selected);
+  assert.equal(applied.receipt.added.length, 3);
+  assert.equal((await apply(selected)).replayed, true);
+  assert.equal(Object.keys(browser.get(id).agentReceipts).length, 1);
+  await browser.undoCalendar(id, applied.receipt.undoId);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+});
+
+test('a detached budget asks once, keeps the answer through card choices, and respects an explicit trip total', async () => {
+  const { browser, id, turn } = mealBudgetFixture();
+  const question = await turn(mealBudgetPrompt.replace('tầm', 'ngân sách tầm'));
+  assert.equal(question.reply, 'Khoản này dành cho bữa tối hay cả chuyến?');
+  const cafe = await turn('Bữa tối');
+  assert.equal(cafe.state.requestId, question.state.requestId);
+  const dinner = await turn('Chọn Cà phê Đinh');
+  assert.equal(dinner.state.budgets.meals[2].cap, 300_000);
+  assert.match(dinner.reply, /325\.000 ₫/u);
+  const request = mealBudgetPrompt.replace('tầm 200–300k/người.', 'tầm 200–300k/người, tổng cả chuyến tối đa 320k/người.');
+  const explicit = await turn(request.replace('Tìm', 'Xếp'));
+  assert.equal(explicit.state.budgets.trip.cap, 320_000);
+  assert.equal(explicit.state.budgets.meals[2].cap, 300_000);
+  await turn('Chọn Cà phê Đinh');
+  const blocked = await turn('Chọn Dạo quanh Hồ Gươm');
+  assert.match(blocked.reply, /325\.000 .*vượt ngân sách 320\.000/u);
+  assert.equal(browser.get(id).draft.calendar.events.length, 0);
+});
+
+test('an unpriced dinner card requires acceptance and is counted separately from a free visit', async () => {
+  const { browser, id, turn, apply, catalog } = mealBudgetFixture(null);
+  catalog.find(({ id }) => id === 'ho-guom').cost = 0;
+  const original = browser.get(id);
+  await turn(mealBudgetPrompt.replace('Tìm', 'Xếp'));
+  await turn('Chọn Cà phê Đinh');
+  const dinner = await turn('Chọn Dạo quanh Hồ Gươm');
+  assert.equal(dinner.cards[0].id, 'pho-gia-truyen');
+  const question = await turn('1');
+  assert.match(question.reply, /chưa có giá/u);
+  assert.deepEqual(question.state.picks.slice(0, 2).map(({ id }) => id), ['dinh-cafe', 'ho-guom']);
+  assert.deepEqual(question.prompts.map(({ text }) => text), ['Chấp nhận giá chưa rõ', 'Chọn nơi có giá']);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  const accepted = await turn('Chấp nhận giá chưa rõ');
+  assert.match(accepted.reply, /55\.000 .*1 lượt chưa có giá/su);
+  assert.equal(accepted.state.budgets.meals[2].cap, 300_000);
+  assert.equal((await apply(accepted)).receipt.added.length, 3);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
+});
+
+test('raising the meal cap in chat keeps the café and activity picks and leaves the trip budget in force', async () => {
+  const { id, browser, turn, apply } = mealBudgetFixture(310_000);
+  await browser.setCalendarPreferences(id, { budget: 400_000 });
+  const original = browser.get(id);
+  await turn(mealBudgetPrompt.replace('Tìm', 'Xếp'));
+  await turn('Chọn Cà phê Đinh');
+  const blocked = await turn('Chọn Dạo quanh Hồ Gươm');
+  assert.match(blocked.reply, /310\.000 .*vượt ngân sách bữa này 300\.000/u);
+  assert.equal(blocked.plan, undefined);
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  const raised = await turn('Bữa tối tối đa 320k/người');
+  assert.equal(raised.state.budgets.meals[2].cap, 320_000);
+  assert.deepEqual(raised.state.picks.slice(0, 2), blocked.state.picks.slice(0, 2));
+  assert.deepEqual(browser.get(id).draft, original.draft);
+  const selected = await turn('1');
+  assert.match(selected.reply, /385\.000 .*400\.000/su);
+  assert.equal((await apply(selected)).receipt.added.length, 3);
+  assert.deepEqual(browser.get(id).confirmed, original.confirmed);
 });

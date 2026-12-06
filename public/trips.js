@@ -1,6 +1,6 @@
 import { areas, experienceById, loadLibrary, periodById, placeById, transports, vibes } from './data.js';
 import { agentLimits } from './agent-limits.js';
-import { agentBudget, draftContext } from './agent-schedule.js';
+import { draftContext } from './agent-schedule.js';
 import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, dateOf, isCalendar, validCalendarRange } from './calendar.js';
 import { planningImpact } from './calendar-options.js';
 import { optionCitations } from './ai-options.js';
@@ -423,10 +423,10 @@ export function createTripStore(storage) {
     if (agent.toolsUsed >= agentLimits[agent.level].tools) return { retry: true, reason: 'Đã hết lượt công cụ cho lần xử lý này.' };
     if (unsaved.has(id)) return { storageFailed: true };
     if (draftContext(trip) !== plan.version) {
-      const updated = replayAgentPlan(trip, { ...plan, budget: agentBudget(agent.budgetText, trip).budget }, catalog());
+      const updated = replayAgentPlan(trip, plan, catalog(), agent);
       return { retry: true, stage: updated.stage, reason: updated.reason };
     }
-    const { calendar, stage, reason } = replayAgentPlan(trip, plan, catalog());
+    const { calendar, stage, reason } = replayAgentPlan(trip, plan, catalog(), agent);
     if (!calendar) return { retry: true, stage, reason };
     const before = calendarOf(trip.draft);
     const draft = calendarChange(trip.draft, calendar, before);

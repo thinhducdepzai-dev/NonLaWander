@@ -167,22 +167,62 @@ export function agentWindow(text, day, calendar) {
   return { start: Math.max(day + range[0] * 60, calendar.start), end: Math.min(day + range[1] * 60, hours) };
 }
 
-export function agentBudget(message, trip) {
-  const text = fold(message);
-  const range = /\b(\d+)\s*k?\s*[-–—]\s*(\d+)\s*(k|nghin|ngan|dong|đ)(?=\s|\/|[,.)]|$)/u.exec(text);
-  const single = /\b(quanh|khoang|tam|toi da|ngan sach|duoi)\s*(\d+)\s*(k|nghin|ngan|dong|đ)(?=\s|\/|[,.)]|$)/u.exec(text);
-  const per = /\b(\d+)\s*(k|nghin|ngan|dong|đ)\s*(?:\/\s*nguoi|moi nguoi)/u.exec(text);
-  const amount = (value, unit) => Number(value) * (['k', 'nghin', 'ngan'].includes(unit) ? 1000 : 1);
-  const value = single ? amount(single[2], single[3]) : per ? amount(per[1], per[2]) : null;
-  const target = single && /^(quanh|khoang|tam)$/u.test(single[1]) && Number.isSafeInteger(value) ? value : null;
-  const limits = range ? { min: amount(range[1], range[3]), cap: amount(range[2], range[3]) }
-    : target !== null ? { min: Math.ceil(target * .85), cap: Math.floor(target * 1.15) }
-      : { min: 0, cap: value };
-  const meal = /\b(?:ngan sach (?:cho )?bua|bua (?:sang|trua|toi) (?:quanh|khoang|tam|toi da|duoi|ngan sach|\d))\b/u.test(text);
+const mealStage = /\b(?:bua (?:sang|trua|toi|chinh)|an (?:sang|trua|toi|gi|lau|nuong|nhe)|di an|quan an|lau|nuong|pho|bun cha)\b/u;
+const tripBudgetScope = /\b(?:ca chuyen|toan chuyen|tong)\b/u;
+const dinnerBudgetScope = /\b(?:bua toi|an toi)\b/u;
+
+export function budgetScopeAnswer(message) {
+  const text = topicKey(message);
+  return tripBudgetScope.test(text) ? 'trip' : dinnerBudgetScope.test(text) ? 'meal' : null;
+}
+
+export function readAgentBudgets(stages, prior, reply, activeStage) {
+  const budgets = structuredClone(prior ?? { meals: {} });
+  const mealStages = stages.flatMap((stage, index) => mealStage.test(topicKey(stage)) ? [index] : []);
+  const dinner = stages.findLastIndex((stage) => dinnerBudgetScope.test(topicKey(stage)));
+  const defaultMeal = dinner >= 0 ? dinner : mealStages.at(-1);
+  const texts = reply === undefined ? stages.map((text, stage) => ({ text, stage })) : [{ text: reply, stage: activeStage }];
+  const money = /\b(?:(quanh|khoang|tam|toi da|duoi)\s+)?(\d+)\s*k?\s*(?:[-–—]\s*(\d+)\s*)?(k|nghin|ngan|dong|d)(?=\s|[/,.;!?)·]|$)/gu;
+  const amount = (n, unit) => Number(n) * (['dong', 'd'].includes(unit) ? 1 : 1000);
+  for (const { text, stage } of texts) {
+    const clauses = fold(text).split(/[,;·]|\s+va\s+(?=(?:tong|ngan sach|bua (?:sang|trua|toi))\b)/u);
+    for (const [index, clause] of clauses.entries()) {
+      for (const [, qualifier, first, last, unit] of clause.matchAll(money)) {
+        const low = amount(first, unit);
+        const high = last ? amount(last, unit) : low;
+        if (!Number.isSafeInteger(low) || !Number.isSafeInteger(high) || low > high) continue;
+        const soft = !last && ['quanh', 'khoang', 'tam'].includes(qualifier);
+        const limit = soft ? { min: Math.ceil(low * 85 / 100), max: Math.floor(low * 115 / 100), cap: null }
+          : { min: last ? low : 0, max: high, cap: high };
+        const scope = budgetScopeAnswer(clause);
+        const meal = scope === 'meal' ? defaultMeal ?? stage : mealStages.includes(stage) ? stage : undefined;
+        const detachedBudget = (reply !== undefined || index > 0) && /^\s*(?:ngan sach|muc chi)\b/u.test(clause) &&
+          !mealStage.test(clause);
+        if (scope === 'trip') budgets.trip = limit;
+        else if (meal !== undefined && !detachedBudget) budgets.meals[meal] = limit;
+        else if (stages.length > 1 && defaultMeal !== undefined) budgets.pending = { stage: defaultMeal, limit };
+        else budgets.trip = limit;
+      }
+    }
+  }
+  return budgets;
+}
+
+export function mealBudgetLabel(limit) {
+  if (!limit) return '';
+  const number = (amount) => amount.toLocaleString('vi-VN');
+  const range = `${number(limit.min)}–${number(limit.max)} ₫/người`;
+  if (limit.cap === null) return `Mức ưu tiên cho bữa này: ${range}.`;
+  if (limit.min) return `Ngân sách bữa này: ${range}.`;
+  return `Ngân sách bữa này tối đa ${number(limit.cap)} ₫/người.`;
+}
+
+export function agentBudget(request, trip, stage) {
+  const limits = request.budgets ?? readAgentBudgets(splitAgentStages(request.budgetText ?? request.stages.join(' ')));
   const configured = calendarBudget(trip.draft);
-  const cap = Number.isSafeInteger(limits.cap) ? limits.cap : null;
-  const budget = cap === null || meal ? configured : configured === null ? cap : Math.min(configured, cap);
-  return { budget, mealCap: meal ? cap : null, min: limits.min, target };
+  const cap = limits.trip?.cap ?? null;
+  const budget = configured === null ? cap : cap === null ? configured : Math.min(configured, cap);
+  return { budget, tripLimit: limits.trip, mealLimit: limits.meals[stage] };
 }
 
 export function draftContext(trip) {
@@ -223,7 +263,7 @@ function unknownLeg(calendar, visit, legs) {
     reason: `Chưa tính được chặng đi với “${anchor.title}”.`, anchorId: anchor.id } : null;
 }
 
-export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, allowUnknownPrice,
+export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, mealBudget = false, allowUnknownPrice,
   repair = true }) {
   const inspect = (id, start, maxEnd = window.end, revised = false) => {
     const place = catalog[id];
@@ -232,7 +272,8 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
       return { scheduleReason: 'schedule-range', reason: 'Giờ bắt đầu nằm ngoài khoảng đã nêu.' };
     }
     if (mealCap !== null && place.cost > mealCap) {
-      return { scheduleReason: 'schedule-budget', reason: `${place.name} vượt ngân sách của bữa này.` };
+      return { scheduleReason: 'schedule-budget',
+        reason: `${place.name} có giá ${place.cost.toLocaleString('vi-VN')} ₫/người, vượt ngân sách bữa này ${mealCap.toLocaleString('vi-VN')} ₫/người.` };
     }
     if (start + place.duration > maxEnd) {
       return { scheduleReason: 'schedule-duration', reason: `${place.name} cần khoảng ${place.duration} phút và không vừa khung đã nêu.` };
@@ -247,7 +288,7 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
     }
     const missingLeg = unknownLeg(calendar, result.event, result.afterLegs);
     if (missingLeg) return missingLeg;
-    if ((budget !== null || mealCap !== null) && place.cost == null && !allowUnknownPrice) {
+    if ((budget !== null || mealBudget || mealCap !== null) && place.cost == null && !allowUnknownPrice) {
       return { scheduleReason: 'schedule-unknown-price',
         reason: `${place.name} chưa có giá. Bạn chấp nhận giá chưa rõ hay muốn chọn nơi có giá?`, price: { id, start } };
     }
