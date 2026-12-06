@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { configuredWanderAi, handleWanderAi } from './wander-ai.mjs';
 import { createLibraryGeocoder } from './library-geocoder.mjs';
 import { createLibraryReviewHandler, createLibraryReviewStore } from './library-review-server.mjs';
+import { createGoogleReviewerAuth, googleLocalOrigin } from './library-google-auth.mjs';
 
 const root = new URL('./public/', import.meta.url);
 const mapAssets = new Map([
@@ -25,17 +26,34 @@ const contentTypes = {
 export function createWanderServer({ env = process.env, authenticateLibraryReviewer } = {}) {
   const ai = configuredWanderAi(env);
   const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:');
+  const google = authenticateLibraryReviewer ? null : createGoogleReviewerAuth(env);
   const handleLibrary = createLibraryReviewHandler(store, {
-    authenticate: authenticateLibraryReviewer,
+    authenticate: authenticateLibraryReviewer ?? google?.authenticate,
     findLocation: createLibraryGeocoder(env.LIBRARY_GEOCODER_URL),
+    origin: google ? googleLocalOrigin : undefined,
   });
-  const server = createServer((request, response) => serve(request, response, ai, handleLibrary));
-  server.once('close', () => store.close());
+  const server = createServer((request, response) => serve(request, response, ai, handleLibrary, google));
+  server.once('close', () => {
+    google?.close();
+    store.close();
+  });
   return server;
 }
 
-async function serve(request, response, ai, handleLibrary) {
+async function serve(request, response, ai, handleLibrary, google) {
   const [pathname] = request.url.split('?', 1);
+  if (pathname.startsWith('/auth/google/')) {
+    if (!google) {
+      if (request.method === 'GET' && pathname === '/auth/google/status') {
+        return response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          .end(JSON.stringify({ enabled: false }));
+      }
+      return response.writeHead(404, { 'Cache-Control': 'no-store' }).end();
+    }
+    try { await google.handle(request, response, pathname); }
+    catch { if (!response.headersSent) response.writeHead(503, { 'Cache-Control': 'no-store' }).end(); else response.destroy(); }
+    return;
+  }
   if (pathname.startsWith('/api/wander-ai/')) {
     try { await handleWanderAi(request, response, ai, pathname); }
     catch { if (!response.headersSent) response.writeHead(503).end(); else response.destroy(); }

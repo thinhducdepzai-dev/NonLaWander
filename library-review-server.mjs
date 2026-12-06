@@ -156,8 +156,7 @@ async function readJson(request) {
   }
 }
 
-// authenticate must resolve the application's verified server-side principal. Until there is
-// an app session provider, the production server deliberately supplies no resolver.
+// Resolve the verified server-side principal and its current grant for each request.
 export function createLibraryReviewHandler(store, { authenticate = () => null, findLocation, origin } = {}) {
   return async (request, response, path) => {
     const send = (status, payload) => {

@@ -1,4 +1,6 @@
 .review-page { max-width: 67rem; margin-bottom: 3rem; }
+.review-session { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .75rem; }
+.review-session .helper { overflow-wrap: anywhere; }
 .review-file {
   display: grid;
   gap: .4rem;

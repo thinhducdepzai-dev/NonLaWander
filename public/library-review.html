@@ -23,6 +23,13 @@
       <h1>Duyệt Discovery</h1>
       <p>Xem ứng viên và nguồn trước khi ghi vào Library dùng chung.</p>
     </header>
+    <form id="review-login" class="review-session" method="post" action="/auth/google/login" hidden>
+      <button class="text-button" type="submit">Đăng nhập bằng Google</button>
+    </form>
+    <form id="review-logout" class="review-session" method="post" action="/auth/google/logout" hidden>
+      <p class="helper">ID Google <code id="review-google-sub"></code></p>
+      <button class="text-button" type="submit">Đăng xuất</button>
+    </form>
     <section class="review-file" aria-labelledby="review-file-label">
       <label id="review-file-label" for="review-file">Chọn tệp bàn giao</label>
       <input id="review-file" type="file" accept=".json,application/json" aria-describedby="review-access" disabled>

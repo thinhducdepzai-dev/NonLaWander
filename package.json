@@ -12,9 +12,11 @@
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "library:review": "node scripts/review-library-handoff.mjs",
+    "library:permission": "node --env-file-if-exists=.env.local scripts/library-review-permission.mjs",
     "test": "node --test"
   },
   "dependencies": {
+    "jose": "6.3.0",
     "leaflet": "1.9.4"
   }
 }

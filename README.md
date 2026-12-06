@@ -21,26 +21,36 @@ Mở [Duyệt Discovery](http://127.0.0.1:3000/library-review.html) sau khi ch�
 
 Máy chủ lưu danh mục và nhật ký duyệt trong SQLite. Chỉ định `NONLA_LIBRARY_DB` tới tệp SQLite bền vững ngoài thư mục `public/`, riêng với sổ chi phí AI. Ví dụ `NONLA_LIBRARY_DB=/đường/dẫn/library.sqlite npm run dev`. Nếu bỏ cấu hình, dùng kho rỗng trong bộ nhớ. Các phiên thấy cùng danh mục khi mở hoặc tải lại app. Trình duyệt giữ một bản đọc gần nhất để mở chuyến khi máy chủ tạm thời mất kết nối. Nháp, lịch đã chốt, mục lưu theo chuyến và hội thoại vẫn ở trình duyệt.
 
-Wander chưa có đăng nhập hay phiên ứng dụng. Máy chủ mặc định chỉ cho đọc danh mục và xem trước tệp. Các thao tác duyệt, đặt ghim và tìm vị trí yêu cầu ID người dùng đã xác thực và quyền `library:review` từ máy chủ. Chạy các ca cấp và thu hồi quyền bằng danh tính giả lập và SQLite cô lập.
+### Google OpenID Connect trên localhost
 
-```sh
-node --test test/library-review-server.test.js
+Đăng ký OAuth client loại **Web application** trong Google Cloud. Nếu consent screen ở chế độ Testing, thêm tài khoản Google của Thịnh vào danh sách test users. Cấu hình **Authorized redirect URI** chính xác là `http://localhost:3000/auth/google/callback`. Mở màn duyệt tại [http://localhost:3000/library-review.html](http://localhost:3000/library-review.html). Phiên dùng hostname `localhost` và cổng `3000`. [Thiết lập Google OAuth cho web server](https://developers.google.com/identity/protocols/oauth2/web-server)
+
+Tạo `.env.local`, đã được Git bỏ qua. Dùng đường dẫn SQLite tuyệt đối trong thư mục riêng của tài khoản local, ngoài `public/`. Không đưa client secret hoặc tệp SQLite của đợt thử vào Git.
+
+```dotenv
+HOST=127.0.0.1
+PORT=3000
+NONLA_LIBRARY_DB=/đường/dẫn/tuyệt/đối/library.sqlite
+NONLA_GOOGLE_CLIENT_ID=
+NONLA_GOOGLE_CLIENT_SECRET=
+NONLA_GOOGLE_OWNER_SUB=
 ```
 
-### Xác thực người duyệt · phương án chờ duyệt
+Khởi động bằng `node --env-file=.env.local server.mjs`. Khi thiếu client ID, client secret hoặc tệp SQLite bền vững, màn duyệt chỉ cho xem trước. Khi thiếu `NONLA_GOOGLE_OWNER_SUB`, có thể đăng nhập để lấy ID Google đã xác minh. Các tài khoản mới chưa có quyền duyệt.
 
-Với nhóm nhỏ dùng được tài khoản Google, đề xuất **Google OpenID Connect** và phiên riêng của Wander trong SQLite. Backend xác minh chữ ký, issuer, audience, hạn token và nonce qua thư viện OIDC rồi gắn phiên với cặp `issuer` và `sub` đã xác minh. Cookie chỉ mang mã phiên ngẫu nhiên, dùng `HttpOnly`, `Secure` và `SameSite=Lax`. Nhật ký lấy ID người duyệt từ phiên phía máy chủ. [Tài liệu Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
+**Cấp và thu hồi quyền**
 
-Người vận hành cấp hoặc gỡ `library:review` trong danh sách quyền phía máy chủ theo ID đã xác minh. Backend đọc quyền hiện hành mỗi lần duyệt, đặt ghim hoặc tìm vị trí. Gỡ quyền có hiệu lực ở yêu cầu ghi tiếp theo, kể cả khi cookie phiên vẫn còn hạn. `401` dùng cho yêu cầu thiếu phiên hợp lệ và `403` cho phiên hợp lệ đã thiếu hoặc mất quyền.
+1. Thịnh đăng nhập bằng Google và lấy **ID Google** hiển thị trên chính màn duyệt. Dùng ID này cho `NONLA_GOOGLE_OWNER_SUB` rồi khởi động lại máy chủ với cùng tệp SQLite.
+2. Dùng tài khoản terminal của Thịnh để chạy các lệnh sau, thay giá trị mẫu bằng đúng ID trên. CLI chỉ thay quyền cho ID chủ đã cấu hình và từng đăng nhập Google thành công.
 
-Trước khi nối provider, chốt các cấu hình sau.
+```sh
+npm run library:permission -- grant 'ID_GOOGLE_CUA_THINH'
+npm run library:permission -- revoke 'ID_GOOGLE_CUA_THINH'
+```
 
-- Nhóm duyệt dùng Google Workspace nội bộ hay tài khoản Google được mời. Chỉ định người có trách nhiệm cấp và thu hồi quyền, cùng danh sách tài khoản ban đầu.
-- Google Cloud project, OAuth web client ID và client secret giữ ở backend, cấu hình consent và URL callback đăng ký chính xác theo từng môi trường.
-- Origin HTTPS của Wander và cách reverse proxy chuyển tiếp yêu cầu. Backend dùng origin đã cấu hình để kiểm tra các yêu cầu ghi cùng nguồn.
-- Thời hạn và cách hủy phiên, đường dẫn SQLite bền vững cho phiên, danh sách quyền và Library.
+Quyền có hiệu lực ở yêu cầu tiếp theo mà không cần đăng nhập lại. Tải lại màn duyệt để cập nhật trạng thái nút. Khi bị thu hồi, cookie vẫn xác định phiên nhưng yêu cầu ghi trả `403`. Chưa đăng nhập hoặc phiên hết hạn trả `401`. Quyền quản lý đến từ quyền truy cập terminal và các tệp local của Thịnh. Các tài khoản khác chỉ có thể xem trước, kể cả sau khi đăng nhập.
 
-Giữ chế độ xem trước cho đến khi cấu hình thật được xác nhận. Bộ xác thực tại `scripts/ci/library-review-sessions.mjs` chỉ dùng cho test và máy chủ Playwright.
+Máy chủ dùng authorization code với state, nonce và PKCE, xác minh Google ID token rồi lưu phiên 8 giờ trong SQLite. Cookie phiên dùng `HttpOnly`, `Secure` và `SameSite=Lax`. Nhật ký ghi `google:<sub>` từ phiên đã xác minh. `npm test` kiểm tra Google giả lập với token ký và quyền SQLite. Máy chủ Playwright dùng riêng xác thực tại `scripts/ci/library-review-sessions.mjs`. [Tài liệu Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
 
 ### Library cũ trên trình duyệt
 

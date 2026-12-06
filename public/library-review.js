@@ -299,10 +299,17 @@ function render() {
 }
 
 async function refreshAccess() {
+  const googleStatus = fetch('/auth/google/status', { signal: AbortSignal.timeout(3000) })
+    .then((response) => response.ok ? response.json() : null).catch(() => null);
   try {
-    const access = await reviewRequest();
+    const [access, google] = await Promise.all([reviewRequest(), googleStatus]);
     allowed = access.canApprove === true;
-    $('review-access').textContent = allowed ? 'Chọn tệp library-handoff-v1.json để xem trước.' : 'Chỉ xem trước. Cần phiên có quyền duyệt để lưu.';
+    $('review-login').hidden = !google?.enabled || !!google.googleSubject;
+    $('review-logout').hidden = !google?.googleSubject;
+    $('review-google-sub').textContent = google?.googleSubject ?? '';
+    $('review-access').textContent = allowed ? 'Chọn tệp library-handoff-v1.json để xem trước.'
+      : google?.googleSubject ? 'Chỉ xem trước. Tài khoản chưa có quyền duyệt.'
+        : 'Chỉ xem trước. Cần phiên có quyền duyệt để lưu.';
   } catch {
     allowed = false;
     $('review-access').textContent = 'Chưa kiểm tra được quyền duyệt. Bạn vẫn có thể xem trước tệp.';
@@ -314,6 +321,12 @@ async function refreshAccess() {
 await refreshAccess();
 refreshPins();
 file.disabled = false;
+const pageUrl = new URL(location.href);
+if (pageUrl.searchParams.get('google') === 'error') {
+  feedback('', 'Đăng nhập Google chưa thành công. Bạn có thể thử lại.');
+  pageUrl.searchParams.delete('google');
+  history.replaceState(history.state, '', pageUrl);
+}
 
 file.addEventListener('change', async () => {
   const version = ++loadId;
