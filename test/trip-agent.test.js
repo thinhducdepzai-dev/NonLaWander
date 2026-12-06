@@ -755,3 +755,43 @@ test('apply the latest advice after reload, or ask which suggested branch to app
   const other = await run(resume(message, { ...advice.state, tripId: 'other' }), local);
   assert.ok(!other.plan);
 });
+
+test('egg coffee class requires branch-specific activity evidence even during fallback', async () => {
+  const { catalog, prepare, run, store, id } = fixture();
+  const original = store.get(id);
+  const place = catalog.find(({ id }) => id === 'dinh-cafe');
+  const sourceUrl = 'https://example.invalid/branch/class';
+  place.topicEvidence.push({ ...verifiedDish, label: 'lớp pha cà phê trứng', sourceUrl });
+  const ask = () => prepare('Lớp pha cà phê trứng');
+  const missing = await run(ask());
+  assert.match(missing.reply, /chưa có bằng chứng/u);
+  place.sources = [{ url: sourceUrl, note: '390.000 ₫/người cho workshop.' }];
+  const seen = [];
+  const result = await run(ask(), { model: async ({ candidates }) => {
+    seen.push(...candidates.map(({ id }) => id));
+    return { notice: 'Hết lượt.' };
+  } });
+  assert.deepEqual(seen, [place.id]);
+  assert.deepEqual(result.choices, seen);
+  assert.equal(result.citations[0].sourceUrl, sourceUrl);
+  assert.match(result.reply, /390.000.*workshop.*xác nhận chỗ/su);
+  assert.doesNotMatch(result.reply, /08:00/u);
+  assert.equal(result.plan, undefined);
+  const follow = await run(prepare('cho do gia bao nhieu?', result.state));
+  assert.match(follow.reply, /390.000/u);
+  assert.deepEqual(store.get(id), original);
+});
+
+test('ordinal follow-up resolves the pending price question without applying the recommendation', async () => {
+  const { id, store, prepare, run, catalog } = fixture();
+  const original = store.get(id);
+  const state = prepare('Gợi ý uống cà phê trứng');
+  state.adviceOptions = catalog.slice(0, 2).map(({ id, name }) => ({ id, name }));
+  state.running = false;
+  const ask = await run(prepare('chỗ đó giá bao nhiêu?', state));
+  assert.match(ask.reply, /địa điểm nào/u);
+  const next = await run(prepare('quan thu hai nhe', JSON.parse(JSON.stringify(ask.state))));
+  assert.ok(next.reply.includes(catalog[1].name));
+  assert.deepEqual(next.state.adviceOptions, state.adviceOptions);
+  assert.deepEqual(store.get(id), original);
+});
