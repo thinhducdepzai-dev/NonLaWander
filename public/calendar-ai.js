@@ -9,7 +9,7 @@ import { activeChatModel } from './chat-models.js';
 import { appendTopicCitations, candidateLimit, optionCitations, optionReason } from './ai-options.js';
 import { costImpact, legImpact, optionContext, placeCandidate, sessionCandidate } from './calendar-options.js';
 import { topicEvidenceFor, topicKey } from './library-topics.js';
-import { beginTripAgent, isTripAgentMessage, runTripAgent } from './trip-agent.js';
+import { appliesAdvice, beginTripAgent, isTripAgentMessage, runTripAgent } from './trip-agent.js';
 import { tripStoragePrefix } from './trips.js';
 
 const fold = (value) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
@@ -532,6 +532,10 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
   async function sendAgentMessage(message, trip, chat, model, selection) {
     const current = readTrip(trip.id);
     if (!current) return;
+    if (appliesAdvice(message) && chat.agent?.turnId !== current.conversation?.agent?.turnId) {
+      refresh(current);
+      return;
+    }
     if (selection && (selection.turnId !== current.conversation?.agent?.turnId || current.conversation.agent.running)) {
       refresh(current);
       return;
@@ -679,7 +683,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           fingerprint: result.fingerprint, feedback: issue, blocked: !!result.issues.length };
       }
     }
-    if (!await save((current) => ({ ...current, modelId: model.id,
+    if (!await save((current) => ({ ...current, ...(current?.agent?.adviceOptions && { agent: null }), modelId: model.id,
       messages: [...(current?.messages ?? []), ...messages.slice(latestChat.messages.length)], proposal }))) return composer.showError(saveError);
     history.scrollTop = history.scrollHeight;
     composer.clear();

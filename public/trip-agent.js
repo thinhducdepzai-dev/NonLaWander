@@ -26,16 +26,20 @@ function planningIntent(message) {
 }
 
 function chosenOption(options, text) {
-  const item = /^(?:chon (?:phuong an )?)?(\d+)$/u.exec(text);
+  const item = /^(?:chon )?(?:phuong an )?(\d+)$/u.exec(text);
   if (item) return options[Number(item[1]) - 1];
   const name = text.replace(/^(?:chon|lay|giu) /u, '');
   const matches = options.filter((option) => topicKey(option.name) === name);
   return matches.length === 1 ? matches[0] : undefined;
 }
 
+export function appliesAdvice(message) {
+  return !/[?？]/u.test(message) && /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:phuong an (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message));
+}
+
 export function isTripAgentMessage(message, state, legacy) {
   const text = topicKey(message);
-  if ([...message.matchAll(tripReferences)].length) return true;
+  if (appliesAdvice(message) || [...message.matchAll(tripReferences)].length) return true;
   if (legacyEdit.test(text) || legacy?.sessions !== undefined || legacy?.noModel) return false;
   return Boolean(state?.awaiting || state?.running || newPlanningRequest.test(text) ||
     (splitAgentStages(message).length > 1 && (message.includes('→') || /\b(?:uong|quan) ca phe\b/u.test(text))));
@@ -43,6 +47,23 @@ export function isTripAgentMessage(message, state, legacy) {
 
 export function beginTripAgent(tripId, message, previous, calendar, { allowAutoSave = false } = {}) {
   const text = topicKey(message);
+  const prior = previous?.tripId === tripId ? previous : null;
+  const alternatives = prior?.adviceOptions;
+  const selected = prior?.chooseAdvice && alternatives && chosenOption(alternatives, text);
+  if (appliesAdvice(message) || selected) {
+    const request = { ...prior, tripId, requestId: prior?.requestId ?? crypto.randomUUID(),
+      turnId: crypto.randomUUID(), toolsUsed: 0, running: true, message,
+      stages: prior?.stages ?? [], level: prior?.level ?? 'simple' };
+    if (!allowAutoSave || !alternatives?.length) return { ...request, adviceReply: 'Chưa có phương án tư vấn để áp dụng trong chuyến này.' };
+    if (!selected && alternatives.length > 1) return { ...request, chooseAdvice: true,
+      adviceReply: 'Bạn muốn áp dụng phương án nào?' };
+    const picks = [...request.picks];
+    const option = selected || alternatives[0];
+    const { preview, ...selection } = option;
+    picks[request.stages.length - 1] = selection;
+    return { ...request, picks, preview, autoSave: true, awaiting: null, adviceOptions: undefined,
+      chooseAdvice: false, adviceReply: undefined };
+  }
   const continuing = previous?.tripId === tripId && (previous.awaiting || previous.running);
   if (continuing && previous.running && previous.message === message) return previous;
   const asksAdvice = consultation.test(text) || /[?？]/u.test(message);
@@ -50,6 +71,10 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
       !(previous.autoSave && asksAdvice)
     ? structuredClone(previous) : { tripId, requestId: crypto.randomUUID(), stages: splitAgentStages(message),
       picks: [], budgetText: message, autoSave: allowAutoSave && planningIntent(message) };
+  delete request.preview;
+  delete request.adviceOptions;
+  delete request.chooseAdvice;
+  delete request.adviceReply;
   const awaiting = request.awaiting;
   request.budgets ??= readAgentBudgets(splitAgentStages(request.budgetText ?? request.stages.join(' ')));
   const scope = awaiting?.type === 'budgetScope' && budgetScopeAnswer(message);
@@ -265,6 +290,10 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if ([...request.message.matchAll(tripReferences)].some(([, id]) => id.toLowerCase() !== scope.tripId)) {
     return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi gửi lại.');
   }
+  if (request.adviceReply) return answer(request.adviceReply, request.chooseAdvice ? {
+    awaiting: request.awaiting, prompts: request.adviceOptions.map((option, index) =>
+      ({ label: `Phương án ${index + 1} · ${option.name}`, text: String(index + 1) })),
+  } : {});
   if (cancelWords.test(topicKey(request.message))) return { ...answer('Đã dừng yêu cầu này.'), state: null };
   const dispatch = createTripAgentTools({ scope, activeTripId, getTrip, catalog, async count(tool) {
     if (request.toolsUsed >= agentLimits[scope.level].tools || !await onTool(request.toolsUsed + 1, tool)) return false;
@@ -277,6 +306,12 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if (current.error) return answer(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
   let { trip, calendar, version } = current;
   if (!calendar?.mode) return answer('Hãy thiết lập ngày và giờ chuyến trước để mình kiểm tra lịch.');
+  if (request.preview) {
+    const { steps, costs } = request.preview;
+    delete request.preview;
+    return answer(request.picks.map((pick) => pick.name).join(' → '), { plan: { ...scope, version, costs,
+      selections: request.picks, steps: steps.map((step, index) => ({ ...step, selection: request.picks[index] })) } });
+  }
   if (request.pickup && !request.pickup.location) {
     const { start, dinnerStart, stage } = request.pickup;
     const names = request.picks.filter(Boolean).map(({ name }) => name);
@@ -438,6 +473,12 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       const choose = options.length > 1 || Boolean(mealLimit && !pick);
       const showCards = choose && (search.meal || Boolean(mealLimit));
       const choices = options.map((option) => makeChoice(option, result));
+      request.adviceOptions = choices.map((choice, index) => ({
+        ...choice, allowUnknownPrice: Boolean(pick?.allowUnknownPrice),
+        ...(!request.pickup && (!mealLimit || options[index].candidate.price != null || pick?.allowUnknownPrice)
+          && { preview: { costs: options[index].result.costs, steps: [...checked.map((entry) => entry.previewStep),
+            { criteria, constraints: result.constraints, allowUnknownPrice: Boolean(pick?.allowUnknownPrice) }] } }),
+      }));
       return answer([notice, mealBudgetLabel(mealLimit), routes.join('\n\n')].filter(Boolean).join('\n'), {
         awaiting: choose ? { type: 'choose', stage: step, options: choices } : null,
         ...(showCards ? choiceCards(choices) : {}),
@@ -447,8 +488,9 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
         citations: optionCitations([...checked, ...options].map(({ candidate }) => candidate).filter(Boolean)),
       });
     }
-    checked.push({ ...first, places: result.places });
-    request.picks[step] = { ...pick, id: first.id, start: first.start };
+    checked.push({ ...first, places: result.places, previewStep: { criteria, constraints: result.constraints,
+      allowUnknownPrice: Boolean(pick?.allowUnknownPrice) } });
+    request.picks[step] = { ...pick, ...makeChoice(first, result, pick?.revised) };
     calendar = first.result.calendar;
   }
   if (request.autoSave && checked.length === request.stages.length) {
@@ -488,7 +530,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
 function makeChoice({ id, start, result, candidate }, context, revised) {
   return { id, start, name: result.event.title, end: result.event.end, revised: Boolean(revised),
     impact: agentVisitImpact(result, context.trip, context.places[id]), evidence: agentEvidence(candidate),
-    citations: optionCitations([candidate]) };
+    citations: optionCitations([candidate]), sourceUrl: context.places[id].sources?.[0]?.url };
 }
 
 function choiceCards(options) {
@@ -505,7 +547,7 @@ export function replayAgentPlan(trip, plan, library, request) {
     const { id, start, revised } = selection;
     const { rows } = agentSearch(criteria, library, trip);
     const candidate = rows.find((row) => row.id === id);
-    if (!candidate || selection.evidence.some((fact) => !agentEvidence(candidate).includes(fact))) {
+    if (!candidate || selection.sourceUrl && !places[id]?.sources?.some(({ url }) => url === selection.sourceUrl) || selection.evidence.some((fact) => !agentEvidence(candidate).includes(fact))) {
       return { stage, reason: 'Bằng chứng của địa điểm đã chọn vừa thay đổi.' };
     }
     const { budget, mealLimit } = agentBudget(request, trip, stage);

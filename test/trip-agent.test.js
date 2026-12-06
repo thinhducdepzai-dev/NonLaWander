@@ -734,3 +734,24 @@ test('fresh catalog failure keeps the draft while unrelated changes and repeat s
   reopened.undoCalendar(id, saved.receipt.undoId);
   assert.deepEqual(reopened.get(id).draft, original.draft);
 });
+
+test('apply the latest advice after reload, or ask which suggested branch to apply', async () => {
+  const { id, store, prepare, run } = fixture();
+  const message = 'sắp xếp vào lịch của tôi luon đi';
+  const resume = (text, state) => beginTripAgent(id, text, structuredClone(state), calendarOf(store.get(id).draft), { allowAutoSave: true });
+  const advice = await run(prepare('Gợi ý Cà phê Đinh lúc 14h'));
+  assert.ok(!advice.plan);
+  const local = { model: () => assert.fail('apply must not call a model') };
+  const applied = await run(resume(message, advice.state), local);
+  assert.equal(applied.plan.steps[0].selection.id, 'dinh-cafe');
+  assert.equal(applied.plan.steps[0].selection.start, at('14:00'));
+  const many = await run(prepare('Gợi ý cà phê lúc 14h'));
+  assert.ok(many.state.adviceOptions.length > 1);
+  const ask = await run(resume(message, many.state), local);
+  assert.match(ask.reply, /phương án nào/u);
+  assert.ok(!ask.plan);
+  const second = await run(resume('phương án 2', ask.state), local);
+  assert.equal(second.plan.steps[0].selection.id, many.state.adviceOptions[1].id);
+  const other = await run(resume(message, { ...advice.state, tripId: 'other' }), local);
+  assert.ok(!other.plan);
+});
