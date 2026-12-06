@@ -28,19 +28,24 @@ export function appendTopicCitations(parent, citations) {
   }
 }
 
-export function checkedOptions(value, candidates) {
+export const optionLimits = (count) => ({ minItems: Math.min(2, count), maxItems: Math.min(3, count) });
+
+export function validateOptions(value, candidates) {
   const allowed = new Map(candidates.map((candidate) => [candidate.id, candidate]));
-  const count = Math.min(2, allowed.size);
-  if (!count || !Array.isArray(value?.options) || value.options.length < count ||
-      value.options.length > Math.min(3, allowed.size)) return null;
+  const { minItems, maxItems } = optionLimits(allowed.size);
+  if (!Array.isArray(value?.options)) return { reason: 'options-shape' };
+  if (!minItems || value.options.length < minItems || value.options.length > maxItems) return { reason: 'options-count' };
   const unique = new Set();
   const options = [];
   for (const option of value.options) {
     const ids = option?.ids;
-    if (!Array.isArray(ids) || !ids.length || ids.length > 3 || new Set(ids).size !== ids.length ||
-        !ids.every((id) => allowed.has(id))) return null;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 3 || !ids.every((id) => typeof id === 'string')) {
+      return { reason: 'option-ids-shape' };
+    }
+    if (!ids.every((id) => allowed.has(id))) return { reason: 'candidate-id' };
+    if (new Set(ids).size !== ids.length) return { reason: 'candidate-duplicate' };
     const key = JSON.stringify(ids.toSorted());
-    if (unique.has(key)) return null;
+    if (unique.has(key)) return { reason: 'options-duplicate' };
     unique.add(key);
     // Reasons cite exact Library facts for the selected ID. Free text and invalid citations
     // do not invalidate the schedule option or reach the UI.
@@ -52,7 +57,11 @@ export function checkedOptions(value, candidates) {
     const citations = optionCitations(selected);
     options.push({ ids, facts, reason: optionReason(selected, facts), ...(citations.length && { citations }) });
   }
-  return options;
+  return { options };
+}
+
+export function checkedOptions(value, candidates) {
+  return validateOptions(value, candidates).options ?? null;
 }
 
 export function createAiClient(fetcher = globalThis.fetch) {
@@ -82,8 +91,9 @@ export function createAiClient(fetcher = globalThis.fetch) {
         const usage = input.agent && data?.usage ? { usage: data.usage } : {};
         if (options) return { options, ...usage };
         const notice = data?.code === 'budget' ? 'Đã chạm trần chi phí AI. Đang dùng luật cục bộ.'
-          : data?.code === 'agent-turn' ? 'Đã hết lượt model cho lần xử lý này. Đang dùng luật cục bộ.'
-            : 'AI chưa trả được phương án hợp lệ. Đang dùng luật cục bộ.';
+          : data?.code === 'attempt-limit' ? 'Đã hết lượt AI của pilot. Đang dùng luật cục bộ.'
+            : data?.code === 'agent-turn' ? 'Đã hết lượt model cho lần xử lý này. Đang dùng luật cục bộ.'
+              : 'AI chưa trả được phương án hợp lệ. Đang dùng luật cục bộ.';
         return { notice, ...(input.agent && { code: data?.code }), ...usage };
       } catch {
         return { notice: 'Không kết nối được AI. Đang dùng luật cục bộ.' };

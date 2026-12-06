@@ -153,12 +153,47 @@ test('backend and browser both reject unknown IDs and permutations of the same o
   const invalid = { options: [option([id]), option(['unknown-id'])] };
   assert.equal(checkedOptions({ options: [option([id, other]), option([other, id])] }, input.candidates), null);
   const service = createWanderAi({ mode: 'mock', provider: () => ({ payload: invalid }) });
-  assert.deepEqual(await service.suggest(input), { code: 'provider' });
+  assert.deepEqual(await service.suggest(input), { code: 'provider', reason: 'candidate-id' });
   const browser = createAiClient(async () => Response.json(invalid));
   assert.match((await browser.options(input)).notice, /dùng luật cục bộ/);
   const offline = createAiClient(async () => { throw new TypeError('offline'); });
   assert.match((await offline.options(input)).notice, /Không kết nối được AI.*luật cục bộ/);
   assert.equal(await offline.available(), null);
+});
+
+test('HTTP 200 response failures distinguish reading, envelope, output JSON and candidate validation', async (t) => {
+  const { input } = tripFixture();
+  const usage = { input_tokens: 400, output_tokens: 100 };
+  const wrapped = (text) => Response.json({ status: 'completed', usage, output: [{ content: [{ type: 'output_text', text }] }] });
+  const outcomes = [
+    ['response-read', () => new Response('PRIVATE invalid envelope'), false],
+    ['response-shape', () => Response.json({ status: 'completed', usage, output: { private: true } }), true],
+    ['response-incomplete', () => Response.json({ status: 'incomplete', usage }), true],
+    ['output-missing', () => Response.json({ status: 'completed', usage, output: [{ content: [{ type: 'refusal' }] }] }), true],
+    ['output-json', () => wrapped('PRIVATE invalid output'), true],
+    ['options-shape', () => wrapped('{"options":null}'), true],
+    ['candidate-id', () => wrapped(JSON.stringify({
+      options: [option([input.candidates[0].id]), option(['unlisted-id'])],
+    })), true],
+    ['options-duplicate', () => wrapped(JSON.stringify({
+      options: [option([input.candidates[0].id]), option([input.candidates[0].id])],
+    })), true],
+  ];
+  for (const [reason, fixture, settled] of outcomes) {
+    await t.test(reason, async () => {
+      const ledger = createWanderLedger(':memory:');
+      try {
+        const ai = createWanderAi({ mode: 'openai', key: 'test-key', ledger, fetcher: fixture });
+        assert.deepEqual(await ai.suggest(input), { code: 'provider', reason });
+        const [row] = ledger.stats();
+        assert.equal(row.attempts, 1);
+        assert.equal(row.spent, settled ? 750 : 0);
+        assert.equal(row.unknown, settled ? 0 : maxCallCost);
+      } finally {
+        ledger.close();
+      }
+    });
+  }
 });
 
 test('AI status retries recover in the same client and share a single pending GET', async () => {
@@ -212,6 +247,43 @@ test('budget reservations are atomic, survive reopening, and gate retries after 
   assert.equal(reopened.reserve('chat', 'openai', maxCallCost) !== null, true);
   reopened.close();
   assert.equal(wanderLimit, 45_000_000);
+});
+
+test('Agent pilot ledger blocks OpenAI dispatch and retry before exceeding the proposed ceiling', async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'wander-pilot-27e-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const ledger = createWanderLedger(join(folder, 'pilot.sqlite'), { limit: 3_640_000 });
+  try {
+    const { input } = tripFixture();
+    const agent = { tripId: 'pilot-trip', requestId: 'pilot-request', level: 'simple' };
+    let calls = 0;
+    const ai = createWanderAi({ mode: 'openai', key: 'test-key', ledger, fetcher: async () => {
+      calls++;
+      return new Response(null, { status: calls === 5 ? 400 : 503 });
+    } });
+    const send = (turnId) => ai.suggest({ ...input, task: 'chat', agent: { ...agent, turnId } });
+
+    assert.equal((await send('turn-one')).code, 'provider');
+    assert.equal(calls, 2);
+    assert.equal((await send('turn-two')).code, 'provider');
+    assert.equal(calls, 4);
+    assert.equal((await send('turn-three')).code, 'provider');
+    assert.equal(calls, 5);
+
+    const blocked = await send('turn-four');
+    assert.equal(blocked.code, 'budget');
+    assert.equal(calls, 6);
+    assert.deepEqual({ ...blocked.usage }, { attempts: 6, spent: 0, reserved: 0, unknown: 6 * maxCallCost });
+    const fresh = await ai.suggest({ ...input, task: 'chat', agent: {
+      ...agent, requestId: 'another-request', turnId: 'turn-five',
+    } });
+    assert.equal(fresh.code, 'budget');
+    assert.equal(fresh.usage.attempts, 0);
+    assert.equal(calls, 6);
+    assert.equal(ai.stats()[0].unknown, 3_636_450);
+  } finally {
+    ledger.close();
+  }
 });
 
 test('OpenAI adapter accounts for every mocked attempt and the off switch bypasses the provider', async () => {

@@ -183,29 +183,41 @@ function unknownLeg(calendar, visit, legs) {
   const relevant = legs.filter(({ from, to }) => from.id === visit.id || to.id === visit.id);
   const tight = relevant.find(({ from, to, minutes, explicit, unknown }) =>
     !explicit && (minutes === null || unknown) && to.start - from.end <= 30);
-  if (tight) return { reason: `Chưa xác định thời gian đi từ “${tight.from.title}” đến “${tight.to.title}”.` };
+  if (tight) return { scheduleReason: 'schedule-unknown-travel',
+    reason: `Chưa xác định thời gian đi từ “${tight.from.title}” đến “${tight.to.title}”.` };
   const anchor = calendar.events.find((event) => event.fixed && !event.placeId &&
     ((event.start >= visit.end && event.start - visit.end <= 30) || (visit.start >= event.end && visit.start - event.end <= 30)));
-  return anchor ? { reason: `Chưa tính được chặng đi với “${anchor.title}”.`, anchorId: anchor.id } : null;
+  return anchor ? { scheduleReason: 'schedule-unknown-travel',
+    reason: `Chưa tính được chặng đi với “${anchor.title}”.`, anchorId: anchor.id } : null;
 }
 
 export function agentTry({ calendar, catalog, criteria, window, candidates, pick, budget, mealCap = null, allowUnknownPrice,
   repair = true }) {
   const inspect = (id, start, maxEnd = window.end, revised = false) => {
     const place = catalog[id];
-    if (!place) return { reason: 'Địa điểm này không còn trong Library.' };
-    if (!revised && start > (window.latestStart ?? Infinity)) return { reason: 'Giờ bắt đầu nằm ngoài khoảng đã nêu.' };
-    if (mealCap !== null && place.cost > mealCap) return { reason: `${place.name} vượt ngân sách của bữa này.` };
-    if (start + place.duration > maxEnd) return { reason: `${place.name} cần khoảng ${place.duration} phút và không vừa khung đã nêu.` };
+    if (!place) return { scheduleReason: 'schedule-place-missing', reason: 'Địa điểm này không còn trong Library.' };
+    if (!revised && start > (window.latestStart ?? Infinity)) {
+      return { scheduleReason: 'schedule-range', reason: 'Giờ bắt đầu nằm ngoài khoảng đã nêu.' };
+    }
+    if (mealCap !== null && place.cost > mealCap) {
+      return { scheduleReason: 'schedule-budget', reason: `${place.name} vượt ngân sách của bữa này.` };
+    }
+    if (start + place.duration > maxEnd) {
+      return { scheduleReason: 'schedule-duration', reason: `${place.name} cần khoảng ${place.duration} phút và không vừa khung đã nêu.` };
+    }
     const event = { category: placeCategory(place), title: place.name, placeId: id, start, end: start + place.duration };
     const result = calendarCommand(calendar, { type: 'create', event }, budget, catalog);
-    const reason = result.error || result.issues?.[0]?.message;
-    if (reason) return { reason };
-    if (budget !== null && result.costs.total > budget) return { reason: 'Chi phí đã biết của lịch vượt ngân sách.' };
+    if (result.error) return { scheduleReason: 'schedule-command', reason: result.error };
+    const issue = result.issues?.[0];
+    if (issue) return { scheduleReason: `schedule-${issue.code}`, reason: issue.message };
+    if (budget !== null && result.costs.total > budget) {
+      return { scheduleReason: 'schedule-budget', reason: 'Chi phí đã biết của lịch vượt ngân sách.' };
+    }
     const missingLeg = unknownLeg(calendar, result.event, result.afterLegs);
     if (missingLeg) return missingLeg;
     if ((budget !== null || mealCap !== null) && place.cost == null && !allowUnknownPrice) {
-      return { reason: `${place.name} chưa có giá. Bạn chấp nhận giá chưa rõ hay muốn chọn nơi có giá?`, price: { id, start } };
+      return { scheduleReason: 'schedule-unknown-price',
+        reason: `${place.name} chưa có giá. Bạn chấp nhận giá chưa rõ hay muốn chọn nơi có giá?`, price: { id, start } };
     }
     return { id, start, result, candidate: candidates.find((row) => row.id === id) };
   };
@@ -237,7 +249,7 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
       }
     }
   }
-  return { reason: first.reason, alternatives };
+  return { ...first, alternatives };
 }
 
 export function describeAgentRoute(initial, current, additions, catalog, trip, budget) {

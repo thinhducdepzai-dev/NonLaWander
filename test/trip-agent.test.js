@@ -499,6 +499,7 @@ test('a pickup message preserves the first two selections and checks dinner arou
 
   const options = await turn('Điểm Đón Xa');
   assert.match(options.reply, /Giữ mốc đón bạn 18:00.*Chưa kịp bữa tối lúc 19:00.*phút đi bộ/su);
+  assert.equal(options.state.scheduleReason, 'schedule-walk');
   assert.equal(options.state.requestId, initial.state.requestId);
   assert.deepEqual(options.state.picks.slice(0, 2), dinner.state.picks.slice(0, 2));
   assert.ok(options.cards.length);

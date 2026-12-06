@@ -237,6 +237,7 @@ const limited = 'Đã hết lượt công cụ cho lần xử lý này. Mình c�
 export async function runTripAgent({ state, activeTripId, getTrip, catalog = loadLibrary, model, onTool = () => true }) {
   const scope = { tripId: state.tripId, requestId: state.requestId, turnId: state.turnId, level: state.level };
   const request = structuredClone(state);
+  delete request.scheduleReason;
   if (activeTripId() !== scope.tripId) return { discarded: true };
   const answer = (reply, { awaiting = null, prompts = [], choices, citations, cards, plan } = {}) => ({
     reply, prompts, choices, citations, cards, plan, state: { ...request, awaiting, running: false },
@@ -324,9 +325,12 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       pickup: request.pickup?.stage === step ? request.pickup : undefined });
     if (result.error === 'scope') return { discarded: true };
     if (result.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
-    if (result.changed) return answer('Lịch nháp hoặc dữ kiện Library vừa đổi. Bạn có thể kiểm tra lại theo dữ liệu mới.', {
-      awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }],
-    });
+    if (result.changed) {
+      request.scheduleReason = 'schedule-context-changed';
+      return answer('Lịch nháp hoặc dữ kiện Library vừa đổi. Bạn có thể kiểm tra lại theo dữ liệu mới.', {
+        awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }],
+      });
+    }
     const updated = result.version && result.version !== version;
     if (updated) {
       notice = [notice, 'Lịch nháp vừa đổi. Mình đã kiểm tra trên bản mới nhất.'].filter(Boolean).join(' ');
@@ -337,6 +341,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       budget = result.budget;
     }
     if (!result.valid?.length) {
+      request.scheduleReason = result.scheduleReason ?? 'schedule-unavailable';
       if (result.needsPickupLocation) return partial(result.reason, { awaiting: { type: 'pickup', stage: step } });
       if (!result.anchorId) request.picks[step] = null;
       if (result.anchorId && request.autoSave) return partial(`${result.reason} Hãy gắn địa điểm cho cuộc hẹn trên lịch rồi kiểm tra lại.`,
