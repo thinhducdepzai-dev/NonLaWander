@@ -23,3 +23,13 @@ test('replacement and clarification use visit IDs, distance and the displayed ca
   assert.deepEqual(ambiguity.pending.ids,['visit-0','repeat']);
   assert.equal(visitEdit('Chọn 2',repeated,places,ambiguity.pending).command.id,'repeat');
 });
+
+test('move café finds the stored visit even when the imported branch has a generic category', () => {
+  const place = { id: 'imported-giang', name: 'Cà phê Giảng', icon: 'landmark' };
+  const event = { id: 'visit-giang', placeId: place.id, title: place.name,
+    category: 'sight', start: 840, end: 885 };
+  const workshop = { ...event, id: 'visit-workshop', start: 600, end: 660, workshop: { price: 390_000 } };
+  const calendar = { events: [workshop, event] };
+  assert.deepEqual(visitEdit('dời café sang 15h', calendar, [place]).command,
+    { type: 'move', id: event.id, start: 900 });
+});

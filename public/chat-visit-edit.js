@@ -1,5 +1,5 @@
 import { dayStart, momentLabel, placeCategory } from './calendar.js';
-import { topicKey } from './library-topics.js';
+import { matchesTopic, topicKey } from './library-topics.js';
 import { walkMinutes } from './planner.js';
 
 function isMeal(place) {
@@ -8,6 +8,11 @@ function isMeal(place) {
     /\b(?:com|bun|pho|lau|nuong|bo ne|brunch)\b/u.test(topicKey(fact.label)) &&
     place.sources?.some(source => source.url === fact.sourceUrl));
   return place.sources?.length ? evidence : placeCategory(place) === 'food';
+}
+
+function isCafeVisit(event, place) {
+  return !event.workshop && !event.sessionId && (event.category === 'cafe' ||
+    placeCategory(place) === 'cafe' || matchesTopic(place?.name, 'cà phê'));
 }
 
 export function visitEdit(message, calendar, catalog, pending) {
@@ -28,7 +33,7 @@ export function visitEdit(message, calendar, catalog, pending) {
   if (pick) targets = visits.filter(e => e.id === (pending.targetId ?? selection));
   else if (remove) targets = visits.slice().filter((_,i) => i+1 === Number(({nhat:1,hai:2,ba:3})[remove[1]] ?? remove[1]));
   else targets = visits.filter(e => op === 'replace' ? e.category === 'food' || isMeal(places.get(e.placeId)) :
-    topicKey(e.title) === move[1] || move[1] === 'ca phe' && (e.category === 'cafe' || placeCategory(places.get(e.placeId)) === 'cafe'));
+    topicKey(e.title) === move[1] || move[1] === 'ca phe' && isCafeVisit(e, places.get(e.placeId)));
   const choose = (items, targetId) => ({reply:'Bạn chọn mục nào? '+items.map((e,i)=> (i+1)+'. '+e.label).join(' · ')+'. Trả lời “Chọn 1”, “Chọn 2”…',
     pending:{op,startMinute,targetId,ids:items.map(e=>e.id),version:JSON.stringify(calendar)}});
   if (!targets.length) return {reply:'Chưa tìm thấy lượt ghé phù hợp trong nháp.'};
