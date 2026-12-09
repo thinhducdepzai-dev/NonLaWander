@@ -13,6 +13,10 @@ const groupMatch = {
   activity: (place) => ['sight', 'fun'].includes(placeCategory(place)) || place.vibes.includes('culture'),
 };
 
+export function eggCoffeeClass(text) {
+  return /\b(?:lop|workshop|hoc)\b.*\bpha(?: che)? ca phe trung\b/u.test(topicKey(text));
+}
+
 export function agentCriteria(text, catalog, custom = false) {
   const words = topicKey(text);
   const named = catalog.filter(({ name }) => matchesTopic(words, name));
@@ -77,12 +81,18 @@ export function agentSearch({ text, custom }, catalog, trip) {
   const score = (place) => geography.score(place) + 2 * Number(requestedAreas.includes(place.area)) +
     2 * Number(filter.placeIds.has(place.id));
   candidates.sort((a, b) => Number(filter.exactIds.includes(b.id)) - Number(filter.exactIds.includes(a.id)) || score(b) - score(a));
-  const rows = candidates.slice(0, 8).map((place) => {
-    const facts = topicEvidenceFor(place, text);
+  const workshop = eggCoffeeClass(text);
+  const classFacts = (place) => place.topicEvidence?.filter((fact) => fact.kind === 'topic' &&
+    eggCoffeeClass(fact.label) && place.sources?.some(({ url }) => url === fact.sourceUrl)) ?? [];
+  if (workshop) candidates = catalog.filter((place) => classFacts(place).length &&
+    (!filter.exactIds.length || filter.exactIds.includes(place.id)));
+  const shortlisted = candidates.slice(0, 8);
+  const rows = shortlisted.map((place) => {
+    const facts = workshop ? classFacts(place) : topicEvidenceFor(place, text);
     const supporting = meal ? mainDishEvidence(place) : null;
     return placeCandidate(place, geography, facts.length ? facts : supporting ?? []);
   });
-  return { rows, exactIds: filter.exactIds, needsMeal, cafe, photo, photoUnknown: photo && !verified.length, meal };
+  return { rows, workshop, exactIds: filter.exactIds, needsMeal, cafe, photo, photoUnknown: photo && !verified.length, meal };
 }
 
 export function splitAgentStages(message) {

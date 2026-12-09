@@ -1,4 +1,5 @@
-import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
+import { visitEdit } from "./chat-visit-edit.js";
+import { refreshAgentLibrary, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
 import { availableStart, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
 import { eventLibraryHref, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { libraryImage } from './library-images.js';
@@ -615,6 +616,38 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     if (!message && !attachment) return;
     const chat = state();
     const calendar = getCalendar();
+    const edit = !attachment && calendar && visitEdit(message, calendar, loadLibrary(), chat.visitEdit);
+    if (edit) {
+      requests.add(trip.id);
+      try {
+        let feedback = edit.reply;
+        const version = JSON.stringify(calendar);
+        const key = topicKey(message);
+        if (chat.lastVisitEdit?.key === key && chat.lastVisitEdit.after === version) feedback = 'Thao tác này đã được áp dụng.';
+        if (!feedback && allowAutoSave) {
+          const ids = calendar.events.map(e => e.placeId).filter(Boolean);
+          if (edit.command.event?.placeId) ids.push(edit.command.event.placeId);
+          const fresh = await refreshAgentLibrary(ids);
+          if (!isActive() || getTrip()?.id !== trip.id) return;
+          const checked = !fresh.reason && visitEdit(message, calendar, fresh.library, chat.visitEdit);
+          if (fresh.reason || JSON.stringify(checked?.command) !== JSON.stringify(edit.command)) feedback = fresh.reason || 'Library vừa đổi. Hãy chọn lại địa điểm.';
+          else {
+            const result = await apply(edit.command, { calendarVersion: version, withConversation(change, current) {
+              return { ...current, agent: null, proposal: null, visitEdit: null,
+                lastVisitEdit: { key, after: JSON.stringify(change.calendar) },
+                messages: [...(current?.messages ?? []), { author: 'you', text: message }, { author: 'demo', text: edit.label + '. Đã cập nhật nháp.', undoId: change.undoId }] };
+            } });
+            if (result.trip) { composer.clear(); return; }
+            feedback = resultIssue(result) || 'Lịch vừa đổi. Hãy kiểm tra lại lượt ghé.';
+          }
+        }
+        if (!isActive() || getTrip()?.id !== trip.id) return;
+        await save(current => ({...current, visitEdit: edit.pending, messages: [...(current?.messages ?? []),
+          {author:'you',text:message},{author:'demo',text:feedback || 'Hãy mở chuyến trên localhost hoặc HTTPS để sửa lịch.'}]}));
+        composer.clear();
+      } finally { requests.delete(trip.id); }
+      return;
+    }
     const preferences = {
       wardIds: wards.filter(({ name }) => fold(message).includes(fold(name))).map(({ id }) => id),
 

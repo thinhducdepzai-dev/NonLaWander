@@ -1,5 +1,5 @@
 import { agentLimits } from './agent-limits.js';
-import { agentBudget, agentCriteria, agentDate, agentEvidence, agentSearch, agentTry, agentVisitImpact, agentWindow, budgetScopeAnswer,
+import { eggCoffeeClass, agentBudget, agentCriteria, agentDate, agentEvidence, agentSearch, agentTry, agentVisitImpact, agentWindow, budgetScopeAnswer,
   describeAgentRoute, draftContext, hasAgentDate, mealBudgetLabel, pickupRequest, readAgentBudgets, splitAgentStages } from './agent-schedule.js';
 import { optionCitations } from './ai-options.js';
 import { calendarCommand, calendarOf, momentLabel, timeOf } from './calendar.js';
@@ -26,6 +26,8 @@ function planningIntent(message) {
 }
 
 function chosenOption(options, text) {
+  const ordinal = /^(?:chon )?(?:quan|cho|phuong an) (?:thu )?(nhat|hai|ba|[1-9])(?: nhe)?$/u.exec(text);
+  if (ordinal) return options[({'nhat': 1, hai: 2, ba: 3}[ordinal[1]] ?? Number(ordinal[1])) - 1];
   const item = /^(?:chon )?(?:phuong an )?(\d+)$/u.exec(text);
   if (item) return options[Number(item[1]) - 1];
   const name = text.replace(/^(?:chon|lay|giu) /u, '');
@@ -34,12 +36,24 @@ function chosenOption(options, text) {
 }
 
 export function appliesAdvice(message) {
-  return !/[?？]/u.test(message) && /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:phuong an (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message));
+  return !/[?？]/u.test(message) && (/^lay phuong an (?:do|nay) luon(?: di)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:phuong an (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
+}
+
+function workshopNote(place) {
+  const urls = new Set(place?.topicEvidence?.filter((fact) => fact.kind === 'topic' && eggCoffeeClass(fact.label)).map(({ sourceUrl }) => sourceUrl));
+  return place?.sources?.find(({ url, note }) => urls.has(url) && note)?.note;
+}
+
+function followUp(text) {
+  if (/\b(?:gia bao nhieu|bao nhieu tien)\b/u.test(text)) return 'price';
+  if (/^neu di .+ thi sao$/u.test(text)) return 'whatIf';
+  if (/^(?:thay|doi|doi gio|bo) (?:quan|cho|muc|bua|phuong an)\b/u.test(text)) return 'edit';
+  return null;
 }
 
 export function isTripAgentMessage(message, state, legacy) {
   const text = topicKey(message);
-  if (appliesAdvice(message) || [...message.matchAll(tripReferences)].length) return true;
+  if (/^uong ca phe trung\b/u.test(text) || eggCoffeeClass(message) || followUp(text) || chosenOption(state?.adviceOptions ?? [], text) || appliesAdvice(message) || [...message.matchAll(tripReferences)].length) return true;
   if (legacyEdit.test(text) || legacy?.sessions !== undefined || legacy?.noModel) return false;
   return Boolean(state?.awaiting || state?.running || newPlanningRequest.test(text) ||
     (splitAgentStages(message).length > 1 && (message.includes('→') || /\b(?:uong|quan) ca phe\b/u.test(text))));
@@ -49,6 +63,18 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   const text = topicKey(message);
   const prior = previous?.tripId === tripId ? previous : null;
   const alternatives = prior?.adviceOptions;
+  const options = prior?.awaiting?.options ?? alternatives ?? prior?.classPlaces ?? [];
+  const clarified = prior?.pendingInquiry && chosenOption(options, text);
+  const intent = followUp(text) ?? (clarified && prior.pendingInquiry);
+  if (intent) {
+    const picks = prior?.picks?.filter(Boolean) ?? [];
+    const ordinal = text.match(/(?:quan|cho|muc) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
+    const named = [...options, ...picks].find((option) => matchesTopic(text, option.name));
+    const target = clarified || (ordinal ? chosenOption(options, ordinal[0]) : named ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
+    return { ...prior, tripId, turnId: crypto.randomUUID(), requestId: prior?.requestId ?? crypto.randomUUID(),
+      stages: prior?.stages ?? [], level: prior?.level ?? 'simple', running: true, toolsUsed: 0, message,
+      inquiry: { intent, target } };
+  }
   const selected = prior?.chooseAdvice && alternatives && chosenOption(alternatives, text);
   if (appliesAdvice(message) || selected) {
     const request = { ...prior, tripId, requestId: prior?.requestId ?? crypto.randomUUID(),
@@ -64,13 +90,16 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     return { ...request, picks, preview, autoSave: true, awaiting: null, adviceOptions: undefined,
       chooseAdvice: false, adviceReply: undefined };
   }
-  const continuing = previous?.tripId === tripId && (previous.awaiting || previous.running);
-  if (continuing && previous.running && previous.message === message) return previous;
+  const newSearch = /^(?:tim|goi y|tu van|uong ca phe trung)\b/u.test(text) || eggCoffeeClass(message) && !prior?.awaiting?.type?.includes('custom');
+  const continuing = !newSearch && previous?.tripId === tripId && (previous.awaiting || previous.running);
+  if (prior?.running && prior.message === message) return previous;
   const asksAdvice = consultation.test(text) || /[?？]/u.test(message);
   const request = continuing && (!restartPlanning.test(text) || previous.awaiting?.type === 'custom') &&
       !(previous.autoSave && asksAdvice)
     ? structuredClone(previous) : { tripId, requestId: crypto.randomUUID(), stages: splitAgentStages(message),
       picks: [], budgetText: message, autoSave: allowAutoSave && planningIntent(message) };
+  delete request.inquiry;
+  delete request.pendingInquiry;
   delete request.preview;
   delete request.adviceOptions;
   delete request.chooseAdvice;
@@ -290,6 +319,24 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if ([...request.message.matchAll(tripReferences)].some(([, id]) => id.toLowerCase() !== scope.tripId)) {
     return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi gửi lại.');
   }
+  if (request.inquiry) {
+    const { intent, target } = request.inquiry;
+    delete request.inquiry;
+    const place = target && catalog().find(({ id }) => id === target.id);
+    const details = { awaiting: request.awaiting };
+    if (!place) {
+      request.pendingInquiry = intent;
+      return answer('Bạn muốn hỏi hoặc chỉnh địa điểm nào?', details);
+    }
+    delete request.pendingInquiry;
+    if (intent === 'edit') return answer(`Bạn muốn chỉnh ${place.name}. Phần chỉnh riêng từng mục sẽ được hỗ trợ ở bước tiếp theo.`, details);
+    if (request.classPlaces?.some(({ id }) => id === place.id)) {
+      const note = workshopNote(place);
+      return answer([place.name, note, 'Cần quán xác nhận chỗ và khung giờ lớp cho ngày bạn chọn.'].filter(Boolean).join(' · '), details);
+    }
+    if (intent === 'price') return answer(`${place.name} · ${place.cost == null ? 'Chưa xác minh giá lượt ghé.' : place.cost.toLocaleString('vi-VN') + ' ₫/người.'}`, details);
+    return answer(`Phương án vừa xem ghé ${place.name} từ ${timeOf(target.start)} đến ${timeOf(target.end)}. Lịch sẽ được kiểm tra lại khi áp dụng.`, details);
+  }
   if (request.adviceReply) return answer(request.adviceReply, request.chooseAdvice ? {
     awaiting: request.awaiting, prompts: request.adviceOptions.map((option, index) =>
       ({ label: `Phương án ${index + 1} · ${option.name}`, text: String(index + 1) })),
@@ -364,6 +411,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const { criteria } = search;
     const mealLimit = agentBudget(request, trip, step).mealLimit;
     const pick = request.picks[step];
+    if (search.workshop && !search.rows.length) return answer('Library chưa có bằng chứng đúng chi nhánh cho lớp pha cà phê trứng.');
     if (!search.rows.length) return partial('Library chưa có địa điểm đủ căn cứ cho phần này. Bạn muốn thử món hoặc hoạt động nào khác?', {
       awaiting: { type: 'change', stage: step },
     });
@@ -385,6 +433,22 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       const order = [...new Set((ranked.options ?? []).flatMap(({ ids }) => ids))];
       const rank = (id) => order.includes(id) ? order.indexOf(id) : order.length;
       candidates = candidates.toSorted((a, b) => rank(a.id) - rank(b.id));
+    }
+    if (search.workshop) {
+      request.classPlaces = candidates.map(({ id, name }) => ({ id, name }));
+      const notes = candidates.map((candidate) => {
+        const place = catalog().find(({ id }) => id === candidate.id);
+        const note = workshopNote(place);
+        const published = note?.match(/Khung công bố ([^.]+)/u)?.[1].match(/\b\d{2}:\d{2}\b/gu) ?? [];
+        const clock = request.message.match(/\b([01]?\d|2[0-3])(?:h|:)([0-5]\d)?\b/iu);
+        const requested = clock && clock[1].padStart(2, '0') + ':' + (clock[2] ?? '00');
+        const timing = requested && published.length ? published.includes(requested)
+          ? requested + ' là khung dự kiến đã công bố.'
+          : requested + ' nằm ngoài khung workshop công bố.' : '';
+        return [candidate.name, note, timing].filter(Boolean).join(' · ');
+      });
+      return answer([...notes, 'Cần quán xác nhận chỗ và khung giờ lớp cho ngày bạn chọn.'].join('\n'),
+        { choices: candidates.map(({ id }) => id), citations: optionCitations(candidates) });
     }
     const day = agentDate(date, baseline);
     const timeText = request.timeOverride?.stage === step ? request.timeOverride.text : request.times?.[step] ?? text;

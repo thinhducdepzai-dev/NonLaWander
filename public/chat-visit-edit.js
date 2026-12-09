@@ -1,0 +1,53 @@
+import { dayStart, momentLabel, placeCategory } from './calendar.js';
+import { topicKey } from './library-topics.js';
+import { walkMinutes } from './planner.js';
+
+function isMeal(place) {
+  if (!place) return false;
+  const evidence = place.topicEvidence?.some(fact => fact.kind === 'topic' &&
+    /\b(?:com|bun|pho|lau|nuong|bo ne|brunch)\b/u.test(topicKey(fact.label)) &&
+    place.sources?.some(source => source.url === fact.sourceUrl));
+  return place.sources?.length ? evidence : placeCategory(place) === 'food';
+}
+
+export function visitEdit(message, calendar, catalog, pending) {
+  const text = topicKey(message);
+  const visits = calendar.events.filter(e => e.placeId).toSorted((a,b) => a.start-b.start);
+  const places = new Map(catalog.map(p => [p.id,p]));
+  const move = /^doi (.+) sang (\d{1,2})h(?: (\d{2}))?$/.exec(text);
+  const remove = /^bo luot ghe thu (nhat|hai|ba|\d+)$/.exec(text);
+  const replace = text === 'giu ca phe doi cho an sang quan gan hon';
+  const pick = /^chon (\d+)$/.exec(text);
+  if (!(move || remove || replace || pick && pending)) return null;
+  const selection = pending?.ids[Number(pick?.[1])-1];
+  if (pick && !selection) return { reply: 'Bạn chọn số nào trong danh sách?', pending };
+  if (pick && pending.version !== JSON.stringify(calendar)) return { reply: 'Lịch vừa đổi. Hãy gửi lại yêu cầu để chọn đúng lượt.' };
+  const op = pick ? pending.op : move ? 'move' : remove ? 'remove' : 'replace';
+  const startMinute = pick ? pending.startMinute : move && Number(move[2])*60+Number(move[3] || 0);
+  let targets;
+  if (pick) targets = visits.filter(e => e.id === (pending.targetId ?? selection));
+  else if (remove) targets = visits.slice().filter((_,i) => i+1 === Number(({nhat:1,hai:2,ba:3})[remove[1]] ?? remove[1]));
+  else targets = visits.filter(e => op === 'replace' ? e.category === 'food' || isMeal(places.get(e.placeId)) :
+    topicKey(e.title) === move[1] || move[1] === 'ca phe' && (e.category === 'cafe' || placeCategory(places.get(e.placeId)) === 'cafe'));
+  const choose = (items, targetId) => ({reply:'Bạn chọn mục nào? '+items.map((e,i)=> (i+1)+'. '+e.label).join(' · ')+'. Trả lời “Chọn 1”, “Chọn 2”…',
+    pending:{op,startMinute,targetId,ids:items.map(e=>e.id),version:JSON.stringify(calendar)}});
+  if (!targets.length) return {reply:'Chưa tìm thấy lượt ghé phù hợp trong nháp.'};
+  if (targets.length > 1) return choose(targets.map(e=>({id:e.id,label:e.title+' · '+momentLabel(e.start)})));
+  const event = targets[0];
+  if (event.fixed) return {reply:'Lượt này có giờ cố định. Bạn muốn điều chỉnh mục nào khác?'};
+  if (op === 'remove') return {command:{type:'remove',id:event.id},label:'Bỏ '+event.title};
+  if (op === 'move') {
+    if (startMinute >= 1440 || move && Number(move[3]) >= 60) return {reply:'Bạn muốn dời sang giờ nào trong ngày?'};
+    return {command:{type:'move',id:event.id,start:dayStart(event.start)+startMinute},label:'Dời '+event.title};
+  }
+  const prev = visits[visits.indexOf(event)-1];
+  const from = places.get(prev?.placeId), old = places.get(event.placeId);
+  const distance = from && old && walkMinutes(from,old);
+  const options = distance == null ? [] : catalog.filter(p => {
+    const minutes = walkMinutes(from,p);
+    return p.id !== event.placeId && isMeal(p) && minutes != null && minutes < distance;
+  });
+  const next = pending?.targetId && pick ? options.find(p=>p.id===selection) : options.length===1 && options[0];
+  if (!next) return options.length ? choose(options.map(p=>({id:p.id,label:p.name})),event.id) : {reply:'Chưa có quán ăn gần hơn với chặng đi đã kiểm tra.'};
+  return {command:{type:'edit',id:event.id,event:{placeId:next.id,title:next.name}},label:'Đổi '+event.title+' sang '+next.name};
+}
