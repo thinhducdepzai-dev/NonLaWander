@@ -1,3 +1,4 @@
+import { workshopSlot } from './workshop-slot.js';
 import { visitEdit } from "./chat-visit-edit.js";
 import { refreshAgentLibrary, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
 import { availableStart, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
@@ -659,13 +660,22 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     };
     if (!preferences.wardIds.length) preferences.wardIds = trip.wardIds;
     const model = activeChatModel(getModels(), chat.modelId);
-    const response = (attachment ? chatDocumentReply(message, attachment) : null) ??
+    if (!attachment && chat.proposal?.workshopRequest && appliesAdvice(message)) {
+      $('calendar-apply-proposal').click();
+      return;
+    }
+    const slot = attachment ? null : workshopSlot(message, loadLibrary());
+    const workshop = slot && { command: {type:'create',event:{...slot,id:crypto.randomUUID()}},
+      label: slot.title + ' · Cần quán xác nhận chỗ.', direct:true, noModel:true,
+      reply:'Khung dự kiến · ' + momentLabel(slot.start) + '–' + timeOf(slot.end) + ' · ' + slot.workshop.price.toLocaleString('vi-VN') + ' ₫/người. Cần quán xác nhận chỗ.',
+      citations:[{kind:'topic',basis:'offer',sourceUrl:slot.workshop.sourceUrl,label:'Khung workshop tại chi nhánh'}] };
+    const response = workshop ?? (attachment ? chatDocumentReply(message, attachment) : null) ??
       calendarDemoReply(message, calendar, chat.contextId, preferences);
-    if (!attachment && (selection || isTripAgentMessage(message, chat.agent, response))) {
+    if (!workshop && !attachment && (selection || isTripAgentMessage(message, chat.agent, response))) {
       return sendAgentMessage(message, trip, chat, model, selection);
     }
     let suggestions;
-    const shortlist = model.provider !== 'demo' && !attachment && chatOptionRequest(message,
+    const shortlist = !workshop && model.provider !== 'demo' && !attachment && chatOptionRequest(message,
       calendarDemoReply(message, calendar, chat.contextId, preferences, candidateLimit), trip, calendar, preferences.wardIds);
     if (shortlist) {
       requests.add(trip.id);
@@ -712,7 +722,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       if (result.error || response.direct && issue) {
         reply(`${issue} Lịch nháp được giữ nguyên. Bạn muốn thử giờ hoặc địa điểm khác?`);
       } else {
-        proposal = { command: response.command, label: response.label, impact: proposalImpact(result),
+        proposal = { ...(workshop && { workshopRequest:message }), command: response.command, label: response.label, impact: proposalImpact(result),
           fingerprint: result.fingerprint, feedback: issue, blocked: !!result.issues.length };
       }
     }
@@ -775,6 +785,17 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const chat = state();
     const proposal = chat.proposal;
     if (!proposal) return;
+    if (proposal.workshopRequest) {
+      const id = getTrip().id;
+      const event = proposal.command.event;
+      const fresh = await refreshAgentLibrary([event.placeId, ...getCalendar().events.map(e => e.placeId).filter(Boolean)]);
+      if (getTrip()?.id !== id || !isActive() || state().proposal?.command?.event?.id !== event.id) return;
+      const current = fresh.library && workshopSlot(proposal.workshopRequest, fresh.library);
+      if (!current || JSON.stringify({...current,id:event.id}) !== JSON.stringify(event)) {
+        await save(latest => ({...latest,proposal:null,messages:[...latest.messages,{author:'demo',text:fresh.reason || 'Nguồn workshop vừa đổi. Hãy kiểm tra lại khung lớp.'}]}));
+        return;
+      }
+    }
     const result = await apply(proposal.command, { expected: proposal.fingerprint, withConversation(change, current) {
       return { ...current, proposal: null, messages: [...(current?.messages ?? []), { author: 'demo',
         text: `${proposal.label} Đã cập nhật nháp. ${proposalImpact(change)}`.trim(), undoId: change.undoId }] };

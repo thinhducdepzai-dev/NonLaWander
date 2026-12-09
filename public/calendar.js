@@ -46,9 +46,10 @@ export function sessionTimeLabel(session, withYear = false) {
   return `${moment(start)}–${dayOf(start) === dayOf(end) ? timeOf(end) : moment(end)}`;
 }
 
-export const calendarCostKey = (event) => event.sessionId ? `session:${event.sessionId}` : event.placeId;
+export const calendarCostKey = (event) => event.workshop ? `workshop:${event.id}` : event.sessionId ? `session:${event.sessionId}` : event.placeId;
 
 export function calendarEventCost(event, prices, catalog = placeById) {
+  if (event.workshop) return prices?.[calendarCostKey(event)] ?? event.workshop.price;
   if (!event.sessionId) return event.placeId ? placeCost(event.placeId, prices, catalog) : null;
   const key = calendarCostKey(event);
   return prices && Object.hasOwn(prices, key) ? prices[key] : eventSessionById[event.sessionId]?.price ?? null;
@@ -169,7 +170,7 @@ function conflicts(calendar, budget, catalog) {
       issues.push(issue('range', [event.id], `“${event.title}” nằm ngoài thời gian chuyến.${bounds}`));
     }
     const place = catalog[event.placeId];
-    if (place && !event.sessionId && event.end - event.start < place.duration) {
+    if (place && !event.sessionId && !event.workshop && event.end - event.start < place.duration) {
       issues.push(issue('duration', [event.id], `${place.name} cần khoảng ${place.duration} phút, khung này có ${event.end - event.start} phút.`));
     }
     const estimate = event.category === 'travel' && travelEstimate(event, catalog);
@@ -183,6 +184,9 @@ function conflicts(calendar, budget, catalog) {
     }
   }
   for (const { from, to, minutes, explicit, unknown } of calendarLegs(events, catalog)) {
+    if ((from.workshop || to.workshop) && !explicit && (unknown || minutes === null)) {
+      issues.push(issue('walk', [from.id, to.id], 'Chưa đủ dữ kiện kiểm tra chặng đi đến hoặc rời workshop.'));
+    }
     if (explicit || unknown || minutes === null) continue;
     const busy = events.filter((event) => event.id !== from.id && event.id !== to.id && event.start < to.start && event.end > from.end);
     const open = busy.reduce((gap, event) => gap - Math.max(0, Math.min(to.start, event.end) - Math.max(from.end, event.start)), to.start - from.end);
@@ -205,6 +209,7 @@ export function calendarBudget(version) {
 export function calendarCommand(calendar, command, budget, catalog = placeById) {
   const target = calendar.events.find((event) => event.id === command.id);
   if (!['create', 'add-session'].includes(command.type) && !target) return { error: 'Sự kiện này đã thay đổi hoặc đã bị xóa.' };
+  if (target?.workshop && command.type !== 'remove') return { error: 'Khung workshop đã gắn với nguồn. Hãy bỏ lượt này để chọn khung khác.' };
   if (target?.sessionId && command.type !== 'remove') {
     return { error: 'Suất sự kiện có giờ và địa điểm cố định. Bạn có thể xóa lượt này rồi chọn suất khác trong Library.' };
   }
