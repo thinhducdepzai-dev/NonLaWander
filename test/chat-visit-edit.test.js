@@ -67,3 +67,18 @@ test('chat resolves a referenced branch and clarifies ambiguous visits by name o
   assert.ok(!visitEdit('bỏ chỗ đó', calendar, [], null, ['absent']).command);
   assert.match(visitEdit('quán này', { events: [] }, []).reply, /Bạn muốn hỏi/);
 });
+
+test('replacement destination is scoped to the selected visit, calendar and branch evidence', () => {
+  const places = ['Giảng','Đinh'].map((name,i) => ({id:'p'+i,name,icon:'coffee',sources:[{url:'https://example.org/'+i}]}));
+  const events = [600,840].map(start => ({id:'v'+start,title:'Giảng',placeId:'p0',start,end:start+45}));
+  const calendar = {events};
+  const targets = visitEdit('đổi quán này sang chỗ khác',calendar,places);
+  const offer = visitEdit('Chọn 2',calendar,places,targets.pending);
+  assert.equal(offer.command, undefined);
+  const choice = visitEdit('Đinh',calendar,places,offer.pending);
+  assert.equal(choice.command.id,'v840');
+  assert.equal(choice.command.event.placeId,'p1');
+  assert.equal(choice.command.event.start,undefined);
+  assert.match(visitEdit('Đinh',{events:[events[1]]},places,offer.pending).reply,/Lịch vừa đổi/);
+  assert.match(visitEdit('Chọn 1',calendar,[places[0],{...places[1],sources:[]}],offer.pending).reply,/Dữ liệu địa điểm vừa đổi/);
+});

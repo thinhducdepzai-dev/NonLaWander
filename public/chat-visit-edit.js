@@ -60,7 +60,23 @@ export function visitEdit(message, calendar, catalog, pending, references = []) 
   if (targets.length > 1) return choose(targets.map(e=>({id:e.id,label:e.title+' · '+momentLabel(e.start)})));
   const event = targets[0];
   if (event.fixed) return {reply:'Lượt này có giờ cố định. Bạn muốn điều chỉnh mục nào khác?'};
-  if (op === 'chooseReplacement') return {reply:'Bạn muốn thay '+event.title+' bằng quán nào?'};
+  if (op === 'chooseReplacement') {
+    if (event.workshop || event.sessionId) return {reply:'Lượt này gắn với khung sự kiện. Bạn muốn chỉnh lượt nào khác?'};
+    const meal = event.category === 'food' || isMeal(places.get(event.placeId));
+    const options = catalog.filter(place => place.id !== event.placeId && (!meal || isMeal(place)));
+    if (!options.length) return {reply:'Chưa có địa điểm thay thế phù hợp trong Library.'};
+    const question = choose(options.map(place => ({id:place.id, label:place.name+' · '+(place.address ?? '')})), event.id);
+    return {reply:'Bạn muốn thay '+event.title+' bằng quán nào? '+question.reply,
+      pending:{...question.pending, op:'destination', snapshots:options.map(place => JSON.stringify(place))}};
+  }
+  if (op === 'destination') {
+    const place = places.get(selection);
+    if (!place || JSON.stringify(place) !== pending.snapshots[pending.ids.indexOf(selection)]) {
+      return {reply:'Dữ liệu địa điểm vừa đổi. Hãy chọn lại quán thay thế.'};
+    }
+    return {command:{type:'edit', id:event.id, event:{placeId:place.id, title:place.name, category:placeCategory(place)}},
+      label:'Đổi '+event.title+' sang '+place.name};
+  }
   if (op === 'remove') return {command:{type:'remove',id:event.id},label:'Bỏ '+event.title};
   if (op === 'move') {
     if (startMinute >= 1440 || move && Number(move[3]) >= 60) return {reply:'Bạn muốn dời sang giờ nào trong ngày?'};
