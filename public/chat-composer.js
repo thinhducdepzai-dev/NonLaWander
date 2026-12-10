@@ -1,10 +1,10 @@
 import { readChatDocument } from './chat-documents.js';
-import { activeChatModel } from './chat-models.js';
+import { activeChatModel, chatReasoningEffort } from './chat-models.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 
-export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi, selectModel }) {
+export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi, selectModel, selectReasoningEffort }) {
   const form = $('calendar-message-form');
   const input = $('calendar-message');
   const error = $('calendar-chat-error');
@@ -56,6 +56,11 @@ export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi
   });
   $('calendar-ai').querySelector('[data-calendar-close-panel]').addEventListener('click', () => closeMenu());
   const modelOptions = menus.get(select);
+  const reasoningField = $('calendar-chat-reasoning');
+  const reasoningSelect = $('calendar-chat-reasoning-effort');
+  function reasoningEffort() {
+    return current().pendingReasoning?.effort ?? chatReasoningEffort(getTrip().conversation?.reasoningEffort);
+  }
   const modelStatus = $('calendar-chat-model-status');
   const retryButton = $('calendar-chat-retry-ai');
   retryButton.addEventListener('click', () => {
@@ -75,10 +80,23 @@ export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi
       if (getTrip()?.id !== selectedTrip) return;
       if (!saved) showError('Chưa lưu được lựa chọn model. Hãy thử lại.');
       else showError('');
-      closeMenu(true);
+      if (!saved || model.provider !== 'openai') closeMenu(true);
     });
-    modelOptions.insertBefore(button, modelStatus);
+    modelOptions.insertBefore(button, reasoningField);
   }
+
+  reasoningSelect.addEventListener('change', async () => {
+    const selectedTrip = tripId;
+    const draft = current();
+    const pending = { effort: reasoningSelect.value };
+    draft.pendingReasoning = pending;
+    const saved = await selectReasoningEffort(pending.effort);
+    if (draft.pendingReasoning !== pending) return;
+    delete draft.pendingReasoning;
+    if (getTrip()?.id !== selectedTrip || draft !== current()) return;
+    if (!saved) reasoningSelect.value = reasoningEffort();
+    showError(saved ? '' : 'Chưa lưu được mức suy luận. Hãy thử lại.');
+  });
 
   function showError(message) {
     current().error = message;
@@ -139,6 +157,8 @@ export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi
       for (const model of models) if (![...buttons].some(({ dataset }) => dataset.modelId === model.id)) addModel(model);
       const model = activeChatModel(models, trip.conversation?.modelId);
       $('calendar-chat-model-label').textContent = model.label;
+      reasoningField.hidden = model.provider !== 'openai';
+      reasoningSelect.value = reasoningEffort();
       for (const button of modelOptions.querySelectorAll('[data-model-id]')) {
         button.setAttribute('aria-pressed', button.dataset.modelId === model.id);
       }
@@ -157,6 +177,7 @@ export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi
     isReading() {
       return Boolean(current().reading);
     },
+    reasoningEffort,
     showError,
     clear() {
       Object.assign(current(), { message: '', attachment: null, error: '' });

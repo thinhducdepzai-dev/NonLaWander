@@ -90,10 +90,11 @@ export function createAiClient(fetcher = globalThis.fetch) {
         const options = response.ok && checkedOptions(data, input.candidates);
         const usage = input.agent && data?.usage ? { usage: data.usage } : {};
         if (options) return { options, ...usage };
-        const notice = data?.code === 'budget' ? 'Đã chạm trần chi phí AI. Đang dùng luật cục bộ.'
-          : data?.code === 'attempt-limit' ? 'Đã hết lượt AI của pilot. Đang dùng luật cục bộ.'
-            : data?.code === 'agent-turn' ? 'Đã hết lượt model cho lần xử lý này. Đang dùng luật cục bộ.'
-              : 'AI chưa trả được phương án hợp lệ. Đang dùng luật cục bộ.';
+        const notice = data?.reason === 'output-token-limit' ? 'AI đã hết token đầu ra. Đang dùng luật cục bộ.'
+          : data?.code === 'budget' ? 'Đã chạm trần chi phí AI. Đang dùng luật cục bộ.'
+            : data?.code === 'attempt-limit' ? 'Đã hết lượt AI của pilot. Đang dùng luật cục bộ.'
+              : data?.code === 'agent-turn' ? 'Đã hết lượt model cho lần xử lý này. Đang dùng luật cục bộ.'
+                : 'AI chưa trả được phương án hợp lệ. Đang dùng luật cục bộ.';
         return { notice, ...(input.agent && { code: data?.code }), ...usage };
       } catch {
         return { notice: 'Không kết nối được AI. Đang dùng luật cục bộ.' };

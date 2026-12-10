@@ -15,3 +15,7 @@ export function availableChatModels(providers, config = chatModelConfiguration) 
 export function activeChatModel(models, savedId, config = chatModelConfiguration) {
   return models.find(({ id }) => id === savedId) ?? models.find(({ id }) => id === config.defaultId) ?? models[0];
 }
+
+export function chatReasoningEffort(savedEffort) {
+  return ['low', 'medium', 'high'].includes(savedEffort) ? savedEffort : 'medium';
+}

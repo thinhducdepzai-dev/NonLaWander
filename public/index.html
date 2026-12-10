@@ -489,6 +489,14 @@
                     <span class="sr-only">Chọn model, hiện tại </span><span id="calendar-chat-model-label"></span><span data-icon="chevron"></span>
                   </button>
                   <div id="calendar-chat-model-options" class="chat-options" role="group" aria-label="Model khả dụng" hidden>
+                    <div id="calendar-chat-reasoning" class="field chat-reasoning" hidden>
+                      <label for="calendar-chat-reasoning-effort">Mức suy luận</label>
+                      <select id="calendar-chat-reasoning-effort">
+                        <option value="low">Nhanh</option>
+                        <option value="medium" selected>Cân bằng</option>
+                        <option value="high">Kỹ hơn</option>
+                      </select>
+                    </div>
                     <p id="calendar-chat-model-status" class="helper" role="status"></p>
                     <button id="calendar-chat-retry-ai" class="text-button" type="button" hidden>Kiểm tra lại AI</button>
                   </div>

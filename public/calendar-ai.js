@@ -332,7 +332,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
   const saveError = 'Chưa lưu được hội thoại. Nội dung đang soạn vẫn còn. Hãy thử gửi lại.';
   const composer = setupChatComposer({ getTrip, getModels, getAvailability: () => ai.availability,
     retryAi: () => { if (isActive()) retryAi(); },
-    selectModel: (id) => save((chat) => ({ ...chat, modelId: id })) });
+    selectModel: (id) => save((chat) => ({ ...chat, modelId: id })),
+    selectReasoningEffort: (effort) => save((chat) => ({ ...chat, reasoningEffort: effort })) });
   let rendered;
   function state() {
     return { messages: [], ...getTrip().conversation };
@@ -531,7 +532,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     return item;
   }
 
-  async function sendAgentMessage(message, trip, chat, model, selection) {
+  async function sendAgentMessage(message, trip, chat, requestOptions, selection) {
     const current = readTrip(trip.id);
     if (!current) return;
     if (appliesAdvice(message) && chat.agent?.turnId !== current.conversation?.agent?.turnId) {
@@ -565,7 +566,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       if (!await persist((latest) => latest.agent?.turnId === conversation.agent?.turnId &&
         { ...latest, agent, proposal: null })) return;
       const result = await runTripAgent({ state: agent, activeTripId, getTrip: readTrip,
-        model: model.provider === 'demo' ? undefined : ai.options,
+        model: requestOptions,
         onTool: (toolsUsed) => persist((latest) => latest.agent?.turnId === agent.turnId && latest.agent.toolsUsed < toolsUsed &&
           { ...latest, agent: { ...latest.agent, toolsUsed } }),
       });
@@ -663,6 +664,9 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     };
     if (!preferences.wardIds.length) preferences.wardIds = trip.wardIds;
     const model = activeChatModel(getModels(), chat.modelId);
+    const reasoningEffort = model.provider === 'openai' ? composer.reasoningEffort() : undefined;
+    const requestOptions = model.provider === 'demo' ? undefined : (input) =>
+      ai.options(reasoningEffort === undefined ? input : { ...input, reasoningEffort });
     if (!attachment && chat.proposal?.workshopRequest && appliesAdvice(message)) {
       $('calendar-apply-proposal').click();
       return;
@@ -675,15 +679,15 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const response = workshop ?? (attachment ? chatDocumentReply(message, attachment) : null) ??
       calendarDemoReply(message, calendar, chat.contextId, preferences);
     if (!workshop && !attachment && (selection || isTripAgentMessage(message, chat.agent, response))) {
-      return sendAgentMessage(message, trip, chat, model, selection);
+      return sendAgentMessage(message, trip, chat, requestOptions, selection);
     }
     let suggestions;
-    const shortlist = !workshop && model.provider !== 'demo' && !attachment && chatOptionRequest(message,
+    const shortlist = !workshop && requestOptions && !attachment && chatOptionRequest(message,
       calendarDemoReply(message, calendar, chat.contextId, preferences, candidateLimit), trip, calendar, preferences.wardIds);
     if (shortlist) {
       requests.add(trip.id);
       render();
-      try { suggestions = await ai.options(shortlist); }
+      try { suggestions = await requestOptions(shortlist); }
       finally {
         requests.delete(trip.id);
         if (getTrip()?.id === trip.id) render();

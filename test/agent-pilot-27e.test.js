@@ -190,3 +190,57 @@ test('2.7e dinner returns a classified fallback for one grouped option and accep
     await pilot.close();
   }
 });
+
+test('2.10a.1 validates chat effort before dispatch and accounts for the same effort across retries', async (t) => {
+  const directory = temporaryDirectory(t);
+  const bodies = [];
+  const pilot = await startPilot(directory, async (url, { body }) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    const request = JSON.parse(body);
+    const effort = request.reasoning?.effort;
+    bodies.push(request);
+    assert.deepEqual({ ...sqliteAttempts(pilot.ledgerPath).at(-1) }, { state: 'reserved', amount: 606_075 });
+    if (effort && bodies.length % 2 === 1) return new Response(null, { status: 503 });
+    if (effort === 'high') {
+      return Response.json({
+        status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' },
+        usage: { input_tokens: 400, output_tokens: 900, output_tokens_details: { reasoning_tokens: 900 } },
+      });
+    }
+    return successfulResponse(400, 100);
+  });
+  try {
+    for (const reasoningEffort of ['low', 'medium', 'high']) {
+      const agent = { tripId: 'pilot-trip', requestId: `request-${reasoningEffort}`, turnId: 'first-turn', level: 'simple' };
+      const fields = { reasoningEffort, agent };
+      const result = await pilot.send(fields);
+      assert.equal(result.status, reasoningEffort === 'high' ? 502 : 200);
+      assert.deepEqual(result.body.usage, { attempts: 2, spent: reasoningEffort === 'high' ? 4_350 : 750,
+        reserved: 0, unknown: maxCallCost });
+      assert.deepEqual(bodies.slice(-2).map(({ reasoning }) => reasoning), [{ effort: reasoningEffort }, { effort: reasoningEffort }]);
+      if (reasoningEffort === 'high') {
+        assert.equal(result.body.reason, 'output-token-limit');
+        assert.equal(result.body.options, undefined);
+        const browser = createAiClient(async () => Response.json(result.body, { status: result.status }));
+        assert.match((await browser.options(fields)).notice, /hết token đầu ra.*luật cục bộ/);
+      }
+      const blocked = await pilot.send(fields);
+      assert.equal(blocked.status, 429);
+      assert.equal(blocked.body.code, 'agent-turn');
+    }
+    assert.equal((await pilot.send()).status, 200);
+    assert.equal(Object.hasOwn(bodies.at(-1), 'reasoning'), false);
+    for (const fields of [{ reasoningEffort: 'extreme' }, { reasoningEffort: 'xhigh' },
+      { reasoningEffort: null }, { task: 'planning', reasoningEffort: 'high' }]) {
+      assert.deepEqual(await pilot.send(fields), { status: 400, body: { code: 'input' } });
+    }
+    assert.equal(bodies.length, 7);
+    assert.ok(bodies.every(({ model, max_output_tokens }) => model === 'gpt-5.4-mini-2026-03-17' && max_output_tokens === 900));
+    assert.deepEqual(sqliteAttempts(pilot.ledgerPath).map(({ state, amount }) => [state, amount]), [
+      ['unknown', 606_075], ['settled', 750], ['unknown', 606_075], ['settled', 750],
+      ['unknown', 606_075], ['settled', 4_350], ['settled', 750],
+    ]);
+  } finally {
+    await pilot.close();
+  }
+});

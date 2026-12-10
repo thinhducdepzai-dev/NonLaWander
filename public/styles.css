@@ -1150,6 +1150,8 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 .chat-model-tool .chat-options { inset-inline: auto 0; width: min(16rem, calc(100vw - 5rem)); min-width: 0; }
 .chat-options .text-button { min-height: 2.75rem; width: 100%; justify-content: start; border-color: transparent; }
 .chat-options .helper { padding: .12rem .5rem .3rem; font-size: .75rem; }
+.chat-reasoning { margin-block: .25rem; padding: .55rem .5rem .25rem; border-top: 1px solid var(--line); }
+.chat-reasoning select { width: 100%; min-height: 2.75rem; padding: .35rem .5rem; border: 1px solid var(--control-line); border-radius: var(--small-radius); background: var(--card); color: var(--ink); font: inherit; }
 #calendar-chat-model-status:empty { display: none; }
 #calendar-chat-retry-ai[aria-disabled="true"] { color: var(--muted); cursor: wait; }
 .chat-model-option[aria-pressed="false"] svg { visibility: hidden; }
