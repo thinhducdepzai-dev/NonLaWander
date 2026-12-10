@@ -646,7 +646,10 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         await save(current => ({...current, visitEdit: edit.pending, messages: [...(current?.messages ?? []),
           {author:'you',text:message},{author:'demo',text:feedback || 'Hãy mở chuyến trên localhost hoặc HTTPS để sửa lịch.'}]}));
         composer.clear();
-      } finally { requests.delete(trip.id); }
+      } finally {
+        requests.delete(trip.id);
+        if (isActive() && getTrip()?.id === trip.id) render();
+      }
       return;
     }
     const preferences = {
