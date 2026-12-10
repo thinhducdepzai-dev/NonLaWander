@@ -322,13 +322,25 @@ export function chatRecommendationText(entry, wardIds, calendar) {
   return [prefix.trimEnd(), optionReason(candidates), wardNote].filter(Boolean).join(' ');
 }
 
+const progressLabels = {
+  analyze: 'Đang phân tích yêu cầu', read: 'Đang đọc lịch', option: 'Đang đọc phương án',
+  find: 'Đang tìm trong Library', model: 'Đang chờ model', check: 'Đang kiểm tra phương án',
+  choice: 'Cần bạn chọn', saving: 'Đang lưu nháp', saved: 'Đã lưu vào nháp',
+  fallback: 'Dùng luật cục bộ', limit: 'Đã hết lượt', done: 'Đã trả lời',
+};
+
+function messageProgress(turn, outcome) {
+  return { author: 'you', text: turn.text, progressId: turn.progressId, steps: [...turn.steps, outcome] };
+}
+
 export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, preview, apply, applyAgent, allowAutoSave,
   refresh, choosePlace, undo, ai, getModels, retryAi, isActive }) {
   const input = $('calendar-message');
   const history = $('calendar-chat-history');
   const form = $('calendar-message-form');
   const send = form.querySelector('[type="submit"]');
-  const requests = new Set();
+  const requests = new Map();
+  const expanded = new Set();
   const saveError = 'Chưa lưu được hội thoại. Nội dung đang soạn vẫn còn. Hãy thử gửi lại.';
   const composer = setupChatComposer({ getTrip, getModels, getAvailability: () => ai.availability,
     retryAi: () => { if (isActive()) retryAi(); },
@@ -349,7 +361,16 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
   }
 
   window.addEventListener('storage', (event) => {
-    if (event.key === tripStoragePrefix + getTrip()?.id) refreshAgentReceipt();
+    const id = getTrip()?.id;
+    if (event.key !== tripStoragePrefix + id) return;
+    const turn = requests.get(id);
+    const latest = readTrip(id);
+    if (turn?.claimed && latest?.conversation?.agent?.turnId !== turn.agentTurnId) {
+      requests.delete(id);
+      refresh(latest);
+      return;
+    }
+    refreshAgentReceipt();
   });
 
   function render() {
@@ -360,21 +381,23 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const pending = requests.has(trip.id);
     send.disabled = pending;
     input.readOnly = pending;
-    $('calendar-chat-status').textContent = pending ? 'Đang tìm phương án…' : '';
+    const live = requests.get(trip.id);
+    const messages = live && !chat.messages.some(entry => entry.progressId === live.progressId)
+      ? [...chat.messages, live] : chat.messages;
     const context = getCalendar().events.find(({ id }) => id === chat.contextId);
     $('calendar-chat-trip').textContent = trip.name;
     $('calendar-chat-welcome').hidden = !!chat.messages.length;
     $('calendar-chat-prompts').hidden = !!chat.messages.length;
     $('calendar-chat-context').hidden = !context;
     $('calendar-chat-context-name').textContent = context ? `Đang hỏi về “${context.title}”` : '';
-    const signature = JSON.stringify([trip.id, chat.messages, trip.draft.calendarUndoId, trip.wardIds, chat.agent?.turnId, pending]);
+    const signature = JSON.stringify([trip.id, messages, trip.draft.calendarUndoId, trip.wardIds, chat.agent?.turnId, pending]);
     if (signature !== rendered) {
       const nearEnd = history.scrollHeight - history.clientHeight - history.scrollTop < 80;
       const switchedTrip = rendered === undefined || !rendered.startsWith(`["${trip.id}",`);
       const agentPlaces = chat.messages.some((entry) => entry.agentPlaces?.length || entry.agentCards?.length)
         ? new Map(loadLibrary().map((place) => [place.id, place])) : null;
       rendered = signature;
-      $('calendar-messages').replaceChildren(...chat.messages.map((entry) => {
+      $('calendar-messages').replaceChildren(...messages.map((entry) => {
         const { author, attachmentName, choices, documentPlaces, sessions, undoId } = entry;
         const text = chatRecommendationText(entry, trip.wardIds, getCalendar());
         const row = document.createElement('li');
@@ -395,6 +418,26 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         }
         appendTopicCitations(body, entry.citations);
         if (body.hasChildNodes()) row.append(body);
+        if (entry.progressId && entry.steps?.length) {
+          const details = document.createElement('details');
+          details.className = 'chat-progress';
+          details.open = expanded.has(entry.progressId);
+          const summary = document.createElement('summary');
+          summary.textContent = progressLabels[entry.steps.at(-1)];
+          const list = document.createElement('ol');
+          for (const step of entry.steps) {
+            const item = document.createElement('li');
+            item.textContent = progressLabels[step];
+            list.append(item);
+          }
+          details.append(summary, list);
+          details.addEventListener('toggle', () => {
+            if (!details.isConnected) return;
+            if (details.open) expanded.add(entry.progressId);
+            else expanded.delete(entry.progressId);
+          });
+          row.append(details);
+        }
         if (entry.agentTurn === chat.agent?.turnId && chat.agent?.awaiting && !chat.agent.running) {
           for (const { label, text } of entry.prompts ?? []) {
             const button = document.createElement('button');
@@ -532,7 +575,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     return item;
   }
 
-  async function sendAgentMessage(message, trip, chat, requestOptions, selection) {
+  async function sendAgentMessage(message, trip, chat, requestOptions, selection, turn, progress) {
     const current = readTrip(trip.id);
     if (!current) return;
     if (appliesAdvice(message) && chat.agent?.turnId !== current.conversation?.agent?.turnId) {
@@ -545,10 +588,10 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     }
     const conversation = { ...chat, ...current.conversation };
     const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft), { allowAutoSave });
-    requests.add(trip.id);
+    turn.agentTurnId = agent.turnId;
     let storageFailed = false;
     let completed = false;
-    const activeTripId = () => isActive() && getTrip()?.id;
+    const activeTripId = () => requests.get(trip.id) === turn && isActive() && getTrip()?.id;
     const persist = async (update) => {
       if (activeTripId() !== trip.id) return false;
       let accepted = false;
@@ -565,19 +608,23 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     try {
       if (!await persist((latest) => latest.agent?.turnId === conversation.agent?.turnId &&
         { ...latest, agent, proposal: null })) return;
+      turn.claimed = true;
       const result = await runTripAgent({ state: agent, activeTripId, getTrip: readTrip,
-        model: requestOptions,
+        model: requestOptions, onProgress: progress,
         onTool: (toolsUsed) => persist((latest) => latest.agent?.turnId === agent.turnId && latest.agent.toolsUsed < toolsUsed &&
           { ...latest, agent: { ...latest.agent, toolsUsed } }),
       });
       if (storageFailed || result.discarded || activeTripId() !== trip.id) return;
+      const needsChoice = agent.inquiry ? !agent.inquiry.target : result.state?.awaiting;
+      const outcome = needsChoice ? 'choice' : 'done';
       const reply = { author: 'demo', text: result.reply, groundedRecommendation: true,
         citations: result.citations, agentPlaces: result.choices, agentCards: result.cards, prompts: result.prompts, agentTurn: agent.turnId };
       const record = (latest, entry) => ({ ...latest, agent: result.state && { ...result.state, toolsUsed: latest.agent.toolsUsed },
         proposal: null, messages: [
-        ...(latest.messages ?? []), { author: 'you', text: selection?.name ? `Chọn ${selection.name}` : message }, entry,
+        ...(latest.messages ?? []), messageProgress(turn, entry.undoId ? 'saved' : outcome), entry,
       ] });
       if (result.plan) {
+        progress('saving');
         const saved = await applyAgent(trip.id, result.plan, { activeTripId, withConversation: (latest, receipt) =>
           record(latest, { ...reply, text: `Đã lưu ${receipt.added.length} lượt ghé vào nháp.\n${reply.text}`, undoId: receipt.undoId }) });
         if (activeTripId() !== trip.id) return;
@@ -596,7 +643,6 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       composer.clear();
       completed = true;
     } finally {
-      requests.delete(trip.id);
       if (activeTripId() === trip.id) {
         refreshAgentReceipt();
         render();
@@ -616,41 +662,59 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const attachment = composer.attachment();
     if (composer.isReading()) return composer.showError('Đang đọc tài liệu. Hãy gửi khi tên tệp xuất hiện.');
     if (!message && !attachment) return;
+    const turn = { author: 'you', text: selection?.name ? `Chọn ${selection.name}` : message,
+      progressId: crypto.randomUUID(), steps: ['analyze'] };
+    requests.set(trip.id, turn);
+    const progress = (step) => {
+      if (requests.get(trip.id) !== turn || getTrip()?.id !== trip.id || !isActive()) return;
+      if (turn.agentTurnId && readTrip(trip.id)?.conversation?.agent?.turnId !== turn.agentTurnId) return;
+      if (turn.steps.at(-1) !== step) turn.steps.push(step);
+      render();
+    };
+    render();
+    try {
+      await processMessage(message, selection, trip, attachment, turn, progress);
+    } catch {
+      if (requests.get(trip.id) === turn && isActive() && getTrip()?.id === trip.id) composer.showError('Chưa hoàn tất yêu cầu. Hãy thử gửi lại.');
+    } finally {
+      if (requests.get(trip.id) === turn) requests.delete(trip.id);
+      if (isActive() && getTrip()?.id === trip.id) render();
+    }
+  }
+
+  async function processMessage(message, selection, trip, attachment, turn, progress) {
     const chat = state();
     const calendar = getCalendar();
     const edit = !attachment && calendar && visitEdit(message, calendar, loadLibrary(), chat.visitEdit);
     if (edit) {
-      requests.add(trip.id);
-      try {
-        let feedback = edit.reply;
-        const version = JSON.stringify(calendar);
-        const key = topicKey(message);
-        if (chat.lastVisitEdit?.key === key && chat.lastVisitEdit.after === version) feedback = 'Thao tác này đã được áp dụng.';
-        if (!feedback && allowAutoSave) {
-          const ids = calendar.events.map(e => e.placeId).filter(Boolean);
-          if (edit.command.event?.placeId) ids.push(edit.command.event.placeId);
-          const fresh = await refreshAgentLibrary(ids);
-          if (!isActive() || getTrip()?.id !== trip.id) return;
-          const checked = !fresh.reason && visitEdit(message, calendar, fresh.library, chat.visitEdit);
-          if (fresh.reason || JSON.stringify(checked?.command) !== JSON.stringify(edit.command)) feedback = fresh.reason || 'Library vừa đổi. Hãy chọn lại địa điểm.';
-          else {
-            const result = await apply(edit.command, { calendarVersion: version, withConversation(change, current) {
-              return { ...current, agent: null, proposal: null, visitEdit: null,
-                lastVisitEdit: { key, after: JSON.stringify(change.calendar) },
-                messages: [...(current?.messages ?? []), { author: 'you', text: message }, { author: 'demo', text: edit.label + '. Đã cập nhật nháp.', undoId: change.undoId }] };
-            } });
-            if (result.trip) { composer.clear(); return; }
-            feedback = resultIssue(result) || 'Lịch vừa đổi. Hãy kiểm tra lại lượt ghé.';
-          }
-        }
+      progress('read');
+      let feedback = edit.reply;
+      const version = JSON.stringify(calendar);
+      const key = topicKey(message);
+      if (chat.lastVisitEdit?.key === key && chat.lastVisitEdit.after === version) feedback = 'Thao tác này đã được áp dụng.';
+      if (!feedback && allowAutoSave) {
+        const ids = calendar.events.map(e => e.placeId).filter(Boolean);
+        if (edit.command.event?.placeId) ids.push(edit.command.event.placeId);
+        progress('check');
+        const fresh = await refreshAgentLibrary(ids);
         if (!isActive() || getTrip()?.id !== trip.id) return;
-        await save(current => ({...current, visitEdit: edit.pending, messages: [...(current?.messages ?? []),
-          {author:'you',text:message},{author:'demo',text:feedback || 'Hãy mở chuyến trên localhost hoặc HTTPS để sửa lịch.'}]}));
-        composer.clear();
-      } finally {
-        requests.delete(trip.id);
-        if (isActive() && getTrip()?.id === trip.id) render();
+        const checked = !fresh.reason && visitEdit(message, calendar, fresh.library, chat.visitEdit);
+        if (fresh.reason || JSON.stringify(checked?.command) !== JSON.stringify(edit.command)) feedback = fresh.reason || 'Library vừa đổi. Hãy chọn lại địa điểm.';
+        else {
+          progress('saving');
+          const result = await apply(edit.command, { calendarVersion: version, withConversation(change, current) {
+            return { ...current, agent: null, proposal: null, visitEdit: null,
+              lastVisitEdit: { key, after: JSON.stringify(change.calendar) },
+              messages: [...(current?.messages ?? []), messageProgress(turn, 'saved'), { author: 'demo', text: edit.label + '. Đã cập nhật nháp.', undoId: change.undoId }] };
+          } });
+          if (result.trip) { composer.clear(); return; }
+          feedback = resultIssue(result) || 'Lịch vừa đổi. Hãy kiểm tra lại lượt ghé.';
+        }
       }
+      if (!isActive() || getTrip()?.id !== trip.id) return;
+      await save(current => ({...current, visitEdit: edit.pending, messages: [...(current?.messages ?? []),
+        messageProgress(turn, edit.pending ? 'choice' : 'done'),{author:'demo',text:feedback || 'Hãy mở chuyến trên localhost hoặc HTTPS để sửa lịch.'}]}));
+      composer.clear();
       return;
     }
     const preferences = {
@@ -665,11 +729,17 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     if (!preferences.wardIds.length) preferences.wardIds = trip.wardIds;
     const model = activeChatModel(getModels(), chat.modelId);
     const reasoningEffort = model.provider === 'openai' ? composer.reasoningEffort() : undefined;
-    const requestOptions = model.provider === 'demo' ? undefined : (input) =>
-      ai.options(reasoningEffort === undefined ? input : { ...input, reasoningEffort });
+    const requestOptions = model.provider === 'demo' ? undefined : async (input) => {
+      progress('model');
+      const result = await ai.options(reasoningEffort === undefined ? input : { ...input, reasoningEffort });
+      if (result.notice && result.code !== 'agent-scope') {
+        if (['attempt-limit', 'agent-turn', 'budget'].includes(result.code)) progress('limit');
+        progress('fallback');
+      }
+      return result;
+    };
     if (!attachment && chat.proposal?.workshopRequest && appliesAdvice(message)) {
-      $('calendar-apply-proposal').click();
-      return;
+      return applyProposal(turn, progress);
     }
     const slot = attachment ? null : workshopSlot(message, loadLibrary());
     const workshop = slot && { command: {type:'create',event:{...slot,id:crypto.randomUUID()}},
@@ -679,19 +749,13 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const response = workshop ?? (attachment ? chatDocumentReply(message, attachment) : null) ??
       calendarDemoReply(message, calendar, chat.contextId, preferences);
     if (!workshop && !attachment && (selection || isTripAgentMessage(message, chat.agent, response))) {
-      return sendAgentMessage(message, trip, chat, requestOptions, selection);
+      return sendAgentMessage(message, trip, chat, requestOptions, selection, turn, progress);
     }
     let suggestions;
     const shortlist = !workshop && requestOptions && !attachment && chatOptionRequest(message,
       calendarDemoReply(message, calendar, chat.contextId, preferences, candidateLimit), trip, calendar, preferences.wardIds);
     if (shortlist) {
-      requests.add(trip.id);
-      render();
-      try { suggestions = await requestOptions(shortlist); }
-      finally {
-        requests.delete(trip.id);
-        if (getTrip()?.id === trip.id) render();
-      }
+      suggestions = await requestOptions(shortlist);
       if (getTrip()?.id !== trip.id || !isActive()) return;
       if (JSON.stringify(getCalendar()) !== JSON.stringify(calendar) || JSON.stringify(optionContext(getTrip(), getCalendar(), { wardIds: preferences.wardIds })) !==
           JSON.stringify(shortlist.context) || state().contextId !== chat.contextId ||
@@ -700,7 +764,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       }
     }
     const latestChat = state();
-    const messages = [...latestChat.messages, { author: 'you', text: message,
+    const messages = [...latestChat.messages, { ...turn,
       ...(attachment && { attachmentName: attachment.name }) }];
     const reply = (text, extras) => messages.push({ author: 'demo', text, ...extras });
     if (suggestions?.options) {
@@ -718,12 +782,14 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           groundedRecommendation: true });
     }
     if (response.consultation) {
+      progress('check');
       const result = preview(response.consultation);
       const issue = resultIssue(result);
       reply([response.label, issue || 'Khung giờ này có thể xếp được.', proposalImpact(result)].filter(Boolean).join(' '));
     }
     let proposal = null;
     if (response.command) {
+      progress('check');
       const result = preview(response.command);
       const issue = resultIssue(result);
       if (result.error || response.direct && issue) {
@@ -733,6 +799,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           fingerprint: result.fingerprint, feedback: issue, blocked: !!result.issues.length };
       }
     }
+    messages[latestChat.messages.length].steps = [...turn.steps, proposal ? 'choice' : 'done'];
     if (!await save((current) => ({ ...current, ...(current?.agent?.adviceOptions && { agent: null }), modelId: model.id,
       messages: [...(current?.messages ?? []), ...messages.slice(latestChat.messages.length)], proposal }))) return composer.showError(saveError);
     history.scrollTop = history.scrollHeight;
@@ -788,13 +855,16 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     save((chat) => ({ ...chat, proposal: null }));
     input.focus();
   });
-  $('calendar-apply-proposal').addEventListener('click', async () => {
+  $('calendar-apply-proposal').addEventListener('click', () => applyProposal());
+
+  async function applyProposal(turn, progress = () => {}) {
     const chat = state();
     const proposal = chat.proposal;
     if (!proposal) return;
     if (proposal.workshopRequest) {
       const id = getTrip().id;
       const event = proposal.command.event;
+      progress('check');
       const fresh = await refreshAgentLibrary([event.placeId, ...getCalendar().events.map(e => e.placeId).filter(Boolean)]);
       if (getTrip()?.id !== id || !isActive() || state().proposal?.command?.event?.id !== event.id) return;
       const current = fresh.library && workshopSlot(proposal.workshopRequest, fresh.library);
@@ -803,12 +873,14 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         return;
       }
     }
+    progress('saving');
     const result = await apply(proposal.command, { expected: proposal.fingerprint, withConversation(change, current) {
-      return { ...current, proposal: null, messages: [...(current?.messages ?? []), { author: 'demo',
+      return { ...current, proposal: null, messages: [...(current?.messages ?? []), ...(turn ? [messageProgress(turn, 'saved')] : []), { author: 'demo',
         text: `${proposal.label} Đã cập nhật nháp. ${proposalImpact(change)}`.trim(), undoId: change.undoId }] };
     } });
     if (result.storageFailed) return composer.showError(saveError);
     if (result.trip) {
+      if (turn) composer.clear();
       input.focus();
       return;
     }
@@ -817,7 +889,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     save({ ...chat, proposal: { ...proposal, impact: proposalImpact(result), fingerprint: result.fingerprint, feedback,
       blocked: !!(result.error || result.issues?.length) } });
     $('calendar-proposal-error').focus();
-  });
+  }
 
   return { render };
 }

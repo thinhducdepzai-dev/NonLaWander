@@ -1166,7 +1166,7 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 .ai-demo { margin-top: .4rem; color: var(--muted); font-size: .72rem; }
 .calendar-messages { display: flex; flex-direction: column; gap: .7rem; overflow-wrap: anywhere; }
 .calendar-messages:empty { display: none; }
-.calendar-messages li, .calendar-proposal, .calendar-chat-context {
+.calendar-messages > li, .calendar-proposal, .calendar-chat-context {
   padding: .65rem .8rem;
   border: 1px solid var(--ai-rule);
   border-radius: var(--radius);
@@ -1376,3 +1376,9 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
  .map-mode .library-reset { width:44px; font-size:0; }
  .map-mode .library-reset::before { content:'×'; font:22px/1 var(--sans); }
 }
+
+.chat-progress { font-size: .875rem; text-align: left; }
+.chat-progress summary { cursor: pointer; padding-block: .75rem; min-height: 44px; box-sizing: border-box; }
+.chat-progress ol { padding-inline-start: 1.5rem; margin-block: 0 .5rem; }
+.chat-progress summary { display: list-item; list-style: disclosure-closed inside; }
+.chat-progress[open] summary { list-style-type: disclosure-open; }

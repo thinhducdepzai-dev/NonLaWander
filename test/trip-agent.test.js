@@ -795,3 +795,19 @@ test('ordinal follow-up resolves the pending price question without applying the
   assert.deepEqual(next.state.adviceOptions, state.adviceOptions);
   assert.deepEqual(store.get(id), original);
 });
+
+test('progress reports only dispatched tools and keeps a price follow-up local', async () => {
+  const { prepare, run } = fixture();
+  const steps = [];
+  const onProgress = step => steps.push(step);
+  const request = prepare('Gợi ý Cà phê Đinh lúc 14h');
+  await run(request, { onProgress, onTool: () => false });
+  assert.deepEqual(steps, []);
+  const result = await run(request, { onProgress });
+  assert.deepEqual(steps, ['read', 'find', 'check']);
+  steps.length = 0;
+  await run(prepare('chỗ đó giá bao nhiêu?', result.state), {
+    onProgress, model: () => assert.fail('price follow-up called the model'),
+  });
+  assert.deepEqual(steps, ['option']);
+});

@@ -87,6 +87,8 @@ Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có t
 
 **2.10a.1 · Mức suy luận.** Khi chọn OpenAI trong menu model của Hỏi ý kiến AI, khách chọn Nhanh (`low`), Cân bằng (`medium`) hoặc Kỹ hơn (`high`). Lựa chọn lưu theo chuyến và khôi phục sau tải lại. Chuyến chưa có cài đặt dùng Cân bằng. Mỗi tin nhắn giữ mức đã chọn lúc gửi qua mọi lượt model và retry. Đổi mức chỉ tác động từ tin nhắn kế tiếp. Lệnh cục bộ như áp dụng phương án giữ 0 lượt model.
 
+**2.10a.2 · Tiến độ Agent.** Dưới tin nhắn, khách có thể mở dòng trạng thái để xem các thao tác đã chạy cho lượt đó. Chat ghi nhận thao tác của bộ điều phối và kết quả lưu nháp có biên nhận. Mỗi chuyến giữ lịch sử riêng, gồm cả các lượt dùng luật cục bộ.
+
 Backend kiểm tra mức được phép của model cấu hình trước khi giữ chỗ rồi gửi `reasoning.effort` sang Responses API. Request đời cũ thiếu trường tiếp tục dùng mặc định của model. Cả ba mức dùng cùng giới hạn 900 token đầu ra, gồm token suy luận, và cùng mức giữ chỗ 0,606075 USD/lượt. Khi phản hồi chưa hoàn tất do hết token, ghi usage vào sổ nếu có và dùng luật cục bộ.
 
 ### Lập lịch cùng AI

@@ -171,10 +171,14 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     level: complicated ? 'multi' : 'simple' };
 }
 
-export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = loadLibrary, count }) {
+export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = loadLibrary, count, onProgress = () => {} }) {
   const operations = {
-    read: (trip) => ({ trip, calendar: structuredClone(calendarOf(trip.draft)), version: draftContext(trip) }),
+    read: (trip) => {
+      onProgress('read');
+      return { trip, calendar: structuredClone(calendarOf(trip.draft)), version: draftContext(trip) };
+    },
     find: (trip, { text, custom, calendar, budget }) => {
+      onProgress('find');
       const library = catalog();
       if (!library.length) return { unavailable: libraryReadFailed
         ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.' : 'Library chưa có địa điểm được duyệt.' };
@@ -188,6 +192,7 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
       return { ...agentSearch(criteria, library, trip), criteria, context: optionContext(trip, calendar, { budget, catalog: places }) };
     },
     try: (trip, { criteria, step, calendar, initialVersion, ...input }) => {
+      onProgress('check');
       const latest = calendarOf(trip.draft);
       const version = draftContext(trip);
       // The scoped store is read again before every trial. Rebase the first step on the
@@ -308,7 +313,7 @@ function contextPreference(trip) {
 
 const limited = 'Đã hết lượt công cụ cho lần xử lý này. Mình có thể kiểm tra tiếp khi bạn trả lời.';
 
-export async function runTripAgent({ state, activeTripId, getTrip, catalog = loadLibrary, model, onTool = () => true }) {
+export async function runTripAgent({ state, activeTripId, getTrip, catalog = loadLibrary, model, onProgress = () => {}, onTool = () => true }) {
   const scope = { tripId: state.tripId, requestId: state.requestId, turnId: state.turnId, level: state.level };
   const request = structuredClone(state);
   delete request.scheduleReason;
@@ -320,6 +325,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi gửi lại.');
   }
   if (request.inquiry) {
+    onProgress('option');
     const { intent, target } = request.inquiry;
     delete request.inquiry;
     const place = target && catalog().find(({ id }) => id === target.id);
@@ -342,8 +348,12 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       ({ label: `Phương án ${index + 1} · ${option.name}`, text: String(index + 1) })),
   } : {});
   if (cancelWords.test(topicKey(request.message))) return { ...answer('Đã dừng yêu cầu này.'), state: null };
-  const dispatch = createTripAgentTools({ scope, activeTripId, getTrip, catalog, async count(tool) {
-    if (request.toolsUsed >= agentLimits[scope.level].tools || !await onTool(request.toolsUsed + 1, tool)) return false;
+  const dispatch = createTripAgentTools({ scope, activeTripId, getTrip, catalog, onProgress, async count(tool) {
+    if (request.toolsUsed >= agentLimits[scope.level].tools) {
+      onProgress('limit');
+      return false;
+    }
+    if (!await onTool(request.toolsUsed + 1, tool)) return false;
     request.toolsUsed++;
     return true;
   } });
