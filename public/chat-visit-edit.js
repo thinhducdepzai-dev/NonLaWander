@@ -15,7 +15,7 @@ function isCafeVisit(event, place) {
     placeCategory(place) === 'cafe' || matchesTopic(place?.name, 'cà phê'));
 }
 
-export function visitEdit(message, calendar, catalog, pending) {
+export function visitEdit(message, calendar, catalog, pending, references = []) {
   if (/[?？]/u.test(message)) return null;
   // Preserve the time separator before topicKey strips punctuation.
   const text = topicKey(message.replace(/(\d{1,2})\s*(?:h|giờ|:)\s*(\d{2})(?!\d)/iu, '$1h $2'));
@@ -24,18 +24,29 @@ export function visitEdit(message, calendar, catalog, pending) {
   const move = /^(?:doi|chuyen) (.+) (?:sang|den|luc) (\d{1,2})(?:h| gio)(?: (\d{2}))?(?: nhe)?$/.exec(text);
   const remove = /^(?:bo|xoa) luot ghe (?:thu (nhat|hai|ba|\d+)|cuoi(?: cung)?|dau tien)(?: nhe)?$/.exec(text);
   const replace = text === 'giu ca phe doi cho an sang quan gan hon';
-  const pick = /^chon (\d+)$/.exec(text);
-  if (!(move || remove || replace || pick && pending)) return null;
-  const selection = pending?.ids[Number(pick?.[1])-1];
+  const pronoun = /^(?:quan|cho) (?:nay|do)$/u;
+  const dropReference = /^(?:bo|xoa) (?:quan|cho) (?:nay|do)$/u.test(text);
+  const changeReference = /^doi (?:quan|cho) (?:nay|do) sang cho khac$/u.test(text);
+  const referenced = dropReference || changeReference || move && pronoun.test(move[1]);
+  if (pronoun.test(text)) return { reply: 'Bạn muốn hỏi gì về quán hoặc lượt ghé nào?' };
+  const index = /^(?:chon )?(\d+)$/.exec(text);
+  const named = pending?.ids.filter(id => {
+    const name = visits.find(event => event.id === id)?.title ?? places.get(id)?.name;
+    return name && topicKey(name) === text.replace(/^chon /u, '');
+  });
+  const pick = Boolean(pending && (index || named?.length));
+  if (!(move || remove || replace || referenced || pick)) return null;
+  const selection = index ? pending?.ids[Number(index[1])-1] : named?.length === 1 && named[0];
   if (pick && !selection) return { reply: 'Bạn chọn số nào trong danh sách?', pending };
   if (pick && pending.version !== JSON.stringify(calendar)) return { reply: 'Lịch vừa đổi. Hãy gửi lại yêu cầu để chọn đúng lượt.' };
-  const op = pick ? pending.op : move ? 'move' : remove ? 'remove' : 'replace';
+  const op = pick ? pending.op : move ? 'move' : remove || dropReference ? 'remove' : changeReference ? 'chooseReplacement' : 'replace';
   const startMinute = pick ? pending.startMinute : move && Number(move[2])*60+Number(move[3] || 0);
   if (move && (Number(move[2]) >= 24 || Number(move[3]) >= 60)) {
     return { reply: 'Giờ chưa hợp lệ. Bạn muốn dời sang giờ nào, ví dụ 15:30?' };
   }
   let targets;
   if (pick) targets = visits.filter(e => e.id === (pending.targetId ?? selection));
+  else if (referenced) targets = visits.filter(event => !references.length || references.includes(event.placeId));
   else if (remove) {
     const index = remove[1] ? Number(({ nhat: 1, hai: 2, ba: 3 })[remove[1]] ?? remove[1]) - 1
       : text.includes('cuoi') ? visits.length - 1 : 0;
@@ -45,10 +56,11 @@ export function visitEdit(message, calendar, catalog, pending) {
     topicKey(e.title) === move[1] || move[1] === 'ca phe' && isCafeVisit(e, places.get(e.placeId)));
   const choose = (items, targetId) => ({reply:'Bạn chọn mục nào? '+items.map((e,i)=> (i+1)+'. '+e.label).join(' · ')+'. Trả lời “Chọn 1”, “Chọn 2”…',
     pending:{op,startMinute,targetId,ids:items.map(e=>e.id),version:JSON.stringify(calendar)}});
-  if (!targets.length) return {reply:'Chưa tìm thấy lượt ghé phù hợp trong nháp.'};
+  if (!targets.length) return {reply:'Chưa tìm thấy lượt ghé phù hợp trong nháp. Bạn muốn chỉnh lượt nào?'};
   if (targets.length > 1) return choose(targets.map(e=>({id:e.id,label:e.title+' · '+momentLabel(e.start)})));
   const event = targets[0];
   if (event.fixed) return {reply:'Lượt này có giờ cố định. Bạn muốn điều chỉnh mục nào khác?'};
+  if (op === 'chooseReplacement') return {reply:'Bạn muốn thay '+event.title+' bằng quán nào?'};
   if (op === 'remove') return {command:{type:'remove',id:event.id},label:'Bỏ '+event.title};
   if (op === 'move') {
     if (startMinute >= 1440 || move && Number(move[3]) >= 60) return {reply:'Bạn muốn dời sang giờ nào trong ngày?'};

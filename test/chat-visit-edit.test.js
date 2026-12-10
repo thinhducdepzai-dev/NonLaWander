@@ -52,3 +52,18 @@ test('minute precision, invalid times before clarification and explicit removal 
   assert.equal(visitEdit('bỏ lượt ghé đầu tiên', calendar, []).command.id, first.id);
   assert.equal(visitEdit('bỏ lượt ghé thứ hai?', calendar, []), null);
 });
+
+test('chat resolves a referenced branch and clarifies ambiguous visits by name or number', () => {
+  const events = ['Giảng', 'Đinh'].map((title, index) => ({
+    id: 'visit-' + index, placeId: 'branch-' + index, title, start: 600 + index * 90,
+  }));
+  const calendar = { events };
+  const ask = visitEdit('bỏ chỗ đó', calendar, []);
+  assert.deepEqual(ask.pending.ids, events.map(event => event.id));
+  for (const answer of ['Đinh', 'Chọn 2']) {
+    assert.deepEqual(visitEdit(answer, calendar, [], ask.pending).command, { type: 'remove', id: 'visit-1' });
+  }
+  assert.equal(visitEdit('dời quán này sang 15:30', calendar, [], null, ['branch-1']).command.id, 'visit-1');
+  assert.ok(!visitEdit('bỏ chỗ đó', calendar, [], null, ['absent']).command);
+  assert.match(visitEdit('quán này', { events: [] }, []).reply, /Bạn muốn hỏi/);
+});

@@ -686,7 +686,9 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
   async function processMessage(message, selection, trip, attachment, turn, progress) {
     const chat = state();
     const calendar = getCalendar();
-    const edit = !attachment && calendar && visitEdit(message, calendar, loadLibrary(), chat.visitEdit);
+    const references = chat.agent?.tripId === trip.id
+      ? (chat.agent.adviceOptions ?? chat.agent.picks ?? []).filter(Boolean).map(option => option.id) : [];
+    const edit = !attachment && calendar && visitEdit(message, calendar, loadLibrary(), chat.visitEdit, references);
     if (edit) {
       progress('read');
       let feedback = edit.reply;
@@ -699,7 +701,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         progress('check');
         const fresh = await refreshAgentLibrary(ids);
         if (!isActive() || getTrip()?.id !== trip.id) return;
-        const checked = !fresh.reason && visitEdit(message, calendar, fresh.library, chat.visitEdit);
+        const checked = !fresh.reason && visitEdit(message, calendar, fresh.library, chat.visitEdit, references);
         if (fresh.reason || JSON.stringify(checked?.command) !== JSON.stringify(edit.command)) feedback = fresh.reason || 'Library vừa đổi. Hãy chọn lại địa điểm.';
         else {
           progress('saving');
