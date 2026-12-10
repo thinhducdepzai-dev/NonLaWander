@@ -610,6 +610,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         { ...latest, agent, proposal: null })) return;
       turn.claimed = true;
       const result = await runTripAgent({ state: agent, activeTripId, getTrip: readTrip,
+        refreshCatalog: () => refreshAgentLibrary([], undefined, { forSearch: true }),
         model: requestOptions, onProgress: progress,
         onTool: (toolsUsed) => persist((latest) => latest.agent?.turnId === agent.turnId && latest.agent.toolsUsed < toolsUsed &&
           { ...latest, agent: { ...latest.agent, toolsUsed } }),

@@ -90,9 +90,9 @@ export function isDiscoverablePlace(id) {
   return libraryPlaces.some((place) => place.id === id);
 }
 
-export async function refreshAgentLibrary(ids, request) {
+export async function refreshAgentLibrary(ids, request, { forSearch = false } = {}) {
   const relevant = ids.filter((id) => knownSharedPlaces.has(id));
-  if (!relevant.length) return { library: loadLibrary() };
+  if (!forSearch && !relevant.length) return { library: loadLibrary() };
   try {
     const snapshot = await readSharedLibrary(request);
     if (snapshot.testData !== usesTestLibrary) return { reason: 'Nguồn Library đã đổi. Hãy tải lại trang trước khi lưu.' };
@@ -101,6 +101,7 @@ export async function refreshAgentLibrary(ids, request) {
     const missing = relevant.find((id) => !currentIds.has(id));
     if (missing) return { reason: `Chưa xác minh được “${knownSharedPlaces.get(missing)}” trong Library dùng chung.` };
     rememberSharedPlaces(libraryCache, latest);
+    libraryReadFailed = false;
     sharedPlaces = latest;
     for (const { id, name } of latest) knownSharedPlaces.set(id, name);
     const library = loadLibrary();
@@ -109,6 +110,7 @@ export async function refreshAgentLibrary(ids, request) {
     for (const place of library) placeById[place.id] = place;
     return { library };
   } catch {
+    if (forSearch) return { reason: 'Chưa lấy được danh sách địa điểm mới nhất. Bạn thử lại nhé.' };
     return { reason: 'Chưa đọc được Library dùng chung để xác minh các địa điểm trong phương án.' };
   }
 }

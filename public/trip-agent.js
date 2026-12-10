@@ -36,7 +36,7 @@ function chosenOption(options, text) {
 }
 
 export function appliesAdvice(message) {
-  return !/[?？]/u.test(message) && (/^lay phuong an (?:do|nay) luon(?: di)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:phuong an (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
+  return !/[?？]/u.test(message) && (/^lay (?:phuong an|quan|cho) (?:do|nay) luon(?: di| nhe)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:(?:phuong an|quan|cho) (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
 }
 
 function workshopNote(place) {
@@ -69,7 +69,8 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   if (intent) {
     const picks = prior?.picks?.filter(Boolean) ?? [];
     const ordinal = text.match(/(?:quan|cho|muc) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
-    const named = [...options, ...picks].find((option) => matchesTopic(text, option.name));
+    const namedMatches = [...options, ...picks].filter(option => matchesTopic(text, option.name));
+    const named = new Set(namedMatches.map(option => option.id)).size === 1 ? namedMatches[0] : undefined;
     const target = clarified || (ordinal ? chosenOption(options, ordinal[0]) : named ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
     return { ...prior, tripId, turnId: crypto.randomUUID(), requestId: prior?.requestId ?? crypto.randomUUID(),
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple', running: true, toolsUsed: 0, message,
@@ -313,7 +314,7 @@ function contextPreference(trip) {
 
 const limited = 'Đã hết lượt công cụ cho lần xử lý này. Mình có thể kiểm tra tiếp khi bạn trả lời.';
 
-export async function runTripAgent({ state, activeTripId, getTrip, catalog = loadLibrary, model, onProgress = () => {}, onTool = () => true }) {
+export async function runTripAgent({ state, activeTripId, getTrip, catalog = loadLibrary, refreshCatalog, model, onProgress = () => {}, onTool = () => true }) {
   const scope = { tripId: state.tripId, requestId: state.requestId, turnId: state.turnId, level: state.level };
   const request = structuredClone(state);
   delete request.scheduleReason;
@@ -323,6 +324,11 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   });
   if ([...request.message.matchAll(tripReferences)].some(([, id]) => id.toLowerCase() !== scope.tripId)) {
     return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi gửi lại.');
+  }
+  if (refreshCatalog && request.inquiry?.target && request.inquiry.intent === 'price') {
+    const snapshot = await refreshCatalog();
+    if (activeTripId() !== scope.tripId) return { discarded: true };
+    if (snapshot.reason) return answer(snapshot.reason, { awaiting: request.awaiting });
   }
   if (request.inquiry) {
     onProgress('option');
@@ -406,6 +412,14 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   };
   for (const [step, text] of request.stages.entries()) {
     const date = request.dates?.[step] || (hasAgentDate(text) ? text : dateHints.length === 1 ? dateHints[0] : '');
+    if (step === 0 && refreshCatalog) {
+      onProgress('find');
+      const snapshot = await refreshCatalog();
+      if (activeTripId() !== scope.tripId) return { discarded: true };
+      if (snapshot.reason) return partial(snapshot.reason, {
+        awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }],
+      });
+    }
     const search = await call('find', { text, custom: request.customStage === step, calendar, budget });
     if (search.error === 'scope') return { discarded: true };
     if (search.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });

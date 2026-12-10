@@ -16,11 +16,13 @@ function isCafeVisit(event, place) {
 }
 
 export function visitEdit(message, calendar, catalog, pending) {
-  const text = topicKey(message);
+  if (/[?？]/u.test(message)) return null;
+  // Preserve the time separator before topicKey strips punctuation.
+  const text = topicKey(message.replace(/(\d{1,2})\s*(?:h|giờ|:)\s*(\d{2})(?!\d)/iu, '$1h $2'));
   const visits = calendar.events.filter(e => e.placeId).toSorted((a,b) => a.start-b.start);
   const places = new Map(catalog.map(p => [p.id,p]));
-  const move = /^doi (.+) sang (\d{1,2})h(?: (\d{2}))?$/.exec(text);
-  const remove = /^bo luot ghe thu (nhat|hai|ba|\d+)$/.exec(text);
+  const move = /^(?:doi|chuyen) (.+) (?:sang|den|luc) (\d{1,2})(?:h| gio)(?: (\d{2}))?(?: nhe)?$/.exec(text);
+  const remove = /^(?:bo|xoa) luot ghe (?:thu (nhat|hai|ba|\d+)|cuoi(?: cung)?|dau tien)(?: nhe)?$/.exec(text);
   const replace = text === 'giu ca phe doi cho an sang quan gan hon';
   const pick = /^chon (\d+)$/.exec(text);
   if (!(move || remove || replace || pick && pending)) return null;
@@ -29,9 +31,16 @@ export function visitEdit(message, calendar, catalog, pending) {
   if (pick && pending.version !== JSON.stringify(calendar)) return { reply: 'Lịch vừa đổi. Hãy gửi lại yêu cầu để chọn đúng lượt.' };
   const op = pick ? pending.op : move ? 'move' : remove ? 'remove' : 'replace';
   const startMinute = pick ? pending.startMinute : move && Number(move[2])*60+Number(move[3] || 0);
+  if (move && (Number(move[2]) >= 24 || Number(move[3]) >= 60)) {
+    return { reply: 'Giờ chưa hợp lệ. Bạn muốn dời sang giờ nào, ví dụ 15:30?' };
+  }
   let targets;
   if (pick) targets = visits.filter(e => e.id === (pending.targetId ?? selection));
-  else if (remove) targets = visits.slice().filter((_,i) => i+1 === Number(({nhat:1,hai:2,ba:3})[remove[1]] ?? remove[1]));
+  else if (remove) {
+    const index = remove[1] ? Number(({ nhat: 1, hai: 2, ba: 3 })[remove[1]] ?? remove[1]) - 1
+      : text.includes('cuoi') ? visits.length - 1 : 0;
+    targets = visits.filter((_, i) => i === index);
+  }
   else targets = visits.filter(e => op === 'replace' ? e.category === 'food' || isMeal(places.get(e.placeId)) :
     topicKey(e.title) === move[1] || move[1] === 'ca phe' && isCafeVisit(e, places.get(e.placeId)));
   const choose = (items, targetId) => ({reply:'Bạn chọn mục nào? '+items.map((e,i)=> (i+1)+'. '+e.label).join(' · ')+'. Trả lời “Chọn 1”, “Chọn 2”…',

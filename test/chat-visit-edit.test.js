@@ -33,3 +33,22 @@ test('move café finds the stored visit even when the imported branch has a gene
   assert.deepEqual(visitEdit('dời café sang 15h', calendar, [place]).command,
     { type: 'move', id: event.id, start: 900 });
 });
+
+test('minute precision, invalid times before clarification and explicit removal by order', () => {
+  const first = { id: 'first', title: 'Giảng', category: 'cafe', placeId: 'a', start: 600 };
+  const last = { ...first, id: 'last', start: 840 };
+  const calendar = { events: [last, first] };
+  for (const time of ['15:30', '15h30', '15 giờ 30']) {
+    const ask = visitEdit('dời café sang ' + time, calendar, []);
+    const result = visitEdit('Chọn 2', calendar, [], ask.pending);
+    assert.deepEqual(result.command, { type: 'move', id: 'last', start: 930 });
+  }
+  for (const time of ['15h 90', '23:60', '24h']) {
+    const result = visitEdit('dời café sang ' + time, calendar, []);
+    assert.match(result.reply, /chưa hợp lệ/);
+    assert.ok(!result.pending && !result.command);
+  }
+  assert.equal(visitEdit('bỏ lượt ghé cuối', calendar, []).command.id, last.id);
+  assert.equal(visitEdit('bỏ lượt ghé đầu tiên', calendar, []).command.id, first.id);
+  assert.equal(visitEdit('bỏ lượt ghé thứ hai?', calendar, []), null);
+});

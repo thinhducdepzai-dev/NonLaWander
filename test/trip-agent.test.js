@@ -747,7 +747,9 @@ test('apply the latest advice after reload, or ask which suggested branch to app
   assert.equal(applied.plan.steps[0].selection.start, at('14:00'));
   const many = await run(prepare('Gợi ý cà phê lúc 14h'));
   assert.ok(many.state.adviceOptions.length > 1);
-  const ask = await run(resume(message, many.state), local);
+  const direct = await run(resume('lấy quán này luôn', advice.state), local);
+  assert.equal(direct.plan.steps[0].selection.id, 'dinh-cafe');
+  const ask = await run(resume('lấy quán này luôn', many.state), local);
   assert.match(ask.reply, /phương án nào/u);
   assert.ok(!ask.plan);
   const second = await run(resume('phương án 2', ask.state), local);
@@ -810,4 +812,26 @@ test('progress reports only dispatched tools and keeps a price follow-up local',
     onProgress, model: () => assert.fail('price follow-up called the model'),
   });
   assert.deepEqual(steps, ['option']);
+});
+
+test('a new search reads approved changes and never sends stale candidates on read failure', async () => {
+  const { prepare, run, catalog, store, id } = fixture();
+  const before = store.get(id);
+  const prompt = 'Gợi ý cà phê trứng lúc 14h';
+  const failed = await run(prepare(prompt), {
+    refreshCatalog: async () => ({ reason: 'Library tạm ngừng' }),
+    model: () => assert.fail('stale shortlist'),
+  });
+  assert.match(failed.reply, /Library tạm ngừng/);
+  assert.equal(failed.state.awaiting.type, 'retry');
+  const approved = structuredClone(catalog.find(place => place.id === 'dinh-cafe'));
+  approved.id = 'newly-approved';
+  const result = await run(prepare('Kiểm tra lại', failed.state), {
+    refreshCatalog: async () => {
+      catalog.splice(0, catalog.length, approved);
+      return { library: catalog };
+    },
+  });
+  assert.deepEqual(result.choices, [approved.id]);
+  assert.deepEqual(store.get(id), before);
 });

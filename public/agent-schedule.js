@@ -339,9 +339,16 @@ export function describeAgentRoute(initial, current, additions, catalog, trip, b
   const people = trip.draft.participants ?? 1;
   const lines = additions.map(({ event, opening }) => {
     const end = dayOf(event.start) === dayOf(event.end) ? timeOf(event.end) : momentLabel(event.end);
-    return `${event.title} · ${momentLabel(event.start)} đến ${end}${opening ? ` (${opening})` : ''}`;
+    const place = catalog[event.placeId];
+    const duplicate = place?.address && Object.values(catalog).some(other =>
+      other.id !== place.id && topicKey(other.name) === topicKey(place.name));
+    const title = duplicate ? `${event.title} · ${place.address}` : event.title;
+    return `${title} · ${momentLabel(event.start)} đến ${end}${opening ? ` (${opening})` : ''}`;
   });
-  return [...lines, costImpact(calendarCosts(initial.events, undefined, catalog),
-    calendarCosts(current.events, undefined, catalog), people, people, budget),
+  const costs = calendarCosts(current.events, undefined, catalog);
+  const summary = costs.missingCostCount && costs.total === 0
+    ? `Chưa thể tính tổng chi phí · ${costs.missingCostCount} lượt chưa có giá.`
+    : costImpact(calendarCosts(initial.events, undefined, catalog), costs, people, people, budget);
+  return [...lines, summary,
   ...new Set(legImpact([], additions.flatMap(({ afterLegs }) => afterLegs)))].filter(Boolean).join('\n');
 }
