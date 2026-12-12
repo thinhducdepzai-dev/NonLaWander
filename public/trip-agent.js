@@ -5,7 +5,7 @@ import { optionCitations } from './ai-options.js';
 import { calendarCommand, calendarOf, momentLabel, timeOf } from './calendar.js';
 import { optionContext } from './calendar-options.js';
 import { experienceById, libraryReadFailed, loadLibrary, placeById, vibes } from './data.js';
-import { matchesTopic, topicKey, placeDecision } from './library-topics.js';
+import { matchesTopic, topicKey, topicBasisLabels, placeDecision } from './library-topics.js';
 
 const newPlanningRequest = /^(?:xep|lap lich|len lich|tim|goi y|tu van|tham khao|lay|chon)\b|\b(?:xep giup|lap lich|len lich|goi y|co kip)\b/u;
 const restartPlanning = /^(?:xep|lap lich|len lich)\b/u;
@@ -26,7 +26,8 @@ function planningIntent(message) {
 }
 
 function chosenOption(options, text) {
-  const ordinal = /^(?:chon )?(?:quan|cho|phuong an) (?:thu )?(nhat|hai|ba|[1-9])(?: nhe)?$/u.exec(text);
+  text = text.replace(/\bdau tien\b/u, 'thu nhat');
+  const ordinal = /^(?:chon )?(?:quan|cho|muc|phuong an) (?:thu )?(nhat|hai|ba|[1-9])(?: nhe)?$/u.exec(text);
   if (ordinal) return options[({'nhat': 1, hai: 2, ba: 3}[ordinal[1]] ?? Number(ordinal[1])) - 1];
   const item = /^(?:chon )?(?:phuong an )?(\d+)$/u.exec(text);
   if (item) return options[Number(item[1]) - 1];
@@ -36,7 +37,7 @@ function chosenOption(options, text) {
 }
 
 export function appliesAdvice(message) {
-  return !/[?？]/u.test(message) && (/^lay (?:phuong an|quan|cho) (?:do|nay) luon(?: di| nhe)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:(?:phuong an|quan|cho) (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
+  return !/[?？]/u.test(message) && (/^(?:ap dung (?:phuong an|goi y) (?:do|nay)|(?:cho|dua) (?:cho|quan|diem) (?:nay|do) vao (?:lich|nhap))(?: luon| nhe)?$/u.test(topicKey(message)) || /^lay (?:phuong an|quan|cho) (?:do|nay) luon(?: di| nhe)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:(?:phuong an|quan|cho) (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
 }
 
 function workshopNote(place) {
@@ -44,8 +45,53 @@ function workshopNote(place) {
   return place?.sources?.find(({ url, note }) => urls.has(url) && note)?.note;
 }
 
+
+function evidenceReply(place, text, workshop) {
+  const sources = place.sources ?? [];
+  const facts = (place.topicEvidence ?? []).filter(f => sources.some(s => s.url === f.sourceUrl));
+  const address = /\bdia chi\b/u.test(text);
+  const vibe = /\b(?:vibe|view|khong gian|chup anh|yen tinh)\b/u.test(text);
+  const price = /\b(?:gia|phi)\b/u.test(text);
+  const activity = /\b(?:workshop|lop)\b/u.test(text) || workshop && !/\b(?:do uong|mon)\b/u.test(text);
+  const missing = what => ({ reply: place.name + ' · Chưa có nguồn xác minh ' + what + ' tại chi nhánh này.' });
+  let fact;
+  let source;
+  if (address) source = sources.find(s => s.supports?.includes('address'));
+  else if (price && !activity) source = sources.find(s => s.supports?.includes('price'));
+  else if (activity) fact = facts.find(f => eggCoffeeClass(f.label) &&
+    (!price || sources.some(s => s.url === f.sourceUrl && /₫|VND/iu.test(s.note ?? ''))));
+  else if (vibe) fact = facts.find(f => f.kind === 'vibe' && matchesTopic(text, f.label));
+  else if (/\b(?:link quan|trang cua quan)\b/u.test(text)) source = sources.find(s => s.supports?.includes('name'));
+  else {
+    const dishes = facts.filter(f => f.kind === 'topic' && !eggCoffeeClass(f.label));
+    fact = dishes.find(f => matchesTopic(text, f.label));
+    const unspecified = !/\b(?:ban|co mon|ca phe trung|bun|pho|lau|nuong|com|tra|sinh to|bia)\b/u.test(text);
+    if (!fact && unspecified && dishes.length === 1) fact = dishes[0];
+  }
+  if (fact) source = sources.find(s => s.url === fact.sourceUrl);
+  if (!source) return missing(address ? 'địa chỉ' : price ? 'giá' : activity ? 'lớp học' : vibe ? 'không gian yêu cầu' : 'thông tin này');
+  const checked = fact?.checkedOn ?? source.checkedOn;
+  const official = /\btrang chinh thuc\b/u.test(topicKey(source.title));
+  const basis = fact && topicBasisLabels[fact.basis];
+  const label = address ? place.address : fact?.label;
+  const reply = [place.name, label, basis, source.title,
+    /\bchinh thuc\b/u.test(text) && !official && 'Chưa xác nhận đây là trang chính thức của quán.',
+    checked ? 'Đối chiếu ngày ' + checked : 'Chưa rõ ngày đối chiếu.',
+    activity && !address && 'Cần quán xác nhận lịch lớp.', source.url].filter(Boolean).join(' · ');
+  return { reply, citations: fact ? [{ ...fact, name: place.name }] : [] };
+}
+
 function followUp(text) {
-  if (/\b(?:gia bao nhieu|bao nhieu tien)\b/u.test(text)) return 'price';
+  if (/^(?:quay lai|xem) (?:phuong an|quan|cho) /u.test(text)) return 'detail';
+  if (/^(?:goi y|tim|tu van)\b/u.test(text)) return null;
+  if (/\b(?:nguon|link|tu dau|xac minh khi nao|chinh thuc|co chac|dan chung)\b/u.test(text) &&
+      !/\b(?:di tu dau|bat dau tu dau)\b/u.test(text)) return 'source';
+  if (/\b(?:gia|bao nhieu tien)\b/u.test(text) && /\b(?:bao nhieu|the nao|may tien)\b/u.test(text)) return 'price';
+  if (/\b(?:mo cua|toa do|dac biet|con cho|gia do uong)\b/u.test(text)) return 'detail';
+  if (/\b(?:quan|cho|phuong an)\b.*\b(?:ten gi|thi sao)\b/u.test(text) && !text.startsWith('neu ')) return 'detail';
+  if (/\b(?:bao xa|co gan)\b/u.test(text)) return 'distance';
+  if (/^(?:con |xem )?(?:lua chon|phuong an|quan) nao khac\b/u.test(text)) return 'alternatives';
+  if (/^neu .*\bap dung\b/u.test(text)) return 'permission';
   if (/^neu di .+ thi sao$/u.test(text)) return 'whatIf';
   if (/^(?:thay|doi|doi gio|bo) (?:quan|cho|muc|bua|phuong an)\b/u.test(text)) return 'edit';
   return null;
@@ -53,7 +99,7 @@ function followUp(text) {
 
 export function isTripAgentMessage(message, state, legacy) {
   const text = topicKey(message);
-  if (/^uong ca phe trung\b/u.test(text) || eggCoffeeClass(message) || followUp(text) || chosenOption(state?.adviceOptions ?? [], text) || appliesAdvice(message) || [...message.matchAll(tripReferences)].length) return true;
+  if (/^(?:(?:cho|tim cho) (?:minh|toi) )?uong ca phe trung\b/u.test(text) || eggCoffeeClass(message) || followUp(text) || chosenOption(state?.adviceOptions ?? [], text) || appliesAdvice(message) || [...message.matchAll(tripReferences)].length) return true;
   if (legacyEdit.test(text) || legacy?.sessions !== undefined || legacy?.noModel) return false;
   return Boolean(state?.awaiting || state?.running || newPlanningRequest.test(text) ||
     (splitAgentStages(message).length > 1 && (message.includes('→') || /\b(?:uong|quan) ca phe\b/u.test(text))));
@@ -68,14 +114,18 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   const intent = followUp(text) ?? (clarified && prior.pendingInquiry);
   if (intent) {
     const picks = prior?.picks?.filter(Boolean) ?? [];
-    const ordinal = text.match(/(?:quan|cho|muc|phuong an) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
+    const ordinal = text.replace('dau tien', 'thu nhat').match(/(?:quan|cho|muc|phuong an) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
     const namedMatches = [...options, ...picks].filter(option => matchesTopic(text, option.name));
     const named = new Set(namedMatches.map(option => option.id)).size === 1 ? namedMatches[0] : undefined;
     const recent = /\b(?:vua chon|vua roi)\b/u.test(text) && picks.at(-1);
-    const target = clarified || (!ordinal && !named && recent) || (ordinal ? chosenOption(options, ordinal[0]) : named ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
+    const focus = options.find(o => o.id === prior?.focusId);
+    const visits = calendar?.events?.filter(event => event.placeId) ?? [];
+    const visit = !options.length && !picks.length && visits.length === 1 && ['price', 'detail', 'distance'].includes(intent)
+      ? { id: visits[0].placeId } : undefined;
+    const target = clarified || (!ordinal && !named && recent) || (ordinal ? chosenOption(options, ordinal[0]) : named ?? focus ?? visit ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
     return { ...prior, tripId, turnId: crypto.randomUUID(), requestId: prior?.requestId ?? crypto.randomUUID(),
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple', running: true, toolsUsed: 0, message,
-      inquiry: { intent, target } };
+      inquiry: { intent, target, question: clarified ? prior.pendingQuestion : text } };
   }
   const selected = prior?.chooseAdvice && alternatives && chosenOption(alternatives, text);
   if (appliesAdvice(message) || selected) {
@@ -92,7 +142,7 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     return { ...request, picks, preview, autoSave: true, awaiting: null, adviceOptions: undefined,
       chooseAdvice: false, adviceReply: undefined };
   }
-  const newSearch = /^(?:tim|goi y|tu van|uong ca phe trung)\b/u.test(text) || eggCoffeeClass(message) && !prior?.awaiting?.type?.includes('custom');
+  const newSearch = /^(?:tim|goi y|tu van|(?:cho (?:minh|toi) )?uong ca phe trung)\b/u.test(text) || eggCoffeeClass(message) && !prior?.awaiting?.type?.includes('custom');
   const continuing = !newSearch && previous?.tripId === tripId && (previous.awaiting || previous.running);
   if (prior?.running && prior.message === message) return previous;
   const asksAdvice = consultation.test(text) || /[?？]/u.test(message);
@@ -101,6 +151,7 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     ? structuredClone(previous) : { tripId, requestId: crypto.randomUUID(), stages: splitAgentStages(message),
       picks: [], budgetText: message, autoSave: allowAutoSave && planningIntent(message) };
   delete request.inquiry;
+  delete request.focusId;
   delete request.pendingInquiry;
   delete request.preview;
   delete request.adviceOptions;
@@ -326,22 +377,48 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if ([...request.message.matchAll(tripReferences)].some(([, id]) => id.toLowerCase() !== scope.tripId)) {
     return answer('Yêu cầu này thuộc chuyến khác. Hãy mở đúng chuyến rồi gửi lại.');
   }
-  if (refreshCatalog && request.inquiry?.target && request.inquiry.intent === 'price') {
+  if (refreshCatalog && request.inquiry?.target && ['price', 'source', 'detail'].includes(request.inquiry.intent)) {
     const snapshot = await refreshCatalog();
     if (activeTripId() !== scope.tripId) return { discarded: true };
     if (snapshot.reason) return answer(snapshot.reason, { awaiting: request.awaiting });
   }
   if (request.inquiry) {
     onProgress('option');
-    const { intent, target } = request.inquiry;
+    const { intent, target, question = topicKey(request.message) } = request.inquiry;
     delete request.inquiry;
     const place = target && catalog().find(({ id }) => id === target.id);
     const details = { awaiting: request.awaiting };
+    if (intent === 'permission') return answer('Áp dụng sẽ ghi vào nháp sau khi kiểm tra lịch. Bản chốt giữ nguyên.', details);
+    if (intent === 'alternatives') {
+      const names = request.adviceOptions?.filter(o => o.id !== request.focusId).map(o => o.name);
+      return answer(names?.length ? 'Bạn có thể cân nhắc ' + names.join(', ') + '. Bạn muốn xem quán nào?'
+        : 'Bạn muốn thay đổi tiêu chí nào để tìm thêm lựa chọn?', details);
+    }
     if (!place) {
+      request.pendingQuestion = question;
       request.pendingInquiry = intent;
       return answer('Bạn muốn hỏi hoặc chỉnh địa điểm nào?', details);
     }
     delete request.pendingInquiry;
+    delete request.pendingQuestion;
+    request.focusId = place.id;
+    if (intent === 'distance') return answer(place.name + (Number.isFinite(place.lat) && Number.isFinite(place.lon)
+      ? ' · Bạn muốn tính khoảng cách từ đâu?' : ' · Chưa có tọa độ để tính khoảng cách.'), details);
+    const workshop = request.classPlaces?.some(({ id }) => id === place.id);
+    if (intent === 'source') {
+      const other = catalog().find(p => p.id !== place.id && matchesTopic(question, p.name));
+      if (other) return answer('Bạn muốn hỏi nguồn của ' + other.name + ' hay ' + place.name + '?', details);
+      const { reply, citations } = evidenceReply(place, question, workshop);
+      return answer(reply, { ...details, citations });
+    }
+    if (intent === 'detail') {
+      if (/\btoa do\b/u.test(question)) return answer(place.name + (Number.isFinite(place.lat) && Number.isFinite(place.lon)
+        ? ' · Đã có tọa độ.' : ' · Chưa có tọa độ để tính chặng đi.'), details);
+      if (/\bmo cua\b/u.test(question)) return answer(place.name + ' · Hãy xác nhận giờ mở cửa với quán trước khi đi.', details);
+      if (workshop) return answer(place.name + ' · Giá lớp không phải giá đồ uống. Cần quán xác nhận ngày, giờ và chỗ.', details);
+      const facts = (place.topicEvidence ?? []).filter(f => place.sources?.some(s => s.url === f.sourceUrl) && !eggCoffeeClass(f.label));
+      return answer([place.name, place.address, ...facts.map(f => f.label)].filter(Boolean).join(' · '), { ...details, citations: facts });
+    }
     if (intent === 'edit') return answer(`Bạn muốn chỉnh ${place.name}. Phần chỉnh riêng từng mục sẽ được hỗ trợ ở bước tiếp theo.`, details);
     if (request.classPlaces?.some(({ id }) => id === place.id)) {
       const note = workshopNote(place);

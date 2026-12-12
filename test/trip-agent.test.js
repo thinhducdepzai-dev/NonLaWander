@@ -835,3 +835,36 @@ test('a new search reads approved changes and never sends stale candidates on re
   assert.deepEqual(result.choices, [approved.id]);
   assert.deepEqual(store.get(id), before);
 });
+
+test('a branch inquiry preserves the displayed choice, distinguishes evidence and stays read-only', async () => {
+  const { id, catalog, store, prepare, run } = fixture();
+  const original = store.get(id);
+  const place = catalog.find(p => p.id === 'dinh-cafe');
+  const address = 'https://example.invalid/location';
+  place.sources = [{ url: address, supports: ['address'] }, { url: verifiedDish.sourceUrl }, { url: verifiedVibe.sourceUrl }];
+  const initial = { tripId: id, adviceOptions: [catalog.find(p => p.id !== place.id), place], picks: [] };
+  const local = { model: () => assert.fail('inquiry dispatched provider') };
+  const detail = await run(prepare('Quán thứ hai thì sao?', initial), local);
+  const source = await run(prepare('Cho mình xem nguồn món này', detail.state), local);
+  assert.equal(source.citations[0].sourceUrl, verifiedDish.sourceUrl);
+  assert.ok(!source.reply.includes(address));
+  assert.ok((await run(prepare('Nguồn địa chỉ?', source.state), local)).reply.includes(address));
+  assert.match((await run(prepare('Nguồn giá?', source.state), local)).reply, /Chưa có nguồn/);
+  place.sources = [];
+  assert.match((await run(prepare('Nguồn món này?', source.state), local)).reply, /Chưa có nguồn/);
+  assert.deepEqual(store.get(id), original);
+});
+
+test('applying advice stays explicit and a question cannot authorize saving', async () => {
+  const { appliesAdvice } = await import('../public/trip-agent.js');
+  assert.equal(appliesAdvice('Cho chỗ này vào lịch luôn'), true);
+  assert.equal(appliesAdvice('Cho chỗ này vào lịch luôn?'), false);
+  assert.equal(appliesAdvice('Đừng áp dụng phương án đó'), false);
+  const { visitEdit } = await import('../public/chat-visit-edit.js');
+  const first = { id: 'a', placeId: 'p', start: 600, end: 645, title: 'A' };
+  const calendar = { events: [first] };
+  assert.equal(visitEdit('Dịch xuống 20 phút', calendar, []).command.start, 620);
+  calendar.events.push({ ...first, id: 'b', start: 700, end: 745 });
+  assert.equal(visitEdit('Xóa cái vừa thêm', calendar, []).command, undefined);
+  assert.equal(visitEdit('Dịch xuống 20 phút', calendar, []).command, undefined);
+});

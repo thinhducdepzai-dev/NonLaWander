@@ -45,10 +45,10 @@ function compatible(place, current, event, kind, criteria) {
 }
 
 export function visitEdit(message, calendar, catalog, pending, references = [], context = {}) {
-  const text = topicKey(message.replace(/(\d{1,2})\s*(?:h|giờ|:)\s*(\d{2})(?!\d)/iu, '$1h $2'))
+  let text = topicKey(message.replace(/(\d{1,2})\s*(?:h|giờ|:)\s*(\d{2})(?!\d)/iu, '$1h $2'))
     .replace(/^(?:lam on |hay |vui long |minh muon |toi muon (?!(?:an gan)))/u, '')
     .replace(/ (?:giup (?:toi|minh)|nhe|di|voi)$/u, '');
-  if (/^(?:huy(?: thao tac| yeu cau)?|dung lai|(?:thoi )?giu nguyen(?: nhu cu)?|thoi)$/u.test(text)) {
+  if (/^(?:(?:thoi )?bo yeu cau(?: vua roi)?|huy(?: thao tac| yeu cau)?|dung lai|(?:thoi )?giu nguyen(?: nhu cu)?|thoi)$/u.test(text)) {
     return { reply: 'Đã dừng yêu cầu. Lịch nháp được giữ nguyên.' };
   }
   if (/^giu (?:nguyen )?(?:nhung |cac )?(?:cho|diem|luot) khac$/u.test(text)) {
@@ -66,11 +66,20 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   if (consult && !(pending && /\b(?:gia bao nhieu|bao nhieu tien)\b/u.test(text))) return null;
   const visits = calendar.events.filter(e => e.placeId).toSorted((a,b) => a.start-b.start);
   const places = new Map(catalog.map(p => [p.id,p]));
+  const implicit = /^(?:dich|day|lui|doi) (xuong|len som hon|len|som hon|muon hon) (.+)$/u.exec(text);
+  if (implicit) {
+    const direction = implicit[1] === 'xuong' ? 'muon hon' : implicit[1].startsWith('len') ? 'som hon' : implicit[1];
+    text = 'doi cho nay ' + direction + ' ' + implicit[2].replace(/^mot /u, '1 ');
+  }
   const move = /^(?:doi|chuyen|lui) (.+) (?:sang|den|luc) (\d{1,2})(?:h| gio)(?: (\d{2}))?$/.exec(text);
   const relative = /^(doi|chuyen|lui|day) (.+?) (muon hon |tre hon |som hon |them )?(?:(\d+) (phut|tieng|gio)|nua (?:tieng|gio))$/u.exec(text);
   const remove = /^(?:bo|xoa) (?:luot ghe|diem|cho|quan) (?:thu (nhat|hai|ba|\d+)|cuoi(?: cung)?|dau tien)$/u.exec(text);
   const replace = !move && !relative && replacementIntent(text);
   const pronoun = /^(?:quan|cho|diem) (?:nay|do|vua roi|vua chon)$/u;
+  if (/^(?:bo|xoa) (?:cai|diem|cho) vua them$/u.test(text)) {
+    if (visits.length !== 1) return { reply: 'Bạn muốn bỏ lượt nào trong nháp?' };
+    text = 'bo diem nay';
+  }
   const dropReference = /^(?:bo|xoa) (?:quan|cho|diem) (?:nay|do|vua roi|vua chon)$/u.test(text);
   const target = (relative?.[2] ?? move?.[1] ?? '').replace(/^(?:lich |luot ghe )?(?:uong |quan )?(?=ca phe$)/u, '');
   const referenced = dropReference || replace === 'reference' || pronoun.test(target);
