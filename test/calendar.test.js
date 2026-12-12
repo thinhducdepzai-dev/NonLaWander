@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { calendarCommand, calendarCosts, calendarLegs, calendarOf, dayCount, openingNote, travelEstimate, wallMinute } from '../public/calendar.js';
-import { calendarDemoReply, parseCalendarMessage } from '../public/calendar-ai.js';
+import { calendarDemoReply, parseCalendarMessage, chatNeedsRefresh } from '../public/calendar-ai.js';
 import { planCalendarDraft, planningForm } from '../public/calendar-planning.js';
 import { placeWard, wardLibrary, wards } from '../public/wards.js';
 import { exampleDraft, placeById } from '../public/data.js';
@@ -374,4 +374,13 @@ test('the three ward boundaries contain every assigned Library point', () => {
     }
   }
   assert.equal(placeWard('trang-tien'), undefined);
+});
+
+test('idle chat sees another tab claim a turn before the first receipt', () => {
+  const trip = { id: 'a', draft: {}, conversation: { messages: [] } };
+  const next = { ...trip, conversation: { messages: [], agent: { turnId: 'new' } } };
+  assert.equal(chatNeedsRefresh(trip, next), true);
+  assert.equal(chatNeedsRefresh(next, structuredClone(next)), false);
+  assert.equal(chatNeedsRefresh(trip, { ...next, id: 'b' }), false);
+  assert.equal(chatNeedsRefresh(next, { ...next, conversation: { ...next.conversation, messages: [{}] } }), true);
 });

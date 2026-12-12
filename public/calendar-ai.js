@@ -322,9 +322,17 @@ export function chatRecommendationText(entry, wardIds, calendar) {
   return [prefix.trimEnd(), optionReason(candidates), wardNote].filter(Boolean).join(' ');
 }
 
+export function chatNeedsRefresh(trip, latest) {
+  if (!latest || latest.id !== trip.id) return false;
+  return latest.conversation?.agent?.turnId !== trip.conversation?.agent?.turnId ||
+    latest.conversation?.messages?.length !== trip.conversation?.messages?.length ||
+    latest.draft.calendarUndoId !== trip.draft.calendarUndoId ||
+    Object.keys(latest.agentReceipts ?? {}).length !== Object.keys(trip.agentReceipts ?? {}).length;
+}
+
 const progressLabels = {
   analyze: 'Đang phân tích yêu cầu', read: 'Đang đọc lịch', option: 'Đang đọc phương án',
-  find: 'Đang tìm trong Library', model: 'Đang chờ model', check: 'Đang kiểm tra phương án',
+  find: 'Đang tìm trong Library', model: 'Đang chờ phản hồi yêu cầu AI', check: 'Đang kiểm tra phương án',
   choice: 'Cần bạn chọn', saving: 'Đang lưu nháp', saved: 'Đã lưu vào nháp',
   fallback: 'Dùng luật cục bộ', limit: 'Đã hết lượt', done: 'Đã trả lời',
 };
@@ -355,8 +363,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const trip = getTrip();
     if (!trip || !isActive() || requests.has(trip.id)) return;
     const latest = readTrip(trip.id);
-    if (!latest?.agentReceipts || Object.keys(latest.agentReceipts).length === Object.keys(trip.agentReceipts ?? {}).length &&
-        latest.draft.calendarUndoId === trip.draft.calendarUndoId) return;
+    if (!chatNeedsRefresh(trip, latest)) return;
     refresh(latest);
   }
 
