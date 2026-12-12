@@ -363,10 +363,13 @@ export function createTripStore(storage) {
       calendarUndoId: newVisitId(), calendarUndoPreferences: undoPreferences };
   }
 
-  function changeCalendar(id, command, { preview = false, expected, calendarVersion, withConversation } = {}) {
+  function changeCalendar(id, command, { preview = false, expected, calendarVersion, editRevision, withConversation } = {}) {
     const trip = get(id);
     const calendar = trip && calendarOf(trip.draft);
     if (!calendar?.mode) return { error: 'Thiết lập thời gian chuyến đi trước.' };
+    if (editRevision && editRevision !== JSON.stringify([trip.conversation?.visitEdit, trip.conversation?.agent?.turnId, trip.conversation?.messages?.length ?? 0])) {
+      return { error: 'Lựa chọn vừa thay đổi ở lượt khác. Hãy chọn lại.' };
+    }
     if (calendarVersion && JSON.stringify(calendar) !== calendarVersion) return { error: 'Lịch vừa đổi. Hãy kiểm tra lại lượt ghé.' };
     const budget = calendarBudget(trip.draft);
     const result = calendarCommand(calendar, command, budget);
@@ -376,6 +379,9 @@ export function createTripStore(storage) {
       const budgets = origin?.[1].budgets ?? (origin?.[0] === trip.conversation?.agent?.requestId ? trip.conversation?.agent?.budgets : null);
       const meal = origin && budgets?.meals?.[origin[1].added.findIndex(event => event.id === command.id)];
       const cost = result.event && calendarEventCost(result.event);
+      if (command.type === 'edit' && cost == null && (budget != null || budgets?.trip?.cap != null)) {
+        return { error: 'Chưa xác minh được giá để kiểm tra ngân sách chuyến.' };
+      }
       if (command.type === 'edit' && meal && (cost == null || meal.cap != null && cost > meal.cap)) {
         return { error: cost == null ? 'Chưa xác minh giá bữa ăn. Bạn muốn chọn quán có giá?' : 'Giá quán mới vượt ngân sách của bữa. Bạn muốn đổi quán?' };
       }
@@ -448,7 +454,7 @@ export function createTripStore(storage) {
     if (!calendar || draftContext(trip) !== plan.version) return { retry: true, stage, reason };
     const draft = calendarChange(trip.draft, calendar, before);
     const added = calendar.events.filter(({ id }) => !before.events.some((old) => old.id === id));
-    const receipt = { signature, added, budgets: agent.budgets, undoId: draft.calendarUndoId, after: JSON.stringify(planSnapshot(draft)) };
+    const receipt = { signature, added, criteria: plan.steps.map(step => step.criteria?.text), budgets: agent.budgets, undoId: draft.calendarUndoId, after: JSON.stringify(planSnapshot(draft)) };
     const saved = write({ ...trip, draft, agentReceipts: { ...trip.agentReceipts, [plan.requestId]: receipt },
       conversation: withConversation({ ...trip.conversation, agent: { ...agent, toolsUsed: agent.toolsUsed + 1 } }, receipt) }, true);
     return saved ? { receipt, trip: saved } : { storageFailed: true };

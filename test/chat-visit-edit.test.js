@@ -82,3 +82,60 @@ test('replacement destination is scoped to the selected visit, calendar and bran
   assert.match(visitEdit('Đinh',{events:[events[1]]},places,offer.pending).reply,/Lịch vừa đổi/);
   assert.match(visitEdit('Chọn 1',calendar,[places[0],{...places[1],sources:[]}],offer.pending).reply,/Dữ liệu địa điểm vừa đổi/);
 });
+
+test('meal alternatives preserve the café and compare walking times across paraphrases', () => {
+  const places = ['coffee','meal','near','far'].map((id, i) => ({
+    id, name: id, icon: i ? 'food' : 'coffee', lat: 21, lon: 105 + [0,.03,.01,.05][i],
+  }));
+  const calendar = { events: places.slice(0,2).map((place, i) => ({
+    id: 'v'+i, title: place.name, placeId: place.id, start: 600+i*120, end: 645+i*120,
+  })) };
+  for (const text of ['Giữ quán cafe, đổi chỗ ăn sang quán gần hơn.',
+    'Cafe ổn rồi, tìm quán ăn nào gần đó hơn đi.', 'Tôi muốn ăn gần quán cà phê vừa chọn.',
+    'Xin thay bữa trưa bằng quán gần hơn', 'Tim quan an gan do hon']) {
+    const answer = visitEdit(text, calendar, places);
+    assert.deepEqual(answer.pending.ids, ['near'], text);
+    assert.equal(answer.pending.targetId, 'v1');
+    assert.equal(answer.command, undefined);
+    const changed = [{...places[0],lon:108}, ...places.slice(1)];
+    assert.equal(visitEdit('1',calendar,changed,answer.pending).command, undefined);
+  }
+  for (const text of ['Đổi mỗi chỗ ăn thôi nhé.', 'Cho tôi một phương án ăn uống khác.', 'Thay bữa tối đi']) {
+    assert.deepEqual(visitEdit(text,calendar,places).pending.ids, ['near','far']);
+  }
+});
+
+test('relative edits, preview, ambiguity and cancellation protect the selected visit', () => {
+  const event = { id:'morning', placeId:'a', title:'A', start:600, end:645, category:'cafe' };
+  const calendar = {events:[event]};
+  for (const [message, start] of [['Dời quán này muộn hơn 30 phút.',630],
+    ['Lùi lịch uống cafe nửa tiếng.',630], ['Chuyen cho vua roi som hon 17 phut',583],
+    ['Vui lòng lùi café 1 tiếng',660]]) {
+    assert.equal(visitEdit(message,calendar,[]).command.start,start,message);
+  }
+  assert.equal(visitEdit('Xem trước dời café sang 16h',calendar,[]).preview.start,960);
+  for (const message of ['Thôi giữ nguyên như cũ.', 'Giữ nguyên những chỗ khác.', 'Có thể đổi chỗ này không?']) {
+    assert.equal(visitEdit(message,calendar,[]).command,undefined);
+  }
+  assert.equal(visitEdit('Bỏ điểm cuối giúp tôi.',calendar,[]).command.id,event.id);
+  const twice = {events:[event,{...event,id:'late',start:800,end:845}]};
+  const ask = visitEdit('Lùi café 20 phút',twice,[]);
+  assert.equal(visitEdit('Phương án thứ hai',twice,[],ask.pending).command.start,820);
+});
+
+test('replacement keeps sourced constraints and ignores presentation-only changes', () => {
+  const cafe = {id:'old',name:'Old',icon:'coffee',sources:[{url:'https://example.org'}],
+    topicEvidence:[{kind:'vibe',label:'yên tĩnh',sourceUrl:'https://example.org'}]};
+  const next = {...cafe,id:'new',name:'New'};
+  const catalog = [cafe,next,{...next,id:'food',icon:'food'},{...next,id:'no-source',sources:[]}];
+  const calendar = {events:[{id:'v',placeId:'old',category:'cafe',start:600,end:645}]};
+  const answer = visitEdit('Thay quán này',calendar,catalog,null,[],{criteria:{v:'café yên tĩnh'}});
+  assert.deepEqual(answer.pending.ids,['new']);
+  assert.deepEqual(visitEdit('Thay quán này',calendar,catalog).pending.ids,['new']);
+  const price = visitEdit('Mục 1 giá bao nhiêu?',calendar,catalog,answer.pending);
+  assert.equal(price.pending,answer.pending);
+  assert.equal(visitEdit('1',calendar,[cafe,{...next,image:'photo'}],price.pending).command.id,'v');
+  for (const change of [{cost:90000},{address:'new branch'},{lat:22},{hours:[]},{sources:[]}]) {
+    assert.equal(visitEdit('1',calendar,[cafe,{...next,...change}],price.pending).command,undefined);
+  }
+});

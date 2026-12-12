@@ -5,7 +5,7 @@ import { optionCitations } from './ai-options.js';
 import { calendarCommand, calendarOf, momentLabel, timeOf } from './calendar.js';
 import { optionContext } from './calendar-options.js';
 import { experienceById, libraryReadFailed, loadLibrary, placeById, vibes } from './data.js';
-import { matchesTopic, topicKey } from './library-topics.js';
+import { matchesTopic, topicKey, placeDecision } from './library-topics.js';
 
 const newPlanningRequest = /^(?:xep|lap lich|len lich|tim|goi y|tu van|tham khao|lay|chon)\b|\b(?:xep giup|lap lich|len lich|goi y|co kip)\b/u;
 const restartPlanning = /^(?:xep|lap lich|len lich)\b/u;
@@ -68,10 +68,11 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   const intent = followUp(text) ?? (clarified && prior.pendingInquiry);
   if (intent) {
     const picks = prior?.picks?.filter(Boolean) ?? [];
-    const ordinal = text.match(/(?:quan|cho|muc) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
+    const ordinal = text.match(/(?:quan|cho|muc|phuong an) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
     const namedMatches = [...options, ...picks].filter(option => matchesTopic(text, option.name));
     const named = new Set(namedMatches.map(option => option.id)).size === 1 ? namedMatches[0] : undefined;
-    const target = clarified || (ordinal ? chosenOption(options, ordinal[0]) : named ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
+    const recent = /\b(?:vua chon|vua roi)\b/u.test(text) && picks.at(-1);
+    const target = clarified || (!ordinal && !named && recent) || (ordinal ? chosenOption(options, ordinal[0]) : named ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
     return { ...prior, tripId, turnId: crypto.randomUUID(), requestId: prior?.requestId ?? crypto.randomUUID(),
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple', running: true, toolsUsed: 0, message,
       inquiry: { intent, target } };
@@ -203,7 +204,7 @@ export function createTripAgentTools({ scope, activeTripId, getTrip, catalog = l
       if (!latest?.mode) return { changed: true };
       const library = catalog();
       const places = { ...placeById, ...Object.fromEntries(library.map((place) => [place.id, place])) };
-      if (input.usedPlaces.some(([id, snapshot]) => JSON.stringify(places[id]) !== snapshot)) return { changed: true };
+      if (input.usedPlaces.some(([id, snapshot]) => placeDecision(places[id]) !== snapshot)) return { changed: true };
       const verified = agentSearch(criteria, library, trip);
       const fresh = new Map(verified.rows.map((row) => [row.id, row]));
       const candidates = input.candidates.flatMap((old) => {
@@ -477,7 +478,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const day = agentDate(date, baseline);
     const timeText = request.timeOverride?.stage === step ? request.timeOverride.text : request.times?.[step] ?? text;
     const originalWindow = agentWindow(timeText, day, baseline);
-    const usedPlaces = checked.map(({ id, places }) => [id, JSON.stringify(places[id])]);
+    const usedPlaces = checked.map(({ id, places }) => [id, placeDecision(places[id])]);
     const result = await call('try', { criteria, step, calendar, initialVersion: version, candidates, pick, date, timeText,
       originalWindow, earliest: checked.at(-1)?.result.event.end, request, usedPlaces, final: step === request.stages.length - 1,
       knownPrice: request.knownPriceStage === step, transport: request.transport, anchor: request.anchor,

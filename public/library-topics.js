@@ -28,3 +28,13 @@ export const topicBasisLabels = {
   roundup: 'Bài tổng hợp có mục riêng cho chi nhánh',
   description: 'Mô tả không gian tại chi nhánh',
 };
+
+// Ignore presentation fields while retaining branch, evidence, opening and pricing data.
+export function placeDecision(place) {
+  if (!place) return null;
+  const { image, thumbnail, ...decision } = place;
+  return JSON.stringify(decision, (_, value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+  });
+}
