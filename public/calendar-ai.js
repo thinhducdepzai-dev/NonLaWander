@@ -1,3 +1,4 @@
+import { conversationState } from './conversation-memory.js';
 import { workshopSlot } from './workshop-slot.js';
 import { visitEdit } from "./chat-visit-edit.js";
 import { refreshAgentLibrary, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
@@ -594,7 +595,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       return;
     }
     const conversation = { ...chat, ...current.conversation };
-    const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft), { allowAutoSave });
+    const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft), { allowAutoSave, memory: conversationState(current) });
     turn.agentTurnId = agent.turnId;
     let storageFailed = false;
     let completed = false;
@@ -693,13 +694,14 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
   async function processMessage(message, selection, trip, attachment, turn, progress) {
     const chat = state();
     const calendar = getCalendar();
-    const references = chat.agent?.tripId === trip.id
+    const memory = conversationState(trip);
+    const references = memory.placeId && chat.agent ? [memory.placeId] : chat.agent?.tripId === trip.id
       ? (chat.agent.adviceOptions ?? chat.agent.picks ?? []).filter(Boolean).map(option => option.id) : [];
     const criteria = {};
     const tripCaps = {};
     const mealCaps = {};
     for (const receipt of Object.values(trip.agentReceipts ?? {})) {
-      for (const [index, event] of receipt.added.entries()) {
+      for (const [index, event] of (receipt?.added ?? []).entries()) {
         criteria[event.id] = receipt.criteria?.[index];
         tripCaps[event.id] = receipt.budgets?.trip?.cap;
         mealCaps[event.id] = receipt.budgets?.meals?.[index]?.cap;

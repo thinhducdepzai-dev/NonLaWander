@@ -89,6 +89,8 @@ Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có t
 
 **2.10a.2 · Tiến độ Agent.** Dưới tin nhắn, khách có thể mở dòng trạng thái để xem các thao tác đã chạy cho lượt đó. Chat ghi nhận thao tác của bộ điều phối và kết quả lưu nháp có biên nhận. Mỗi chuyến giữ lịch sử riêng, gồm cả các lượt dùng luật cục bộ.
 
+**2.10a.3 · Bộ nhớ theo chuyến.** Mỗi lần lưu hội thoại cập nhật cùng bản ghi chuyến một nhóm tham chiếu có phiên bản, thứ tự phương án đã hiển thị và lượt ghé vừa thay đổi. Hội thoại cũ đọc được mà không di trú khi mở. Agent giữ mục tiêu, tiêu chí từng bước, phạm vi ngân sách và tham chiếu nguồn. Hủy giải phóng lựa chọn đang chờ. Thứ tự cũ chỉ dùng để hỏi lại, quyền ghi vẫn cần phương án hiện hành và kiểm tra lịch, Library, biên nhận. Hoàn tác khôi phục tham chiếu theo ID lượt ghé. Hàm tạo context chỉ chiếu các trường cần thiết, tối đa 8 KiB JSON UTF-8, từ chối câu chứa dấu hiệu xác thực hoặc quá dài. Chưa gửi context này tới model.
+
 Backend kiểm tra mức được phép của model cấu hình trước khi giữ chỗ rồi gửi `reasoning.effort` sang Responses API. Request đời cũ thiếu trường tiếp tục dùng mặc định của model. Cả ba mức dùng cùng giới hạn 900 token đầu ra, gồm token suy luận, và cùng mức giữ chỗ 0,606075 USD/lượt. Khi phản hồi chưa hoàn tất do hết token, ghi usage vào sổ nếu có và dùng luật cục bộ.
 
 ### Lập lịch cùng AI

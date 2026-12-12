@@ -1,3 +1,4 @@
+import { remember } from './conversation-memory.js';
 import { areas, experienceById, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
 import { agentLimits } from './agent-limits.js';
 import { draftContext } from './agent-schedule.js';
@@ -375,7 +376,7 @@ export function createTripStore(storage) {
     const result = calendarCommand(calendar, command, budget);
     if (calendarVersion && !result.error) {
       const receipts = Object.entries(trip.agentReceipts ?? {});
-      const origin = receipts.find(([, receipt]) => receipt.added.some(event => event.id === command.id));
+      const origin = receipts.find(([, receipt]) => receipt?.added?.some(event => event.id === command.id));
       const budgets = origin?.[1].budgets ?? (origin?.[0] === trip.conversation?.agent?.requestId ? trip.conversation?.agent?.budgets : null);
       const meal = origin && budgets?.meals?.[origin[1].added.findIndex(event => event.id === command.id)];
       const cost = result.event && calendarEventCost(result.event);
@@ -400,7 +401,12 @@ export function createTripStore(storage) {
     const draft = calendarChange({ ...trip.draft, form }, result.calendar, calendar);
     const change = { ...result, undoId: draft.calendarUndoId };
     const next = { ...trip, draft };
-    if (withConversation) next.conversation = withConversation(change, trip.conversation);
+    if (withConversation || trip.conversation) {
+      const chat = withConversation ? withConversation(change, trip.conversation) : trip.conversation;
+      const event = result.event ?? result.previousEvent;
+      next.conversation = remember(trip, chat, { type: command.type, visitId: event?.id ?? command.id,
+        placeId: event?.placeId, previousPlaceId: result.previousEvent?.placeId, undoId: change.undoId });
+    }
     const saved = write(next, Boolean(withConversation));
     return saved ? { ...change, trip: saved } : { storageFailed: true };
   }
@@ -422,7 +428,14 @@ export function createTripStore(storage) {
     }
     const planning = trip.planning?.result?.undoId === calendarUndoId && calendarUndoId
       ? { ...trip.planning, result: { undone: true } } : trip.planning;
-    return write({ ...trip, planning, draft: { ...draft, calendar: calendarUndo } }, Boolean(agentReceipt));
+    const next = { ...trip, planning, draft: { ...draft, calendar: calendarUndo } };
+    if (trip.conversation) {
+      const last = trip.conversation.memory?.lastChange;
+      const event = calendarUndo.events.find(e => e.id === last?.visitId);
+      next.conversation = remember(trip, { ...trip.conversation, agent: null, proposal: null, visitEdit: null,
+        lastVisitEdit: null }, { type: 'undo', visitId: event?.id, placeId: event?.placeId, undone: calendarUndoId });
+    }
+    return write(next, Boolean(agentReceipt));
   }
 
   function applyAgent(id, plan, { withConversation, activeTripId, catalog = loadLibrary, refreshCatalog } = {}) {
@@ -456,7 +469,8 @@ export function createTripStore(storage) {
     const added = calendar.events.filter(({ id }) => !before.events.some((old) => old.id === id));
     const receipt = { signature, added, criteria: plan.steps.map(step => step.criteria?.text), budgets: agent.budgets, undoId: draft.calendarUndoId, after: JSON.stringify(planSnapshot(draft)) };
     const saved = write({ ...trip, draft, agentReceipts: { ...trip.agentReceipts, [plan.requestId]: receipt },
-      conversation: withConversation({ ...trip.conversation, agent: { ...agent, toolsUsed: agent.toolsUsed + 1 } }, receipt) }, true);
+      conversation: remember(trip, withConversation({ ...trip.conversation, agent: { ...agent, toolsUsed: agent.toolsUsed + 1 } }, receipt),
+        { type: 'apply', visitId: added.at(-1)?.id, placeId: added.at(-1)?.placeId, undoId: receipt.undoId }) }, true);
     return saved ? { receipt, trip: saved } : { storageFailed: true };
   }
 
@@ -476,7 +490,10 @@ export function createTripStore(storage) {
   function saveConversation(id, conversation, preferences = {}, { requireStorage = false } = {}) {
     const trip = get(id);
     const next = trip && (typeof conversation === 'function' ? conversation(trip.conversation) : conversation);
-    return next && write({ ...trip, conversation: structuredClone(next),
+    if ((next?.agent?.tripId && next.agent.tripId !== id) || (next?.memory && next.memory.tripId !== id)) return null;
+    if (typeof conversation !== 'function' && trip?.conversation?.memory &&
+        next?.memory?.revision !== trip.conversation.memory.revision) return null;
+    return next && write({ ...trip, conversation: remember(trip, structuredClone(next)),
       draft: withCalendarPreferences(trip.draft, preferences) }, requireStorage);
   }
 
