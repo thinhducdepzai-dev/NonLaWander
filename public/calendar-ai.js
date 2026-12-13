@@ -1,3 +1,4 @@
+import { intentContext, validIntent, safeContext } from './intent.js';
 import { routeChat } from './chat-routing.js';
 import { conversationState } from './conversation-memory.js';
 import { workshopSlot } from './workshop-slot.js';
@@ -334,6 +335,8 @@ export function chatNeedsRefresh(trip, latest) {
 }
 
 const progressLabels = {
+  context: 'Đang đọc ngữ cảnh', intent: 'Đang phân tích yêu cầu bằng AI',
+  validate: 'Đang kiểm tra yêu cầu', clarify: 'Cần bạn làm rõ',
   analyze: 'Đang phân tích yêu cầu', read: 'Đang đọc lịch', option: 'Đang đọc phương án',
   find: 'Đang tìm trong Library', model: 'Đang chờ phản hồi yêu cầu AI', check: 'Đang kiểm tra phương án',
   choice: 'Cần bạn chọn', saving: 'Đang lưu nháp', saved: 'Đã lưu vào nháp',
@@ -341,7 +344,7 @@ const progressLabels = {
 };
 
 function messageProgress(turn, outcome) {
-  return { author: 'you', text: turn.text, routing: turn.routing, requestId: turn.requestId, progressId: turn.progressId, steps: [...turn.steps, outcome] };
+  return { author: 'you', text: turn.text, routing: turn.routing, analysis: turn.analysis, requestId: turn.requestId, progressId: turn.progressId, steps: [...turn.steps, outcome] };
 }
 
 export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, preview, apply, applyAgent, allowAutoSave,
@@ -588,6 +591,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
   async function sendAgentMessage(message, trip, chat, requestOptions, selection, turn, progress) {
     const current = readTrip(trip.id);
     if (!current) return;
+    if (turn.analysis && (current.conversation?.memory?.revision ?? 0) !== turn.intentRevision) return refresh(current);
     if (appliesAdvice(message) && chat.agent?.turnId !== current.conversation?.agent?.turnId) {
       refresh(current);
       return;
@@ -599,6 +603,18 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const conversation = { ...chat, ...current.conversation };
     const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft), { allowAutoSave: allowAutoSave && !turn.routing?.readOnly, memory: conversationState(current) });
     if (turn.routing?.readOnly && agent.autoSave && !agent.inquiry) agent.autoSave = false;
+    if (turn.analysis) {
+      agent.requestId = turn.requestId;
+      agent.level = turn.analysis.level;
+      agent.usage = turn.analysis.usage;
+      agent.autoSave = false;
+    }
+    if (conversation.agent?.awaiting && conversation.agent.requestId === agent.requestId &&
+        !agent.inquiry && !appliesAdvice(message)) {
+      agent.toolsUsed = conversation.agent.toolsUsed;
+      // Preserve the orchestrator's multi-step classification after a choice.
+      if (conversation.agent.level === 'multi') agent.level = 'multi';
+    }
     turn.agentTurnId = agent.turnId;
     turn.requestId = agent.requestId;
     let storageFailed = false;
@@ -618,7 +634,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       return saved;
     };
     try {
-      if (!await persist((latest) => latest.agent?.turnId === conversation.agent?.turnId &&
+      if (!await persist((latest) => (!turn.analysis || (latest.memory?.revision ?? 0) === turn.intentRevision) &&
+        latest.agent?.turnId === conversation.agent?.turnId &&
         { ...latest, agent, proposal: null, visitEdit: null })) return;
       turn.claimed = true;
       const result = await runTripAgent({ state: agent, activeTripId, getTrip: readTrip,
@@ -706,13 +723,14 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const localReply = async (text, cancel = false) => {
       if (!isActive() || getTrip()?.id !== trip.id) return;
       const saved = await save(current => {
+        if (turn.intentRevision !== undefined && (current?.memory?.revision ?? 0) !== turn.intentRevision) return null;
         // Tool progress advances the revision without changing the pending request.
         const sameRun = chat.agent?.running && current?.agent?.running &&
           chat.agent.turnId && current.agent.turnId === chat.agent.turnId &&
           current.messages?.length === chat.messages.length;
         if (cancel && !sameRun && current?.memory?.revision !== chat.memory?.revision) return null;
         return { ...current, ...(cancel && { agent: null, proposal: null, visitEdit: null }),
-          messages: [...(current?.messages ?? []), messageProgress(turn, routing.requiresClarification ? 'choice' : 'done'),
+          messages: [...(current?.messages ?? []), messageProgress(turn, routing.requiresClarification ? 'clarify' : 'done'),
             { author: 'demo', text }] };
       });
       if (saved) composer.clear();
@@ -720,6 +738,70 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     };
     if (!attachment && !selection) {
       const { reason } = routing;
+      if (routing.route === 'clarify' && !['group_budget','undo'].includes(reason))
+        return localReply(reason === 'edit' ? 'Bạn muốn chỉnh lượt ghé nào?' :
+          reason === 'selection' || reason === 'apply' ? 'Bạn muốn chọn phương án nào?' : 'Bạn muốn hỏi địa điểm nào?');
+      if (routing.route === 'llm_intent') {
+        routing.readOnly = true;
+        routing.requiresClarification = true;
+        progress('context');
+        let context;
+        try { context = intentContext(trip, message); } catch { /* ask for a smaller, safe message */ }
+        if (!safeContext(context, trip.id)) return localReply('Bạn gửi lại yêu cầu ngắn hơn và bỏ thông tin riêng tư nhé.');
+        const previous = chat.memory?.tripId === trip.id ? chat.messages.at(-2)?.analysis : null;
+        const continuing = memory.pending || previous?.waiting;
+        turn.requestId = previous?.waiting && previous.requestId ||
+          continuing && memory.requestId || crypto.randomUUID();
+        const level = continuing && (previous?.level || chat.agent?.level) ||
+          (['multiple_constraints','multiple_intents'].includes(reason) ? 'multi' : 'simple');
+        const agent = { tripId: trip.id, requestId: turn.requestId, turnId: turn.progressId, level };
+        const snapshot = JSON.stringify([trip.draft, trip.conversation]);
+        turn.intentRevision = chat.memory?.revision ?? 0;
+        const reasoningEffort = composer.reasoningEffort();
+        progress('intent');
+        const result = await ai.options({ task: 'intent', context, agent, reasoningEffort });
+        const latest = readTrip(trip.id);
+        if (!latest || requests.get(trip.id) !== turn || !isActive() || getTrip()?.id !== trip.id ||
+            JSON.stringify([latest.draft, latest.conversation]) !== snapshot) {
+          if (latest && isActive() && getTrip()?.id === trip.id) refresh(latest);
+          return;
+        }
+        const intent = result.intent;
+        if (intent) progress('validate');
+        turn.analysis = { requestId: turn.requestId, level, usage: result.usage };
+        if (!validIntent(intent, context)) {
+          const limited = ['budget','attempt-limit','agent-turn'].includes(result.code);
+          if (limited) progress('limit');
+          progress('fallback');
+          return localReply((limited ? 'Đã hết hạn mức AI. ' : 'AI chưa phân tích được yêu cầu. ') +
+            'Mình giữ nguyên lịch. Bạn nêu rõ địa điểm hoặc giờ cần xem nhé.');
+        }
+        turn.analysis.intent = intent;
+        turn.analysis.waiting = true;
+        const [action] = intent.intents;
+        const field = intent.missing[0];
+        const prompts = { conflict: 'Các điều kiện chưa khớp. Bạn muốn ưu tiên điều kiện nào?',
+          time: 'Bạn muốn đi lúc mấy giờ?', day: 'Bạn muốn đi ngày nào?', people: 'Có bao nhiêu người đi?',
+          scope: 'Mức này dành cho một người hay cả nhóm?', budget: 'Ngân sách của bạn là bao nhiêu?',
+          target: 'Bạn muốn hỏi địa điểm hay lượt ghé nào?', source: 'Bạn muốn xem nguồn của thông tin nào?' };
+        if (field || intent.mode === 'clarify' || action === 'unknown')
+          return localReply(prompts[field] ?? 'Bạn muốn tìm địa điểm, hỏi thông tin hay chỉnh lịch?');
+        if (intent.mode === 'execute' || intent.intents.some(i => ['add','replace','move','remove','cancel'].includes(i)))
+          return localReply('Mình chưa sửa lịch. Bạn xác nhận thao tác và lượt ghé cụ thể nhé.');
+        if (intent.intents.length > 1 || !['source','price','search','suggest'].includes(action))
+          return localReply(action === 'compare' ? 'Bạn muốn đối chiếu giá hay vị trí trước?' :
+            'Mình chưa xử lý trọn yêu cầu này. Bạn muốn xem phần nào trước?');
+        const inquiry = ['source','price'].includes(action);
+        if (inquiry && (!memory.placeId || intent.targets.some(t => t.kind !== 'source' && t.ref !== memory.placeId)))
+          return localReply(prompts.target);
+        if (intent.changes.some(x => x.operation !== 'add' || x.strength === 'excluded' || x.unit === 'group'))
+          return localReply('Mình chưa thay đổi tiêu chí. Bạn muốn ưu tiên điều kiện nào trước?');
+        turn.analysis.waiting = false;
+        routing.requiresClarification = false;
+        const query = inquiry ? (action === 'price' ? 'Giá bao nhiêu?' : 'Nguồn thông tin ở đâu?') :
+          'Gợi ý ' + parsed.parsed;
+        return sendAgentMessage(query, trip, chat, undefined, null, turn, progress);
+      }
       if (reason === 'undo') {
         const restored = memory.undoId && await undo(memory.undoId);
         return localReply(restored ? 'Đã hoàn tác thay đổi trên lịch nháp.' : 'Không có thay đổi phù hợp để hoàn tác.');
@@ -820,7 +902,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     if (!preferences.wardIds.length) preferences.wardIds = trip.wardIds;
     const model = activeChatModel(getModels(), chat.modelId);
     const reasoningEffort = model.provider === 'openai' ? composer.reasoningEffort() : undefined;
-    const requestOptions = model.provider === 'demo' ? undefined : async (input) => {
+    const requestOptions = model.provider === 'demo' ||
+      (routing.route === 'local' && routing.reason !== 'search') ? undefined : async (input) => {
       progress('model');
       const result = await ai.options(reasoningEffort === undefined ? input : { ...input, reasoningEffort });
       if (result.notice && result.code !== 'agent-scope') {

@@ -169,7 +169,7 @@ test('HTTP 200 response failures distinguish reading, envelope, output JSON and 
     ['response-read', () => new Response('PRIVATE invalid envelope'), false],
     ['response-shape', () => Response.json({ status: 'completed', usage, output: { private: true } }), true],
     ['response-incomplete', () => Response.json({ status: 'incomplete', usage }), true],
-    ['output-missing', () => Response.json({ status: 'completed', usage, output: [{ content: [{ type: 'refusal' }] }] }), true],
+    ['refusal', () => Response.json({ status: 'completed', usage, output: [{ content: [{ type: 'refusal' }] }] }), true],
     ['output-json', () => wrapped('PRIVATE invalid output'), true],
     ['options-shape', () => wrapped('{"options":null}'), true],
     ['candidate-id', () => wrapped(JSON.stringify({
@@ -261,7 +261,7 @@ test('Agent pilot ledger blocks OpenAI dispatch and retry before exceeding the p
       calls++;
       return new Response(null, { status: calls === 5 ? 400 : 503 });
     } });
-    const send = (turnId) => ai.suggest({ ...input, task: 'chat', agent: { ...agent, turnId } });
+    const send = (turnId) => ai.suggest({ ...input, task: 'chat', agent: { ...agent, requestId: turnId, turnId } });
 
     assert.equal((await send('turn-one')).code, 'provider');
     assert.equal(calls, 2);
@@ -273,7 +273,7 @@ test('Agent pilot ledger blocks OpenAI dispatch and retry before exceeding the p
     const blocked = await send('turn-four');
     assert.equal(blocked.code, 'budget');
     assert.equal(calls, 6);
-    assert.deepEqual({ ...blocked.usage }, { attempts: 6, spent: 0, reserved: 0, unknown: 6 * maxCallCost });
+    assert.deepEqual({ ...blocked.usage }, { attempts: 1, spent: 0, reserved: 0, unknown: maxCallCost });
     const fresh = await ai.suggest({ ...input, task: 'chat', agent: {
       ...agent, requestId: 'another-request', turnId: 'turn-five',
     } });

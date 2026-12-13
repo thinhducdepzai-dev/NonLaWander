@@ -77,7 +77,7 @@ test('2.7e pilot blocks the thirteenth dispatch before retry even with budget le
     assert.deepEqual(await pilot.usage(), { limit: 3_640_000, maxAttempts: 12, usage: [] });
     for (let turn = 0; turn < 11; turn++) {
       const fields = turn % 2 ? { task: 'planning' } : {
-        agent: { tripId: 'pilot-trip', requestId: 'pilot-request', turnId: `turn-${turn}`, level: 'simple' },
+        agent: { tripId: 'pilot-trip', requestId: `pilot-request-${turn}`, turnId: `turn-${turn}`, level: 'simple' },
       };
       assert.equal((await pilot.send(fields)).status, 200);
     }

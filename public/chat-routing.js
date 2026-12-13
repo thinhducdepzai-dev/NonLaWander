@@ -54,6 +54,8 @@ export function routeChat(message, memory = {}, { available = true, visits = [] 
   const negative = /\b(?:dung|khoan|chua (?=muon|can|doi|move|them|bo|xoa|apply)|khong (?:can|muon|doi|move|them|bo|xoa|phai|dat))\b/u.test(t.replace(/\bap dung\b/gu, 'apply'));
   const mixed = /\b(?:nhung|chi doi|con .+ giu|roi (?:di|an|them))\b/u.test(t) || negative && /[,;]/u.test(normalized);
   if (/^(?:huy|thoi|dung lai|(?:khoan )?giu nguyen nhu cu)$/u.test(t)) return result('local','cancel');
+  if (negative && /\bhoi (?:thu|thoi)\b/u.test(t)) return result('local','negative');
+  if (/\bquay lai\b.*\b(?:doi|move|thay)\b/u.test(t)) return deep('multiple_intents');
   if (mixed) return deep('multiple_intents');
   if (negative) return result('local','negative');
   if (/\b(?:so sanh|so voi|doi y|nghi lai)\b/u.test(t)) return deep('comparison_or_change');
@@ -65,7 +67,7 @@ export function routeChat(message, memory = {}, { available = true, visits = [] 
   if (question && /\b(?:doi|move|them|xoa|bo|ap dung|xep|dat|lay|dua|chi hoi)\b/u.test(t)) return result('local','consult');
   if (/^(?:chon )?(?:(?:muc|phuong an|quan) )?(?:thu )?(?:\d+|nhat|hai|ba)$/u.test(t))
     return result(memory.pending || memory.order ? 'local':'clarify','selection', !question && !!memory.pending);
-  if (/^(?:ap dung|them vao|dua vao|cho .+ vao|lay .+ luon)/u.test(t))
+  if (/^(?:ap dung|(?:sap )?xep vao|them vao|dua vao|cho .+ vao|lay .+ luon)/u.test(t))
     return result(memory.placeId || memory.order?.ids?.length===1 ? 'local':'clarify','apply',!question && !!memory.placeId);
   if (/\b(?:quan|cho) (?:hien tai|luc nay|thu |dau tien)/u.test(t) || /\bquay lai phuong an\b/u.test(t))
     return result(memory.placeId || memory.order ? 'local':'clarify','reference');

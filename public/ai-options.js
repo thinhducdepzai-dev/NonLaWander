@@ -87,6 +87,8 @@ export function createAiClient(fetcher = globalThis.fetch) {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
         });
         const data = await response.json();
+        if (input.task === 'intent') return response.ok && data?.intent ? data :
+          { code: data?.code ?? 'provider', reason: data?.reason, usage: data?.usage };
         const options = response.ok && checkedOptions(data, input.candidates);
         const usage = input.agent && data?.usage ? { usage: data.usage } : {};
         if (options) return { options, ...usage };

@@ -181,7 +181,7 @@ test('the endpoint counts retries against the Agent turn, keeps usage across ans
   assert.equal(followup.usage.attempts, 4);
   await model({ ...input, agent: { ...input.agent, turnId: 'reply-turn', level: 'multi' } });
   assert.equal((await model({ ...input, agent: { ...input.agent, turnId: 'reply-turn', level: 'multi' } })).code, 'agent-turn');
-  assert.equal(calls, 6);
+  assert.equal(calls, 4);
 });
 
 test('budget depletion mid-request returns checked work and preserves usage and draft after the reply', async (t) => {
