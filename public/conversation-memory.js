@@ -162,8 +162,11 @@ export function buildConversationContext(trip, userMessage) {
     append(result.activeConstraints, { field: 'goal', value: state.goal, stage: null });
   }
   if (state.requestId && !trip.conversation?.agent?.running) {
-    const last = trip.conversation.agent.message;
-    if (safe(last) && last !== userMessage && last.length <= 300) append(result.recentTurns, last);
+    const recent = list(trip.conversation.messages).slice(-16).filter(m =>
+      m.author === 'you' && m.requestId === state.requestId && !m.attachmentName).slice(-3);
+    for (const { text } of recent.length ? recent : [{ text: trip.conversation.agent.message }]) {
+      if (safe(text) && text !== userMessage && text.length <= 300) append(result.recentTurns, text);
+    }
   }
   if (bytes(result) > contextLimit) throw new RangeError('Context too large');
   return result;

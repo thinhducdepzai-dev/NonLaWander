@@ -37,7 +37,7 @@ function chosenOption(options, text) {
 }
 
 export function appliesAdvice(message) {
-  return !/[?？]/u.test(message) && (/^(?:ap dung (?:phuong an|goi y) (?:do|nay)|(?:cho|dua) (?:cho|quan|diem) (?:nay|do) vao (?:lich|nhap))(?: luon| nhe)?$/u.test(topicKey(message)) || /^lay (?:phuong an|quan|cho) (?:do|nay) luon(?: di| nhe)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:(?:phuong an|quan|cho) (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
+  return !/[?？]/u.test(message) && (/^dua vao (?:lich|nhap)(?: nhe| luon)?$/u.test(topicKey(message)) || /^(?:ap dung (?:phuong an|goi y) (?:do|nay)|(?:cho|dua) (?:cho|quan|diem) (?:nay|do) vao (?:lich|nhap))(?: luon| nhe)?$/u.test(topicKey(message)) || /^lay (?:phuong an|quan|cho) (?:do|nay) luon(?: di| nhe)?$/u.test(topicKey(message)) || /^(?:(?:hay|vui long) )?(?:(?:sap )?xep|ap dung|them) (?:(?:phuong an|quan|cho) (?:nay|do) )?vao (?:lich|nhap)(?: cua toi)?(?: luon)?(?: di)?$/u.test(topicKey(message)));
 }
 
 function workshopNote(place) {
@@ -78,7 +78,8 @@ function evidenceReply(place, text, workshop, previous) {
   if (!source) return missing(address ? 'địa chỉ' : price ? 'giá' : activity ? 'lớp học' : vibe ? 'không gian yêu cầu' : 'thông tin này');
   const checked = fact?.checkedOn ?? source.checkedOn;
   const official = /\btrang chinh thuc\b/u.test(topicKey(source.title));
-  const basis = fact && topicBasisLabels[fact.basis];
+  const related = facts.find(f => f.sourceUrl === source.url && ['review','roundup'].includes(f.basis));
+  const basis = fact ? topicBasisLabels[fact.basis] : sameSource && related ? topicBasisLabels[related.basis] : undefined;
   const label = address ? place.address : fact?.label;
   const reply = [place.name, label, basis, source.title,
     /\bchinh thuc\b/u.test(text) && !official && 'Chưa xác nhận đây là trang chính thức của quán.',
@@ -101,6 +102,7 @@ function followUp(text) {
   if (/^(?:con |xem )?(?:lua chon|phuong an|quan) nao khac\b/u.test(text)) return 'alternatives';
   if (/^neu .*\bap dung\b/u.test(text)) return 'permission';
   if (/\b(?:trang do|bai do|nguon do)\b/u.test(text)) return 'source';
+  if (/\bco ban\b/u.test(text) && !/\bban cong\b/u.test(text)) return 'source';
   if (/^neu di .+ thi sao$/u.test(text)) return 'whatIf';
   if (/^(?:thay|doi|doi gio|bo) (?:quan|cho|muc|bua|phuong an)\b/u.test(text)) return 'edit';
   return null;
@@ -139,7 +141,7 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     const target = namedMatches.length && !named && !ordinal ? undefined : clarified || (!ordinal && !named && recent) || (ordinal ? chosenOption(options, ordinal[0]) : named ?? focus ?? visit ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
     return { ...prior, tripId, turnId: crypto.randomUUID(), requestId: prior?.requestId ?? crypto.randomUUID(),
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple', running: true, toolsUsed: 0, message,
-      inquiry: { intent, target, question: clarified ? prior.pendingQuestion : text } };
+      inquiry: { intent, target, question: clarified ? prior.pendingQuestion : topicKey(message.replace(/(?<!\p{L})(?:bạn|bàn)(?!\p{L})/giu, ' ')) } };
   }
   const explicit = !/[?？]/u.test(message) && /^lay ((?:quan|cho|phuong an|muc) .+) luon$/u.exec(text);
   const ordinalChoice = explicit && chosenOption(options, explicit[1]);

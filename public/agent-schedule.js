@@ -169,6 +169,7 @@ export function agentWindow(text, day, calendar) {
   if (time) {
     const start = day + toMinute(time[1], time[2] ?? time[3]);
     const prefix = normalized.slice(0, time.index);
+    if (/\btruoc *$/u.test(prefix)) return { start: Math.max(day, calendar.start), end: Math.min(hours, start), exact: false, range: true };
     return { start, end: hours, exact: !/\b(?:tu|sau|khoang|tam) *$/u.test(prefix),
       flexible: /\b(?:khoang|tam) *$/u.test(prefix) };
   }

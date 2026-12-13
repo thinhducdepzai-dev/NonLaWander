@@ -1,3 +1,4 @@
+import { routeChat } from './chat-routing.js';
 import { conversationState } from './conversation-memory.js';
 import { workshopSlot } from './workshop-slot.js';
 import { visitEdit } from "./chat-visit-edit.js";
@@ -176,7 +177,8 @@ export function calendarDemoReply(message, calendar, contextId, preferences = {}
   const eventAnswer = sessionReply(text, calendar, instruction?.action, isCommand, preferences);
   if (eventAnswer) return eventAnswer;
   if (isCommand && clocks.length > 1) return { reply: 'Bạn muốn dùng mốc giờ nào trước? Bản demo xử lý từng thay đổi một.' };
-  const menu = experiences.find(({ name }) => text.includes(fold(name)));
+  const menuText = fold(message.replace(/(?<!\p{L})phố(?!\p{L})/giu, ' '));
+  const menu = experiences.find(({ name }) => menuText.includes(fold(name)));
   const matchedPlaces = places.filter(({ name }) => text.includes(fold(name)));
   const match = matchedPlaces.length === 1 ? matchedPlaces[0] : null;
   if (isCommand && matchedPlaces.length > 1) return { reply: 'Bạn muốn thao tác với địa điểm nào? Hãy chọn một nơi và cho mình biết ngày, giờ.' };
@@ -339,7 +341,7 @@ const progressLabels = {
 };
 
 function messageProgress(turn, outcome) {
-  return { author: 'you', text: turn.text, progressId: turn.progressId, steps: [...turn.steps, outcome] };
+  return { author: 'you', text: turn.text, routing: turn.routing, requestId: turn.requestId, progressId: turn.progressId, steps: [...turn.steps, outcome] };
 }
 
 export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, preview, apply, applyAgent, allowAutoSave,
@@ -595,8 +597,10 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       return;
     }
     const conversation = { ...chat, ...current.conversation };
-    const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft), { allowAutoSave, memory: conversationState(current) });
+    const agent = beginTripAgent(trip.id, message, conversation.agent, calendarOf(current.draft), { allowAutoSave: allowAutoSave && !turn.routing?.readOnly, memory: conversationState(current) });
+    if (turn.routing?.readOnly && agent.autoSave && !agent.inquiry) agent.autoSave = false;
     turn.agentTurnId = agent.turnId;
+    turn.requestId = agent.requestId;
     let storageFailed = false;
     let completed = false;
     const activeTripId = () => requests.get(trip.id) === turn && isActive() && getTrip()?.id;
@@ -632,7 +636,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         proposal: null, messages: [
         ...(latest.messages ?? []), messageProgress(turn, entry.undoId ? 'saved' : outcome), entry,
       ] });
-      if (result.plan) {
+      if (result.plan && !turn.routing?.readOnly) {
         progress('saving');
         const saved = await applyAgent(trip.id, result.plan, { activeTripId, withConversation: (latest, receipt) =>
           record(latest, { ...reply, text: `Đã lưu ${receipt.added.length} lượt ghé vào nháp.\n${reply.text}`, undoId: receipt.undoId }) });
@@ -695,6 +699,45 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const chat = state();
     const calendar = getCalendar();
     const memory = conversationState(trip);
+    const visits = calendar?.events.filter(e => e.placeId) ?? [];
+    const decision = routeChat(message, memory, { visits, available: activeChatModel(getModels(), chat.modelId).provider !== 'demo' });
+    const { input: parsed, ...routing } = decision;
+    turn.routing = routing;
+    const localReply = async (text, cancel = false) => {
+      if (!isActive() || getTrip()?.id !== trip.id) return;
+      const saved = await save(current => {
+        // Tool progress advances the revision without changing the pending request.
+        const sameRun = chat.agent?.running && current?.agent?.running &&
+          chat.agent.turnId && current.agent.turnId === chat.agent.turnId &&
+          current.messages?.length === chat.messages.length;
+        if (cancel && !sameRun && current?.memory?.revision !== chat.memory?.revision) return null;
+        return { ...current, ...(cancel && { agent: null, proposal: null, visitEdit: null }),
+          messages: [...(current?.messages ?? []), messageProgress(turn, routing.requiresClarification ? 'choice' : 'done'),
+            { author: 'demo', text }] };
+      });
+      if (saved) composer.clear();
+      else composer.showError('Hội thoại vừa thay đổi. Hãy kiểm tra lại.');
+    };
+    if (!attachment && !selection) {
+      const { reason } = routing;
+      if (reason === 'undo') {
+        const restored = memory.undoId && await undo(memory.undoId);
+        return localReply(restored ? 'Đã hoàn tác thay đổi trên lịch nháp.' : 'Không có thay đổi phù hợp để hoàn tác.');
+      }
+      if (reason === 'cancel') return localReply('Đã dừng yêu cầu. Lịch nháp được giữ nguyên.', true);
+      if (reason === 'negative') return localReply('Mình sẽ giữ nguyên lịch nháp.', !/[?？]/u.test(message));
+      if (reason === 'multiple_intents' && /\b(?:dung|khong (?:doi|muon)|chua|giu|bo|doi|move)\b/u.test(parsed.intentKey))
+        return localReply('Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?');
+      if (reason === 'group_budget') return localReply('Mức này dành cho cả nhóm. Bạn muốn giới hạn mỗi người bao nhiêu?');
+      if (reason === 'consult' && !/^(?:neu .*ap dung|co the doi|thu|xem truoc|cho xem) /u.test(parsed.search))
+        return localReply('Mình chưa thay đổi nháp. Bạn muốn xem trước tác động lên lượt nào?');
+      if (/\b(?:cho|quan) hien tai\b/u.test(parsed.search)) {
+        const place = loadLibrary().find(p => p.id === memory.placeId);
+        return localReply(place ? 'Địa điểm hiện tại là ' + place.name + '.' : 'Bạn muốn hỏi lượt ghé nào?');
+      }
+      message = parsed.offset && /^(?:som hon|muon hon) /u.test(parsed.search)
+        ? 'Dời ' + parsed.parsed : parsed.parsed;
+    }
     const references = memory.placeId && chat.agent ? [memory.placeId] : chat.agent?.tripId === trip.id
       ? (chat.agent.adviceOptions ?? chat.agent.picks ?? []).filter(Boolean).map(option => option.id) : [];
     const criteria = {};
@@ -717,6 +760,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     } };
     const edit = !attachment && calendar && visitEdit(message, calendar, loadLibrary(), chat.visitEdit, references, context);
     if (edit) {
+      if (edit.command && routing.readOnly)
+        return localReply('Mình chưa thay đổi nháp.');
       progress('read');
       let feedback = edit.reply;
       if (edit.preview) {
@@ -784,7 +829,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       }
       return result;
     };
-    if (!attachment && chat.proposal?.workshopRequest && appliesAdvice(message)) {
+    if (!attachment && !routing.readOnly && chat.proposal?.workshopRequest && appliesAdvice(message)) {
       return applyProposal(turn, progress);
     }
     const slot = attachment ? null : workshopSlot(message, loadLibrary());
