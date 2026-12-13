@@ -59,55 +59,82 @@ export function safeContext(c, tripId) {
 }
 
 // Validator for the exact subset used above. Never copy provider fields outside the schema.
-function matches(s, v) {
-  if (s.type === 'object') return v && typeof v === 'object' && !Array.isArray(v) &&
-    Object.keys(v).length === s.required.length && s.required.every(k => Object.hasOwn(v,k) && matches(s.properties[k],v[k]));
-  if (s.type === 'array') return Array.isArray(v) && v.length >= s.minItems && v.length <= s.maxItems && v.every(x => matches(s.items,x));
-  return typeof v === 'string' && !!v.trim() && v.length <= 160 && (!s.enum || s.enum.includes(v));
+const failure = (code, path) => ({ valid: false, code, path });
+
+function schemaError(s, v, path = '$') {
+  const invalid = () => failure('schema-invalid', path);
+  if (s.type === 'object') {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return invalid();
+    for (const k of s.required) {
+      const child = path + '.' + k;
+      if (!Object.hasOwn(v,k)) return failure('schema-invalid', child);
+      const error = schemaError(s.properties[k], v[k], child);
+      if (error) return error;
+    }
+    if (Object.keys(v).length !== s.required.length) return failure('unsupported-field', path);
+  } else if (s.type === 'array') {
+    if (!Array.isArray(v) || v.length < s.minItems || v.length > s.maxItems) return invalid();
+    for (const [index,item] of v.entries()) {
+      const error = schemaError(s.items,item,path+'['+index+']');
+      if (error) return error;
+    }
+  } else if (typeof v !== 'string' || !v.trim() || v.length > 160 || (s.enum && !s.enum.includes(v))) {
+    return path.endsWith('.field') ? failure('unsupported-field',path) : invalid();
+  }
 }
 
-export function validIntent(v, c) {
-  if (!matches(intentSchema,v)) return false;
+export function validIntent(v,c) {
+  return diagnoseIntent(v,c).valid;
+}
+
+export function diagnoseIntent(v,c) {
+  const error = schemaError(intentSchema,v);
+  if (error) return error;
   const a = c.conversationContext;
-  for (const {kind,ref} of v.targets) {
+  for (const [index,{kind,ref}] of v.targets.entries()) {
     const ok = { selected: ref === a.focus || ref === a.selected, option: /^[1-8]$/u.test(ref) && !!a.order[Number(ref)-1],
       visit: c.referencedVisits.some(x => x.visitId === ref), recent: c.referencedPlaces.includes(ref),
       anchor: ref === a.anchor, compare: c.referencedPlaces.includes(ref),
       source: ['official','review','address','menu','price'].includes(ref) };
-    if (!ok[kind]) return false;
+    if (!ok[kind]) return failure(kind === 'option' ? 'invalid-option-index' : 'unknown-reference',
+      '$.targets['+index+'].ref');
   }
   if (v.intents.includes('compare') && !v.missing.includes('target') &&
       new Set(v.targets.filter(t => ['compare','option','recent'].includes(t.kind))
-        .map(t => t.kind === 'option' ? a.order[Number(t.ref)-1] : t.ref)).size < 2) return false;
+        .map(t => t.kind === 'option' ? a.order[Number(t.ref)-1] : t.ref)).size < 2) return failure('ambiguous-target','$.targets');
   const seen = new Map();
-  for (const {field:f, value:x, quote, unit, scope, strength} of v.changes) {
-    if (!c.userMessage.includes(quote) || (f === 'budget') !== (unit !== 'none')) return false;
+  for (const [index,{field:f, value:x, quote, unit, scope, strength}] of v.changes.entries()) {
+    const reject = (code,prop='value') => failure(code,'$.changes['+index+'].'+prop);
+    if (!c.userMessage.includes(quote)) return reject('missing-quote','quote');
+    if ((f === 'budget') !== (unit !== 'none')) return reject('budget-unit-mismatch','unit');
     const clock = t => /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(t);
     const parsed = vietnamese(quote);
-    if (f === 'budget' && (!parsed.budget?.amounts.includes(Number(x)) ||
-        parsed.budget.unit && parsed.budget.unit !== unit)) return false;
-    if (f === 'time' && !parsed.times.some(t => t.minutes === Number(x.slice(0,2))*60 + Number(x.slice(3)))) return false;
+    if (f === 'budget') {
+      if (!parsed.budget?.amounts.includes(Number(x))) return reject('unsupported-normalization');
+      if (parsed.budget.unit && parsed.budget.unit !== unit) return reject('budget-unit-mismatch','unit');
+    }
+    if (f === 'time' && !parsed.times.some(t => t.minutes === Number(x.slice(0,2))*60 + Number(x.slice(3)))) return reject('invalid-time');
     if (f === 'window' && !x.split('-').every(part => parsed.times.some(t =>
-      t.minutes === Number(part.slice(0,2))*60 + Number(part.slice(3))))) return false;
-    if (['duration','distance','people'].includes(f) && !quote.match(/\d+/gu)?.includes(x)) return false;
+      t.minutes === Number(part.slice(0,2))*60 + Number(part.slice(3))))) return reject('invalid-time');
+    if (['duration','distance','people'].includes(f) && !quote.match(/\d+/gu)?.includes(x)) return reject('unsupported-normalization');
     const limits = { people: 1000, distance: 1000000, duration: 1440, budget: 1000000000 };
     if (Object.hasOwn(limits,f)) {
-      if (!/^[1-9]\d*$/u.test(x) || Number(x) > limits[f]) return false;
+      if (!/^[1-9]\d*$/u.test(x) || Number(x) > limits[f]) return reject('invalid-'+f);
     } else if (f === 'time') {
-      if (!clock(x)) return false;
+      if (!clock(x)) return reject('invalid-time');
     } else if (f === 'window') {
       const pair = x.split('-');
-      if (pair.length !== 2 || !pair.every(clock) || pair[0] >= pair[1]) return false;
-    } else if (!quote.includes(x)) return false;
+      if (pair.length !== 2 || !pair.every(clock) || pair[0] >= pair[1]) return reject('invalid-time');
+    } else if (!quote.includes(x)) return reject('unsupported-normalization');
     const key = [scope,unit,f].join('/');
     const prev = seen.get(key);
-    if (prev && (prev.strength !== strength && prev.x === x || prev.x !== x && (limits[f] || ['time','window','day'].includes(f)))) return false;
-    seen.set(key,{x,strength});
+    if (prev && (prev.strength !== strength && prev.x === x || prev.x !== x && (limits[f] || ['time','window','day'].includes(f)))) return reject('conflicting-constraints');
+    seen.set(key,{x,strength,index});
   }
   for (const [key, point] of seen) {
     if (!key.endsWith('/time')) continue;
     const range = seen.get(key.replace('/time','/window'))?.x.split('-');
-    if (range && (point.x < range[0] || point.x > range[1])) return false;
+    if (range && (point.x < range[0] || point.x > range[1])) return failure('conflicting-constraints','$.changes['+point.index+'].value');
   }
-  return true;
+  return { valid:true };
 }
