@@ -61,7 +61,7 @@ export function safeContext(c, tripId) {
 // Validator for the exact subset used above. Never copy provider fields outside the schema.
 const failure = (code, path) => ({ valid: false, code, path });
 
-function schemaError(s, v, path = '$') {
+export function schemaError(s, v, path = '$') {
   const invalid = () => failure('schema-invalid', path);
   if (s.type === 'object') {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return invalid();

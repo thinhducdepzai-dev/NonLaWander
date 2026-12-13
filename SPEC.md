@@ -95,6 +95,8 @@ Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có t
 
 **2.10a.5 · Phân tích ý định.** Chat dùng Responses API với JSON Schema strict v1 khi cần phân tích sâu. Context giới hạn 8 KiB theo chuyến. Parser và xếp hạng dùng chung sổ, tính cả retry theo requestId (2 lượt đơn giản, 4 lượt nhiều bước). Mức suy luận chốt khi gửi. Kết quả chỉ dùng để hỏi rõ hoặc tra cứu qua Agent cục bộ, không cấp quyền ghi. Bỏ kết quả khi chuyến, nháp hoặc hội thoại đã thay đổi. Lỗi hoặc hết hạn mức thì giữ nháp và hỏi lại. Điều phối nhiều ý và so sánh đầy đủ thuộc bước sau.
 
+**2.10a.5.4 · Đối chứng offline.** Chat mặc định dùng v1. Chỉ backend thử nghiệm chọn `intentVersion: 'v2'`. V2 tách ID theo loại, kiểm tra trích dẫn, đơn vị, phạm vi, thay đổi tiêu chí và yêu cầu làm rõ. Runner chấm payload trong RAM và chỉ lưu bản lọc. Chat cũ chỉ nhận yêu cầu làm rõ từ nhánh v2. Kết quả parser không cấp quyền ghi lịch. Chạy `node scripts/intent/pilot.mjs --v2` với 24 câu đã khóa, Low/900, retry 0 và SQLite tạm. Nhánh này chặn live, không xếp hạng, giữ trần 1 USD trong 45 USD. Chờ nghiệm thu trước khi đổi mặc định.
+
 Backend kiểm tra mức được phép của model cấu hình trước khi giữ chỗ rồi gửi `reasoning.effort` sang Responses API. Request đời cũ thiếu trường tiếp tục dùng mặc định của model. Cả ba mức dùng cùng giới hạn 900 token đầu ra, gồm token suy luận, và cùng mức giữ chỗ 0,606075 USD/lượt. Khi phản hồi chưa hoàn tất do hết token, ghi usage vào sổ nếu có và dùng luật cục bộ.
 
 ### Lập lịch cùng AI

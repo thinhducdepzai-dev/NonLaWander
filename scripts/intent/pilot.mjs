@@ -1,3 +1,4 @@
+import * as candidate from '../../intent-v2.mjs';
 import { shadow } from './shadow.mjs';
 import { filteredPayload } from './diagnostics.mjs';
 import { DatabaseSync } from 'node:sqlite';
@@ -54,23 +55,26 @@ export function probeCap(path,effort='medium') {
   finally {ledger.close();}
 }
 
-export async function run({path, effort='medium', resume=false, sha, fetcher, key, stop=24, afterCommit,
+export async function run({path, v2=false, effort='medium', resume=false, sha, fetcher, key, stop=24, afterCommit,
   raw=readFileSync(new URL('cases.json',import.meta.url))}) {
-  const runId=namespace(effort);
   const live = !fetcher;
+  requireState(!v2 || (!live && effort==='low'),'v2 offline low only');
+  const runId=v2?'intent54v2':namespace(effort);
+  const parser=v2?candidate:{schema:intentSchema,instructions,diagnose:diagnoseIntent};
+  const version=v2?'v2':'v1';
   requireState(digest(raw)===locked && wanderLimit===45000000 && maxCallCost===606075,'configuration');
   requireState(path && existsSync(path) && sha && (!live || key?.trim()),'missing configuration');
   path=realpathSync(path);
   const manifest=JSON.stringify({path,sha,live,model,effort,tokens:900,locked,
     ...(runId!=='intent51' && {runId}),
-    schema:digest(JSON.stringify(intentSchema)),instructions:digest(instructions)});
+    schema:digest(JSON.stringify(parser.schema)),instructions:digest(parser.instructions)});
   const cases=JSON.parse(raw);
   const inputs=cases.map(c=>{
     const {trip,message}=c;
     const context=intentContext(trip,message);
     const route=routeChat(message,conversationState(trip),{visits:trip.draft.calendar.events});
     requireState(route.route==='llm_intent' && JSON.stringify(context)===JSON.stringify(c.context),'baseline changed');
-    return {task:'intent',context,reasoningEffort:effort,agent:{tripId:trip.id,requestId:runId+'-'+c.id,
+    return {task:'intent',context:v2?candidate.contextV2(trip,message):context,reasoningEffort:effort,agent:{tripId:trip.id,requestId:runId+'-'+c.id,
       turnId:'turn-'+c.id,level:['multiple_intents','multiple_constraints'].includes(route.reason)?'multi':'simple'}};
   });
   // A separate SQLite write lock is released by the OS even after SIGKILL.
@@ -127,15 +131,15 @@ export async function run({path, effort='medium', resume=false, sha, fetcher, ke
       },
       link(con,id){con.prepare(`INSERT INTO ${runId}(n,attempt) VALUES (?,?)`).run(current.id,id);},
       complete(con,id,result){
-        const validation=result.reason ? null : diagnoseIntent(result.payload,current.context);
+        const validation=result.reason ? null : parser.diagnose(result.payload,current.context);
         const valid=validation?.valid ?? false;
         // Both verdicts use the same unfiltered JSON. Only the original controls acceptance.
-        const shadowValidation=validation ? shadow(result.payload,current.context) : null;
+        const shadowValidation=validation && !v2 ? shadow(result.payload,current.context) : null;
         const comparison=!shadowValidation ? null : valid
           ? (shadowValidation.valid ? 'both-accept' : 'original-only')
           : (shadowValidation.valid ? 'shadow-only' : 'both-reject');
-        const score=grade(current,valid ? result.payload : null,current.context);
-        const filtered=validation ? filteredPayload(result.payload,current.context) : null;
+        const score=v2?null:grade(current,valid ? result.payload : null,current.context);
+        const filtered=validation ? filteredPayload(result.payload,current.context,parser.schema) : null;
         const status=configuration?'configuration':result.reason ?? (valid?'ok':'invalid-intent');
         const fatal=configuration || !http || http!==200 || ['response-read','response-shape'].includes(status);
         const record={status,http,ms:performance.now()-started,reasoning,valid,fatal,validation,
@@ -146,11 +150,11 @@ export async function run({path, effort='medium', resume=false, sha, fetcher, ke
       }
     };
     const ledger=createWanderLedger(path,{pilot});
-    ai=createWanderAi({ledger,retry:false,mode:'openai',key:live?key:'offline',fetcher:async(url,init)=>{
+    ai=createWanderAi({ledger,intentVersion:version,retry:false,mode:'openai',key:live?key:'offline',fetcher:async(url,init)=>{
       const b=JSON.parse(init.body);
       configuration=b.model!==model || b.max_output_tokens!==900 || b.reasoning?.effort!==effort ||
-        b.text.format.name!=='wander_intent_v1' || !b.text.format.strict || b.instructions!==instructions ||
-        JSON.stringify(b.text.format.schema)!==JSON.stringify(intentSchema) || b.input!==JSON.stringify(current.context);
+        b.text.format.name!==('wander_intent_'+version) || !b.text.format.strict || b.instructions!==parser.instructions ||
+        JSON.stringify(b.text.format.schema)!==JSON.stringify(parser.schema) || b.input!==JSON.stringify(current.context);
       requireState(!configuration,'configuration');
       const response=await (fetcher??globalThis.fetch)(url,init);
       http=response.status;
@@ -164,7 +168,7 @@ export async function run({path, effort='medium', resume=false, sha, fetcher, ke
     }});
     let count=report().length;
     for(const c of cases.slice(count,stop)){
-      current=c; started=performance.now();http=null;reasoning=null;configuration=false;
+      current={...c,context:inputs[c.id-1].context}; started=performance.now();http=null;reasoning=null;configuration=false;
       const result=await ai.suggest(inputs[c.id-1]);
       if(afterCommit)afterCommit(c.id);
       const list=report();
@@ -175,20 +179,24 @@ export async function run({path, effort='medium', resume=false, sha, fetcher, ke
   } finally {ai?.close();db?.close();guard.close();}
 }
 
-export function mock(){
+export function mock(version='v1'){
+  if (version!=='v2') version='v1';
   return Response.json({status:'completed',usage:{input_tokens:1800,output_tokens:240,output_tokens_details:{reasoning_tokens:120}},
-    output:[{content:[{type:'output_text',text:JSON.stringify({version:'v1',mode:'clarify',intents:['unknown'],missing:['intent'],targets:[],changes:[]})}]}]});
+    output:[{content:[{type:'output_text',text:JSON.stringify({version,mode:'clarify',intents:['unknown'],missing:['intent'],targets:[],changes:[]})}]}]});
 }
 
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
   const args=process.argv.slice(2);
-  const effort=args[0]==='--effort' ? args.splice(0,2)[1] : 'medium';
-  const runId=namespace(effort);
+  const v2=args[0]==='--v2';
+  if(v2) args.shift();
+  requireState(!v2 || !args.length,'v2 offline low only');
+  const effort=v2?'low':args[0]==='--effort' ? args.splice(0,2)[1] : 'medium';
+  const runId=v2?'intent54v2':namespace(effort);
   const flag=args.join(' ');
   if(!flag){
     const path=join(mkdtempSync(join(tmpdir(),'intent51-')),'mock.sqlite');
     createWanderLedger(path).close();
-    console.log(await run({path,effort,sha:'offline',fetcher:mock}),path+'.'+runId+'.json');
+    console.log(await run({path,effort,v2,sha:'offline',fetcher:()=>mock(v2?'v2':'v1')}),path+'.'+runId+'.json');
   } else {
     requireState(['--live --start','--live --resume'].includes(flag),'invalid flag');
     const git=(...args)=>execFileSync('git',args,{encoding:'utf8',cwd:new URL('../../',import.meta.url)}).trim();
