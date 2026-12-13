@@ -11,7 +11,7 @@ const maxOutputTokens = 900;
 // Reserve using the full context window and allow for long-context pricing.
 export const maxCallCost = 400_000 * 1.50 + Math.ceil(maxOutputTokens * 6.75);
 
-export function createWanderLedger(path, { limit = wanderLimit, maxAttempts = null } = {}) {
+export function createWanderLedger(path, { limit = wanderLimit, maxAttempts = null, pilot } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 0 || limit > wanderLimit) throw new Error('Invalid Wander AI budget');
   if (maxAttempts !== null && (!Number.isSafeInteger(maxAttempts) || maxAttempts < 0)) {
     throw new Error('Invalid Wander AI attempt limit');
@@ -63,9 +63,11 @@ export function createWanderLedger(path, { limit = wanderLimit, maxAttempts = nu
         const used = totals.get(mode);
         if (maxAttempts !== null && used.attempts >= maxAttempts) result = { code: 'attempt-limit' };
         else if (used.amount + amount > limit) result = { code: 'budget' };
-        else {
+        else if (pilot) result = pilot.check(db, task, mode, amount, agent);
+        if (!result) {
           const id = insert.run(task, mode, amount).lastInsertRowid;
           if (agent) linkAttempt.run(id, agent.tripId, agent.requestId, agent.turnId, agent.level);
+          pilot?.link(db, id);
           result = { id };
         }
       }
@@ -80,9 +82,19 @@ export function createWanderLedger(path, { limit = wanderLimit, maxAttempts = nu
     limits: { limit, ...(maxAttempts === null ? {} : { maxAttempts }) },
     reserve: (task, mode, amount) => reserveAttempt(task, mode, amount).id ?? null,
     reserveAttempt,
-    settle(id, usage, reserved) {
-      settle.run(usage?.cost ?? reserved, usage ? 'settled' : 'unknown',
+    settle(id, usage, reserved, result) {
+      const update = () => settle.run(usage?.cost ?? reserved, usage ? 'settled' : 'unknown',
         usage?.input ?? null, usage?.cached ?? null, usage?.output ?? null, id);
+      if (!pilot) return update();
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        if (update().changes !== 1) throw Error('Invalid settlement');
+        pilot.complete(db, id, result);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
     },
     stats: () => summary.all(),
     agentUsage: ({ tripId, requestId }) => requestUsage.get(tripId, requestId),
@@ -219,7 +231,7 @@ function openAiProvider(key, fetcher) {
   };
 }
 
-export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis.fetch, provider, limit } = {}) {
+export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis.fetch, provider, limit, retry = true } = {}) {
   const active = mode === 'mock' || (mode === 'openai' && typeof key === 'string' && key.trim() && ledger);
   if (!active) return { mode: 'off', stats: () => [], suggest: async () => ({ code: 'off' }) };
   const account = ledger ?? createWanderLedger(':memory:', { limit });
@@ -234,7 +246,7 @@ export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis
       if (!value) return { code: 'input' };
       const withUsage = (result) => value.agent ? { ...result, usage: account.agentUsage(value.agent) } : result;
       let reason;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < (retry ? 2 : 1); attempt++) {
         const reservation = account.reserveAttempt(value.task, mode, maxCallCost, value.agent);
         if (reservation.code === 'agent-scope') return { code: reservation.code };
         if (reservation.code) return withUsage({ code: reservation.code });
@@ -243,7 +255,7 @@ export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis
         try { result = await call(value); } catch (error) {
           result = { reason: 'transport', retryable: retryableTransport(error) };
         }
-        account.settle(id, result.usage, maxCallCost);
+        account.settle(id, result.usage, maxCallCost, result);
         if (value.task === 'intent' && !result.reason) {
           return withUsage(validIntent(result.payload, value.context)
             ? { intent: result.payload } : { code: 'provider', reason: 'invalid-intent' });
