@@ -1,3 +1,4 @@
+import { shadow } from './shadow.mjs';
 import { filteredPayload } from './diagnostics.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
@@ -128,12 +129,18 @@ export async function run({path, effort='medium', resume=false, sha, fetcher, ke
       complete(con,id,result){
         const validation=result.reason ? null : diagnoseIntent(result.payload,current.context);
         const valid=validation?.valid ?? false;
-        const intent=valid ? result.payload : null;
+        // Both verdicts use the same unfiltered JSON. Only the original controls acceptance.
+        const shadowValidation=validation ? shadow(result.payload,current.context) : null;
+        const comparison=!shadowValidation ? null : valid
+          ? (shadowValidation.valid ? 'both-accept' : 'original-only')
+          : (shadowValidation.valid ? 'shadow-only' : 'both-reject');
+        const score=grade(current,valid ? result.payload : null,current.context);
+        const filtered=validation ? filteredPayload(result.payload,current.context) : null;
         const status=configuration?'configuration':result.reason ?? (valid?'ok':'invalid-intent');
         const fatal=configuration || !http || http!==200 || ['response-read','response-shape'].includes(status);
-        const record={status,http,ms:performance.now()-started,reasoning,valid,intent,fatal,validation,
-          ...(!valid && validation && {rejected:filteredPayload(result.payload,current.context)}),
-          score:grade(current,intent,current.context)};
+        const record={status,http,ms:performance.now()-started,reasoning,valid,fatal,validation,
+          shadowValidation,comparison,score,intent:valid ? filtered : null,
+          ...(!valid && validation && {rejected:filtered})};
         requireState(con.prepare(`UPDATE ${runId} SET result=? WHERE attempt=? AND result IS NULL`)
           .run(JSON.stringify(record),id).changes===1,'settlement mismatch');
       }

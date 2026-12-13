@@ -1,3 +1,4 @@
+import {shadow} from '../scripts/intent/shadow.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync} from 'node:fs';
@@ -93,4 +94,44 @@ test('low respects shared budget before dispatch',async()=>{
   let calls=0;
   await assert.rejects(run({...x,fetcher:()=>{calls++;return mock();}}),/budget/);
   assert.equal(calls,0);
+});
+
+test('low compares the original payload before truncation or redaction, including on resume',async()=>{
+  const x=setup();
+  const people=(quote,value)=>({...cap,field:'people',unit:'none',quote,value});
+  const inputs=[
+    {...v,intents:Array(5).fill('plan')},
+    {...v,targets:[{kind:'visit',ref:'hidden-private-ref'}]},
+    {...v,changes:[people('12h','12')]},
+    {...v,changes:[people('hai mẹ con','2')]},
+    v,
+  ];
+  let count=0;
+  await run({...x,stop:6,fetcher:()=>{
+    const payload=inputs[count++];
+    return Response.json({status:'completed',usage:{input_tokens:200,output_tokens:100},
+      output:[{content:[{type:'output_text',text:payload?JSON.stringify(payload):'{'}]}]});
+  }});
+  await run({...x,stop:6,resume:true,fetcher:()=>assert.fail('duplicate')});
+  const records=JSON.parse(readFileSync(x.path+'.intent52low.json','utf8')).records;
+  const [cut,masked,originalOnly,shadowOnly,both,missing]=records;
+  assert.equal(cut.rejected.intents.length,4);
+  assert.equal(shadow(cut.rejected,c).valid,true);
+  assert.equal(masked.rejected.targets[0].ref,null);
+  assert.equal(shadow(masked.rejected,c).code,'schema-invalid');
+  assert.deepEqual(cut.shadowValidation,{valid:false,code:'schema-invalid',path:'$.intents'});
+  assert.deepEqual(masked.shadowValidation,{valid:false,code:'unknown-reference',path:'$.targets[0].ref'});
+  assert.deepEqual(records.map(r=>r.comparison),['both-reject','both-reject','original-only','shadow-only','both-accept',null]);
+  assert.equal(originalOnly.valid,true);
+  assert.equal(originalOnly.shadowValidation.code,'unverified-quantity');
+  assert.equal(shadowOnly.intent,null);
+  assert.equal(shadowOnly.validation.code,'unsupported-normalization');
+  assert.equal(shadowOnly.shadowValidation.valid,true);
+  assert.equal(both.validation.valid,true);
+  assert.equal(missing.shadowValidation,null);
+  const db=new DatabaseSync(x.path);
+  const stored=db.prepare('SELECT result FROM intent52low ORDER BY n').all();
+  db.close();
+  assert.equal(stored.length,6);
+  assert.doesNotMatch(JSON.stringify([records,stored]),/hidden-private-ref/);
 });

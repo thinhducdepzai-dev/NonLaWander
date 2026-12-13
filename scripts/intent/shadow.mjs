@@ -1,4 +1,4 @@
-// Offline experiment only. No production or pilot imports this module.
+// Evaluation only. Never use this verdict to authorize an action.
 import { diagnoseIntent } from '../../public/intent.js';
 
 const words = ['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười'];
