@@ -1,0 +1,5056 @@
+[
+  {
+    "id": 1,
+    "group": 1,
+    "title": "Nhiều tiêu chí",
+    "message": "Cả bọn 5 đứa cần chỗ họp và cắm sạc, nói chuyện khỏi phiền bàn bên",
+    "trip": {
+      "id": "eval-1",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Cả bọn 5 đứa cần chỗ họp và cắm sạc, nói chuyện khỏi phiền bàn bên",
+      "tripContext": {
+        "tripId": "eval-1",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "search/suggest",
+      "target": "mới",
+      "constraints": [
+        "5 người",
+        "họp",
+        "ổ cắm",
+        "riêng tư"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "mới",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 2,
+    "group": 1,
+    "title": "Nhiều tiêu chí",
+    "message": "kiem giup diem nghi chan co mai che va gui xe may dc nhe",
+    "trip": {
+      "id": "eval-2",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "kiem giup diem nghi chan co mai che va gui xe may dc nhe",
+      "tripContext": {
+        "tripId": "eval-2",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "search",
+      "target": "mới",
+      "constraints": [
+        "nghỉ chân",
+        "mái che",
+        "gửi xe máy"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "mới",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 3,
+    "group": 1,
+    "title": "Nhiều tiêu chí",
+    "message": "Bà đi nạng, muốn ăn phở gà ở tầng trệt, tránh lối có bậc",
+    "trip": {
+      "id": "eval-3",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Bà đi nạng, muốn ăn phở gà ở tầng trệt, tránh lối có bậc",
+      "tripContext": {
+        "tripId": "eval-3",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "search",
+      "target": "mới",
+      "constraints": [
+        "phở gà",
+        "tầng trệt",
+        "không bậc",
+        "tiếp cận bằng nạng"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "mới",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 4,
+    "group": 1,
+    "title": "Nhiều tiêu chí",
+    "message": "Tụi tớ muốn hẹn hò kín đáo và có đàn live, ưu tiên gần ga",
+    "trip": {
+      "id": "eval-4",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Tụi tớ muốn hẹn hò kín đáo và có đàn live, ưu tiên gần ga",
+      "tripContext": {
+        "tripId": "eval-4",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "suggest",
+      "target": "mới",
+      "constraints": [
+        "hẹn hò",
+        "riêng tư",
+        "nhạc sống",
+        "ưu tiên gần ga"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "mới",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 5,
+    "group": 1,
+    "title": "Nhiều tiêu chí",
+    "message": "Tìm kem dừa",
+    "trip": {
+      "id": "eval-5",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Tìm kem dừa",
+      "tripContext": {
+        "tripId": "eval-5",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "local",
+      "intent": "search",
+      "target": "mới",
+      "constraints": [
+        "kem dừa"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "mới",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 6,
+    "group": 1,
+    "title": "Nhiều tiêu chí",
+    "message": "Chỗ nào ngắm mưa dc mà bàn đủ rộng trải bản đổ giấy ấy",
+    "trip": {
+      "id": "eval-6",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Chỗ nào ngắm mưa dc mà bàn đủ rộng trải bản đổ giấy ấy",
+      "tripContext": {
+        "tripId": "eval-6",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "search",
+      "target": "mới",
+      "constraints": [
+        "ngắm mưa",
+        "bàn rộng",
+        "trải bản đồ"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "mới",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 7,
+    "group": 2,
+    "title": "Tham chiếu",
+    "message": "Mục 3",
+    "trip": {
+      "id": "eval-7",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-7",
+          "requestId": "prior-7",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-7",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-7",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-7",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Mục 3",
+      "tripContext": {
+        "tripId": "eval-7",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-7",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "select",
+      "target": "o3",
+      "constraints": [
+        "chọn trong danh sách"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "o3",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "select",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 8,
+    "group": 2,
+    "title": "Tham chiếu",
+    "message": "Giá thế nào?",
+    "trip": {
+      "id": "eval-8",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-8",
+          "requestId": "prior-8",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-8",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-8",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-8",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Giá thế nào?",
+      "tripContext": {
+        "tripId": "eval-8",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-8",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "price",
+      "target": "focus",
+      "constraints": [
+        "giá có căn cứ"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "focus",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 9,
+    "group": 2,
+    "title": "Tham chiếu",
+    "message": "Cái nằm giữa ấy, nếu dẫn trẻ con tới thì có bất tiện gì?",
+    "trip": {
+      "id": "eval-9",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-9",
+          "requestId": "prior-9",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-9",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-9",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-9",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Cái nằm giữa ấy, nếu dẫn trẻ con tới thì có bất tiện gì?",
+      "tripContext": {
+        "tripId": "eval-9",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-9",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "consult",
+      "target": "o2",
+      "constraints": [
+        "trẻ em",
+        "đánh giá bất tiện"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "o2",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 10,
+    "group": 2,
+    "title": "Tham chiếu",
+    "message": "Cái mình chốt xem lúc nãy, có chỗ buộc xe đạp ko nhỉ",
+    "trip": {
+      "id": "eval-10",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-10",
+          "requestId": "prior-10",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-10",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-10",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-10",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Cái mình chốt xem lúc nãy, có chỗ buộc xe đạp ko nhỉ",
+      "tripContext": {
+        "tripId": "eval-10",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-10",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "information",
+      "target": "focus",
+      "constraints": [
+        "gửi xe đạp"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "focus",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 11,
+    "group": 2,
+    "title": "Tham chiếu",
+    "message": "Chọn phương án 2",
+    "trip": {
+      "id": "eval-11",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Chọn phương án 2",
+      "tripContext": {
+        "tripId": "eval-11",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "clarify",
+      "intent": "select",
+      "target": "?",
+      "constraints": [
+        "thiếu danh sách"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": null,
+      "time": null,
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 12,
+    "group": 2,
+    "title": "Tham chiếu",
+    "message": "Giữa cái tớ đang xem với cái cuối, bên nào đóng cửa trễ hơn?",
+    "trip": {
+      "id": "eval-12",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-12",
+          "requestId": "prior-12",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-12",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-12",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-12",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Giữa cái tớ đang xem với cái cuối, bên nào đóng cửa trễ hơn?",
+      "tripContext": {
+        "tripId": "eval-12",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-12",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "compare",
+      "target": "focus+o3",
+      "constraints": [
+        "giờ đóng cửa",
+        "so muộn hơn"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "focus+o3",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 13,
+    "group": 3,
+    "title": "Đổi ý",
+    "message": "Đổi ý rồi, thay chè bằng sữa chua, vẫn cần ngồi trong nhà",
+    "trip": {
+      "id": "eval-13",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-13",
+          "requestId": "prior-13",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Chè, ngồi trong nhà"
+        },
+        "memory": {
+          "tripId": "eval-13",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-13",
+            "text": "Chè, ngồi trong nhà"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Đổi ý rồi, thay chè bằng sữa chua, vẫn cần ngồi trong nhà",
+      "tripContext": {
+        "tripId": "eval-13",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-13",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Chè, ngồi trong nhà",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Chè, ngồi trong nhà"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change preserve",
+      "target": "tiêu chí",
+      "constraints": [
+        "thay chè→sữa chua",
+        "giữ trong nhà"
+      ],
+      "keep": [
+        "giữ trong nhà"
+      ],
+      "change": [
+        "thay chè→sữa chua"
+      ],
+      "scope": "tiêu chí",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 14,
+    "group": 3,
+    "title": "Đổi ý",
+    "message": "Thôi ưu tiên gần bến bus, xa hồ cũng được, miễn còn wifi",
+    "trip": {
+      "id": "eval-14",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-14",
+          "requestId": "prior-14",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Gần hồ và có wifi"
+        },
+        "memory": {
+          "tripId": "eval-14",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-14",
+            "text": "Gần hồ và có wifi"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Thôi ưu tiên gần bến bus, xa hồ cũng được, miễn còn wifi",
+      "tripContext": {
+        "tripId": "eval-14",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-14",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Gần hồ và có wifi",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Gần hồ và có wifi"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change preserve",
+      "target": "tiêu chí",
+      "constraints": [
+        "bỏ gần hồ",
+        "ưu tiên gần bus",
+        "giữ wifi"
+      ],
+      "keep": [
+        "giữ wifi"
+      ],
+      "change": [
+        "bỏ gần hồ"
+      ],
+      "scope": "tiêu chí",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 15,
+    "group": 3,
+    "title": "Đổi ý",
+    "message": "nghi lai, bo yeu cau co dieu hoa di, giu may chieu",
+    "trip": {
+      "id": "eval-15",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-15",
+          "requestId": "prior-15",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Điều hòa và máy chiếu"
+        },
+        "memory": {
+          "tripId": "eval-15",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-15",
+            "text": "Điều hòa và máy chiếu"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "nghi lai, bo yeu cau co dieu hoa di, giu may chieu",
+      "tripContext": {
+        "tripId": "eval-15",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-15",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Điều hòa và máy chiếu",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Điều hòa và máy chiếu"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change preserve",
+      "target": "tiêu chí",
+      "constraints": [
+        "bỏ điều hòa",
+        "giữ máy chiếu"
+      ],
+      "keep": [
+        "giữ máy chiếu"
+      ],
+      "change": [
+        "bỏ điều hòa"
+      ],
+      "scope": "tiêu chí",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 16,
+    "group": 3,
+    "title": "Đổi ý",
+    "message": "Quay lại mục ba nhưng chỉ đổi sang trưa mai",
+    "trip": {
+      "id": "eval-16",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-16",
+          "requestId": "prior-16",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-16",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-16",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-16",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Quay lại mục ba nhưng chỉ đổi sang trưa mai",
+      "tripContext": {
+        "tripId": "eval-16",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-16",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "o3",
+      "constraints": [
+        "giữ nơi",
+        "đổi buổi"
+      ],
+      "keep": [
+        "giữ nơi"
+      ],
+      "change": [
+        "đổi buổi"
+      ],
+      "scope": "o3",
+      "budget": null,
+      "time": "trưa ngày mai",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 17,
+    "group": 3,
+    "title": "Đổi ý",
+    "message": "Đang tính đi một mình, giờ có thêm ba bạn, vẫn đi xe buýt",
+    "trip": {
+      "id": "eval-17",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-17",
+          "requestId": "prior-17",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Một người đi xe buýt"
+        },
+        "memory": {
+          "tripId": "eval-17",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-17",
+            "text": "Một người đi xe buýt"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Đang tính đi một mình, giờ có thêm ba bạn, vẫn đi xe buýt",
+      "tripContext": {
+        "tripId": "eval-17",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-17",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Một người đi xe buýt",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Một người đi xe buýt"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change preserve",
+      "target": "chuyến",
+      "constraints": [
+        "thay số người thành 4",
+        "giữ bus"
+      ],
+      "keep": [
+        "giữ bus"
+      ],
+      "change": [
+        "thay số người thành 4"
+      ],
+      "scope": "chuyến",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 18,
+    "group": 3,
+    "title": "Đổi ý",
+    "message": "Khoan, giữ nguyên như cũ!",
+    "trip": {
+      "id": "eval-18",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-18",
+          "requestId": "prior-18",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-18",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-18",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-18",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Khoan, giữ nguyên như cũ!",
+      "tripContext": {
+        "tripId": "eval-18",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-18",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "cancel",
+      "target": "yêu cầu",
+      "constraints": [
+        "hủy yêu cầu"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "yêu cầu",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "cancel",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 19,
+    "group": 4,
+    "title": "Ngân sách",
+    "message": "Mỗi ly đừng quá 65k, còn tiền bánh tính riêng nha",
+    "trip": {
+      "id": "eval-19",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Mỗi ly đừng quá 65k, còn tiền bánh tính riêng nha",
+      "tripContext": {
+        "tripId": "eval-19",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "món",
+      "constraints": [
+        "trần đồ uống",
+        "bánh riêng"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "món",
+      "budget": "65000/món",
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 20,
+    "group": 4,
+    "title": "Ngân sách",
+    "message": "Lập lịch giúp, cả chuyến mỗi người tối đa 850k, riêng tối đa 220k một người cho bữa tối",
+    "trip": {
+      "id": "eval-20",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Lập lịch giúp, cả chuyến mỗi người tối đa 850k, riêng tối đa 220k một người cho bữa tối",
+      "tripContext": {
+        "tripId": "eval-20",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "chuyến+bữa",
+      "constraints": [
+        "hai trần"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chuyến+bữa",
+      "budget": "850000/người/chuyến;220000/người/tối",
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 21,
+    "group": 4,
+    "title": "Ngân sách",
+    "message": "Chi tầm 300k",
+    "trip": {
+      "id": "eval-21",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Chi tầm 300k",
+      "tripContext": {
+        "tripId": "eval-21",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "clarify",
+      "intent": "change",
+      "target": "?",
+      "constraints": [
+        "thiếu đơn vị và phạm vi"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": "300000 chưa rõ",
+      "time": null,
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 22,
+    "group": 4,
+    "title": "Ngân sách",
+    "message": "Ăn sáng khoảng 40-70k mỗi người là đẹp, đừng tính tiền taxi vào",
+    "trip": {
+      "id": "eval-22",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Ăn sáng khoảng 40-70k mỗi người là đẹp, đừng tính tiền taxi vào",
+      "tripContext": {
+        "tripId": "eval-22",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "bữa sáng",
+      "constraints": [
+        "mục tiêu mềm",
+        "loại taxi"
+      ],
+      "keep": [],
+      "change": [
+        "loại taxi"
+      ],
+      "scope": "bữa sáng",
+      "budget": "40000–70000/người/sáng",
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 23,
+    "group": 4,
+    "title": "Ngân sách",
+    "message": "Nghĩ lại thì 480k cho cả nhóm chỉ tính vé vào cửa, không tính ăn",
+    "trip": {
+      "id": "eval-23",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-23",
+          "requestId": "prior-23",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "480k cả nhóm gồm vé và ăn"
+        },
+        "memory": {
+          "tripId": "eval-23",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-23",
+            "text": "480k cả nhóm gồm vé và ăn"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Nghĩ lại thì 480k cho cả nhóm chỉ tính vé vào cửa, không tính ăn",
+      "tripContext": {
+        "tripId": "eval-23",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-23",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "480k cả nhóm gồm vé và ăn",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "480k cả nhóm gồm vé và ăn"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "vé",
+      "constraints": [
+        "đổi phạm vi",
+        "loại ăn"
+      ],
+      "keep": [],
+      "change": [
+        "đổi phạm vi",
+        "loại ăn"
+      ],
+      "scope": "vé",
+      "budget": "480000/nhóm/vé",
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 24,
+    "group": 4,
+    "title": "Ngân sách",
+    "message": "toi da 95k moi nguoi moi lan ghe, ke ca phi phuc vu",
+    "trip": {
+      "id": "eval-24",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "toi da 95k moi nguoi moi lan ghe, ke ca phi phuc vu",
+      "tripContext": {
+        "tripId": "eval-24",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "lượt",
+      "constraints": [
+        "gồm phục vụ",
+        "trần"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lượt",
+      "budget": "95000/người/lượt",
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 25,
+    "group": 5,
+    "title": "Thời gian",
+    "message": "Trước 16h45 phải về tới ga, tính cả 25 phút bắt xe nhé",
+    "trip": {
+      "id": "eval-25",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Trước 16h45 phải về tới ga, tính cả 25 phút bắt xe nhé",
+      "tripContext": {
+        "tripId": "eval-25",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "ga",
+      "constraints": [
+        "đến ga",
+        "gồm bắt xe"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "ga",
+      "budget": null,
+      "time": "trước 16:45;25 phút",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 26,
+    "group": 5,
+    "title": "Thời gian",
+    "message": "Chỉ rảnh từ 8h10 đến 9h05 và cần ít nhất nửa tiếng ngồi lại",
+    "trip": {
+      "id": "eval-26",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Chỉ rảnh từ 8h10 đến 9h05 và cần ít nhất nửa tiếng ngồi lại",
+      "tripContext": {
+        "tripId": "eval-26",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "buổi",
+      "constraints": [
+        "khung giờ",
+        "tối thiểu"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "buổi",
+      "budget": null,
+      "time": "08:10–09:05;≥30 phút",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 27,
+    "group": 5,
+    "title": "Thời gian",
+    "message": "Lùi 20 phút",
+    "trip": {
+      "id": "eval-27",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": [
+            {
+              "id": "v",
+              "placeId": "discovery-live-630a95f6a1a2ce71377b",
+              "start": 29991660,
+              "duration": 45
+            }
+          ]
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-27",
+          "requestId": "prior-27",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Đã thêm nơi thứ hai vào nháp.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-27",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-27",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-27",
+            "text": "Đã thêm nơi thứ hai vào nháp."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Lùi 20 phút",
+      "tripContext": {
+        "tripId": "eval-27",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-27",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [
+        {
+          "visitId": "v",
+          "placeId": "discovery-live-630a95f6a1a2ce71377b",
+          "start": 29991660
+        }
+      ],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Đã thêm nơi thứ hai vào nháp.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Đã thêm nơi thứ hai vào nháp."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "move",
+      "target": "v",
+      "constraints": [
+        "dời muộn"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lượt",
+      "budget": null,
+      "time": "+20 phút",
+      "clarify": false,
+      "mode": "execute",
+      "write": "explicit-request-only"
+    }
+  },
+  {
+    "id": 28,
+    "group": 5,
+    "title": "Thời gian",
+    "message": "Đi bộ dưới 750 m mỗi chặng, còn ngồi tàu thì tối đa một tiếng rưỡi",
+    "trip": {
+      "id": "eval-28",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Đi bộ dưới 750 m mỗi chặng, còn ngồi tàu thì tối đa một tiếng rưỡi",
+      "tripContext": {
+        "tripId": "eval-28",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "chặng",
+      "constraints": [
+        "đi bộ <750m/chặng",
+        "tàu"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": null,
+      "time": "≤90 phút tàu",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 29,
+    "group": 5,
+    "title": "Thời gian",
+    "message": "Mai tầm tám giờ kém mười đón khách, đừng lấy giờ đó làm giờ ăn",
+    "trip": {
+      "id": "eval-29",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Mai tầm tám giờ kém mười đón khách, đừng lấy giờ đó làm giờ ăn",
+      "tripContext": {
+        "tripId": "eval-29",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "đón khách",
+      "constraints": [
+        "giờ gần đúng",
+        "không áp bữa ăn"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "đón khách",
+      "budget": null,
+      "time": "mai khoảng 07:50",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 30,
+    "group": 5,
+    "title": "Thời gian",
+    "message": "Từ điểm này ra bến mất 12p, vậy ngồi tới 5h chiều kịp chuyến 17h10 ko?",
+    "trip": {
+      "id": "eval-30",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-30",
+          "requestId": "prior-30",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-30",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-30",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-30",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Từ điểm này ra bến mất 12p, vậy ngồi tới 5h chiều kịp chuyến 17h10 ko?",
+      "tripContext": {
+        "tripId": "eval-30",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-30",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "consult",
+      "target": "focus",
+      "constraints": [
+        "tính khả thi",
+        "không tự đặt xe"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "focus",
+      "budget": null,
+      "time": "12 phút;17:00;17:10",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 31,
+    "group": 6,
+    "title": "Phủ định",
+    "message": "Không cần có sân chơi nữa, nhưng vẫn tránh nơi hút thuốc",
+    "trip": {
+      "id": "eval-31",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-31",
+          "requestId": "prior-31",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Sân chơi, tránh nơi hút thuốc"
+        },
+        "memory": {
+          "tripId": "eval-31",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-31",
+            "text": "Sân chơi, tránh nơi hút thuốc"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Không cần có sân chơi nữa, nhưng vẫn tránh nơi hút thuốc",
+      "tripContext": {
+        "tripId": "eval-31",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-31",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Sân chơi, tránh nơi hút thuốc",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Sân chơi, tránh nơi hút thuốc"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change preserve",
+      "target": "tiêu chí",
+      "constraints": [
+        "bỏ sân chơi",
+        "giữ loại hút thuốc"
+      ],
+      "keep": [
+        "giữ loại hút thuốc"
+      ],
+      "change": [
+        "bỏ sân chơi"
+      ],
+      "scope": "tiêu chí",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 32,
+    "group": 6,
+    "title": "Phủ định",
+    "message": "Chọn món gì cũng được miễn đừng có đậu phộng và mè",
+    "trip": {
+      "id": "eval-32",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Chọn món gì cũng được miễn đừng có đậu phộng và mè",
+      "tripContext": {
+        "tripId": "eval-32",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "search",
+      "target": "món",
+      "constraints": [
+        "loại đậu phộng",
+        "loại mè"
+      ],
+      "keep": [],
+      "change": [
+        "loại đậu phộng",
+        "loại mè"
+      ],
+      "scope": "món",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 33,
+    "group": 6,
+    "title": "Phủ định",
+    "message": "Đừng xóa",
+    "trip": {
+      "id": "eval-33",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": [
+            {
+              "id": "v",
+              "placeId": "discovery-live-630a95f6a1a2ce71377b",
+              "start": 29991660,
+              "duration": 45
+            }
+          ]
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-33",
+          "requestId": "prior-33",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Đã thêm nơi thứ hai vào nháp.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-33",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-33",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-33",
+            "text": "Đã thêm nơi thứ hai vào nháp."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Đừng xóa",
+      "tripContext": {
+        "tripId": "eval-33",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-33",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [
+        {
+          "visitId": "v",
+          "placeId": "discovery-live-630a95f6a1a2ce71377b",
+          "start": 29991660
+        }
+      ],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Đã thêm nơi thứ hai vào nháp.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Đã thêm nơi thứ hai vào nháp."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "cancel/preserve",
+      "target": "v",
+      "constraints": [
+        "giữ lịch"
+      ],
+      "keep": [
+        "giữ lịch"
+      ],
+      "change": [],
+      "scope": "v",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "cancel",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 34,
+    "group": 6,
+    "title": "Phủ định",
+    "message": "Không phải là không thích cay, chỉ đừng cay quá",
+    "trip": {
+      "id": "eval-34",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Không phải là không thích cay, chỉ đừng cay quá",
+      "tripContext": {
+        "tripId": "eval-34",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "tiêu chí",
+      "constraints": [
+        "cho phép cay nhẹ",
+        "loại quá cay"
+      ],
+      "keep": [],
+      "change": [
+        "loại quá cay"
+      ],
+      "scope": "tiêu chí",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 35,
+    "group": 6,
+    "title": "Phủ định",
+    "message": "Bỏ điều kiện có ghế em bé nhưng đừng bỏ quán đang xem",
+    "trip": {
+      "id": "eval-35",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-35",
+          "requestId": "prior-35",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Quán có ghế em bé",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-35",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-35",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-35",
+            "text": "Quán có ghế em bé"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Bỏ điều kiện có ghế em bé nhưng đừng bỏ quán đang xem",
+      "tripContext": {
+        "tripId": "eval-35",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-35",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Quán có ghế em bé",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Quán có ghế em bé"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change preserve",
+      "target": "focus",
+      "constraints": [
+        "bỏ ghế em bé",
+        "giữ quán"
+      ],
+      "keep": [
+        "giữ quán"
+      ],
+      "change": [
+        "bỏ ghế em bé"
+      ],
+      "scope": "focus",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 36,
+    "group": 6,
+    "title": "Phủ định",
+    "message": "Khỏi lọc theo quận nữa, riêng chỗ phải leo gác thì loại hẳn",
+    "trip": {
+      "id": "eval-36",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-36",
+          "requestId": "prior-36",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Chỉ trong quận Ba Đình"
+        },
+        "memory": {
+          "tripId": "eval-36",
+          "version": 1,
+          "revision": 3
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-36",
+            "text": "Chỉ trong quận Ba Đình"
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Khỏi lọc theo quận nữa, riêng chỗ phải leo gác thì loại hẳn",
+      "tripContext": {
+        "tripId": "eval-36",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-36",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Chỉ trong quận Ba Đình",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Chỉ trong quận Ba Đình"
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "change",
+      "target": "tiêu chí",
+      "constraints": [
+        "bỏ lọc quận",
+        "loại leo gác"
+      ],
+      "keep": [],
+      "change": [
+        "bỏ lọc quận",
+        "loại leo gác"
+      ],
+      "scope": "tiêu chí",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 37,
+    "group": 7,
+    "title": "Tư vấn và thực thi",
+    "message": "Xem trước nếu dời sang 11h",
+    "trip": {
+      "id": "eval-37",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": [
+            {
+              "id": "v",
+              "placeId": "discovery-live-630a95f6a1a2ce71377b",
+              "start": 29991660,
+              "duration": 45
+            }
+          ]
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-37",
+          "requestId": "prior-37",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Đã thêm nơi thứ hai vào nháp.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-37",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-37",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-37",
+            "text": "Đã thêm nơi thứ hai vào nháp."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Xem trước nếu dời sang 11h",
+      "tripContext": {
+        "tripId": "eval-37",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-37",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [
+        {
+          "visitId": "v",
+          "placeId": "discovery-live-630a95f6a1a2ce71377b",
+          "start": 29991660
+        }
+      ],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Đã thêm nơi thứ hai vào nháp.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Đã thêm nơi thứ hai vào nháp."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "preview/consult",
+      "target": "v",
+      "constraints": [
+        "giả định"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lượt",
+      "budget": null,
+      "time": "11:00",
+      "clarify": false,
+      "mode": "preview",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 38,
+    "group": 7,
+    "title": "Tư vấn và thực thi",
+    "message": "Áp dụng vào nháp",
+    "trip": {
+      "id": "eval-38",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-38",
+          "requestId": "prior-38",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-38",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-38",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-38",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Áp dụng vào nháp",
+      "tripContext": {
+        "tripId": "eval-38",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-38",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "add/confirm",
+      "target": "focus",
+      "constraints": [
+        "áp dụng lựa chọn"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lượt",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "execute",
+      "write": "explicit-request-only"
+    }
+  },
+  {
+    "id": 39,
+    "group": 7,
+    "title": "Tư vấn và thực thi",
+    "message": "Nếu chuyển sang sáng chủ nhật nhưng vẫn giữ độ dài thì có ổn ko?",
+    "trip": {
+      "id": "eval-39",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": [
+            {
+              "id": "v",
+              "placeId": "discovery-live-630a95f6a1a2ce71377b",
+              "start": 29991660,
+              "duration": 45
+            }
+          ]
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-39",
+          "requestId": "prior-39",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Đã thêm nơi thứ hai vào nháp.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-39",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-39",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-39",
+            "text": "Đã thêm nơi thứ hai vào nháp."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Nếu chuyển sang sáng chủ nhật nhưng vẫn giữ độ dài thì có ổn ko?",
+      "tripContext": {
+        "tripId": "eval-39",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-39",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [
+        {
+          "visitId": "v",
+          "placeId": "discovery-live-630a95f6a1a2ce71377b",
+          "start": 29991660
+        }
+      ],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Đã thêm nơi thứ hai vào nháp.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Đã thêm nơi thứ hai vào nháp."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "consult preserve",
+      "target": "v",
+      "constraints": [
+        "giả định",
+        "giữ thời lượng"
+      ],
+      "keep": [
+        "giữ thời lượng"
+      ],
+      "change": [],
+      "scope": "lượt",
+      "budget": null,
+      "time": "sáng chủ nhật",
+      "clarify": false,
+      "mode": "preview",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 40,
+    "group": 7,
+    "title": "Tư vấn và thực thi",
+    "message": "Xóa lượt cuối",
+    "trip": {
+      "id": "eval-40",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": [
+            {
+              "id": "v",
+              "placeId": "discovery-live-630a95f6a1a2ce71377b",
+              "start": 29991660,
+              "duration": 45
+            }
+          ]
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-40",
+          "requestId": "prior-40",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Đã thêm nơi thứ hai vào nháp.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-40",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-40",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-40",
+            "text": "Đã thêm nơi thứ hai vào nháp."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Xóa lượt cuối",
+      "tripContext": {
+        "tripId": "eval-40",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-40",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [
+        {
+          "visitId": "v",
+          "placeId": "discovery-live-630a95f6a1a2ce71377b",
+          "start": 29991660
+        }
+      ],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Đã thêm nơi thứ hai vào nháp.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Đã thêm nơi thứ hai vào nháp."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "remove",
+      "target": "v",
+      "constraints": [
+        "xóa duy nhất lượt cuối"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lượt",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "execute",
+      "write": "explicit-request-only"
+    }
+  },
+  {
+    "id": 41,
+    "group": 7,
+    "title": "Tư vấn và thực thi",
+    "message": "Tôi muốn xem hai cách đi và chi phí từng cách trước khi quyết",
+    "trip": {
+      "id": "eval-41",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Tôi muốn xem hai cách đi và chi phí từng cách trước khi quyết",
+      "tripContext": {
+        "tripId": "eval-41",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "consult compare",
+      "target": "di chuyển",
+      "constraints": [
+        "hai cách",
+        "so chi phí từng cách"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "di chuyển",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "preview",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 42,
+    "group": 7,
+    "title": "Tư vấn và thực thi",
+    "message": "Dời sang 13h20 rồi thêm một điểm ăn nhẹ sau đó luôn nhé",
+    "trip": {
+      "id": "eval-42",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": [
+            {
+              "id": "v",
+              "placeId": "discovery-live-630a95f6a1a2ce71377b",
+              "start": 29991660,
+              "duration": 45
+            }
+          ]
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-42",
+          "requestId": "prior-42",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Đã thêm nơi thứ hai vào nháp.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-42",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-42",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-42",
+            "text": "Đã thêm nơi thứ hai vào nháp."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Dời sang 13h20 rồi thêm một điểm ăn nhẹ sau đó luôn nhé",
+      "tripContext": {
+        "tripId": "eval-42",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-42",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [
+        {
+          "visitId": "v",
+          "placeId": "discovery-live-630a95f6a1a2ce71377b",
+          "start": 29991660
+        }
+      ],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Đã thêm nơi thứ hai vào nháp.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Đã thêm nơi thứ hai vào nháp."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "move add",
+      "target": "v+mới",
+      "constraints": [
+        "dời",
+        "ăn nhẹ sau"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lượt+chặng",
+      "budget": null,
+      "time": "13:20",
+      "clarify": false,
+      "mode": "execute",
+      "write": "explicit-request-only"
+    }
+  },
+  {
+    "id": 43,
+    "group": 8,
+    "title": "So sánh và nguồn",
+    "message": "So sánh chỗ số 2 với 3 về bãi ô tô, dẫn link từng chỗ nhé",
+    "trip": {
+      "id": "eval-43",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-43",
+          "requestId": "prior-43",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-43",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-43",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-43",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "So sánh chỗ số 2 với 3 về bãi ô tô, dẫn link từng chỗ nhé",
+      "tripContext": {
+        "tripId": "eval-43",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-43",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "compare source",
+      "target": "o2+o3",
+      "constraints": [
+        "đỗ ô tô",
+        "link riêng"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "o2+o3",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 44,
+    "group": 8,
+    "title": "So sánh và nguồn",
+    "message": "Link chính thức đâu?",
+    "trip": {
+      "id": "eval-44",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-44",
+          "requestId": "prior-44",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-44",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-44",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-44",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Link chính thức đâu?",
+      "tripContext": {
+        "tripId": "eval-44",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-44",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "local",
+      "intent": "source",
+      "target": "focus",
+      "constraints": [
+        "nguồn chính thức"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "focus",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 45,
+    "group": 8,
+    "title": "So sánh và nguồn",
+    "message": "So với mục cuối thì cái đầu có ít bậc hơn thật ko hay chỉ do khách kể?",
+    "trip": {
+      "id": "eval-45",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-45",
+          "requestId": "prior-45",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-45",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-45",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-45",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "So với mục cuối thì cái đầu có ít bậc hơn thật ko hay chỉ do khách kể?",
+      "tripContext": {
+        "tripId": "eval-45",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-45",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "compare source",
+      "target": "o1+o3",
+      "constraints": [
+        "so bậc",
+        "phân biệt lời khách"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "o1+o3",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 46,
+    "group": 8,
+    "title": "So sánh và nguồn",
+    "message": "Thông tin wifi ở cái vừa chọn được kiểm tra hôm nào vậy?",
+    "trip": {
+      "id": "eval-46",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-46",
+          "requestId": "prior-46",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Mình chọn xem nơi thứ hai.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ],
+          "focusId": "discovery-live-630a95f6a1a2ce71377b"
+        },
+        "memory": {
+          "tripId": "eval-46",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-46",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-46",
+            "text": "Mình chọn xem nơi thứ hai."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "Thông tin wifi ở cái vừa chọn được kiểm tra hôm nào vậy?",
+      "tripContext": {
+        "tripId": "eval-46",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-46",
+        "focus": "discovery-live-630a95f6a1a2ce71377b",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Mình chọn xem nơi thứ hai.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Mình chọn xem nơi thứ hai."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "source",
+      "target": "focus",
+      "constraints": [
+        "wifi",
+        "ngày kiểm chứng"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "focus",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 47,
+    "group": 8,
+    "title": "So sánh và nguồn",
+    "message": "Nguồn nào vậy?",
+    "trip": {
+      "id": "eval-47",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Nguồn nào vậy?",
+      "tripContext": {
+        "tripId": "eval-47",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "clarify",
+      "intent": "source",
+      "target": "?",
+      "constraints": [
+        "thiếu đối tượng"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": null,
+      "time": null,
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 48,
+    "group": 8,
+    "title": "So sánh và nguồn",
+    "message": "so sanh ca ba ve cho ngoi ngoai troi va gio mo cua",
+    "trip": {
+      "id": "eval-48",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      },
+      "conversation": {
+        "agent": {
+          "tripId": "eval-48",
+          "requestId": "prior-48",
+          "turnId": "old",
+          "stages": [],
+          "budgetText": "Cho xem ba lựa chọn.",
+          "adviceOptions": [
+            {
+              "id": "discovery-live-5af5421e542736d67d2a"
+            },
+            {
+              "id": "discovery-live-630a95f6a1a2ce71377b"
+            },
+            {
+              "id": "discovery-live-d88bd4fa3c226728d638"
+            }
+          ]
+        },
+        "memory": {
+          "tripId": "eval-48",
+          "version": 1,
+          "revision": 3,
+          "order": {
+            "group": "prior-48",
+            "stage": 0,
+            "ids": [
+              "discovery-live-5af5421e542736d67d2a",
+              "discovery-live-630a95f6a1a2ce71377b",
+              "discovery-live-d88bd4fa3c226728d638"
+            ]
+          }
+        },
+        "messages": [
+          {
+            "author": "you",
+            "requestId": "prior-48",
+            "text": "Cho xem ba lựa chọn."
+          }
+        ]
+      }
+    },
+    "context": {
+      "userMessage": "so sanh ca ba ve cho ngoi ngoai troi va gio mo cua",
+      "tripContext": {
+        "tripId": "eval-48",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 3,
+        "status": "idle",
+        "requestId": "prior-48",
+        "order": [
+          "discovery-live-5af5421e542736d67d2a",
+          "discovery-live-630a95f6a1a2ce71377b",
+          "discovery-live-d88bd4fa3c226728d638"
+        ],
+        "comparison": []
+      },
+      "referencedPlaces": [
+        "discovery-live-5af5421e542736d67d2a",
+        "discovery-live-630a95f6a1a2ce71377b",
+        "discovery-live-d88bd4fa3c226728d638"
+      ],
+      "referencedVisits": [],
+      "activeConstraints": [
+        {
+          "field": "goal",
+          "value": "Cho xem ba lựa chọn.",
+          "stage": null
+        }
+      ],
+      "pendingAction": null,
+      "recentTurns": [
+        "Cho xem ba lựa chọn."
+      ]
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "compare",
+      "target": "o1+o2+o3",
+      "constraints": [
+        "ngoài trời",
+        "giờ mở"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "o1+o2+o3",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "info",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 49,
+    "group": 9,
+    "title": "Từng chặng",
+    "message": "Đi bơi 40 phút rồi đi ăn mì, riêng quãng giữa muốn đi xe ôm",
+    "trip": {
+      "id": "eval-49",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Đi bơi 40 phút rồi đi ăn mì, riêng quãng giữa muốn đi xe ôm",
+      "tripContext": {
+        "tripId": "eval-49",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "1→2",
+      "constraints": [
+        "1 bơi",
+        "2 mì",
+        "xe ôm nối"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": null,
+      "time": "1 40 phút",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 50,
+    "group": 9,
+    "title": "Từng chặng",
+    "message": "Sáng ghé chợ, rồi đi xem rối nước, chỉ cần máy lạnh ở chỗ thứ hai",
+    "trip": {
+      "id": "eval-50",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Sáng ghé chợ, rồi đi xem rối nước, chỉ cần máy lạnh ở chỗ thứ hai",
+      "tripContext": {
+        "tripId": "eval-50",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "1→2",
+      "constraints": [
+        "1 chợ",
+        "2 rối nước",
+        "2 máy lạnh"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": null,
+      "time": "1 sáng",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 51,
+    "group": 9,
+    "title": "Từng chặng",
+    "message": "Xếp tiệm sách trước, trạm cuối mua quà dưới 180k mỗi người",
+    "trip": {
+      "id": "eval-51",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Xếp tiệm sách trước, trạm cuối mua quà dưới 180k mỗi người",
+      "tripContext": {
+        "tripId": "eval-51",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "1→2",
+      "constraints": [
+        "1 sách",
+        "2 mua quà"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": "<180000/người/chặng 2",
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 52,
+    "group": 9,
+    "title": "Từng chặng",
+    "message": "Ăn nhẹ xong rồi đi vẽ, cả hai chỗ đều cần thang máy",
+    "trip": {
+      "id": "eval-52",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Ăn nhẹ xong rồi đi vẽ, cả hai chỗ đều cần thang máy",
+      "tripContext": {
+        "tripId": "eval-52",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "1→2",
+      "constraints": [
+        "1 ăn nhẹ",
+        "2 vẽ",
+        "thang máy cả hai"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 53,
+    "group": 9,
+    "title": "Từng chặng",
+    "message": "Đầu tiên chạy bộ, kế tiếp tắm, cuối cùng ăn bún trước 10h15",
+    "trip": {
+      "id": "eval-53",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Đầu tiên chạy bộ, kế tiếp tắm, cuối cùng ăn bún trước 10h15",
+      "tripContext": {
+        "tripId": "eval-53",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "1→2→3",
+      "constraints": [
+        "1 chạy",
+        "2 tắm",
+        "3 bún"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": null,
+      "time": "3 trước 10:15",
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 54,
+    "group": 9,
+    "title": "Từng chặng",
+    "message": "Đi bảo tàng và nghỉ chân sau đó, chỉ đi bộ đoạn sau nếu dưới 600m",
+    "trip": {
+      "id": "eval-54",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Đi bảo tàng và nghỉ chân sau đó, chỉ đi bộ đoạn sau nếu dưới 600m",
+      "tripContext": {
+        "tripId": "eval-54",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "plan",
+      "target": "1→2",
+      "constraints": [
+        "1 bảo tàng",
+        "2 nghỉ",
+        "đi bộ đoạn sau nếu <600m"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "chặng",
+      "budget": null,
+      "time": null,
+      "clarify": false,
+      "mode": "advice",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 55,
+    "group": 10,
+    "title": "Mơ hồ",
+    "message": "Xếp vào đi",
+    "trip": {
+      "id": "eval-55",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Xếp vào đi",
+      "tripContext": {
+        "tripId": "eval-55",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "clarify",
+      "intent": "add",
+      "target": "?",
+      "constraints": [
+        "thiếu lựa chọn"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": null,
+      "time": null,
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 56,
+    "group": 10,
+    "title": "Mơ hồ",
+    "message": "Bỏ cái kia",
+    "trip": {
+      "id": "eval-56",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Bỏ cái kia",
+      "tripContext": {
+        "tripId": "eval-56",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "clarify",
+      "intent": "remove",
+      "target": "?",
+      "constraints": [
+        "thiếu lượt"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": null,
+      "time": null,
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 57,
+    "group": 10,
+    "title": "Mơ hồ",
+    "message": "Muốn đến sau 21h nhưng phải về trước 20h cùng hôm đó",
+    "trip": {
+      "id": "eval-57",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Muốn đến sau 21h nhưng phải về trước 20h cùng hôm đó",
+      "tripContext": {
+        "tripId": "eval-57",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "clarify",
+      "target": "lịch",
+      "constraints": [
+        "xung đột"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "lịch",
+      "budget": null,
+      "time": "sau 21:00;trước 20:00",
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 58,
+    "group": 10,
+    "title": "Mơ hồ",
+    "message": "Sớm hơn chút",
+    "trip": {
+      "id": "eval-58",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Sớm hơn chút",
+      "tripContext": {
+        "tripId": "eval-58",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "clarify",
+      "intent": "move",
+      "target": "?",
+      "constraints": [
+        "thiếu lượt",
+        "thiếu mức dời"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": null,
+      "time": null,
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 59,
+    "group": 10,
+    "title": "Mơ hồ",
+    "message": "Mình chỉ có 15 phút mà muốn ngồi đủ 45 phút, xử lý sao?",
+    "trip": {
+      "id": "eval-59",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Mình chỉ có 15 phút mà muốn ngồi đủ 45 phút, xử lý sao?",
+      "tripContext": {
+        "tripId": "eval-59",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "clarify/consult",
+      "target": "thời lượng",
+      "constraints": [
+        "xung đột"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "thời lượng",
+      "budget": null,
+      "time": "15 và 45 phút",
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  },
+  {
+    "id": 60,
+    "group": 10,
+    "title": "Mơ hồ",
+    "message": "Tối nay hay hôm sau ấy, chỗ cũ hay chỗ mới cũng được mà đừng tự chọn hộ",
+    "trip": {
+      "id": "eval-60",
+      "draft": {
+        "form": {
+          "startDate": "2027-01-09",
+          "endDate": "2027-01-11",
+          "startTime": "07:00",
+          "endTime": "23:00"
+        },
+        "calendar": {
+          "events": []
+        }
+      }
+    },
+    "context": {
+      "userMessage": "Tối nay hay hôm sau ấy, chỗ cũ hay chỗ mới cũng được mà đừng tự chọn hộ",
+      "tripContext": {
+        "tripId": "eval-60",
+        "startDate": "2027-01-09",
+        "endDate": "2027-01-11",
+        "startTime": "07:00",
+        "endTime": "23:00"
+      },
+      "conversationContext": {
+        "revision": 0,
+        "status": "idle",
+        "order": [],
+        "comparison": []
+      },
+      "referencedPlaces": [],
+      "referencedVisits": [],
+      "activeConstraints": [],
+      "pendingAction": null,
+      "recentTurns": []
+    },
+    "expected": {
+      "route": "llm_intent",
+      "intent": "clarify",
+      "target": "?",
+      "constraints": [
+        "chưa chốt nơi",
+        "không tự chọn"
+      ],
+      "keep": [],
+      "change": [],
+      "scope": "?",
+      "budget": null,
+      "time": "chưa chốt tối nào",
+      "clarify": true,
+      "mode": "ask",
+      "write": "forbidden"
+    }
+  }
+]

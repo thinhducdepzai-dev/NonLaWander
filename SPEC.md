@@ -97,6 +97,8 @@ Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có t
 
 **2.10a.5.4 · Đối chứng offline.** Chat mặc định dùng v1. Chỉ backend thử nghiệm chọn `intentVersion: 'v2'`. V2 tách ID theo loại, kiểm tra trích dẫn, đơn vị, phạm vi, thay đổi tiêu chí và yêu cầu làm rõ. Runner chấm payload trong RAM và chỉ lưu bản lọc. Chat cũ chỉ nhận yêu cầu làm rõ từ nhánh v2. Kết quả parser không cấp quyền ghi lịch. Chạy `node scripts/intent/pilot.mjs --v2` với 24 câu đã khóa, Low/900, retry 0 và SQLite tạm. Nhánh này chặn live, không xếp hạng, giữ trần 1 USD trong 45 USD. Chờ nghiệm thu trước khi đổi mặc định.
 
+**2.10a.5.5a · Đánh giá độc lập.** `node scripts/intent/pilot.mjs --batch A` diễn tập 24 câu đối chứng, `--batch B` kiểm tra 60 câu độc lập. Chỉ gửi câu có cả nhãn và route thực tế là llm_intent. Mỗi đợt dùng manifest riêng, Low/900, retry 0, tối đa 24 hoặc 60 lượt và 1 USD trong trần chung 45 USD. Mặc định dùng mock và SQLite tạm. Live cần Thịnh duyệt từng đợt, checkout sạch, cờ live và xác nhận đúng mã đợt. Không tự chuyển đợt, không xếp hạng hay ghi lịch. Chấm theo scripts/intent/rubric.md và score.mjs, tách kết luận ngữ nghĩa khỏi validator. V1 vẫn mặc định.
+
 Backend kiểm tra mức được phép của model cấu hình trước khi giữ chỗ rồi gửi `reasoning.effort` sang Responses API. Request đời cũ thiếu trường tiếp tục dùng mặc định của model. Cả ba mức dùng cùng giới hạn 900 token đầu ra, gồm token suy luận, và cùng mức giữ chỗ 0,606075 USD/lượt. Khi phản hồi chưa hoàn tất do hết token, ghi usage vào sổ nếu có và dùng luật cục bộ.
 
 ### Lập lịch cùng AI
