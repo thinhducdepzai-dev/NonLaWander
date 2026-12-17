@@ -315,7 +315,10 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     open.className = 'calendar-event-open';
     open.setAttribute('aria-label', `${event.title}, ${timeRange(event.start, event.end)}`);
     timing.textContent = `${timeOf(event.start)}–${timeOf(event.end)}`;
-    title.textContent = event.title;
+    const warning = { temporary: 'Tạm đóng cửa', moved: 'Đã chuyển địa chỉ', closed: 'Đã đóng cửa',
+      permanent: 'Đã đóng cửa', expired: 'Cần xác minh lại', revoked: 'Đã thu hồi' }[place?.unavailable];
+    title.textContent = warning ? warning + ' · ' + event.title : event.title;
+    if (warning) open.setAttribute('aria-label', title.textContent + ', ' + timing.textContent);
     detail.textContent = place && place.name !== event.title ? place.name
       : event.location || (event.category === 'travel' ? [event.from, event.to].filter(Boolean).join(' → ') : '');
     open.append(title, timing);

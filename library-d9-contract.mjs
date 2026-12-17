@@ -15,6 +15,13 @@ const iso = value => Number.isFinite(Date.parse(value)) && new Date(value).toISO
 const release = decision => ['APPROVE', 'PARTIAL_APPROVE'].includes(decision);
 
 export function authenticate(message, key, audience, now) {
+  const p = verifyEnvelope(message,key,audience);
+  check(Date.parse(p.reviewedAt) <= now && now < Date.parse(p.expiresAt), 'expired');
+  return p;
+}
+
+// Signature and immutable envelope for receipt lookup. Writes must authenticate at the current time.
+export function verifyEnvelope(message, key, audience) {
   const { body, signature } = message;
   check(typeof body === 'string' && Buffer.byteLength(body) <= 100000 &&
     typeof signature === 'string' && /^[\w-]{86}$/.test(signature) &&
@@ -27,8 +34,7 @@ export function authenticate(message, key, audience, now) {
   check(/^fixture:[a-z0-9-]{1,80}$/.test(branchId) && hex(contentHash) &&
     decisionId === hash([audience, branchId, contentHash, reviewedAt]) &&
     Number.isSafeInteger(version) && version >= 0 && p.idempotencyKey === hash([decisionId, version]), 'identity');
-  check(iso(reviewedAt) && iso(expiresAt) && Date.parse(reviewedAt) <= now &&
-    now < Date.parse(expiresAt) && Date.parse(expiresAt) <= Date.parse(reviewedAt) + 300000, 'expired');
+  check(iso(reviewedAt) && iso(expiresAt) && Date.parse(reviewedAt) < Date.parse(expiresAt) && Date.parse(expiresAt) <= Date.parse(reviewedAt) + 300000, 'expired');
   check(Array.isArray(p.claims) && Number.isSafeInteger(p.withheld) && p.withheld >= 0 &&
     p.claims.length + p.withheld <= 40, 'claims');
   if (!release(p.decision)) {
@@ -121,8 +127,7 @@ export function mergeFacts(previous, incoming, now) {
     }
     merged[slot] = fact;
   }
-  check(Object.values(merged).every(f => Date.parse(f.recheckAt) > now), 'expired-prior');
-  return merged;
+  return Object.fromEntries(Object.entries(merged).filter(([,f]) => Date.parse(f.recheckAt) > now));
 }
 
 // Project only meanings supported by JSON v1. Negative amenities and non-visit

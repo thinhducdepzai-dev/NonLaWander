@@ -23,8 +23,8 @@ const contentTypes = {
   '.woff2': 'font/woff2',
 };
 
-export function createWanderServer({ env = process.env, authenticateLibraryReviewer, testData = false, ai = configuredWanderAi(env) } = {}) {
-  const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:', { testData });
+export function createWanderServer({ env = process.env, authenticateLibraryReviewer, testData = false, testClock, ai = configuredWanderAi(env) } = {}) {
+  const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:', { testData, ...(testData && testClock && { now: () => new Date(testClock()) }) });
   const google = authenticateLibraryReviewer ? null : createGoogleReviewerAuth(env);
   const handleLibrary = createLibraryReviewHandler(store, {
     testData,

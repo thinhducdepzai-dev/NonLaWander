@@ -18,7 +18,15 @@ export async function readSharedLibrary(request = fetch) {
     place.cost != null && (!Number.isSafeInteger(place.cost) || place.cost < 0))) {
     throw new Error('Dữ liệu Library dùng chung chưa đủ để kiểm tra lịch.');
   }
-  return { places, testData: snapshot.testData === true };
+  const retired = snapshot.testData === true && snapshot.retired ? publishedPlaces({ version: 1, places: snapshot.retired }) : [];
+  const ids = new Set(places.map(p => p.id));
+  const historical = retired.map(({ id, name, unavailable }) => {
+    if (ids.has(id) || !['temporary','moved','closed','permanent','expired','revoked'].includes(unavailable))
+      throw new Error('Trạng thái chi nhánh không hợp lệ.');
+    ids.add(id);
+    return { id, name, unavailable, vibes: [] };
+  });
+  return { places, retired: historical, testData: snapshot.testData === true };
 }
 
 export function cachedSharedPlaces(storage) {

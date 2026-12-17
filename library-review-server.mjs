@@ -1,3 +1,4 @@
+import { visibleCatalog } from './library-d10.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { baseLibraryPlaces, reviewLibraryBase } from './public/data.js';
 import { fields, isVnd, validateBatch } from './public/library-handoff.js';
@@ -75,7 +76,15 @@ export function createLibraryReviewStore(path, { testData = false, base = testDa
   const recordDecision = db.prepare(`INSERT INTO library_review_decisions
     (candidate_id, library_id, reviewer_id, reviewed_at, decision) VALUES (?, ?, ?, ?, ?)`);
 
-  const read = () => wrongCatalog ? [] : readLibrary({ getItem: () => readSnapshot.get()?.snapshot });
+  const lifecycle = testData && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='d10_revoked'").get();
+  function view() {
+    const snapshot = () => wrongCatalog ? [] : readLibrary({ getItem: () => readSnapshot.get()?.snapshot });
+    if (!lifecycle) return { entries: snapshot(), retired: [] };
+    db.exec('BEGIN');
+    try { return visibleCatalog(db,snapshot(),now().getTime()); }
+    finally { db.exec('COMMIT'); }
+  }
+  const read = () => view().entries;
   function transact(run) {
     if (wrongCatalog) throw new ReviewError(409, 'Kho Library thử chỉ ghi được qua launcher thử nghiệm.');
     db.exec('BEGIN IMMEDIATE');
@@ -102,8 +111,12 @@ export function createLibraryReviewStore(path, { testData = false, base = testDa
   return {
     close: () => db.close(),
     read,
-    published() {
-      const entries = read().filter(({ candidate, approvedBy }) => testData ||
+    publicSnapshot() {
+      const {entries,retired} = view();
+      return { places: this.published(entries), ...(retired.length && { retired }) };
+    },
+    published(current = read()) {
+      const entries = current.filter(({ candidate, approvedBy }) => testData ||
         (!pilotCandidate(candidate) && approvedBy !== 'pilot-fixture'));
       const prices = new Map();
       if (!testData) for (const { libraryId, candidate, priceEvidence } of entries) {
@@ -181,7 +194,7 @@ export function createLibraryReviewHandler(store, { authenticate = () => null, f
       response.end(JSON.stringify(payload));
     };
     try {
-      if (request.method === 'GET' && path === '/api/library') return send(200, { version: 1, places: store.published(), ...(testData && { testData }) });
+      if (request.method === 'GET' && path === '/api/library') return send(200, { version: 1, ...store.publicSnapshot(), ...(testData && { testData }) });
       if (![reviewPath, reviewPath + '/pin', reviewPath + '/locate'].includes(path)) return send(404, {});
       const actor = await authenticate(request);
       const identified = typeof actor?.id === 'string' && !!actor.id.trim();

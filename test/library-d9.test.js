@@ -36,7 +36,7 @@ test('D9 does not erase prior facts on omission or accept older contradictory pr
   assert.deepEqual(mergeFacts({wifi:f},{},now),{wifi:f});
   for (const change of [{actor:'other'},{value:'Không có wifi',state:'no'},{publishedAt:'2026-12-01'}])
     assert.throws(()=>mergeFacts({wifi:f},{wifi:{...f,...change}},now),/weaker/);
-  assert.throws(()=>mergeFacts({wifi:f},{},Date.parse(f.recheckAt)),/expired-prior/);
+  assert.deepEqual(mergeFacts({wifi:f},{},Date.parse(f.recheckAt)),{});
 });
 
 test('D9 v1 projection never converts an item price or unknown into a visit cost',()=>{
@@ -49,4 +49,34 @@ test('D9 v1 projection never converts an item price or unknown into a visit cost
   assert.equal(candidate().pricePerPersonVnd,undefined);
   facts.price={...facts.topic,field:'price',amount:0};
   assert.equal(candidate().pricePerPersonVnd,0);
+});
+
+test('D10 expired signatures reconcile only exact receipts, ordinary denials have no withdrawal authority',t=>{
+  const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+  const handle=createD9Sandbox(publicKey,[]);
+  let now=Date.parse('2026-12-17T00:00:00Z');
+  const db=openD9Sandbox(handle,{clock:()=>now});
+  t.after(()=>{db.close();rmSync(dirname(handle.path),{recursive:true,force:true});});
+  function denial(decision){
+    const reviewedAt=new Date(now).toISOString(),branchId='fixture:branch',contentHash=hash(decision);
+    const decisionId=hash([handle.audience,branchId,contentHash,reviewedAt]);
+    const body=JSON.stringify({schema:'nonla.d9.offline.v1',issuer:'discovery:d8:shadow',audience:handle.audience,
+      policyVersion:'d8.backend.1',d6Version:'d6.1',branchId,decisionId,contentHash,reviewedAt,
+      expiresAt:new Date(now+60000).toISOString(),expectedLibraryVersion:0,
+      idempotencyKey:hash([decisionId,0]),decision,withheld:1,claims:[]});
+    return {body,signature:sign(null,Buffer.from(body),privateKey).toString('base64url')};
+  }
+  for(const reason of ['REJECT','ENRICH','QUARANTINE']){
+    const m=denial(reason);
+    assert.equal(db.reconcile(m),null);
+    const receipt=db.apply(m);
+    assert.equal(receipt.operation,'withheld');
+    now+=60000;
+    const state=db.monitor();
+    assert.throws(()=>db.apply(m),/expired/);
+    assert.deepEqual(db.reconcile(m),receipt);
+    assert.throws(()=>db.reconcile({...m,body:'x'}),/signature/);
+    assert.deepEqual(db.monitor(),state);
+    assert.equal(db.version(),0);
+  }
 });

@@ -250,3 +250,9 @@ Sổ chi phí SQLite của Wander giữ riêng từng lượt gọi chat và l�
 `library-d9-contract.mjs` kiểm tra chữ ký, danh tính dịch vụ, đích, schema, policy, nhánh, phiên bản, hạn, chứng từ từng trường và lõi name/address/city/topic. Chỉ APPROVE và PARTIAL_APPROVE được chuyển qua JSON v1 nội bộ với ID pilot ổn định. Không nhận giá món làm chi phí lượt ghé. Giá thiếu để trống. Dữ kiện không gửi lại được giữ nếu còn hạn. Phủ định có chứng từ mới được lưu theo đúng tiện ích. Không tự đổi danh tính, địa chỉ hay hợp nhất ID mơ hồ.
 
 Giao dịch BEGIN IMMEDIATE ghi snapshot, quyết định, biên nhận, lịch sử trường và phiên bản. Phát lại cùng thông điệp hợp lệ trả biên nhận cũ. Khôi phục cục bộ phiên bản liền trước tạo phiên bản mới. Thay đổi bên ngoài snapshot làm dừng ghi. Nháp và bản chốt trong hồ sơ trình duyệt giữ nguyên, giá nháp hiển thị theo danh mục hiện hành, giá đã chốt theo snapshot chuyến. Chỉ thử liên repo bằng `node scripts/d9-check.mjs ../NonLaWander-main` từ Discovery có D9. Chưa cấp phép production.
+
+### D10 · Hiệu lực và thu hồi tại kho thử
+
+Bộ nhận D9 thử đối chiếu riêng thông báo đóng cửa, tạm nghỉ hoặc chuyển địa chỉ có chữ ký với chủ thể, nhánh, văn bản và thời hạn của chứng từ cài trước. Thu hồi trường cần quyết định D6 bị bác và bản ghi thu hồi độc lập đúng tham chiếu, ID và thời điểm. Quyết định từ chối thông thường, thiếu dữ liệu hay lỗi mạng không đủ căn cứ thu hồi. Chỉ khôi phục từ chứng từ mới sau ngày chặn, cùng danh tính. Địa chỉ mới cần xác minh lại danh tính riêng.
+
+Đọc Library lọc theo giờ hiện tại ngay cả trước lần quét kế tiếp. Tính lại toàn bộ giá và chứng từ giá từ trường còn hạn. Thiếu lõi thì ngừng gợi ý. Chuyến cũ giữ ID, giá chốt và cảnh báo. Cache cũ chỉ phục vụ nhận dạng. Ghi sổ theo phiên bản, quét hạn trong giao dịch, chỉ rollback lần thêm hoặc sửa gần nhất còn hợp lệ. Đối soát chữ ký cũ chỉ trả biên nhận khớp toàn bộ thông điệp đã ghi. Không có API ghi, lịch chạy nền hay kho production mới.

@@ -130,9 +130,25 @@ function planSnapshot(version) {
 export function createBrowserTripStore(storage, locks) {
   const store = createTripStore(storage);
   const transact = (work) => locks ? locks.request('nonla-wander-trip-storage', work) : Promise.resolve(work());
+  const raw = { ...store };
   const readers = new Set(['list', 'get', 'previewReplacement', 'previewPlanning', 'previewCalendar']);
   for (const [name, method] of Object.entries(store)) {
     if (typeof method === 'function' && !readers.has(name)) store[name] = (...args) => transact(() => method(...args));
+  }
+  // Re-read sandbox branches before a manual write in a long-lived tab.
+  const sandboxIds = ids => ids.filter(id => typeof id === 'string' && id.startsWith('discovery-pilot-d9-'));
+  for (const name of ['changeCalendar','addVisit','confirm']) {
+    store[name] = (...args) => transact(async () => {
+      const [id,command] = args;
+      const ids = name === 'confirm' ? calendarOf(store.get(id)?.draft)?.events.map(e => e.placeId) ?? [] :
+        [command?.event?.placeId,command?.placeId,command?.changes?.placeId];
+      const check = sandboxIds(ids);
+      if (check.length) {
+        const {reason} = await refreshAgentLibrary(check);
+        if (reason) return name === 'confirm' ? null : { error: reason };
+      }
+      return raw[name](...args);
+    });
   }
   store.canApplyAgent = Boolean(locks);
   const applyAgent = store.applyAgent;
@@ -283,6 +299,7 @@ export function createTripStore(storage) {
     if (!trip) return { error: 'trip' };
     const { request, errors } = prepareRequest(trip.draft.form);
     if (errors) return { errors };
+    if (placeById[command.placeId]?.unavailable) return { error: 'Chi nhánh không còn khả dụng.' };
     const result = appendVisit(trip.draft.plan, request, command);
     if (!result.plan) return result;
 
@@ -379,6 +396,9 @@ export function createTripStore(storage) {
     if (calendarVersion && JSON.stringify(calendar) !== calendarVersion) return { error: 'Lịch vừa đổi. Hãy kiểm tra lại lượt ghé.' };
     const budget = calendarBudget(trip.draft);
     const result = calendarCommand(calendar, command, budget);
+    if (result.event && placeById[result.event.placeId]?.unavailable &&
+        !calendar.events.some(e=>e.id===result.event.id && e.placeId===result.event.placeId))
+      return { error: 'Chi nhánh không còn khả dụng.' };
     if (calendarVersion && !result.error) {
       const receipts = Object.entries(trip.agentReceipts ?? {});
       const origin = receipts.find(([, receipt]) => receipt?.added?.some(event => event.id === command.id));
@@ -590,6 +610,8 @@ export function createTripStore(storage) {
         JSON.stringify(planSnapshot(viewed.draft)) !== JSON.stringify(planSnapshot(trip.draft)) ||
         JSON.stringify(viewed.confirmed) !== JSON.stringify(trip.confirmed))) return null;
     const confirmed = structuredClone(planSnapshot(trip.draft));
+    if (confirmed.calendar?.events.some(e => placeById[e.placeId]?.unavailable) ||
+        confirmed.plan?.slots.some(s => s.stops.some(stop => placeById[stop.placeId]?.unavailable))) return null;
     confirmed.prices = confirmed.calendar ? Object.fromEntries(confirmed.calendar.events.filter(calendarCostKey)
       .map((event) => [calendarCostKey(event), calendarEventCost(event)])) : tripPrices(confirmed.plan);
     return write({ ...trip, confirmed }, true);

@@ -59,15 +59,15 @@ const libraryCache = {
   setItem: (key, value) => globalThis.localStorage.setItem(key, value),
 };
 
-let sharedPlaces = [];
+let sharedPlaces = [], retired = [];
 export let libraryReadFailed = false;
 // Node's test runner and explicit test servers opt in independently of the model.
 export let usesTestLibrary = typeof document === 'undefined' && Boolean(globalThis.process?.env.NODE_TEST_CONTEXT);
 if (typeof document !== 'undefined') {
   try {
     const snapshot = await readSharedLibrary();
-    ({ places: sharedPlaces, testData: usesTestLibrary } = snapshot);
-    rememberSharedPlaces(libraryCache, sharedPlaces);
+    ({ places: sharedPlaces, retired, testData: usesTestLibrary } = snapshot);
+    rememberSharedPlaces(libraryCache, [...sharedPlaces, ...retired]);
   } catch { libraryReadFailed = true; }
 }
 
@@ -77,11 +77,14 @@ try {
   const ids = new Set(entries.map(({ libraryId }) => libraryId));
   legacyPlaces = materializeLibrary(baseLibraryPlaces, entries).filter(({ id }) => ids.has(id));
 } catch { /* Legacy storage is optional. */ }
-const historicalPlaces = new Map([...baseLibraryPlaces, ...cachedSharedPlaces(libraryCache), ...legacyPlaces].map((place) => [place.id, place]));
-const knownSharedPlaces = new Map(sharedPlaces.map(({ id, name }) => [id, name]));
+// Cached pilot IDs support older trips only. Prices require a current server view.
+const historyCache = cachedSharedPlaces(libraryCache).map(p =>
+  p.id.startsWith('discovery-pilot-d9-') ? {id:p.id,name:p.name,vibes:[],unavailable:p.unavailable || 'expired'} : p);
+const historicalPlaces = new Map([...baseLibraryPlaces, ...historyCache, ...legacyPlaces, ...retired].map((place) => [place.id, place]));
+const knownSharedPlaces = new Map([...sharedPlaces, ...retired].map(({ id, name }) => [id, name]));
 
 export function loadLibrary() {
-  return usesTestLibrary ? [...new Map([...baseLibraryPlaces, ...legacyPlaces, ...sharedPlaces].map((place) => [place.id, place])).values()]
+  return usesTestLibrary ? [...new Map([...baseLibraryPlaces, ...legacyPlaces, ...sharedPlaces].map((place) => [place.id, place])).values()].filter(place => !retired.some(r => r.id === place.id))
     : [...sharedPlaces];
 }
 export const libraryPlaces = loadLibrary();
@@ -99,15 +102,16 @@ export async function refreshAgentLibrary(ids, request, { forSearch = false } = 
     const latest = snapshot.places;
     const currentIds = new Set(latest.map(({ id }) => id));
     const missing = relevant.find((id) => !currentIds.has(id));
-    if (missing) return { reason: `Chưa xác minh được “${knownSharedPlaces.get(missing)}” trong Library dùng chung.` };
-    rememberSharedPlaces(libraryCache, latest);
+    retired = snapshot.retired;
+    rememberSharedPlaces(libraryCache, [...latest, ...retired]);
     libraryReadFailed = false;
     sharedPlaces = latest;
-    for (const { id, name } of latest) knownSharedPlaces.set(id, name);
+    for (const { id, name } of [...latest, ...retired]) knownSharedPlaces.set(id, name);
     const library = loadLibrary();
     libraryPlaces.splice(0, libraryPlaces.length, ...library);
     // Keep IDs already known to this session available for reading older trips.
-    for (const place of library) placeById[place.id] = place;
+    for (const place of [...library, ...retired]) placeById[place.id] = place;
+    if (missing) return { reason: `Chưa xác minh được “${knownSharedPlaces.get(missing)}” trong Library dùng chung.` };
     return { library };
   } catch {
     if (forSearch) return { reason: 'Chưa lấy được danh sách địa điểm mới nhất. Bạn thử lại nhé.' };
