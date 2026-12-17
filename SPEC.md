@@ -242,3 +242,11 @@ Sổ chi phí SQLite của Wander giữ riêng từng lượt gọi chat và l�
 | Nhiều yêu cầu gần trần 45 USD | Tổng đã chi và đã giữ chỗ không vượt trần ứng dụng. Chức năng thủ công vẫn dùng được. |
 
 Đánh giá gợi ý theo hai cách trên cùng dữ liệu và đầu vào: luật đơn giản và có LLM. Đo tỷ lệ ID hợp lệ, mức phù hợp với ý định, lý do có căn cứ, thời gian phản hồi và token. Thử đổi riêng vibe để kiểm tra lý do hoặc thứ tự có phản ánh mong muốn mới. Các ca trên là tiêu chí cần chạy khi triển khai.
+
+### D9 · Nhập tự động vào Library thử
+
+`library-d9-offline.mjs` tạo kho SQLite mới trong thư mục tạm, đánh dấu NLWT và khởi tạo bảng D9 riêng. Chỉ backend thử có khóa công khai Ed25519 và danh mục chứng từ giả lập cài sẵn. Không gắn handler HTTP, phiên Google hay cấu hình kho thật. Quyền dịch vụ chỉ gửi quyết định, không thể gửi lệnh rollback. Kho thường vẫn chặn pilot và fixture.
+
+`library-d9-contract.mjs` kiểm tra chữ ký, danh tính dịch vụ, đích, schema, policy, nhánh, phiên bản, hạn, chứng từ từng trường và lõi name/address/city/topic. Chỉ APPROVE và PARTIAL_APPROVE được chuyển qua JSON v1 nội bộ với ID pilot ổn định. Không nhận giá món làm chi phí lượt ghé. Giá thiếu để trống. Dữ kiện không gửi lại được giữ nếu còn hạn. Phủ định có chứng từ mới được lưu theo đúng tiện ích. Không tự đổi danh tính, địa chỉ hay hợp nhất ID mơ hồ.
+
+Giao dịch BEGIN IMMEDIATE ghi snapshot, quyết định, biên nhận, lịch sử trường và phiên bản. Phát lại cùng thông điệp hợp lệ trả biên nhận cũ. Khôi phục cục bộ phiên bản liền trước tạo phiên bản mới. Thay đổi bên ngoài snapshot làm dừng ghi. Nháp và bản chốt trong hồ sơ trình duyệt giữ nguyên, giá nháp hiển thị theo danh mục hiện hành, giá đã chốt theo snapshot chuyến. Chỉ thử liên repo bằng `node scripts/d9-check.mjs ../NonLaWander-main` từ Discovery có D9. Chưa cấp phép production.
