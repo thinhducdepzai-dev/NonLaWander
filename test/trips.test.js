@@ -788,3 +788,51 @@ test('unsaving a place preserves independent visits in the draft and the confirm
   assert.deepEqual(saved, { ...before, savedPlaceIds: [] });
   assert.equal(hasDraftChanges(saved), false);
 });
+
+test('a confirmed workshop survives reopening and undo without touching another trip', () => {
+  const storage = memoryStorage();
+  const store = createTripStore(storage);
+  const other = store.create();
+  const { id } = store.create();
+  const start = Date.UTC(2026, 11, 20) / 60000;
+  store.setCalendarRange(id, start, start + 480);
+  store.setCalendarMode(id, 'manual');
+  const event = { title: 'Workshop', category: 'other', fixed: true, start: start + 60, end: start + 120,
+    workshop: { price: 90000, sourceUrl: 'https://venue.invalid/workshop' } };
+  const visit = store.changeCalendar(id, { type: 'create', event }).event;
+  const snapshot = store.confirm(id).confirmed;
+  assert.equal(snapshot.prices['workshop:' + visit.id], 90000);
+  const reopened = createTripStore(storage);
+  assert.deepEqual(reopened.get(id)?.confirmed, snapshot);
+  assert.equal(reopened.undoCalendar(id).draft.calendar.events.length, 0);
+  assert.deepEqual(store.get(id).confirmed, snapshot);
+  assert.deepEqual(store.get(other.id), other);
+});
+
+test('confirmation requires durable storage and can be retried after quota failure', () => {
+  const storage = memoryStorage();
+  const store = createTripStore(storage);
+  const { id } = store.create();
+  store.saveDraft(id, sampleDraft());
+  const write = storage.setItem;
+  storage.setItem = () => { throw new Error('quota'); };
+  assert.equal(store.confirm(id), null);
+  assert.equal(store.get(id).confirmed, null);
+  storage.setItem = write;
+  const saved = store.confirm(id);
+  assert.deepEqual(createTripStore(storage).get(id).confirmed, saved.confirmed);
+});
+
+test('confirmation rejects a draft changed in another tab until reviewed', () => {
+  const storage = memoryStorage();
+  const first = createTripStore(storage);
+  const second = createTripStore(storage);
+  const { id } = first.create();
+  const draft = sampleDraft();
+  first.saveDraft(id, draft);
+  const seen = first.get(id);
+  second.saveDraft(id, removeFirstStop(draft));
+  assert.equal(first.confirm(id, seen), null);
+  assert.equal(second.get(id).confirmed, null);
+  assert.deepEqual(first.confirm(id, first.get(id)).confirmed.plan, second.get(id).draft.plan);
+});

@@ -32,8 +32,13 @@ const isExperience = (id) => typeof id === 'string' && Object.hasOwn(experienceB
 const savedIds = (value, check) => Array.isArray(value) ? [...new Set(value.filter(check))] : [];
 const isList = (value, check) => Array.isArray(value) && value.every(check);
 const isKnown = (items, id) => items.some((item) => item.id === id);
-const isPriceSnapshot = (prices) => isRecord(prices) && Object.entries(prices).every(([id, cost]) =>
-  (isPlace(id) || /^session:[a-z0-9-]+$/.test(id)) && (cost === null || (Number.isFinite(cost) && cost >= 0)));
+function isPriceSnapshot(prices, calendar) {
+  if (!isRecord(prices)) return false;
+  const workshops = new Set(calendar?.events.filter(event => event.workshop).map(calendarCostKey));
+  return Object.entries(prices).every(([id, cost]) =>
+    (isPlace(id) || /^session:[a-z0-9-]+$/.test(id) || workshops.has(id)) &&
+    (cost === null || (Number.isFinite(cost) && cost >= 0)));
+}
 
 function isPreferences(value) {
   return isList(value.vibes, (id) => isKnown(vibes, id)) &&
@@ -89,7 +94,7 @@ function isTrip(trip, id) {
     (trip.confirmed === null || (isRecord(trip.confirmed) && isForm(trip.confirmed.form) &&
       (trip.confirmed.calendar ? trip.confirmed.plan === null && isCalendar(trip.confirmed.calendar) : isPlan(trip.confirmed.plan)) &&
       hasValidParticipants(trip.confirmed) &&
-      (trip.confirmed.prices === undefined || isPriceSnapshot(trip.confirmed.prices))));
+      (trip.confirmed.prices === undefined || isPriceSnapshot(trip.confirmed.prices, trip.confirmed.calendar))));
 }
 
 function blankDraft() {
@@ -578,13 +583,16 @@ export function createTripStore(storage) {
     return saved ? { receipt, trip: saved } : { error: 'Chưa lưu được phương án. Hãy thử lại.' };
   }
 
-  function confirm(id) {
+  function confirm(id, viewed) {
     const trip = get(id);
     if (!trip?.draft.plan && !trip?.draft.calendar?.mode) return null;
+    if (viewed && (viewed.id !== id ||
+        JSON.stringify(planSnapshot(viewed.draft)) !== JSON.stringify(planSnapshot(trip.draft)) ||
+        JSON.stringify(viewed.confirmed) !== JSON.stringify(trip.confirmed))) return null;
     const confirmed = structuredClone(planSnapshot(trip.draft));
     confirmed.prices = confirmed.calendar ? Object.fromEntries(confirmed.calendar.events.filter(calendarCostKey)
       .map((event) => [calendarCostKey(event), calendarEventCost(event)])) : tripPrices(confirmed.plan);
-    return write({ ...trip, confirmed });
+    return write({ ...trip, confirmed }, true);
   }
 
   return {

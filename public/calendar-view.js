@@ -812,12 +812,16 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     if ($('calendar-undo').disabled) $('calendar-title').focus();
   });
   $('calendar-confirm').addEventListener('click', async () => {
-    const saved = await trips.confirm(trip.id);
-    if (saved && trip?.id === saved.id && !confirmed) {
-      handleUpdate(saved);
-      location.hash = tripHash(trip.id, true);
-      announce('Đã lưu phiên bản chốt.');
+    const viewed = trip;
+    const saved = await trips.confirm(viewed.id, viewed);
+    if (trip?.id !== viewed.id || confirmed) return;
+    if (!saved) {
+      feedback('Chưa chốt được lịch. Hãy kiểm tra bản nháp mới nhất và dung lượng lưu trữ của trình duyệt rồi thử lại.');
+      return;
     }
+    handleUpdate(saved);
+    location.hash = tripHash(trip.id, true);
+    announce('Đã lưu phiên bản chốt.');
   });
 
   function pointerTime(event) {
