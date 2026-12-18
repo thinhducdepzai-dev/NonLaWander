@@ -9,6 +9,7 @@
   },
   "packageManager": "npm@10.9.2",
   "scripts": {
+    "explore": "node scripts/explore.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "library:review": "node scripts/review-library-handoff.mjs",

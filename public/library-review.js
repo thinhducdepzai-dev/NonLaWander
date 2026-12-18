@@ -24,7 +24,7 @@ async function reviewRequest(path = '', body) {
     ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? 'Kho Library dùng chung chưa sẵn sàng.');
+  if (!response.ok) throw new Error(result.error ?? 'Kho Explore dùng chung chưa sẵn sàng.');
   if (result.entries) entries = result.entries;
   return result;
 }
@@ -165,7 +165,7 @@ function candidateRow(candidate, plan) {
   const caption = fixture ? 'Dữ liệu thử · Chỉ xem trước' : plan.action === 'merge' ? 'Bổ sung nguồn'
     : plan.action === 'new' ? 'Ứng viên mới' : 'Cần đối chiếu chi nhánh';
   identity.append(element('strong', caption, 'review-action'));
-  if (plan.action === 'merge') identity.append(element('p', `Library · ${plan.places[0].id}`, 'helper'));
+  if (plan.action === 'merge') identity.append(element('p', `Explore · ${plan.places[0].id}`, 'helper'));
   if (!fixture && plan.reason) identity.append(element('p', plan.reason, 'helper'));
 
   const selectedPlace = () => plan.action === 'merge' ? plan.places[0] : plan.places.find(({ id }) => id === choice?.value);
@@ -428,6 +428,6 @@ pinForm.onsubmit = async event => {
     await reviewRequest('/pin', { libraryId: id, lat, lon });
     dialog.close();
     refreshPins();
-    feedback('Đã lưu vị trí vào Library.');
+    feedback('Đã lưu vị trí vào Explore.');
   } catch (error) { $('pin-error').textContent = error.message; }
 };

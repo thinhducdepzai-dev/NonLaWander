@@ -243,7 +243,7 @@ function renderRoute(focus = false, previousHash = '') {
     } else {
       if (libraryReturn) {
         $('trip-library-return').href = libraryReturn.href;
-        $('trip-library-return').textContent = 'Quay về Library';
+        $('trip-library-return').textContent = 'Quay về Explore';
         $('trip-library-return').hidden = false;
         $('trip-library-context').hidden = false;
       }

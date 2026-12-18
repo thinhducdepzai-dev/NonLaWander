@@ -1,5 +1,5 @@
 import { calendarOf, sessionHasEnd, sessionTimeLabel } from './calendar.js';
-import { areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, searchLibraryPlaces, usesTestLibrary } from './data.js';
+import { exploreVersion, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, searchLibraryPlaces, usesTestLibrary } from './data.js';
 import { icon } from './icons.js';
 import { hasKnownCost } from './planner.js';
 import { placeWard } from './wards.js';
@@ -201,8 +201,8 @@ function renderResults(restore = history.state?.placeMap) {
   $('library-experience-results').hidden = mapMode || !ideas.length;
   $('library-result-count').textContent = `${matching.length} địa điểm`;
   $('library-place-results').hidden = !matching.length;
-  $('library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
-    : !places.length ? 'Library chưa có địa điểm được duyệt.' : 'Không tìm thấy kết quả. Hãy thử từ khóa khác hoặc xóa bộ lọc.';
+  $('library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Explore dùng chung. Hãy tải lại trang để thử lại.'
+    : !places.length ? 'Explore chưa có địa điểm được duyệt.' : 'Không tìm thấy kết quả. Hãy thử từ khóa khác hoặc xóa bộ lọc.';
   $('library-empty').hidden = !!(matching.length || (!mapMode && ideas.length));
   $('library-reset').disabled = !query.value && !group;
 }
@@ -214,7 +214,7 @@ function renderEventResults(from, to) {
   const range = from === to ? dateLabel(from) : `${dateLabel(from)} – ${dateLabel(to)}`;
   $('library-event-count').textContent = listing.length
     ? `${listing.length} suất · ${range} · Giờ Hà Nội`
-    : libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
+    : libraryReadFailed ? 'Chưa đọc được Explore dùng chung. Hãy tải lại trang để thử lại.'
       : `Không có suất ${from === to ? 'ngày' : 'từ'} ${range} theo giờ Hà Nội. Hãy đổi khoảng ngày.`;
   $('library-event-results').replaceChildren(...listing.map((session) => {
     const href = eventLibraryHref({ sessionId: session.id, tripId: libraryTripId, from, to });
@@ -287,6 +287,7 @@ function renderSources(sources = [], place) {
     const link = document.createElement('a');
     link.className = 'back-link';
     link.href = url;
+    if (place?.explore) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
     link.textContent = title ?? new URL(url).hostname;
     const details = document.createElement('p');
     details.className = 'helper';
@@ -390,11 +391,11 @@ function renderHours(hours) {
 
 function renderDetail(place) {
   $('library-back').href = libraryHref(libraryExperienceId ? experiencePath(libraryExperienceId) : undefined);
-  $('library-back-label').textContent = libraryExperienceId ? 'Quay về trải nghiệm' : 'Quay về thư viện';
+  $('library-back-label').textContent = libraryExperienceId ? 'Quay về trải nghiệm' : 'Quay về Explore';
   $('library-detail-title').textContent = place?.name ?? 'Không tìm thấy địa điểm';
   $('library-detail-description').textContent = place
     ? place.description || 'Chưa có mô tả.'
-    : 'Địa điểm này không có trong thư viện. Bạn có thể quay về danh sách để chọn điểm khác.';
+    : 'Địa điểm này không có trong Explore. Bạn có thể quay về danh sách để chọn điểm khác.';
   $('library-detail-category').hidden = !place?.category;
   $('library-detail-demo').hidden = !place || isDiscoverablePlace(place.id) && !usesTestLibrary || !!place.sources?.length;
   $('library-detail-content').hidden = !place;
@@ -402,6 +403,12 @@ function renderDetail(place) {
   if (!place) return;
 
   $('library-detail-category').textContent = place.category;
+  if (place.explore) {
+    $('library-detail-description').textContent += place.explore.state === 'PARTIAL'
+      ? ' Thông tin một phần. Hãy kiểm tra giờ và chi phí trước khi đi.'
+      : ' Phù hợp để dạo bộ. Chưa xác minh chi phí.';
+    $('library-detail-description').textContent += ' Dữ liệu bản đồ ngày ' + dateLabel(place.explore.stamp.slice(0,10)) + '.';
+  }
   $('library-detail-address-row').hidden = !place.address;
   $('library-detail-address').textContent = place.address ?? '';
   $('library-detail-area-row').hidden = !!place.sources?.length && !place.area;
@@ -415,6 +422,7 @@ function renderDetail(place) {
     const link = document.createElement('a');
     link.className = 'back-link';
     link.href = url;
+    if (place?.explore) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
     link.textContent = title ?? new URL(url).hostname;
     price.append(' · ', link);
     if (checkedOn) price.append(` (${dateLabel(checkedOn)})`);
@@ -424,6 +432,7 @@ function renderDetail(place) {
   $('library-detail-note').hidden = !place.crowd;
   $('library-detail-note').textContent = place.crowd ? `Ghi chú demo: ${place.crowd}.` : '';
   renderHours(place.hours);
+  if (place.explore && place.hours) $('library-detail-hours').append('Giờ tham khảo, chưa xác nhận đang mở.');
   for(const slot of place.performances??[]){
     if(slot.field==='event'||slot.field==='time')$('library-detail-hours').append(' · '+slot.value+' ('+new Date(slot.occurrence).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+')');
   }
@@ -436,7 +445,7 @@ function renderExperience(item) {
   $('library-detail-category').hidden = !item;
   $('library-detail-demo').hidden = !item;
   const description = $('library-detail-description');
-  description.textContent = 'Quay về thư viện để tìm trải nghiệm khác.';
+  description.textContent = 'Quay về Explore để tìm trải nghiệm khác.';
   if (item) {
     description.textContent = libraryTripId ? 'Chọn một địa điểm để thêm vào lịch nháp của chuyến.'
       : 'Lưu ý tưởng vào chuyến hoặc chọn một địa điểm để xếp lịch.';
@@ -445,7 +454,7 @@ function renderExperience(item) {
   $('library-detail-content').hidden = true;
   $('library-experience-places').hidden = !item;
   $('library-back').href = libraryHref();
-  $('library-back-label').textContent = 'Quay về thư viện';
+  $('library-back-label').textContent = 'Quay về Explore';
   if (!item) return;
 
   $('library-experience-places-title').textContent = related.length ? 'Chọn địa điểm' : 'Địa điểm liên quan';
@@ -654,7 +663,13 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   const params = new URLSearchParams(search);
   const fromTrip = params.get('fromTrip');
   libraryTripId = /^[a-z0-9-]+$/.test(fromTrip ?? '') ? fromTrip : null;
-  $('library-review-link').hidden = !!libraryTripId || !isLocalLibrary(location.hostname);
+  $('explore-origin').hidden = !exploreVersion;
+  if (exploreVersion) {
+    $('library-intro').textContent = 'Khám phá địa điểm quanh Hồ Gươm, Phố cổ và Cửa Nam.';
+    document.querySelector('label[for="library-query"]').textContent = 'Tên địa điểm, đường hoặc nhóm';
+    query.placeholder = 'Ví dụ: cà phê';
+  }
+  $('library-review-link').hidden = !!exploreVersion || !!libraryTripId || !isLocalLibrary(location.hostname);
   const origin = params.get('experience');
   libraryExperienceId = findPlaceId(path) && Object.hasOwn(experienceById, origin) ? origin : null;
   query.value = params.get('q') ?? '';
@@ -714,7 +729,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
     addFocus = renderActions(null, params, null, eventSessions.includes(session) ? session : null);
   } else if (experienceId) {
     $('library-event-detail').hidden = true;
-    const experience = Object.hasOwn(experienceById, experienceId) ? experienceById[experienceId] : null;
+    const experience = !exploreVersion && Object.hasOwn(experienceById, experienceId) ? experienceById[experienceId] : null;
     image = experience?.image;
     renderExperience(experience);
     renderActions(null, params, experience);
@@ -743,7 +758,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   renderDetailImage(image);
 
   const heading = $(isList ? 'library-title' : 'library-detail-title');
-  document.title = isList ? 'Library · NonLa Wander' : `${heading.textContent} · Library · NonLa Wander`;
+  document.title = isList ? 'Explore · NonLa Wander' : `${heading.textContent} · Explore · NonLa Wander`;
   if (!focus || (mapMode && history.state?.placeMap)) return;
 
   const previousPath = previousHash.split('?', 1)[0];

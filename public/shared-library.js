@@ -26,7 +26,7 @@ export async function readSharedLibrary(request = fetch) {
     ids.add(id);
     return { id, name, unavailable, vibes: [] };
   });
-  return { places, retired: historical, testData: snapshot.testData === true };
+  return { places, ...(snapshot.explore && { explore:snapshot.explore }), retired: historical, testData: snapshot.testData === true };
 }
 
 export function cachedSharedPlaces(storage) {

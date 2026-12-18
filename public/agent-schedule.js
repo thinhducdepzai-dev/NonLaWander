@@ -297,6 +297,9 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
     if (budget !== null && result.costs.total > budget) {
       return { scheduleReason: 'schedule-budget', reason: 'Chi phí đã biết của lịch vượt ngân sách.' };
     }
+    if (place.explore && result.opening) {
+      return { scheduleReason: 'schedule-opening', reason: result.opening };
+    }
     const missingLeg = unknownLeg(calendar, result.event, result.afterLegs);
     if (missingLeg) return missingLeg;
     if ((budget !== null || mealBudget || mealCap !== null) && place.cost == null && !allowUnknownPrice) {

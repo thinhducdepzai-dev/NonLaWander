@@ -181,7 +181,7 @@ export function openingNote(event, catalog = placeById) {
   if (!place?.hours?.length) return 'Chưa có giờ mở cửa.';
   const day = dayStart(event.start);
   const fits = openingHours(place, dateOf(event.start)).some(({ start, end }) =>
-    wallMinute(dateOf(day), start) <= event.start && event.end <= wallMinute(dateOf(day), end));
+    wallMinute(dateOf(day), start) <= event.start && event.end <= (end === '24:00' ? day + dayMinutes : wallMinute(dateOf(day), end)));
   return fits ? '' : 'Ngoài giờ mở cửa tham khảo.';
 }
 
@@ -194,7 +194,7 @@ function conflicts(calendar, budget, catalog) {
       issues.push(issue('range', [event.id], `“${event.title}” nằm ngoài thời gian chuyến.${bounds}`));
     }
     const place = catalog[event.placeId];
-    if (place && !event.sessionId && !event.workshop && event.end - event.start < place.duration) {
+    if (place && !place.explore && !event.sessionId && !event.workshop && event.end - event.start < place.duration) {
       issues.push(issue('duration', [event.id], `${place.name} cần khoảng ${place.duration} phút, khung này có ${event.end - event.start} phút.`));
     }
     const estimate = event.category === 'travel' && travelEstimate(event, catalog);
@@ -235,17 +235,17 @@ export function calendarCommand(calendar, command, budget, catalog = placeById) 
   if (!['create', 'add-session'].includes(command.type) && !target) return { error: 'Sự kiện này đã thay đổi hoặc đã bị xóa.' };
   if (target?.workshop && command.type !== 'remove') return { error: 'Khung workshop đã gắn với nguồn. Hãy bỏ lượt này để chọn khung khác.' };
   if (target?.sessionId && command.type !== 'remove') {
-    return { error: 'Suất sự kiện có giờ và địa điểm cố định. Bạn có thể xóa lượt này rồi chọn suất khác trong Library.' };
+    return { error: 'Suất sự kiện có giờ và địa điểm cố định. Bạn có thể xóa lượt này rồi chọn suất khác trong Explore.' };
   }
   let next;
   switch (command.type) {
     case 'create':
-      if (command.event?.category === 'session' || command.event?.sessionId) return { error: 'Chọn suất sự kiện trong Library.' };
+      if (command.event?.category === 'session' || command.event?.sessionId) return { error: 'Chọn suất sự kiện trong Explore.' };
       next = { ...command.event, id: command.event?.id ?? newVisitId() };
       break;
     case 'add-session': {
       const session = eventSessions.find(({ id }) => id === command.sessionId);
-      if (!session) return { error: 'Không tìm thấy suất sự kiện trong Library.' };
+      if (!session) return { error: 'Không tìm thấy suất sự kiện trong Explore.' };
       if (!sessionHasEnd(session)) return { error: sessionNeedsEnd };
       if (calendar.events.some((event) => event.sessionId === session.id)) return { error: 'Suất này đã có trong lịch nháp.' };
       next = { ...sessionTiming(session), id: newVisitId(), sessionId: session.id,

@@ -60,12 +60,14 @@ const libraryCache = {
 };
 
 let sharedPlaces = [], retired = [];
+export let exploreVersion;
 export let libraryReadFailed = false;
 // Node's test runner and explicit test servers opt in independently of the model.
 export let usesTestLibrary = typeof document === 'undefined' && Boolean(globalThis.process?.env.NODE_TEST_CONTEXT);
 if (typeof document !== 'undefined') {
   try {
     const snapshot = await readSharedLibrary();
+    exploreVersion = snapshot.explore;
     ({ places: sharedPlaces, retired, testData: usesTestLibrary } = snapshot);
     rememberSharedPlaces(libraryCache, [...sharedPlaces, ...retired]);
   } catch { libraryReadFailed = true; }
@@ -98,7 +100,7 @@ export async function refreshAgentLibrary(ids, request, { forSearch = false } = 
   if (!forSearch && !relevant.length) return { library: loadLibrary() };
   try {
     const snapshot = await readSharedLibrary(request);
-    if (snapshot.testData !== usesTestLibrary) return { reason: 'Nguồn Library đã đổi. Hãy tải lại trang trước khi lưu.' };
+    if (snapshot.testData !== usesTestLibrary || snapshot.explore !== exploreVersion) return { reason: 'Nguồn Library đã đổi. Hãy tải lại trang trước khi lưu.' };
     const latest = snapshot.places;
     const currentIds = new Set(latest.map(({ id }) => id));
     const missing = relevant.find((id) => !currentIds.has(id));
@@ -155,7 +157,7 @@ export function searchLibraryPlaces(query, group, catalog = libraryPlaces) {
   const related = new Set(usesTestLibrary
     ? experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds) : []);
   return catalog.filter((place) => (!group || place.category === group) &&
-    (topicKey(place.name).includes(name) || related.has(place.id) ||
+    (topicKey(place.name).includes(name) || (place.explore && topicKey([place.address,place.category].join(" ")).includes(name)) || related.has(place.id) ||
       place.topicEvidence?.some(({ label }) => topicKey(label).includes(name) || matchesTopic(name, label))));
 }
 

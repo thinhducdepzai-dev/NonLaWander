@@ -135,6 +135,7 @@ function attachAtExistingTime(calendar, candidates, budget) {
     for (const place of candidates) {
       if (placeCategory(place) !== event.category) continue;
       if (event.category === 'food' && /\ban (?:trua|toi|sang)\b/.test(fold(event.title)) && place.category !== 'Ăn uống') continue;
+      if (place.explore && (event.end - event.start < place.duration || openingNote({ ...event, placeId: place.id }))) continue;
       const result = calendarCommand(calendar, { type: 'attach', id: event.id, placeId: place.id }, budget);
       if (result.issues?.length === 0) return result;
     }
@@ -162,7 +163,7 @@ function fitNewVisit(calendar, candidates, budget, geography) {
         const end = start + place.duration;
         const event = { title: place.name, category: placeCategory(place), placeId: place.id, start, end };
         const warning = openingNote(event);
-        if (warning && fallback) continue;
+        if (warning && (fallback || place.explore)) continue;
         const result = calendarCommand(calendar, { type: 'create', event }, budget);
         if (result.issues?.length !== 0) continue;
         if (!warning) return result;
@@ -208,7 +209,8 @@ export function planningOptionRequest(trip, calendar, answers) {
   const plans = planPreferences(answers, calendar, [], geography, sessions);
   const planned = new Set(calendar.events.map(({ placeId }) => placeId));
   const ranked = plans.flatMap(({ candidates }) => {
-    const eligible = candidates.filter(({ id, cost, duration }) => !planned.has(id) && duration <= calendar.end - calendar.start &&
+    const eligible = candidates.filter(({ id, cost, duration, explore, hours }) =>
+      (!explore || (hours?.length && (context.budget === null || cost != null))) && !planned.has(id) && duration <= calendar.end - calendar.start &&
       (context.budget === null || context.knownCost + (cost ?? 0) <= context.budget));
     const sourced = eligible.filter((place) => topicEvidenceFor(place, preferences.custom, 'vibe').length);
     if (sourced.length) return sourced;
@@ -278,7 +280,8 @@ export function planCalendarDraft(calendar, answers, candidateIds) {
   for (const { label, candidates, attachOnly } of priorities) {
     if (!candidateIds && label === 'Điểm phù hợp với chuyến' && (attached.length || next.events.some(({ placeId }) => placeId))) continue;
     if (candidates.some(({ id }) => next.events.some(({ placeId }) => placeId === id)) && !attachOnly) continue;
-    const eligible = candidates.filter(({ id }) => !next.events.some(({ placeId }) => placeId === id));
+    const eligible = candidates.filter(({ id, explore, cost, hours }) =>
+      (!explore || (hours?.length && (budget === null || cost != null))) && !next.events.some(({ placeId }) => placeId === id));
     const attachment = attachAtExistingTime(next, eligible, budget);
     const result = attachment ?? (!attachOnly && fitNewVisit(next, eligible, budget, geography));
     if (!result) {

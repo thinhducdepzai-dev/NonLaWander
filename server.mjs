@@ -19,12 +19,20 @@ const contentTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.geojson': 'application/geo+json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
 
-export function createWanderServer({ env = process.env, authenticateLibraryReviewer, testData = false, testClock, ai = configuredWanderAi(env) } = {}) {
-  const store = createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:', { testData, ...(testData && testClock && { now: () => new Date(testClock()) }) });
+export function createWanderServer({ explore, env = process.env, authenticateLibraryReviewer, testData = false, testClock, ai } = {}) {
+  if (explore) {
+    env = { NONLA_LLM_MODE:'mock' };
+    authenticateLibraryReviewer = () => null;
+    testData = false;
+    ai = configuredWanderAi(env);
+  }
+  ai ??= configuredWanderAi(env);
+  const store = explore ?? createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:', { testData, ...(testData && testClock && { now: () => new Date(testClock()) }) });
   const google = authenticateLibraryReviewer ? null : createGoogleReviewerAuth(env);
   const handleLibrary = createLibraryReviewHandler(store, {
     testData,
@@ -78,6 +86,8 @@ async function serve(request, response, ai, handleLibrary, google) {
 
   try {
     const file = await open(mapAssets.get(asset) ?? new URL(asset, root), 'r');
+    // The browser can cancel an image while open() is pending.
+    if (response.destroyed || response.closed) return file.close();
     if (request.method === 'HEAD') {
       await file.close();
       response.writeHead(200, { 'Content-Type': type }).end();

@@ -170,7 +170,7 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     const sections = item.impact ? [...item.impact.times, item.impact.cost, ...item.impact.legs, ...item.impact.notes] : [item.error];
     $('calendar-planning-impact').replaceChildren(...sections.map((text) => {
       const row = document.createElement('li');
-      row.textContent = text;
+      row.textContent = String(text ?? '').replace(/\bLibrary\b/g, 'Explore');
       return row;
     }));
   }
@@ -215,7 +215,7 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
       ? 'Các phương án AI chưa vừa lịch. Đang dùng luật cục bộ.'
       : result?.options && options.length < result.options.length
       ? 'Chỉ hiện phương án còn khả thi và khác nhau trong lịch hiện tại.'
-      : input && !input.candidates.length ? 'Library chưa có ứng viên khớp. Đang dùng luật cục bộ.' : '');
+      : input && !input.candidates.length ? 'Explore chưa có ứng viên khớp. Đang dùng luật cục bộ.' : '');
     shown = { tripId: trip.id, selected: 0, notice,
       options: options.length ? options : [{ ...preview(trip.id), reason: 'Luật cục bộ' }] };
     if (JSON.stringify(calendar) !== JSON.stringify(getCalendar())) {
@@ -265,7 +265,7 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     if (!lines.length) lines.push('Các địa điểm phù hợp đã có trong lịch.');
     list.replaceChildren(...lines.map((text) => {
       const row = document.createElement('li');
-      row.textContent = text;
+      row.textContent = String(text ?? '').replace(/\bLibrary\b/g, 'Explore');
       return row;
     }));
     $('calendar-planning-undo').hidden = !receipt.undoId || receipt.undoId !== undoId;

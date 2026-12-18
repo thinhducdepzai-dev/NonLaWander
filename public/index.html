@@ -21,7 +21,7 @@
       <nav class="app-nav" aria-label="Điều hướng chính">
         <a id="home-link" href="#home" aria-current="page"><span class="nav-icon" data-icon="home" aria-hidden="true"></span>Home</a>
         <a id="trips-link" href="#trips"><span class="nav-icon" data-icon="folder" aria-hidden="true"></span>My Projects</a>
-        <a id="library-link" href="#library"><span class="nav-icon" data-icon="book-open" aria-hidden="true"></span>Library</a>
+        <a id="library-link" href="#library"><span class="nav-icon" data-icon="book-open" aria-hidden="true"></span>Explore</a>
       </nav>
     </div>
   </header>
@@ -84,7 +84,7 @@
             <p class="home-category">Địa điểm giải trí</p>
             <h2 id="home-play-title">Hẹn bạn bè đi chơi</h2>
             <p>Rủ nhau hát trong phòng music box nếu cả nhóm mê nhạc, hoặc ghé quán net để chơi vài ván cùng nhau.</p>
-            <a class="home-projects-link" href="#library">Khám phá thư viện <span aria-hidden="true">→</span></a>
+            <a class="home-projects-link" href="#library">Mở Explore <span aria-hidden="true">→</span></a>
           </div>
           <figure class="home-story-photo">
             <img src="/assets/quan-net.webp" alt="Ảnh minh họa một phòng chơi game có dãy máy tính và ghế chơi game" width="1200" height="675" loading="lazy">
@@ -101,12 +101,13 @@
     <section id="library-view" class="library-view" aria-labelledby="library-title" hidden>
       <a id="library-trip-back" class="back-link library-trip-back" hidden>Quay về địa điểm đã lưu</a>
       <header class="library-heading">
-        <h1 id="library-title" tabindex="-1">Thư viện</h1>
+        <h1 id="library-title" tabindex="-1">Explore</h1>
         <p id="library-intro">Khám phá món ăn, hoạt động và điểm ghé quanh Hồ Gươm, Phố cổ và Cửa Nam.</p>
+        <p id="explore-origin" class="helper" hidden>Hoàn Kiếm · Hà Nội · <a class="back-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a class="back-link" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></p>
         <p id="library-list-demo" class="library-demo"><span data-icon="info"></span>Phần lớn dữ liệu là demo. Xem thông tin đã đối chiếu trong trang chi tiết.</p>
       </header>
 
-      <nav class="library-modes" aria-label="Nội dung thư viện">
+      <nav class="library-modes" aria-label="Nội dung Explore">
         <a id="library-places-tab" class="text-button" href="#library">Địa điểm và trải nghiệm</a>
         <a id="library-events-tab" class="text-button" href="#library/events">Sự kiện</a>
         <a id="library-review-link" class="text-button" href="/library-review.html" hidden>Duyệt Discovery</a>
@@ -122,7 +123,7 @@
         <ul id="library-event-results" class="library-places event-list" role="list"></ul>
       </section>
 
-      <form id="library-filters" class="library-filters" role="search" aria-label="Tìm trong thư viện">
+      <form id="library-filters" class="library-filters" role="search" aria-label="Tìm trong Explore">
         <div class="library-search">
           <label for="library-query">Tên món ăn, hoạt động hoặc địa điểm</label>
           <div class="library-search-field">
@@ -184,7 +185,7 @@
     </section>
 
     <section id="library-detail" class="library-view" aria-labelledby="library-detail-title" hidden>
-      <a id="library-back" class="back-link" href="#library"><span aria-hidden="true">←</span> <span id="library-back-label">Quay về thư viện</span></a>
+      <a id="library-back" class="back-link" href="#library"><span aria-hidden="true">←</span> <span id="library-back-label">Quay về Explore</span></a>
       <a id="detail-on-map" class="back-link" hidden>Xem trên bản đồ</a>
       <header class="library-heading">
         <p id="library-detail-category" class="library-detail-category"></p>
@@ -308,9 +309,9 @@
       <div class="trip-saved-heading">
         <h2 id="trip-saved-title" tabindex="-1">Địa điểm đã lưu</h2>
         <a id="trip-saved-calendar" class="back-link"></a>
-        <a id="trip-saved-library" class="back-link">Khám phá Library <span aria-hidden="true">→</span></a>
+        <a id="trip-saved-library" class="back-link">Mở Explore <span aria-hidden="true">→</span></a>
       </div>
-      <p id="trip-saved-empty" class="helper">Tìm một địa điểm trong Library rồi lưu vào chuyến để xếp lịch sau.</p>
+      <p id="trip-saved-empty" class="helper">Tìm một địa điểm trong Explore rồi lưu vào chuyến để xếp lịch sau.</p>
       <ul id="trip-saved-list" class="trip-saved-list" role="list"></ul>
       <template id="trip-saved-item">
         <li>
@@ -373,7 +374,7 @@
       <div id="calendar-layout" class="calendar-layout" hidden>
         <div class="calendar-tools" id="calendar-tools" role="group" aria-label="Công cụ lập lịch">
           <button id="calendar-create-event" type="button" class="primary-button"><span data-icon="plus"></span>Tạo sự kiện</button>
-          <button id="calendar-open-library" type="button" class="text-button" aria-controls="calendar-library" aria-expanded="false"><span data-icon="book-open"></span>Thư viện</button>
+          <button id="calendar-open-library" type="button" class="text-button" aria-controls="calendar-library" aria-expanded="false"><span data-icon="book-open"></span>Explore</button>
           <button id="calendar-open-ai" type="button" class="text-button" aria-controls="calendar-ai" aria-expanded="false"><span data-icon="message-circle"></span>Hỏi ý kiến AI</button>
           <button id="calendar-open-planning" type="button" class="text-button" aria-controls="calendar-planning" aria-expanded="false"><span data-icon="calendar"></span>Lập lịch cùng AI</button>
         </div>
@@ -420,7 +421,7 @@
         </section>
         <aside id="calendar-library" class="calendar-panel paper-panel" aria-labelledby="calendar-library-title" hidden>
           <div class="calendar-panel-heading">
-            <h2 id="calendar-library-title" tabindex="-1">Thư viện</h2>
+            <h2 id="calendar-library-title" tabindex="-1">Explore</h2>
             <button type="button" class="text-button" data-calendar-close-panel>Quay về lịch</button>
           </div>
           <p id="calendar-library-context" class="helper"></p>
@@ -505,7 +506,7 @@
               </div>
             </form>
             <p id="calendar-chat-status" class="helper" role="status"></p>
-            <p id="calendar-chat-demo" class="ai-demo">Gợi ý từ Library. Kiểm tra tác động trước khi áp dụng.</p>
+            <p id="calendar-chat-demo" class="ai-demo">Gợi ý từ Explore. Kiểm tra tác động trước khi áp dụng.</p>
           </div>
         </aside>
         <aside id="calendar-planning" class="calendar-panel calendar-ai-tool" aria-labelledby="calendar-planning-title" hidden>
@@ -604,12 +605,12 @@
         <div id="calendar-event-info" hidden>
           <p id="calendar-event-when"></p>
           <p id="calendar-event-place" class="helper"></p>
-          <a id="calendar-event-session" class="back-link" hidden>Mở suất trong Library</a>
+          <a id="calendar-event-session" class="back-link" hidden>Mở suất trong Explore</a>
           <div id="calendar-event-actions" class="calendar-event-menu" aria-label="Thao tác sự kiện">
             <button class="text-button" data-event-action="edit" type="button">Sửa</button>
             <button class="text-button" data-event-action="move" type="button">Đổi ngày/giờ</button>
             <button class="text-button" data-event-action="duplicate" type="button">Nhân bản</button>
-            <button class="text-button" data-event-action="library" type="button">Chọn địa điểm trong Library</button>
+            <button class="text-button" data-event-action="library" type="button">Chọn địa điểm trong Explore</button>
             <button class="text-button" data-event-action="ai" type="button">Gợi ý địa điểm</button>
             <button class="text-button calendar-delete" data-event-action="remove" type="button">Xóa</button>
           </div>

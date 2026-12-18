@@ -76,6 +76,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     trip = value;
     calendar = calendarOf(confirmed ? trip.confirmed : trip.draft);
     updated(trip);
+    return true;
   }
 
   function fieldError(start, end) {
@@ -143,7 +144,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
 
   rangeForm.addEventListener('input', async () => {
     const input = Object.fromEntries(new FormData(rangeForm));
-    handleUpdate(await trips.setCalendarSetup(trip.id, { ...input, editingRange: true }));
+    if (!handleUpdate(await trips.setCalendarSetup(trip.id, { ...input, editingRange: true }))) return;
     fieldError('', '');
   });
   rangeForm.addEventListener('submit', async (event) => {
@@ -158,17 +159,17 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       rangeForm.elements[startError ? 'startDate' : 'endDate'].focus();
       return;
     }
-    handleUpdate(await trips.setCalendarRange(trip.id, start, end));
+    if (!handleUpdate(await trips.setCalendarRange(trip.id, start, end))) return;
     mountStage(true);
   });
   $('calendar-back-to-time').addEventListener('click', async () => {
-    handleUpdate(await trips.setCalendarSetup(trip.id, { ...rangeInput(calendar), editingRange: true }));
+    if (!handleUpdate(await trips.setCalendarSetup(trip.id, { ...rangeInput(calendar), editingRange: true }))) return;
     mountStage(true);
   });
   $('calendar-mode').addEventListener('click', async (event) => {
     const mode = event.target.closest('[data-calendar-mode]')?.dataset.calendarMode;
     if (!mode) return;
-    handleUpdate(await trips.setCalendarMode(trip.id, mode));
+    if (!handleUpdate(await trips.setCalendarMode(trip.id, mode))) return;
     panel = mode === 'ai' && !pendingSession ? 'planning' : undefined;
     mountStage(true);
   });
@@ -234,10 +235,10 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     const tickets = confirmed ? version.admissions ?? [] : standardAdmissions(calendar.events);
     const subtotal = Array.isArray(tickets) ? tickets.reduce((sum, t) =>
       Number.isSafeInteger(t?.amount) && t.amount > 0 ? sum + BigInt(t.amount) : sum, 0n) : 0n;
-    const onlyTickets = subtotal > 0n && missingCostCount && total === 0;
+    const incompleteTotal = missingCostCount > 0 && total === 0;
     $('calendar-costs').textContent = [
-      onlyTickets ? 'Chưa đủ giá để tính tổng chi phí' : `${missingCostCount ? 'Đã biết' : 'Ước tính'} ${money(total)}/người`,
-      !onlyTickets && `${money(group)} cả nhóm (${people} người)`,
+      incompleteTotal ? 'Chưa đủ giá để tính tổng chi phí' : `${missingCostCount ? 'Đã biết' : 'Ước tính'} ${money(total)}/người`,
+      !incompleteTotal && `${money(group)} cả nhóm (${people} người)`,
       missingCostCount && `${missingCostCount} lượt chưa có giá${subtotal > 0n ? ' trọn lượt' : ''}`,
       subtotal > 0n && `Vé ban ngày tính riêng · ${money(subtotal * BigInt(people))} cả nhóm theo mức chuẩn, chưa xét miễn giảm`,
       budget !== null && `Ngân sách ${money(budget)}/người`,
@@ -258,7 +259,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   });
   $('calendar-close-wards').addEventListener('click', () => wardDialog.close());
   $('calendar-save-wards').addEventListener('click', async () => {
-    handleUpdate(await trips.setTripWards(trip.id, pendingWards));
+    if (!handleUpdate(await trips.setTripWards(trip.id, pendingWards))) return;
     renderWardSummary();
     if (panel === 'planning') planning.render();
     wardDialog.close();
@@ -292,7 +293,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       badField.focus();
       return;
     }
-    handleUpdate(await trips.setCalendarPreferences(trip.id, { participants, budget }));
+    if (!handleUpdate(await trips.setCalendarPreferences(trip.id, { participants, budget }))) return;
     renderCosts(trip.draft);
     $('calendar-confirm').disabled = !!trip.confirmed && !hasDraftChanges(trip);
     costSettings.open = false;
@@ -496,7 +497,10 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     $('calendar-event-end').hidden = moveOnly;
     $('calendar-event-location').hidden = travel || moveOnly;
     $('calendar-event-travel').hidden = !travel || moveOnly;
-    $('calendar-event-linked-place').textContent = formContext.placeId ? `Địa điểm: ${placeById[formContext.placeId].name}` : '';
+    const venue = placeById[formContext.placeId];
+    $('calendar-event-linked-place').textContent = venue ? 'Địa điểm: ' + venue.name : '';
+    if (venue?.explore) $('calendar-event-linked-place').append(' · Chưa có giá trọn lượt. ' +
+      (venue.hours ? 'Giờ chỉ để tham khảo.' : 'Chưa có giờ mở cửa.'));
   }
 
   function editor(type, entry = {}, placeId = entry.placeId) {
@@ -644,8 +648,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     const results = filterLibraryPlaces(query, libraryGroup.value);
     const event = currentEvent(panelEvent);
     $('calendar-library-context').textContent = event ? `Chọn địa điểm cho “${event.title}”` : 'Chọn một địa điểm để đặt vào lịch nháp.';
-    $('calendar-library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.'
-      : !places.length ? 'Library chưa có địa điểm được duyệt.' : 'Không tìm thấy địa điểm phù hợp.';
+    $('calendar-library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Explore dùng chung. Hãy tải lại trang để thử lại.'
+      : !places.length ? 'Explore chưa có địa điểm được duyệt.' : 'Không tìm thấy địa điểm phù hợp.';
     $('calendar-library-empty').hidden = !!results.length;
     $('calendar-library-results').replaceChildren(...results.map((place) => {
       const row = document.createElement('li');

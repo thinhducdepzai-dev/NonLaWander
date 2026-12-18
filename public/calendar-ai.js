@@ -338,7 +338,7 @@ const progressLabels = {
   context: 'Đang đọc ngữ cảnh', intent: 'Đang phân tích yêu cầu bằng AI',
   validate: 'Đang kiểm tra yêu cầu', clarify: 'Cần bạn làm rõ',
   analyze: 'Đang phân tích yêu cầu', read: 'Đang đọc lịch', option: 'Đang đọc phương án',
-  find: 'Đang tìm trong Library', model: 'Đang chờ phản hồi yêu cầu AI', check: 'Đang kiểm tra phương án',
+  find: 'Đang tìm trong Explore', model: 'Đang chờ phản hồi yêu cầu AI', check: 'Đang kiểm tra phương án',
   choice: 'Cần bạn chọn', saving: 'Đang lưu nháp', saved: 'Đã lưu vào nháp',
   fallback: 'Dùng luật cục bộ', limit: 'Đã hết lượt', done: 'Đã trả lời',
 };
@@ -420,7 +420,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         speaker.textContent = author === 'you' ? 'Bạn: ' : 'Trợ lý: ';
         const body = document.createElement('p');
         if (entry.agentTurn) body.className = 'calendar-agent-reply';
-        body.textContent = text;
+        body.textContent = author === 'you' ? text : text.replace(/\bLibrary\b/g, 'Explore');
         row.append(speaker);
         if (attachmentName) {
           const attachment = document.createElement('p');
