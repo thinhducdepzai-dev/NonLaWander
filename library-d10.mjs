@@ -1,5 +1,5 @@
 // Offline D9 receiver. A signed reviewer decision is necessary but insufficient.
-import { check, hash, project } from './library-d9-contract.mjs';
+import { check, hash, project, realAudience, sandboxActor, sandboxProof } from './library-d9-contract.mjs';
 import { priceEvidenceFor } from './public/library-import.js';
 
 const notices = new Map([
@@ -18,10 +18,12 @@ export function verifyNotice(p, f, source, facts) {
   check(target.id === p.branchId && a.branchId === target.id && target.name === facts.name?.value &&
     target.address === facts.address?.value && target.city === facts.city?.value &&
     target.branch === facts.branch?.value && a.origin === facts.name.actor, 'notice-branch');
+  const real=realAudience(p.audience);
+  if(real)sandboxProof(p,source,e,f.field,f.recheckAt);
   check(a.direct === true && a.scope === 'branch' && !a.revoked && !a.repost && !a.advertising &&
-    a.role === 'venue' && rights.license === 'owned-d9' &&
+    a.role === 'venue' && (real||rights.license === 'owned-d9') &&
     ['read','store','extract','review','display'].every(k => rights[k] === true), 'notice-authority');
-  check(e.known === true && /^https:\/\/[a-z0-9.-]+\.invalid\/[a-z0-9/-]+$/.test(e.url) &&
+  check(e.known === true && (real||/^https:\/\/[a-z0-9.-]+\.invalid\/[a-z0-9/-]+$/.test(e.url)) &&
     e.url === e.originalUrl && e.sourceId === hash(e.url).slice(0,20) &&
     e.documentId === hash(text) && e.passageId === hash(text).slice(0,20) &&
     ['sourceId','documentId','reference','url','role'].every(k => a[k] && e[k] === a[k]), 'notice-source');
@@ -43,8 +45,15 @@ export function verifyNotice(p, f, source, facts) {
 // Replace the complete price projection including the manual-import overrides.
 export function projectedEntry(entry, branch, facts) {
   const [candidate] = project(branch,facts).candidates;
-  const {activePrice,priceEvidence,...rest} = entry;
-  return {...rest,candidate,...(candidate.pricePerPersonVnd == null ? {} :
+  const {activePrice,priceEvidence,sandboxEvidence,...rest} = entry;
+  const verified=Object.values(facts).filter(f=>f.verifiedAt);
+  const details=entry.approvedBy===sandboxActor&&verified.length?{sandboxEvidence:verified.map(f=>({
+    field:f.field,value:f.value,unit:f.unit,state:f.state,status:f.status,verifiedAt:f.verifiedAt,
+    retrievedAt:f.retrievedAt,publishedAt:f.publishedAt,validFrom:f.validFrom,recheckAt:f.recheckAt,
+    occurrence:f.scope.occurrence,end:f.eventEnd,ticket:f.ticket,url:f.evidence.url,
+    version:f.evidence.reference,documentId:f.evidence.documentId,checks:f.checks,attribution:f.attribution
+  }))}:{};
+  return {...rest,candidate,...details,...(candidate.pricePerPersonVnd == null ? {} :
     {activePrice:candidate.pricePerPersonVnd,priceEvidence:priceEvidenceFor(candidate)})};
 }
 
@@ -65,7 +74,7 @@ export function visibleCatalog(db, entries, now) {
     else active.set(row.place,{id:row.branch,facts});
   }
   return {retired,entries:entries.flatMap(entry=>{
-    if (entry.approvedBy !== 'discovery:d8:shadow') return [entry];
+    if (entry.approvedBy !== 'discovery:d8:shadow' && entry.approvedBy !== sandboxActor) return [entry];
     const state = active.get(entry.libraryId);
     return state ? [projectedEntry(entry,state.id,state.facts)] : [];
   })};

@@ -100,6 +100,25 @@ export function materializeLibrary(base, entries) {
     }
     result.set(libraryId, place);
   }
+  for(const {libraryId,candidate,approvedBy,sandboxEvidence:facts} of entries){
+    if(approvedBy!=='discovery:d11:sandbox'||!candidate.id.startsWith('pilot:d11:')||!facts?.length)continue;
+    const place=result.get(libraryId);
+    place.sandboxEvidence=facts;
+    const find=k=>facts.find(f=>f.field===k);
+    place.unverified=['hours','price','coordinates','event','date','time','duration','status'].filter(k=>!find(k));
+    if(find('hours')){
+      const [start,end]=find('hours').value.split('-');
+      place.hours=[{start,end}];
+    }
+    if(find('price')?.ticket)place.ticket=find('price').ticket;
+    place.performances=facts.filter(f=>f.occurrence);
+    place.sources=mergeSources([...place.sources,...facts.flatMap(f=>[
+      {url:f.url,note:f.attribution,checkedOn:f.verifiedAt.slice(0,10)},
+      {url:f.checks.operator,coverage:'Đối chiếu với đơn vị quản lý'},
+      {url:f.checks.control,coverage:'Đối chiếu chi nhánh'},
+      {url:f.checks.entity,coverage:'Wikidata · CC0'}
+    ])]);
+  }
   for (const { libraryId, activePrice } of entries) {
     if (activePrice === undefined) continue;
     const place = result.get(libraryId);

@@ -79,7 +79,7 @@ try {
 } catch { /* Legacy storage is optional. */ }
 // Cached pilot IDs support older trips only. Prices require a current server view.
 const historyCache = cachedSharedPlaces(libraryCache).map(p =>
-  p.id.startsWith('discovery-pilot-d9-') ? {id:p.id,name:p.name,vibes:[],unavailable:p.unavailable || 'expired'} : p);
+  /^discovery-pilot-d(?:9|11)-/.test(p.id) ? {id:p.id,name:p.name,vibes:[],unavailable:p.unavailable || 'expired'} : p);
 const historicalPlaces = new Map([...baseLibraryPlaces, ...historyCache, ...legacyPlaces, ...retired].map((place) => [place.id, place]));
 const knownSharedPlaces = new Map([...sharedPlaces, ...retired].map(({ id, name }) => [id, name]));
 

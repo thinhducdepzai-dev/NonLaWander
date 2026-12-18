@@ -5,10 +5,10 @@ import { mkdtempSync, realpathSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createLibraryReviewStore } from './library-review-server.mjs';
-import { approveLibrary, readLibrary, libraryStorageKey } from './public/library-import.js';
+import { approveLibrary, readLibrary, materializeLibrary, libraryStorageKey } from './public/library-import.js';
 import { sameBranchAddress } from './public/library-handoff.js';
-import { actor, authenticate, check, hash, mergeFacts, project, validateClaims, verifyEnvelope } from './library-d9-contract.mjs';
-import { corePresent, liveFacts, projectedEntry, verifyNotice } from './library-d10.mjs';
+import { actor as fixtureActor, sandboxActor, realAudience, authenticate, check, hash, mergeFacts, project, validateClaims, verifyEnvelope } from './library-d9-contract.mjs';
+import { corePresent, liveFacts, projectedEntry, verifyNotice, visibleCatalog } from './library-d10.mjs';
 
 const root = realpathSync(tmpdir());
 const schema = `
@@ -24,9 +24,18 @@ const schema = `
   CREATE TABLE d9_fields(version INTEGER, slot TEXT, previous TEXT, current TEXT, PRIMARY KEY(version,slot));`;
 
 export function createD9Sandbox(publicKey, sources, revocations=[]) {
+  return createStore(publicKey,sources,revocations);
+}
+
+export function createRealSandbox(publicKey,sources,manifest,revocations=[]) {
+  check(/^[a-f0-9]{64}$/.test(manifest),'manifest');
+  return createStore(publicKey,sources,revocations,manifest);
+}
+
+function createStore(publicKey,sources,revocations,manifest) {
   check(publicKey.type === 'public' && publicKey.asymmetricKeyType === 'ed25519', 'key');
-  const path = join(mkdtempSync(join(root,'wander-d9-')), 'test.sqlite');
-  const audience = 'd9-test-'+randomBytes(16).toString('hex');
+  const path = join(mkdtempSync(join(root,manifest?'wander-d11-':'wander-d9-')), 'test.sqlite');
+  const audience = (manifest?'d11-sandbox-'+manifest+'-':'d9-test-')+randomBytes(16).toString('hex');
   createLibraryReviewStore(path,{testData:true,base:[]}).close();
   const db = new DatabaseSync(path);
   try {
@@ -43,8 +52,18 @@ export function createD9Sandbox(publicKey, sources, revocations=[]) {
   return {path,audience};
 }
 
-export function openD9Sandbox({path,audience}, {clock=Date.now, interrupt}={}) {
-  check(/^wander-d9-[a-zA-Z0-9]{6}\/test\.sqlite$/.test(relative(root,path)) &&
+export function openD9Sandbox(handle,options) {
+  return openStore(handle,options,false);
+}
+
+export function openRealSandbox(handle,options) {
+  return openStore(handle,options,true);
+}
+
+function openStore({path,audience},{clock=Date.now, interrupt}={},real) {
+  const actor=real?sandboxActor:fixtureActor;
+  const pattern=real?/^wander-d11-[a-zA-Z0-9]{6}\/test\.sqlite$/:/^wander-d9-[a-zA-Z0-9]{6}\/test\.sqlite$/;
+  check(real===realAudience(audience)&&pattern.test(relative(root,path)) &&
     realpathSync(path) === path && statSync(path).nlink === 1, 'sandbox-only');
   const db = new DatabaseSync(path);
   let verifier;
@@ -96,12 +115,13 @@ export function openD9Sandbox({path,audience}, {clock=Date.now, interrupt}={}) {
 
   // A new signature cannot rehabilitate pre-closure or quarantined facts.
   // The trial has day-level evidence, so ambiguous same-day updates wait.
+  const evidenceDay = f => f.verifiedAt ? new Date(Date.parse(f.verifiedAt)+25200000).toISOString().slice(0,10) : f.publishedAt;
   function afterBlock(id, facts) {
     const last = db.prepare(`SELECT max(reviewed) AS at FROM d9_receipts
       WHERE branch=? AND blocked=1 AND json_extract(receipt,'$.reason') IN ('QUARANTINE','REJECT','closed','permanent','temporary','moved')`).get(id).at;
     if (!last) return;
     const day = new Date(Date.parse(last) + 7*3600000).toISOString().slice(0,10);
-    check(Object.values(facts).every(f => f.publishedAt > day), 'blocked-evidence');
+    check(Object.values(facts).every(f => evidenceDay(f) > day), 'blocked-evidence');
   }
 
   function restrict(old, facts, reason, decision, v, now, operation) {
@@ -124,7 +144,7 @@ export function openD9Sandbox({path,audience}, {clock=Date.now, interrupt}={}) {
       const ref = f.evidence.reference;
       if (f.closure) {
         const day = verifyNotice(p,f,lookup(ref),saved);
-        if (Object.values(saved).some(x=>x.publishedAt>day)) continue;
+        if (Object.values(saved).some(x=>evidenceDay(x)>day)) continue;
         check(!reason || reason===f.closure || reason==='expired' || reason==='temporary','closure-conflict');
         reason = f.closure;
         removed = true;
@@ -189,7 +209,7 @@ export function openD9Sandbox({path,audience}, {clock=Date.now, interrupt}={}) {
         current(v);
         check(!db.prepare('SELECT 1 FROM d9_receipts WHERE branch=? AND reviewed>=?').get(id,p.reviewedAt),'superseded');
         const receipt = p.withdrawals && withdraw(p,branch(id),now);
-        return record(receipt || {operation:'withheld',decision:decisionId,reason:p.decision,branchId:id},true);
+        return record(receipt || {operation:'withheld',decision:decisionId,reason:p.decision,branchId:id,...(p.cause?{cause:p.cause}:{})},true);
       }
       current(v);
       check(!db.prepare(`SELECT 1 FROM d9_receipts WHERE branch=? AND
@@ -256,6 +276,8 @@ export function openD9Sandbox({path,audience}, {clock=Date.now, interrupt}={}) {
         .get(head.branch,head.decision),'blocked-rollback');
       if (previous) {
         const facts=JSON.parse(previous.facts);
+        const disputed=JSON.parse(branch(head.branch).facts).name?.checks?.disputed??[];
+        check(!Object.values(facts).some(f=>disputed.includes(f.field)),'disputed-rollback');
         check(!previous.reason && hash(liveFacts(db,facts,now))===hash(facts),'revoked-rollback');
       }
       return append(expected+1,head.branch,'rollback',head.decision,branch(head.branch),
@@ -273,5 +295,13 @@ export function openD9Sandbox({path,audience}, {clock=Date.now, interrupt}={}) {
         .all().map(r=>[r.operation,r.n])),
       decisions:db.prepare('SELECT decision FROM d9_receipts ORDER BY rowid').all().map(r=>r.decision)};
   }
-  return {apply,rollback,sweep,reconcile,monitor,version:()=>latest()?.version ?? 0,close:()=>db.close()};
+  function entries(){
+    return atomic(()=>{
+      current(latest()?.version??0);
+      const rows=readLibrary({getItem:catalog});
+      return materializeLibrary([],visibleCatalog(db,rows,clock()).entries);
+    });
+  }
+
+  return {apply,rollback,sweep,reconcile,monitor,...(real?{entries}:{}),version:()=>latest()?.version ?? 0,close:()=>db.close()};
 }

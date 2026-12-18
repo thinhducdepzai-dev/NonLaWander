@@ -48,6 +48,30 @@ export function sessionTimeLabel(session, withYear = false) {
 
 export const calendarCostKey = (event) => event.workshop ? `workshop:${event.id}` : event.sessionId ? `session:${event.sessionId}` : event.placeId;
 
+// A standard admission is a component, never a verified all-in visit budget.
+export function standardAdmissions(events, catalog = placeById) {
+  return events.flatMap(event => {
+    const p = catalog[event.placeId];
+    if (!p?.ticket || event.sessionId || event.workshop || p.unavailable || p.cost != null) return [];
+    const fare = p.sandboxEvidence?.find(f => f.field === 'price' && f.ticket?.admission === 'day-standard');
+    const hours = p.sandboxEvidence?.find(f => f.field === 'hours');
+    if (!fare || !hours || fare.ticket.currency !== 'VND' || fare.ticket.per !== 'visitor' ||
+        fare.unit !== 'ticket' || fare.ticket.unit !== 'ticket' ||
+        !['amount','currency','per','unit','admission'].every(k => p.ticket[k] === fare.ticket[k]) ||
+        !Number.isSafeInteger(event.start) || !Number.isSafeInteger(event.end) || event.end <= event.start ||
+        !/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(hours.value) ||
+        !Number.isSafeInteger(fare.ticket.amount) || fare.ticket.amount <= 0) return [];
+    const date = dateOf(event.start);
+    const [opens, closes] = hours.value.split('-');
+    if (!(event.start >= wallMinute(date, opens) && event.end <= wallMinute(date, closes))) return [];
+    const start = event.start * 60000 - 7 * 3600000;
+    const end = event.end * 60000 - 7 * 3600000;
+    if (![fare, hours].every(f => f.status === 'verified' && Date.parse(f.verifiedAt) <= start &&
+        end <= Date.parse(f.recheckAt))) return [];
+    return [{ eventId:event.id, amount:fare.ticket.amount, url:fare.url, version:fare.version }];
+  });
+}
+
 export function calendarEventCost(event, prices, catalog = placeById) {
   if (event.workshop) return prices?.[calendarCostKey(event)] ?? event.workshop.price;
   if (!event.sessionId) return event.placeId ? placeCost(event.placeId, prices, catalog) : null;

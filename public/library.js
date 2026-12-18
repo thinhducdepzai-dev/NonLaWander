@@ -409,7 +409,7 @@ function renderDetail(place) {
   const ward = placeWard(place.id);
   $('library-detail-ward').textContent = ward ? `Phường ${ward.name}` : 'Chưa xác minh phường';
   const price = $('library-detail-cost');
-  price.textContent = placeCost(place);
+  price.textContent = place.ticket ? currency.format(place.ticket.amount) + '/vé ban ngày tiêu chuẩn · Có diện miễn, giảm' : placeCost(place);
   const evidence = currentPriceEvidence(place);
   for (const { url, title, checkedOn } of evidence) {
     const link = document.createElement('a');
@@ -424,6 +424,9 @@ function renderDetail(place) {
   $('library-detail-note').hidden = !place.crowd;
   $('library-detail-note').textContent = place.crowd ? `Ghi chú demo: ${place.crowd}.` : '';
   renderHours(place.hours);
+  for(const slot of place.performances??[]){
+    if(slot.field==='event'||slot.field==='time')$('library-detail-hours').append(' · '+slot.value+' ('+new Date(slot.occurrence).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+')');
+  }
 }
 
 function renderExperience(item) {

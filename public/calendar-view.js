@@ -5,7 +5,7 @@ import { filterLibraryPlaces, libraryGroups } from './library.js';
 import { placeCost } from './planner.js';
 import { createAiClient } from './ai-options.js';
 import { availableChatModels } from './chat-models.js';
-import { calendarBudget, calendarCosts, calendarDate, calendarEventCost, calendarLegs, calendarOf, availableStart, dateOf, dayCount,
+import { standardAdmissions, calendarBudget, calendarCosts, calendarDate, calendarEventCost, calendarLegs, calendarOf, availableStart, dateOf, dayCount,
   dayMinutes, dayOf, dayStart, eventCategories, minuteInDay, momentLabel, openingNote, placeCategory, sessionTimeLabel,
   timeOf, travelEstimate, validCalendarRange, wallMinute } from './calendar.js';
 import { setupCalendarChat } from './calendar-ai.js';
@@ -231,10 +231,15 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     const people = participantCount(version);
     const group = Number.isSafeInteger(total) ? BigInt(total) * BigInt(people) : total * people;
     const budget = calendarBudget(version);
+    const tickets = confirmed ? version.admissions ?? [] : standardAdmissions(calendar.events);
+    const subtotal = Array.isArray(tickets) ? tickets.reduce((sum, t) =>
+      Number.isSafeInteger(t?.amount) && t.amount > 0 ? sum + BigInt(t.amount) : sum, 0n) : 0n;
+    const onlyTickets = subtotal > 0n && missingCostCount && total === 0;
     $('calendar-costs').textContent = [
-      `${missingCostCount ? 'Đã biết' : 'Ước tính'} ${money(total)}/người`,
-      `${money(group)} cả nhóm (${people} người)`,
-      missingCostCount && `${missingCostCount} lượt chưa có giá`,
+      onlyTickets ? 'Chưa đủ giá để tính tổng chi phí' : `${missingCostCount ? 'Đã biết' : 'Ước tính'} ${money(total)}/người`,
+      !onlyTickets && `${money(group)} cả nhóm (${people} người)`,
+      missingCostCount && `${missingCostCount} lượt chưa có giá${subtotal > 0n ? ' trọn lượt' : ''}`,
+      subtotal > 0n && `Vé ban ngày tính riêng · ${money(subtotal * BigInt(people))} cả nhóm theo mức chuẩn, chưa xét miễn giảm`,
       budget !== null && `Ngân sách ${money(budget)}/người`,
     ].filter(Boolean).join(' · ');
   }

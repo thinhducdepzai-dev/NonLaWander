@@ -2,7 +2,7 @@ import { remember } from './conversation-memory.js';
 import { areas, experienceById, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
 import { agentLimits } from './agent-limits.js';
 import { draftContext } from './agent-schedule.js';
-import { calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, calendarPlaceReferences, dateOf, isCalendar, validCalendarRange } from './calendar.js';
+import { standardAdmissions, calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, calendarPlaceReferences, dateOf, isCalendar, validCalendarRange } from './calendar.js';
 import { planningImpact } from './calendar-options.js';
 import { optionCitations } from './ai-options.js';
 import { planCalendarDraft, planningForm, planningIssue, planningQuestions, planningTopicEvidence, updatePlanning } from './calendar-planning.js';
@@ -136,7 +136,7 @@ export function createBrowserTripStore(storage, locks) {
     if (typeof method === 'function' && !readers.has(name)) store[name] = (...args) => transact(() => method(...args));
   }
   // Re-read sandbox branches before a manual write in a long-lived tab.
-  const sandboxIds = ids => ids.filter(id => typeof id === 'string' && id.startsWith('discovery-pilot-d9-'));
+  const sandboxIds = ids => ids.filter(id => typeof id === 'string' && /^discovery-pilot-d(?:9|11)-/.test(id));
   for (const name of ['changeCalendar','addVisit','confirm']) {
     store[name] = (...args) => transact(async () => {
       const [id,command] = args;
@@ -167,6 +167,8 @@ export function hasDraftChanges(trip) {
   if (!trip.confirmed) return false;
   if (JSON.stringify(planSnapshot(trip.draft)) !== JSON.stringify(planSnapshot(trip.confirmed))) return true;
   if (!trip.confirmed.prices) return false;
+  if (trip.draft.calendar && JSON.stringify(standardAdmissions(trip.draft.calendar.events)) !==
+      JSON.stringify(trip.confirmed.admissions ?? [])) return true;
   if (trip.confirmed.calendar) return trip.confirmed.calendar.events.some((event) =>
     calendarEventCost(event) !== calendarEventCost(event, trip.confirmed.prices));
   return Object.entries(trip.confirmed.prices).some(([id, cost]) => placeCost(id) !== cost);
@@ -612,6 +614,8 @@ export function createTripStore(storage) {
     const confirmed = structuredClone(planSnapshot(trip.draft));
     if (confirmed.calendar?.events.some(e => placeById[e.placeId]?.unavailable) ||
         confirmed.plan?.slots.some(s => s.stops.some(stop => placeById[stop.placeId]?.unavailable))) return null;
+    const admissions = standardAdmissions(confirmed.calendar?.events ?? []);
+    if (admissions.length) confirmed.admissions = admissions;
     confirmed.prices = confirmed.calendar ? Object.fromEntries(confirmed.calendar.events.filter(calendarCostKey)
       .map((event) => [calendarCostKey(event), calendarEventCost(event)])) : tripPrices(confirmed.plan);
     return write({ ...trip, confirmed }, true);
