@@ -1,0 +1,29 @@
+# Kiểm thử Wander theo ảnh hưởng
+
+Chọn nhóm sát thay đổi. Dùng Node 22.17.1, npm 10.9.2, SQLite tạm hoặc bản sao, hồ sơ trình duyệt riêng. Không nạp khóa hay sổ thật. Thay đổi tài liệu chỉ cần kiểm tra đường dẫn, tính đúng của lệnh, quy tắc liên quan và `git diff --check`.
+
+| Thay đổi | Chạy từ Wander | Nghiệm thu |
+|---|---|---|
+| Lịch, lưu, mở lại | `node --test test/calendar.test.js test/trips.test.js test/library-events.test.js` | Đúng Visit ID, trùng giờ, mốc cố định, chuyến cũ và chuyến đối chứng |
+| Chat và quyền | `node --test test/trip-agent.test.js test/wander-ai.test.js test/intent*.test.js` | Câu tư vấn, phủ định, chọn, ghi một lần, thử lại, sai ID, lỗi và hết lượt |
+| Danh mục và quyền ghi | `node --test test/library-*.test.js` và các test `.mjs` liên quan | Nguồn đúng nhánh, giá, ghim, chặn fixture và phiên thiếu quyền |
+| Gói có chữ ký | `node --test test/explore.test.js test/library-d9.test.js test/library-d11.test.js` | Gói bị sửa phải bị chặn. Kiểm lại cả cặp repo với dữ liệu được phép |
+| Phạm vi rộng hoặc trước bàn giao logic lõi | `npm test` | Ghi số đạt, lỗi, bỏ qua và SHA thực tế |
+
+## Hành trình khách
+
+Dùng `npm run explore` khi cần gói thật. Thử 1440 và 390 px nếu ảnh hưởng tương tác. Tìm không dấu, lọc nhóm, mở bản đồ và chi tiết, kiểm tra ảnh, giấy phép và liên kết. Tạo chuyến từ Explore, thêm từ lịch, gắn vào hẹn, dời rồi hoàn tác, chốt, sửa nháp, đóng và mở lại. So Visit ID và bản chốt sau khi mô phỏng thay đổi nguồn. Dùng hồ sơ mới để kiểm tra không rò điểm mẫu. Xem [mốc D11b.1](history/index.md).
+
+Kiểm tra chuyến một ngày, ba ngày không trọn, trên bảy ngày. Thử suất qua nửa đêm, suất trùng, thiếu giờ kết thúc, vé miễn phí và chưa rõ. Đổi số người, ngân sách và hai phường ưu tiên ở hai chuyến. Kiểm tra điểm thiếu phường và tọa độ. Tự thêm PARTIAL phải thấy giới hạn. Có trần thì tự xếp không được coi thiếu giá là miễn phí.
+
+## Agent
+
+Kiểm tra phản hồi chậm bằng mock, đổi chuyến và hai tab. So tiến độ với thao tác thật, biên nhận và số lần ghi. Không báo thành công khi lưu lỗi. Áp dụng cục bộ không gọi model. Thử đủ ba mức suy luận, đổi mức lúc chờ, request cũ, retry, response incomplete, thiếu usage và giữ chỗ đồng thời sát trần. So lịch trước/sau và bộ đếm từng yêu cầu.
+
+Giữ các ca nghiệm thu chi tiết ở bản [SPEC đóng băng](history/SPEC-D11b.1.txt), dòng 132–140, 176–195 và 225–244. Dùng các ca làm đầu vào, áp dụng quyền hiện hành trong [kiến trúc](architecture.md). Tham khảo [pilot Agent](agent-pilot-2.7e.md), [rubric Intent](../scripts/intent/rubric.md) và [hiệu năng](performance-baseline-2.6.md) khi đúng việc. Lệnh live lịch sử không cấp quyền mới.
+
+Đối chứng Intent V2 dùng `node scripts/intent/pilot.mjs --batch A` cho 24 câu đối chứng hoặc `--batch B` cho 60 câu độc lập. Mặc định mock, SQLite tạm. Chỉ đi qua parser khi cả nhãn và phân luồng thực sự cho phép. Tách batch, manifest và kiểm tra mã. Không xếp hạng, không ghi nháp, không đổi model mặc định. So validation gốc, shadow và chấm ngữ nghĩa riêng trên payload trong RAM. Chỉ lưu bản lọc. Xem giới hạn đã khóa tại bản lưu dòng 96–102. Không chạy lại pilot live theo hướng dẫn cũ.
+
+## Khi đổi hợp đồng
+
+Thử bộ đọc bằng `npm run library:review -- examples/library-handoff-v1.json`. Chạy replay từ Discovery theo `docs/testing.md` của repo đó. Đối chiếu cả bản ghim khi ảnh hưởng tương thích. Ghi rõ nếu thiếu checkout hoặc job bị bỏ qua. Không dùng kết quả của lệnh chỉ đọc để kết luận đã xuất bản.

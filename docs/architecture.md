@@ -1,0 +1,65 @@
+# Kiến trúc Wander
+
+Đọc phần liên quan đến thay đổi. [SPEC](../SPEC.md) quy định hành vi. [Tích hợp](integration.md) phân biệt ba đường nhận dữ liệu.
+
+## Chuyến và giao dịch
+
+`public/app.js` khôi phục route, chuyến và điểm đang thêm. `public/trips.js` tạo kho theo trình duyệt, đọc lịch cũ qua `calendarOf` và tuần tự hóa thay đổi. `public/calendar-view.js` điều phối biểu mẫu, panel và lệnh lịch. Khi chuyển chuyến hoặc rời màn hình, bỏ kết quả lưu về muộn. Dùng cùng origin và hồ sơ khi thử tải lại.
+
+`public/calendar.js` dùng phút theo lịch dân sự Hà Nội. Tách ngày/giờ địa phương với timestamp chứng từ. `calendarCommand` kiểm tra trên bản sao, `calendarLegs` kiểm chặng và `calendarCosts` tính phần đã biết. `public/planner.js` còn phục vụ lịch theo buổi, đi bộ và chuyển đổi lịch cũ. Đừng lấy quy tắc loại trùng của bộ xếp cũ làm khóa lượt ghé. Một nơi có thể được ghé nhiều lần.
+
+**Phiên bản và biên nhận.** Cổng ghi so phiên bản dựa trên dữ liệu ảnh hưởng đến lịch, gồm khung chuyến, các lượt ghé, mốc cố định và cấu hình tính lịch liên quan. Đổi tên chuyến giữ hiệu lực phương án. Khi phiên bản lệch, thử lại trên nháp mới nhất và kiểm tra lại các dữ kiện Explore đã dùng. Nếu tác động đổi hoặc phát sinh xung đột, giữ lựa chọn còn hợp lệ và hỏi đúng phần bị ảnh hưởng trước khi lưu. Kho chuyến tuần tự hóa bước đọc, kiểm tra và ghi với các thao tác sửa nháp của cùng chuyến, kể cả ở tab khác. Một yêu cầu lập lịch chỉ có một lần ghi thành công. Lưu nháp, biên nhận và mã hoàn tác trong cùng lần ghi. Kiểm tra mã áp dụng ổn định theo chuyến và yêu cầu trước khi thử ghi lại. Cùng mã và cùng phương án trả biên nhận đã lưu, kể cả sau tải lại. Cùng mã với nội dung khác bị từ chối. Lỗi lưu giữ nháp cũ và chưa báo thành công. Agent chỉ ghi nháp. Lịch sử hội thoại và thao tác cập nhật bản chốt có luồng riêng.
+
+## Quyền chat
+
+| Ý khách | Phạm vi |
+|---|---|
+| Hỏi, phủ định, so sánh, nếu thử, hỏi giá thẻ vừa chọn | Đọc, trả lời có căn cứ hoặc hỏi lại. Giữ lịch. |
+| Cân nhắc phương án | Tính thử và nêu tác động. Chờ khách chọn hoặc áp dụng. |
+| Lệnh chỉnh rõ đúng lượt hoặc đã chọn đủ trong luồng được phép | Đối chiếu quyền, danh mục, phiên bản, ràng buộc rồi ghi một lần. Giữ bản chốt. |
+| Có nhiều lượt cùng tên, thiếu thông tin, tác động mới | Hỏi đúng phần vướng, giữ lựa chọn hợp lệ. Cùng tên chưa xác định Visit ID. |
+
+Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có thể chạy. Bản local dùng Demo cục bộ hoặc model do cấu hình máy chủ bật, lưu lựa chọn theo chuyến và trở về mặc định nếu model đã lưu mất khả dụng. Dấu + nhận một tệp văn bản UTF-8 dạng .txt hoặc .md, tối đa 100 KB (100.000 byte) mỗi tin nhắn. Sau khi gửi, lịch sử giữ tên tệp và kết quả đối chiếu. Nội dung được đọc trong trình duyệt và dùng cho lần gửi đó. Demo đối chiếu tên địa điểm trong tệp với Explore. Chỉ lời nhắn của khách có thể yêu cầu sửa lịch. Nếu ghi hội thoại thất bại, bản đang soạn vẫn có thể sửa, gỡ tệp hoặc gửi lại trong phiên hiện tại. Khi gửi lệnh sửa lịch qua chat, ghi thay đổi lịch và hội thoại cùng nhau.
+
+Với câu hỏi về sự kiện, chat liệt kê các suất giao với thời gian chuyến và liên kết chi tiết. Lệnh thêm đủ thông tin dùng cùng thao tác kiểm tra và lưu như Library. Khi còn nhiều suất cùng tên phù hợp, hỏi khách chọn giờ. Khi khách nêu nhiều tên, chat liệt kê các chương trình kèm giờ và hỏi chọn suất trước khi ghi. Câu hỏi so sánh hoặc tư vấn chỉ trả thông tin và giữ nguyên nháp.
+
+Nếu khách nêu ngày cụ thể, chat khớp theo ngày bắt đầu của suất ở Hà Nội, kể cả khi kiểm tra ứng viên ngoài khung chuyến. Ngày, thứ và giờ đều phải khớp trước khi thêm. Các suất khác có thể xuất hiện dưới dạng liên kết để khách tự xem. Bộ lọc theo ngày của Library vẫn dựa trên phần thời gian giao nhau.
+
+## Từ tin nhắn đến phương án
+
+- `public/calendar-ai.js` hiển thị và điều phối theo chuyến. `public/chat-routing.js` tách luật cục bộ, hỏi lại, phân tích sâu và dự phòng. Giữ câu tiếng Việt gốc, NFC và khóa tìm riêng. Giữ tham chiếu có phiên bản, thứ tự thẻ, lượt vừa đổi, mục tiêu từng bước, nguồn và phạm vi tiền trong bản ghi chuyến. Hội thoại cũ đọc được. Hủy giải phóng lựa chọn. Hoàn tác khôi phục tham chiếu theo ID. Danh sách cũ chỉ giúp hỏi lại.
+- `public/intent.js` và `wander-ai.mjs` dùng schema strict v1 mặc định khi cần phân tích. Chỉ chiếu dữ liệu cần thiết theo chuyến, tối đa 8 KiB JSON UTF-8, tối đa ba tin khách cùng yêu cầu, loại đầu vào quá dài hoặc có dấu hiệu xác thực. Kiểm schema, ngữ nghĩa, loại ID, quyền và độ mới khi trả về. V2 do backend chọn riêng trong thử nghiệm. Kết quả parser chỉ hỗ trợ hiểu, tìm hoặc hỏi rõ. Parser không cấp quyền ghi.
+- `public/trip-agent.js` và `public/agent-schedule.js` chọn phạm vi công cụ. Đọc lịch và phương án khi cần, tra danh mục hiện hành, thử lịch, ghi nháp hoặc hoàn tác theo đúng mã. Ghi dấu vết quyền, kết quả và phiên bản đủ để đối chiếu, tránh dữ liệu nhạy cảm. Câu hỏi mơ hồ cần một câu hỏi tiếp có thể đổi kết quả, nhận cả lựa chọn Khác.
+- Xếp hạng gửi tối đa 8 ứng viên đã lọc, khung chuyến, giờ bận, số người, tiền và phường ưu tiên. Mục tiêu 2–3 phương án khác tập ID nếu đủ, một nếu chỉ có một. Đối chiếu ID ở cả hai phía. Dựng lý do từ dữ kiện của đúng ID, bỏ trích dẫn không hợp lệ. Bộ tính lịch quyết định giờ. Bỏ phản hồi muộn, hủy hoặc sai chuyến, nháp, hội thoại.
+
+**Dời giờ và việc phát sinh.** Agent có thể tự xê dịch khoảng 5–10 phút cho điểm đang xếp mới hoặc lượt khách đã cho phép linh hoạt, trong khung khách yêu cầu và sau khi thử xếp thành công. Nếu cần dời lượt đã có mà chưa được phép hoặc cần đổi khung đã nêu, hỏi ngay. Đưa phương án đã kiểm tra, như giữ giờ và đổi sang quán gần hơn, hoặc giữ quán và lùi giờ. Giữ các lựa chọn khác còn hợp lệ. Xếp quanh cuộc hẹn cố định hoặc việc đột xuất có giờ bắt buộc. Nếu thiếu địa điểm làm ảnh hưởng chặng sau, hỏi đúng địa điểm đó. Nếu vẫn xung đột, hỏi khách muốn đổi, bỏ hay giữ mục nào.
+
+## Lập lịch theo câu hỏi
+
+Dùng thời gian chuyến đã chọn. Mỗi bước hiển thị một câu hỏi, tiến độ và giá trị đã có để sửa. Vibe có thể chọn nhiều mục. Câu hỏi phường dùng chung bộ chọn với mục Phường ưu tiên trong lịch nháp. Với câu mở, nhập qua + Khác và giữ các lựa chọn đã chọn. Bấm Xác nhận để đi tiếp, Quay lại để sửa, hoặc Bỏ qua ở bước tùy chọn. Tiến độ và câu trả lời lưu riêng theo chuyến, kể cả khi chuyển công cụ hoặc tải lại.
+
+Trong bộ chọn, mở tên hoặc vùng trên bản đồ để xem chi tiết. Nút Ưu tiên phường này thêm phường, mỗi pill có thể bỏ riêng. Không ưu tiên khu vực xóa lựa chọn hiện tại. Trong câu hỏi AI, lựa chọn tự lưu như câu trả lời và chỉ Xác nhận mới sang bước kế. Trong tùy chỉnh chuyến, Xác nhận lưu lựa chọn. Lưu sở thích chỉ cập nhật chuyến đang mở, giữ nguyên cả lịch nháp lẫn bản chốt. Lựa chọn mới thay quyền ưu tiên của nhãn du lịch cũ mà vẫn giữ khả năng đọc dữ liệu cũ.
+
+Chat và bộ lập lịch đẩy ứng viên thuộc bất kỳ phường đã chọn lên trước trong nhóm phù hợp với yêu cầu. Mỗi ứng viên gửi model có mã, tên và trạng thái phường riêng. Chỉ xếp điểm đã xác minh vào trong hoặc ngoài phường ưu tiên. Điểm thiếu căn cứ hiện “Chưa xác minh phường”. Khi chuyến không ưu tiên phường nào, phường đã xác minh được gửi dưới trạng thái trung lập. Model chọn dữ kiện theo ID ứng viên. Ứng dụng dựng lý do từ dữ kiện khớp Library và dùng dữ kiện đã biết khi trích dẫn không hợp lệ. Phương án vẫn được xem trước nếu qua bộ tính lịch. Nếu thiếu điểm phù hợp hoặc không thể xếp theo khung giờ và điều kiện lịch, có thể dùng điểm ngoài các phường ưu tiên và nêu lý do. Giờ mở cửa thường chỉ để tham khảo.
+
+Nút cuối Xem phương án chỉ chuẩn bị phương án và hiện giờ, chặng thay đổi cùng chi phí mỗi người và cả nhóm. Xác nhận áp dụng vào nháp mới ghi. Nếu lịch đã đổi, đưa ra tác động mới và chờ một lần xác nhận khác. Đọc nháp mới nhất và kiểm tra bằng bộ tính lịch thủ công trước khi ghi. Giữ sự kiện tự tạo, ưu tiên gắn địa điểm phù hợp vào sự kiện chưa có nơi, giữ ID và giờ nếu vừa. Báo sự kiện mới, địa điểm đã gắn và nhu cầu chưa xếp được. Xác nhận lặp lại cho cùng lượt chỉ trả kết quả đã có. Có thể hoàn tác lần lập lịch vừa áp dụng. Bản chốt chỉ thay khi khách chốt lại.
+
+Khi khách chọn Xem sự kiện hoặc nêu một suất phù hợp ở câu hỏi món và hoạt động, bộ demo xét các suất theo phường ưu tiên, khung chuyến và xung đột. Thiếu suất phù hợp thì ghi rõ lý do trong kết quả.
+
+Desktop mở một panel bên phải tại một thời điểm. Màn hẹp trả về đúng nút đã mở công cụ. Lệnh lưu từ chat phải giữ hội thoại và lịch đồng bộ. Nếu lưu thất bại, giữ nội dung đang soạn để sửa hoặc gửi lại.
+
+## Model và hạn mức
+
+**Mức suy luận.** Khi chọn OpenAI trong menu model của Hỏi ý kiến AI, khách chọn Nhanh (`low`), Cân bằng (`medium`) hoặc Kỹ hơn (`high`). Lựa chọn lưu theo chuyến và khôi phục sau tải lại. Chuyến chưa có cài đặt dùng Cân bằng. Mỗi tin nhắn giữ mức đã chọn lúc gửi qua mọi lượt model và retry. Đổi mức chỉ tác động từ tin nhắn kế tiếp. Lệnh cục bộ như áp dụng phương án giữ 0 lượt model.
+
+**Tiến độ Agent.** Dưới tin nhắn, khách có thể mở dòng trạng thái để xem các thao tác đã chạy cho lượt đó. Chat ghi nhận thao tác của bộ điều phối và kết quả lưu nháp có biên nhận. Mỗi chuyến giữ lịch sử riêng, gồm cả các lượt dùng luật cục bộ.
+
+Tiến độ theo tripId và lượt chat, phát tại thao tác thật. Không mô phỏng bằng đồng hồ, không lộ suy luận, giải phóng ô nhập cả khi lỗi. Chọn model theo khả năng backend. Chế độ dữ liệu và model độc lập trừ sandbox Explore cố định mock.
+
+**Giới hạn qua các lượt chờ.** Mỗi lượt xử lý đơn giản tối đa **3 lượt công cụ và 2 lượt model**. Lượt nhiều bước tối đa **8 lượt công cụ và 4 lượt model**. Mỗi lần thử lại tính vào loại lượt tương ứng. Khi chờ khách chọn hoặc trả lời, lưu `requestId`, `turnId`, lựa chọn, kết quả đã kiểm tra và phần còn thiếu theo chuyến để tiếp tục sau tải lại. Câu trả lời thực sự tiếp nối mở lượt mới trong cùng yêu cầu. Tải lại hoặc gửi lại cùng thao tác giữ bộ đếm của lượt cũ.
+
+Phân biệt giới hạn lượt công cụ ở client với giới hạn model theo yêu cầu tại backend. Giữ nguyên mã khi tải lại hoặc gửi lặp. `public/agent-limits.js` và `wander-ai.mjs` là điểm kiểm tra. Parser và xếp hạng cùng tính lượt. Một câu tiếp nối có turnId mới vẫn chịu giới hạn model của requestId. Backend thường có thể thử lại một lần với lỗi tạm thời. Pilot có thể tắt retry riêng.
+
+Backend kiểm tra mức được phép của model cấu hình trước khi giữ chỗ rồi gửi `reasoning.effort` sang Responses API. Request đời cũ thiếu trường tiếp tục dùng mặc định của model. Cả ba mức dùng cùng giới hạn 900 token đầu ra, gồm token suy luận, và cùng mức giữ chỗ 0,606075 USD/lượt. Khi phản hồi chưa hoàn tất do hết token, ghi usage vào sổ nếu có và dùng luật cục bộ.
+
+Đây là cấu hình snapshot `gpt-5.4-mini-2026-03-17` tại mốc D11b.1. Kiểm lại mã và giá trước phép đo mới. Dùng sổ SQLite chung cho hai repo, đơn vị phần triệu USD. Trong giao dịch trước dispatch, kiểm hành động, lượt, phần đã quyết toán, giữ chỗ và phí chưa rõ trong trần 45 USD cùng hạn mức con. Quyết toán một lần khi có usage. Không mặc định lỗi HTTP miễn phí. Tách mock và live. Khóa ở backend. Không dùng `.env.local` thật để thử.
