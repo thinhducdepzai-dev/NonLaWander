@@ -11,10 +11,14 @@ const sum=bytes=>createHash('sha256').update(bytes).digest('hex');
 const requireThat=(ok)=>{if(!ok)throw Error('Invalid Explore release');};
 export function openExplore(packet,dataset,clock=Date.now){
   const {body,signature}=packet;
-  requireThat(verify(null,Buffer.from(body),read('./explore-public.pem'),Buffer.from(signature,'base64')));
+  const check=key=>verify(null,Buffer.from(body),read(key),Buffer.from(signature,'base64'));
+  const current=check('./explore-v2-public.pem');
+  requireThat(current||check('./explore-public.pem'));
   const {audience,profile,sourceHash,places}=JSON.parse(body);
-  requireThat(audience==='wander:explore:sandbox'&&profile==='d11b.1-osm-v1'&&
+  requireThat(audience==='wander:explore:sandbox'&&profile===(current?'d11b.2-osm-v1':'d11b.1-osm-v1')&&
     sourceHash===sum(JSON.stringify(dataset))&&dataset.license==='ODbL-1.0'&&places.length>0);
+  const rows=new Map(dataset.rows.map(r=>['https://www.openstreetmap.org/'+r.type+'/'+r.id,r]));
+  requireThat(rows.size===dataset.rows.length&&rows.size===places.length);
   const db=new DatabaseSync(':memory:');
   try{
     db.exec('CREATE TABLE release (id TEXT PRIMARY KEY, url TEXT UNIQUE, data TEXT NOT NULL);BEGIN');
@@ -23,9 +27,11 @@ export function openExplore(packet,dataset,clock=Date.now){
       const e=p.explore;
       requireThat(/^discovery-pilot-d11-[a-z0-9-]+$/.test(p.id)&&p.name&&['READY','PARTIAL'].includes(e.state)&&
         e.profile===profile&&p.cost===null&&p.sources.every(s=>new URL(s.url).protocol==='https:'));
-      const row=dataset.rows.find(r=>e.url==='https://www.openstreetmap.org/'+r.type+'/'+r.id);
+      const row=rows.get(e.url);
+      const stamp=current?dataset.inputs?.[row?.input]?.timestamp:dataset.timestamp;
+      requireThat(stamp===e.stamp&&Number.isFinite(Date.parse(stamp)));
       requireThat(row&&p.name===row.tags.name&&p.lat===row.lat&&p.lon===row.lon&&
-        Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&e.version===sum(JSON.stringify([profile,dataset.timestamp,row])));
+        Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&e.version===sum(JSON.stringify([profile,stamp,row])));
       if(p.image)requireThat(/^\/assets\/explore\/\d+\.jpg$/.test(p.image.src)&&
         sum(read('../public'+p.image.src))===p.image.sha256);
       insert.run(p.id,e.url,JSON.stringify(p));
@@ -36,6 +42,11 @@ export function openExplore(packet,dataset,clock=Date.now){
     publicSnapshot(){
       const places=db.prepare('SELECT data FROM release ORDER BY rowid').all().map(({data})=>{
         const p=JSON.parse(data);
+        const ref=p.explore.reference;
+        if(ref&&!(Date.parse(ref.checked)<=clock()&&clock()<Date.parse(ref.expires))){
+          delete p.explore.reference;
+          p.explore.fields.price='expired';
+        }
         if(p.ticket&&!p.sandboxEvidence.every(f=>Date.parse(f.verifiedAt)<=clock()&&clock()<Date.parse(f.recheckAt))){
           delete p.ticket;
           delete p.sandboxEvidence;

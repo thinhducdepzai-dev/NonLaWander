@@ -103,7 +103,7 @@
       <header class="library-heading">
         <h1 id="library-title" tabindex="-1">Explore</h1>
         <p id="library-intro">Khám phá món ăn, hoạt động và điểm ghé quanh Hồ Gươm, Phố cổ và Cửa Nam.</p>
-        <p id="explore-origin" class="helper" hidden>Hoàn Kiếm · Hà Nội · <a class="back-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a class="back-link" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></p>
+        <p id="explore-origin" class="helper" hidden>Hà Nội · <a class="back-link" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a class="back-link" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></p>
         <p id="library-list-demo" class="library-demo"><span data-icon="info"></span>Phần lớn dữ liệu là demo. Xem thông tin đã đối chiếu trong trang chi tiết.</p>
       </header>
 
@@ -134,6 +134,22 @@
         <div class="library-category">
           <label for="library-category">Nhóm địa điểm</label>
           <select id="library-category"><option value="">Tất cả nhóm</option></select>
+        </div>
+        <div id="explore-options" hidden>
+          <label>Khu vực theo ghim
+            <select id="explore-zone"><option value="">Tất cả khu vực</option></select>
+          </label>
+          <label>Ngân sách mỗi người
+            <select id="explore-price">
+              <option value="">Tất cả mức giá</option>
+              <option value="40000">Vé đến 40.000 đ</option>
+              <option value="50000">Vé đến 50.000 đ</option>
+              <option value="100000">Vé đến 100.000 đ</option>
+              <option value="300000">Vé đến 300.000 đ</option>
+              <option value="visit-300000">Trọn lượt đến 300.000 đ</option>
+              <option value="unknown">Chưa rõ giá vé</option>
+            </select>
+          </label>
         </div>
         <button type="reset" id="library-reset" class="library-reset" disabled>Xóa bộ lọc</button>
       </form>

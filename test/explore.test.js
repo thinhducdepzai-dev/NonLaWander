@@ -35,3 +35,23 @@ test('Explore manual duration is approximate, unknown hours and prices block con
   assert.equal(attempt(null).valid.length,1);
   assert.ok(!attempt(100000).valid?.length);
 });
+
+test('Explore filters the same pins and ticket scope without treating unknown or item prices as free',async()=>{
+  const {pinZone,exploreMatch,searchLibraryPlaces}=await import('../public/data.js');
+  const ring=n=>[[n,n],[10-n,n],[10-n,10-n],[n,10-n],[n,n]];
+  const polygons=[{properties:{name:'Vùng'},geometry:{coordinates:[[ring(0),ring(2)]]}}];
+  assert.equal(pinZone({lat:1,lon:1},polygons),'Vùng');
+  assert.equal(pinZone({lat:5,lon:5},polygons),undefined);
+  const p={name:'Bánh cuốn',category:'Đồ ăn',explore:{zone:'Vùng'},cost:null};
+  for(const q of ['banh cuon','Bánh cuốn','vung'])assert.equal(searchLibraryPlaces(q,'Đồ ăn',[p]).length,1);
+  assert.equal(exploreMatch(p,'Vùng','300000'),false);
+  assert.equal(exploreMatch(p,'','unknown'),true);
+  p.explore.reference={amount:50000};
+  assert.equal(exploreMatch(p,'Vùng','50000'),true);
+  assert.equal(exploreMatch(p,'Vùng','40000'),false);
+  assert.equal(exploreMatch(p,'Khác','50000'),false);
+  assert.equal(exploreMatch(p,'','visit-300000'),false);
+  assert.equal(exploreMatch({...p,cost:300000},'','visit-300000'),true);
+  assert.equal(exploreMatch({...p,cost:300001},'','visit-300000'),false);
+  assert.equal(p.cost,null);
+});

@@ -9,7 +9,7 @@ NonLa là web lập lịch đi chơi cá nhân hóa tại Hà Nội cho người
 | Mức | Phạm vi |
 |---|---|
 | Đã triển khai | Home, My Projects, tìm và lưu địa điểm, lịch theo giờ, hai công cụ AI, kho chuyến trong trình duyệt, API danh mục và màn duyệt JSON v1. Khả năng dùng một tính năng còn tùy dữ liệu có trong kho đang mở. |
-| Đã nghiệm thu sandbox | D9–D11b thử giao nhận, hiệu lực và phục hồi trong kho riêng. D11b.1 dùng gói ký sẵn gồm 20 địa điểm thật, chạy qua `npm run explore`. Gói được tuyển chọn. Chưa có đồng bộ production. |
+| Đã nghiệm thu sandbox | D9–D11b thử giao nhận, hiệu lực và phục hồi trong kho riêng. D11b.2 mở rộng từ 20 lên 77 địa điểm thật trong gói ký, chạy qua `npm run explore`. Tách bộ lọc vé khỏi giá trọn lượt. Khu vực theo ghim dùng ba ranh giới có sẵn, không suy phường cho điểm bên ngoài. Chưa có đồng bộ production. |
 | MVP còn thiếu | Mở rộng độ phủ, ảnh và dữ kiện hữu ích, đánh giá chất lượng đề xuất trên dữ liệu thật, kiểm chứng trên thiết bị thật và nghiệm thu bản phát hành. Phục vụ khách quốc tế là mục tiêu, chưa xác nhận giao diện đa ngôn ngữ hoàn chỉnh. |
 | Sau MVP | Tài khoản khách, đồng bộ theo tài khoản, chia sẻ chuyến, mạng xã hội riêng và ứng dụng mobile. Đăng nhập quản trị hiện tại chỉ phục vụ duyệt dữ liệu. |
 

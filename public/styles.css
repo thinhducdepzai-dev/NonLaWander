@@ -1382,3 +1382,19 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 .chat-progress ol { padding-inline-start: 1.5rem; margin-block: 0 .5rem; }
 .chat-progress summary { display: list-item; list-style: disclosure-closed inside; }
 .chat-progress[open] summary { list-style-type: disclosure-open; }
+
+#explore-options:not([hidden]) {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+}
+#explore-options label { min-width: 0; margin: 0; }
+.map-mode #explore-options label { position: static; clip-path: none; width: auto; height: auto; overflow: visible; }
+@media (min-width: 960px) {
+  #library-filters:has(#explore-options:not([hidden])) {
+    grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,2fr) auto;
+  }
+  #explore-options:not([hidden]) { grid-row: auto; grid-column: auto; }
+}

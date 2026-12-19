@@ -69,6 +69,13 @@ if (typeof document !== 'undefined') {
     const snapshot = await readSharedLibrary();
     exploreVersion = snapshot.explore;
     ({ places: sharedPlaces, retired, testData: usesTestLibrary } = snapshot);
+    if (exploreVersion) {
+      // These three polygons only locate a map pin. They do not certify an address.
+      try {
+        const {features} = await (await fetch('/assets/hanoi-wards.geojson')).json();
+        for (const p of sharedPlaces) p.explore.zone = pinZone(p, features);
+      } catch { /* Missing boundaries must not prevent browsing. */ }
+    }
     rememberSharedPlaces(libraryCache, [...sharedPlaces, ...retired]);
   } catch { libraryReadFailed = true; }
 }
@@ -105,6 +112,9 @@ export async function refreshAgentLibrary(ids, request, { forSearch = false } = 
     const currentIds = new Set(latest.map(({ id }) => id));
     const missing = relevant.find((id) => !currentIds.has(id));
     retired = snapshot.retired;
+    if (exploreVersion) {
+      for (const p of latest) p.explore.zone = placeById[p.id]?.explore?.zone;
+    }
     rememberSharedPlaces(libraryCache, [...latest, ...retired]);
     libraryReadFailed = false;
     sharedPlaces = latest;
@@ -152,12 +162,35 @@ export function experiencePlaces(experience) {
   return [...new Set([...(usesTestLibrary ? experience.placeIds.map((id) => placeById[id]).filter(Boolean) : []), ...verified])];
 }
 
+export function pinZone({lat,lon}, features) {
+  const inside = ring => {
+    let hit = false;
+    for (let i=0,j=ring.length-1; i<ring.length; j=i++) {
+      const [x,y]=ring[i], [u,v]=ring[j];
+      if ((y>lat)!==(v>lat) && lon < x+(lat-y)*(u-x)/(v-y)) hit=!hit;
+    }
+    return hit;
+  };
+  const found=features.filter(f=>f.geometry.coordinates.some(([outer,...holes])=>inside(outer)&&!holes.some(inside)));
+  return found.length===1 ? found[0].properties.name : undefined;
+}
+
+export function exploreMatch(place, zone, ceiling) {
+  if (!place.explore) return !zone && !ceiling;
+  if (zone && (place.explore.zone ?? 'other')!==zone) return false;
+  if (ceiling?.startsWith('visit-')) {
+    return Number.isSafeInteger(place.cost) && place.cost>=0 && place.cost<=Number(ceiling.slice(6));
+  }
+  const amount=place.ticket?.amount ?? place.explore.reference?.amount;
+  return !ceiling || (ceiling==='unknown' ? amount==null : Number.isSafeInteger(amount)&&amount<=Number(ceiling));
+}
+
 export function searchLibraryPlaces(query, group, catalog = libraryPlaces) {
   const name = topicKey(query);
   const related = new Set(usesTestLibrary
     ? experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds) : []);
   return catalog.filter((place) => (!group || place.category === group) &&
-    (topicKey(place.name).includes(name) || (place.explore && topicKey([place.address,place.category].join(" ")).includes(name)) || related.has(place.id) ||
+    (topicKey(place.name).includes(name) || (place.explore && topicKey([place.address,place.category,place.explore.zone,place.description].join(" ")).includes(name)) || related.has(place.id) ||
       place.topicEvidence?.some(({ label }) => topicKey(label).includes(name) || matchesTopic(name, label))));
 }
 

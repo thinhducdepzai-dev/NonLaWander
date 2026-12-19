@@ -1,5 +1,5 @@
 import { calendarOf, sessionHasEnd, sessionTimeLabel } from './calendar.js';
-import { exploreVersion, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, searchLibraryPlaces, usesTestLibrary } from './data.js';
+import { exploreMatch, exploreVersion, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, searchLibraryPlaces, usesTestLibrary } from './data.js';
 import { icon } from './icons.js';
 import { hasKnownCost } from './planner.js';
 import { placeWard } from './wards.js';
@@ -11,6 +11,12 @@ import { libraryImage, sessionImage } from './library-images.js';
 const $ = (id) => document.getElementById(id);
 const query = $('library-query');
 const category = $('library-category');
+const zone = $('explore-zone'), ceiling = $('explore-price');
+if (exploreVersion) {
+  $('explore-options').hidden=false;
+  for (const value of new Set(places.map(p=>p.explore.zone || 'other')))
+    zone.add(new Option(value==='other'?'Ngoài vùng đã gán':value,value));
+}
 const results = $('library-places');
 export const libraryGroups = [...new Set(places.map((place) => place.category).filter(Boolean))];
 const areaLabels = new Map(areas.map((area) => [area.id, area.label]));
@@ -57,6 +63,8 @@ export function tripLibraryHref(tripId, placeId, add = false) {
 function libraryHref(placeId, options = {}) {
   const params = new URLSearchParams();
   if (query.value.trim()) params.set('q', query.value.trim());
+  if (exploreVersion && zone.value) params.set('zone',zone.value);
+  if (exploreVersion && ceiling.value) params.set('ceiling',ceiling.value);
   if (category.value) params.set('group', category.value);
   if (libraryTripId) params.set('fromTrip', libraryTripId);
   if (libraryExperienceId && placeId && !placeId.includes('/')) params.set('experience', libraryExperienceId);
@@ -92,6 +100,9 @@ export function getLibraryReturn(href) {
 }
 
 function placeCost(place) {
+  const ref=place.explore?.reference;
+  if (ref) return currency.format(ref.amount)+' · '+ref.scope+' (tham khảo)';
+  if (place.ticket && place.explore) return currency.format(place.ticket.amount)+'/vé ban ngày';
   return hasKnownCost(place) ? currency.format(place.cost) : 'Chưa có giá';
 }
 
@@ -178,7 +189,8 @@ $('library-back').addEventListener('click', (event) => {
 
 function renderResults(restore = history.state?.placeMap) {
   const group = category.value;
-  const matching = searchLibraryPlaces(query.value, group);
+  const matching = searchLibraryPlaces(query.value, group)
+    .filter(p=>!exploreVersion || exploreMatch(p,zone.value,ceiling.value));
   const name = foldName(query.value);
   const ideas = (usesTestLibrary ? experiences : experiences.filter((item) => experiencePlaces(item).length)).filter((item) => foldName(item.name).includes(name) &&
     (!group || experiencePlaces(item).some((place) => place.category === group)));
@@ -202,9 +214,11 @@ function renderResults(restore = history.state?.placeMap) {
   $('library-result-count').textContent = `${matching.length} địa điểm`;
   $('library-place-results').hidden = !matching.length;
   $('library-empty').textContent = libraryReadFailed ? 'Chưa đọc được Explore dùng chung. Hãy tải lại trang để thử lại.'
-    : !places.length ? 'Explore chưa có địa điểm được duyệt.' : 'Không tìm thấy kết quả. Hãy thử từ khóa khác hoặc xóa bộ lọc.';
+    : !places.length ? 'Explore chưa có địa điểm được duyệt.'
+    : ceiling.value.startsWith('visit-') ? 'Chưa có điểm đủ dữ liệu giá trọn lượt trong mức này. Vé lẻ chưa bao gồm các chi phí khác.'
+    : 'Không tìm thấy kết quả. Hãy thử từ khóa khác hoặc xóa bộ lọc.';
   $('library-empty').hidden = !!(matching.length || (!mapMode && ideas.length));
-  $('library-reset').disabled = !query.value && !group;
+  $('library-reset').disabled = !query.value && !group && !zone.value && !ceiling.value;
 }
 
 const dateLabel = (date) => date.split('-').reverse().join('/');
@@ -360,11 +374,11 @@ function updateFilters() {
 const filters = $('library-filters');
 filters.addEventListener('submit', (event) => event.preventDefault());
 query.addEventListener('input', updateFilters);
-category.addEventListener('change', updateFilters);
+for (const control of [category,zone,ceiling]) control.addEventListener('change', updateFilters);
 filters.addEventListener('reset', (event) => {
   event.preventDefault();
   query.value = '';
-  category.value = '';
+  category.value = zone.value = ceiling.value = '';
   query.focus();
   updateFilters();
 });
@@ -414,7 +428,7 @@ function renderDetail(place) {
   $('library-detail-area-row').hidden = !!place.sources?.length && !place.area;
   $('library-detail-area').textContent = areaLabels.get(place.area) ?? 'Chưa có khu vực';
   const ward = placeWard(place.id);
-  $('library-detail-ward').textContent = ward ? `Phường ${ward.name}` : 'Chưa xác minh phường';
+  $('library-detail-ward').textContent = ward ? `Phường ${ward.name}` : place.explore?.zone ? place.explore.zone+' (theo ghim)' : 'Chưa xác minh phường';
   const price = $('library-detail-cost');
   price.textContent = place.ticket ? currency.format(place.ticket.amount) + '/vé ban ngày tiêu chuẩn · Có diện miễn, giảm' : placeCost(place);
   const evidence = currentPriceEvidence(place);
@@ -432,6 +446,10 @@ function renderDetail(place) {
   $('library-detail-note').hidden = !place.crowd;
   $('library-detail-note').textContent = place.crowd ? `Ghi chú demo: ${place.crowd}.` : '';
   renderHours(place.hours);
+  if (place.explore?.schedule) {
+    $('library-detail-hours').textContent='Tham khảo · '+place.explore.schedule+
+      (place.explore.fields.hours==='conflicting'?' · Nguồn khác ghi giờ khác, cần kiểm tra lại.':'');
+  }
   if (place.explore && place.hours) $('library-detail-hours').append('Giờ tham khảo, chưa xác nhận đang mở.');
   for(const slot of place.performances??[]){
     if(slot.field==='event'||slot.field==='time')$('library-detail-hours').append(' · '+slot.value+' ('+new Date(slot.occurrence).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+')');
@@ -665,7 +683,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   libraryTripId = /^[a-z0-9-]+$/.test(fromTrip ?? '') ? fromTrip : null;
   $('explore-origin').hidden = !exploreVersion;
   if (exploreVersion) {
-    $('library-intro').textContent = 'Khám phá địa điểm quanh Hồ Gươm, Phố cổ và Cửa Nam.';
+    $('library-intro').textContent = 'Khám phá Hà Nội. Giá vé tham khảo chưa bao gồm các chi phí khác của lượt ghé.';
     document.querySelector('label[for="library-query"]').textContent = 'Tên địa điểm, đường hoặc nhóm';
     query.placeholder = 'Ví dụ: cà phê';
   }
@@ -673,6 +691,8 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   const origin = params.get('experience');
   libraryExperienceId = findPlaceId(path) && Object.hasOwn(experienceById, origin) ? origin : null;
   query.value = params.get('q') ?? '';
+  zone.value = exploreVersion ? params.get('zone') ?? '' : '';
+  ceiling.value = exploreVersion ? params.get('ceiling') ?? '' : '';
   category.value = params.get('group') ?? '';
   const showingEvents = path === eventsPath;
   const isList = path === '#library' || showingEvents;

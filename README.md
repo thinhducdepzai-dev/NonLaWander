@@ -4,7 +4,7 @@ Web lập lịch cá nhân hóa tại Hà Nội. Node.js 22.17.1 và npm 10.9.2.
 
 ## Thử Explore với địa điểm thật
 
-Đặt hai repo cạnh nhau, thư mục nguồn tên `NonLa-Discovery` có gói D11b.1 khớp khóa Wander. Từ Wander, chạy `npm ci` khi chưa có dependencies, rồi `npm run explore`. Mở [Explore](http://127.0.0.1:4311/#library). Chọn địa điểm, thêm vào lịch, tạo hoặc chọn chuyến, đặt giờ, chốt và mở lại trên cùng hồ sơ trình duyệt, cùng địa chỉ. Dữ liệu điểm nằm trong SQLite RAM chỉ đọc, lịch nằm trong trình duyệt. Không cần .env.local, OAuth hoặc model thật. Nền bản đồ cần mạng.
+Đặt hai repo cạnh nhau, thư mục nguồn tên `NonLa-Discovery` có gói D11b.2 khớp khóa Wander. Từ Wander, chạy `npm ci` khi chưa có dependencies, rồi `npm run explore`. Mở [Explore](http://127.0.0.1:4311/#library). Chọn địa điểm, thêm vào lịch, tạo hoặc chọn chuyến, đặt giờ, chốt và mở lại trên cùng hồ sơ trình duyệt, cùng địa chỉ. Dữ liệu điểm nằm trong SQLite RAM chỉ đọc, lịch nằm trong trình duyệt. Không cần .env.local, OAuth hoặc model thật. Nền bản đồ cần mạng.
 
 ## Máy chủ thông thường
 
