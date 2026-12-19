@@ -601,7 +601,10 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     const route = (result.afterLegs ?? []).filter(({ from, to }) => from.id === entry.id || to.id === entry.id)
       .map(({ from, to, explicit, unknown, minutes }) =>
         `${from.title} → ${to.title} (${explicit ? `${explicit.end - explicit.start} phút đã dành` : unknown ? 'chưa xác định' : `đi bộ khoảng ${minutes} phút`})`);
-    const changedCost = result.costs ? `Cả chuyến ${money(result.beforeCosts.total)} → ${money(result.costs.total)}/người` : '';
+    const changedCost = !result.costs ? ''
+      : result.beforeCosts.missingCostCount || result.costs.missingCostCount
+        ? 'Chưa đủ giá để so sánh tổng chi phí'
+        : `Cả chuyến ${money(result.beforeCosts.total)} → ${money(result.costs.total)}/người`;
     $('calendar-attachment-warning').textContent = [
       `Ghé khoảng ${place.duration} phút`, cost === null ? 'Chưa có giá' : cost === 0 ? 'Miễn phí' : `${money(cost)}/người`,
       changedCost, ...route, result.opening, errorText(result),

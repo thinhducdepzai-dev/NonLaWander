@@ -55,3 +55,25 @@ test('Explore filters the same pins and ticket scope without treating unknown or
   assert.equal(exploreMatch({...p,cost:300001},'','visit-300000'),false);
   assert.equal(p.cost,null);
 });
+
+test('Signed Explore composes accents and preferences, preserves qualifiers and encodes search links',async()=>{
+  const {searchLibraryPlaces,exploreSearchLinks}=await import('../public/data.js');
+  const {placeCandidate}=await import('../public/calendar-options.js');
+  const point={name:'A & B',category:'Trà',address:'2 C, Hà Nội',description:'Quán cà phê',icon:'coffee',
+    vibes:['reading','study'],explore:{features:[{id:'reading',label:'Đọc sách',kind:'review'},
+      {id:'study',label:'Học tập',kind:'suggestion'}]},cost:null};
+  const direct={...point,name:'Quán khác',explore:{features:[{id:'study',label:'Học tập',kind:'site'}]}};
+  for(const query of ['cafe hoc tap','Cà phê học tập'])assert.deepEqual(searchLibraryPlaces(query,'Trà',[point,direct]),[direct,point]);
+  assert.deepEqual(searchLibraryPlaces('cafe yen tinh','',[point]),[]);
+  assert.deepEqual(searchLibraryPlaces('hoc','Khác',[point]),[]);
+  assert.deepEqual(searchLibraryPlaces('','',[point]),[point]);
+  const candidate=placeCandidate(point,{describe:()=>({})});
+  assert.equal(candidate.price,null);
+  assert.deepEqual(candidate.evidence,['Nhận xét · Đọc sách','Trà']);
+  for(const link of exploreSearchLinks(point)){
+    const params=new URL(link.url).searchParams;
+    assert.equal(params.get('q'),'A & B 2 C, Hà Nội');
+    assert.equal(params.size,1);
+    assert.match(link.title,/^Tìm trên /);
+  }
+});

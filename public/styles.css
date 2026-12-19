@@ -1394,7 +1394,13 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 .map-mode #explore-options label { position: static; clip-path: none; width: auto; height: auto; overflow: visible; }
 @media (min-width: 960px) {
   #library-filters:has(#explore-options:not([hidden])) {
-    grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,2fr) auto;
+    grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,3fr) auto;
   }
-  #explore-options:not([hidden]) { grid-row: auto; grid-column: auto; }
+  #explore-options:not([hidden]) { grid-row: auto; grid-column: auto; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: end; }
 }
+
+@media (max-width: 959px) {
+  #explore-options label:first-child { grid-column: 1 / -1; }
+}
+#explore-links a { display: inline-block; margin-right: 1rem; text-underline-offset: .18em; }
+#explore-features { white-space: pre-line; }

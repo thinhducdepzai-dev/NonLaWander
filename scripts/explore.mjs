@@ -12,10 +12,11 @@ const requireThat=(ok)=>{if(!ok)throw Error('Invalid Explore release');};
 export function openExplore(packet,dataset,clock=Date.now){
   const {body,signature}=packet;
   const check=key=>verify(null,Buffer.from(body),read(key),Buffer.from(signature,'base64'));
-  const current=check('./explore-v2-public.pem');
+  const enriched=check('./explore-v3-public.pem');
+  const current=enriched||check('./explore-v2-public.pem');
   requireThat(current||check('./explore-public.pem'));
   const {audience,profile,sourceHash,places}=JSON.parse(body);
-  requireThat(audience==='wander:explore:sandbox'&&profile===(current?'d11b.2-osm-v1':'d11b.1-osm-v1')&&
+  requireThat(audience==='wander:explore:sandbox'&&profile===(enriched?'d11c-osm-v1':current?'d11b.2-osm-v1':'d11b.1-osm-v1')&&
     sourceHash===sum(JSON.stringify(dataset))&&dataset.license==='ODbL-1.0'&&places.length>0);
   const rows=new Map(dataset.rows.map(r=>['https://www.openstreetmap.org/'+r.type+'/'+r.id,r]));
   requireThat(rows.size===dataset.rows.length&&rows.size===places.length);
@@ -32,6 +33,13 @@ export function openExplore(packet,dataset,clock=Date.now){
       requireThat(stamp===e.stamp&&Number.isFinite(Date.parse(stamp)));
       requireThat(row&&p.name===row.tags.name&&p.lat===row.lat&&p.lon===row.lon&&
         Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&e.version===sum(JSON.stringify([profile,stamp,row])));
+      if(enriched){
+        const features=e.features;
+        requireThat(Array.isArray(features)&&features.every(f=>p.sources.some(s=>s.url===f.url))&&
+          JSON.stringify(p.vibes)===JSON.stringify([...new Set(features.map(f=>f.id))])&&
+          (p.topicEvidence??[]).every(f=>features.some(t=>t.kind!=='suggestion'&&t.label===f.label&&t.url===f.sourceUrl))&&
+          (!p.image||p.image.branch===row.type+'/'+row.id)&&JSON.stringify(p.image)===JSON.stringify(row.photo));
+      }
       if(p.image)requireThat(/^\/assets\/explore\/\d+\.jpg$/.test(p.image.src)&&
         sum(read('../public'+p.image.src))===p.image.sha256);
       insert.run(p.id,e.url,JSON.stringify(p));

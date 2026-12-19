@@ -22,6 +22,8 @@ NonLa là web lập lịch đi chơi cá nhân hóa tại Hà Nội cho người
 
 ## Explore
 
+**D11c · Explore.** Ưu tiên ảnh thật, không gian, hoạt động, vị trí và liên kết tham khảo trên 77 điểm. Giá tùy chọn, không đặt chỉ tiêu độ phủ giá. Chỉ áp dụng trần khi khách yêu cầu. Thiếu giá vẫn được xem và thêm tay, không đủ căn cứ để xác nhận tổng trong ngân sách. Wander có thể ra mắt trước khi Discovery tự động hóa hoàn toàn. D11 hoàn tất phạm vi kỹ thuật MVP sandbox với gói D11c, chưa sẵn sàng production. Còn 49 điểm thiếu ảnh, cần kiểm tra độ mới, hoàn thiện tự động hóa và quy trình cập nhật production. Truy vấn phức tạp vẫn có thể bỏ sót điểm phù hợp.
+
 Tên khách nhìn thấy là **Explore**. Giữ `#library`, API, khóa lưu trữ và tên module cũ để đọc lại chuyến. Điều hướng chung nối Home, My Projects và Explore. Trong chuyến, cho mở cạnh lịch trên desktop, trên màn hình hẹp trả về đúng chuyến, ngày và vị trí thao tác.
 
 Ưu tiên địa điểm thật, đa dạng, có ảnh đúng chi nhánh. Tìm tiếng Việt có hoặc không dấu, lọc nhóm, xem danh sách, bản đồ và chi tiết. Hiện tên, khu vực, địa chỉ, hoạt động, giá, giờ, mô tả, ảnh và liên kết theo dữ kiện có căn cứ. Hiện nguồn, ngày đối chiếu và giới hạn quan trọng. Phân biệt link trực tiếp với truy vấn tìm kiếm. Không dùng Google Maps API hoặc YouTube.

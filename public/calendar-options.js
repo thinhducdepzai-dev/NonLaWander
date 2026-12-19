@@ -11,7 +11,9 @@ const topicBasisRank = { offer: 0, description: 0, review: 1, roundup: 2 };
 function evidence(place) {
   return [...new Set([
     ...experiences.filter(({ placeIds }) => placeIds.includes(place.id)).map(({ name }) => name),
-    ...vibes.filter(({ id }) => place.vibes?.includes(id)).map(({ label }) => label),
+    ...(place.explore?.features
+      ? place.explore.features.filter(f=>f.kind!=='suggestion').map(f=>f.kind==='review'?'Nhận xét · '+f.label:f.label)
+      : vibes.filter(({ id }) => place.vibes?.includes(id)).map(({ label }) => label)),
     place.category,
   ].filter(Boolean))].slice(0, 8);
 }

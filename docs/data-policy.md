@@ -1,5 +1,11 @@
 # Dữ liệu khách được thấy và dữ liệu dùng để xếp
 
+## Explore D11c
+
+Ưu tiên ảnh đúng chi nhánh, vibe, hoạt động, vị trí và liên kết. Ảnh cũ chỉ cho biết cảnh lúc chụp. Giữ tác giả, giấy phép, liên kết, thay đổi và hash. Dùng biểu tượng khi thiếu ảnh. Mỗi đặc điểm có nguồn và loại căn cứ trong `explore.features`. Phân biệt thẻ bản đồ, quan sát từ ảnh, thông tin cơ sở, nhận xét và gợi ý biên tập. Gợi ý dùng để khám phá và ưu tiên mềm, không tạo `topicEvidence`. Không suy từ tên, nhóm hay Wi-Fi. Đường dẫn do website giới thiệu có thể chỉ thuộc thương hiệu. Link tìm kiếm sinh từ tên và địa chỉ nằm riêng ngoài nguồn.
+
+Giá tùy chọn, không đặt KPI độ phủ. Chỉ kiểm trần theo yêu cầu khách. Không loại điểm thiếu giá khi duyệt danh sách thông thường. Khi có trần, cần giá trọn lượt để tự xếp. Thiếu giá khác miễn phí, vé vẫn tính riêng.
+
 ## Danh mục hiện hành
 
 Dùng `public/shared-library.js` và `public/data.js`. Kiểm tra ID, phiên bản và trạng thái khi đồng bộ. Tên, ghim hoặc giá từng lưu chỉ giúp hiển thị lịch sử nếu nguồn mới không còn mục đó. Không mượn dữ kiện đã rút để tạo đề xuất. Khi nguồn đổi giữa đề xuất và ghi, thử lại trên dữ liệu mới. Mất căn cứ quyết định thì hỏi lại, mất thông tin phụ thì bỏ phần đó.
