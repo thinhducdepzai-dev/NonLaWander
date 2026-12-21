@@ -164,7 +164,8 @@ export function setupChatComposer({ getTrip, getModels, getAvailability, retryAi
       }
       const { checking, mode } = getAvailability();
       const statusText = checking ? 'Đang kiểm tra AI…' : mode === null
-        ? 'AI chưa sẵn sàng. Bạn vẫn có thể dùng Demo cục bộ.' : mode ? 'AI đã sẵn sàng.' : '';
+        ? 'AI chưa sẵn sàng. Bạn vẫn có thể dùng Demo cục bộ.' : mode === 'openai'
+          ? 'OpenAI thật · Có tính phí khi dùng model.' : mode === 'mock' ? 'AI giả lập · Không tính phí.' : '';
       if (modelStatus.textContent !== statusText) modelStatus.textContent = statusText;
       if (mode && document.activeElement === retryButton) modelOptions.querySelector('[aria-pressed="true"]')?.focus();
       retryButton.hidden = mode !== null;

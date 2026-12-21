@@ -24,12 +24,12 @@ const contentTypes = {
   '.woff2': 'font/woff2',
 };
 
-export function createWanderServer({ explore, env = process.env, authenticateLibraryReviewer, testData = false, testClock, ai } = {}) {
+export function createWanderServer({ explore, env = process.env, authenticateLibraryReviewer, testData = false, testClock, ai, exploreAi } = {}) {
   if (explore) {
     env = { NONLA_LLM_MODE:'mock' };
     authenticateLibraryReviewer = () => null;
     testData = false;
-    ai = configuredWanderAi(env);
+    ai = exploreAi ?? configuredWanderAi(env);
   }
   ai ??= configuredWanderAi(env);
   const store = explore ?? createLibraryReviewStore(env.NONLA_LIBRARY_DB || ':memory:', { testData, ...(testData && testClock && { now: () => new Date(testClock()) }) });

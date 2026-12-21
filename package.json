@@ -9,6 +9,8 @@
   },
   "packageManager": "npm@10.9.2",
   "scripts": {
+    "explore:ai": "node scripts/w3/explore-ai.mjs",
+    "w3": "node scripts/w3/pilot.mjs",
     "explore": "node scripts/current-explore.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs",

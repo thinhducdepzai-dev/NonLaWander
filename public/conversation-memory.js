@@ -149,10 +149,20 @@ export function buildConversationContext(trip, userMessage) {
     arr.push(value);
     if (bytes(result) > contextLimit) arr.pop();
   };
-  for (const e of list(trip.draft?.calendar?.events)) {
+  // A calendar ordinal may precede any selection in chat. Only project IDs and start minutes.
+  const visits = list(trip.draft?.calendar?.events);
+  const ordinal = /\b(?:diem|luot ghe) (?:dau|thu|cuoi|[123])\b/.test(topicKey(userMessage));
+  const ordered = ordinal ? visits.filter(e => id(e.placeId) && id(e.id) && Number.isSafeInteger(e.start))
+    .toSorted((a,b) => a.start - b.start) : [];
+  const selected = ordered.length > 6 ? [...ordered.slice(0,5), ordered.at(-1)] : ordered;
+  for (const e of [...selected, ...visits.filter(e => !selected.includes(e))]) {
     if (result.referencedVisits.length >= 6) break;
-    if (ids.includes(e.placeId) || e.id === state.targetVisitId || state.editOptions?.some(o => o.visitId === e.id))
+    if (selected.includes(e) || ids.includes(e.placeId) || e.id === state.targetVisitId || state.editOptions?.some(o => o.visitId === e.id))
       append(result.referencedVisits, { visitId: id(e.id), placeId: id(e.placeId), start: Number.isSafeInteger(e.start) ? e.start : undefined });
+  }
+  for (const {placeId} of result.referencedVisits) {
+    if (ordinal && placeId && !result.referencedPlaces.includes(placeId) && result.referencedPlaces.length < 8)
+      append(result.referencedPlaces, placeId);
   }
   for (const c of state.constraints.slice(0,24)) {
     if (Number.isFinite(c.value) || safe(c.value) && c.value.length <= 240)

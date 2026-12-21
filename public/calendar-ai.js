@@ -886,7 +886,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         history.scrollTop = history.scrollHeight;
         return;
       }
-      if (/^(?:chieu nay|buoi chieu) (?:co gi|di dau|lam gi)(?: vui| hay)?(?: hon)?(?: khong)?$/.test(parsed.search)) {
+      if (/^(?:chieu nay|buoi chieu) (?:co gi|di dau(?: choi)?|lam gi)(?: vui| hay)?(?: hon)?(?: khong)?$/.test(parsed.search)) {
         progress('clarify');
         routing.requiresClarification = true;
         await localReply('Mình sẽ tìm theo sở thích của bạn.', true, {clarification:exploreQuestions(turn.snapshot)});
@@ -1062,6 +1062,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const reasoningEffort = model.provider === 'openai' ? composer.reasoningEffort() : undefined;
     const requestOptions = model.provider === 'demo' ||
       (routing.route === 'local' && routing.reason !== 'search') ? undefined : async (input) => {
+      // Keep freshness checks, but a singleton shortlist needs no ranking.
+      if (input.task === 'chat' && input.candidates.length === 1) return {};
       progress('model');
       const result = await ai.options(reasoningEffort === undefined ? input : { ...input, reasoningEffort });
       if (result.notice && result.code !== 'agent-scope') {

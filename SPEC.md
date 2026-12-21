@@ -76,3 +76,9 @@ Wander có thể ra mắt với dataset khởi tạo được phép sử dụng 
 ## Tra cứu
 
 [Kiến trúc và Agent](docs/architecture.md) · [Quy tắc dữ kiện](docs/data-policy.md) · [Tích hợp](docs/integration.md) · [Nghiệm thu](docs/testing.md) · [Đối chiếu SPEC cũ](docs/history/index.md) · [Chạy thử](README.md)
+
+### W3 · Đối chứng Agent trong Explore
+
+`npm run explore` và `npm run explore:ai` khi không có cờ live dùng mock. Giữ Demo cục bộ làm lựa chọn ban đầu. Máy chủ thử riêng dùng gói D13 đã ký, không có quyền duyệt Library. Chỉ bật OpenAI khi được duyệt đúng phạm vi. Lỗi, hết lượt hoặc phí chưa rõ phải giữ khả năng thao tác tay và báo giới hạn khi cần model. Thẻ duy nhất không cần xếp hạng. Tham chiếu thứ tự lịch chỉ dùng các lượt gắn địa điểm theo giờ. Model không cấp quyền ghi.
+
+Pilot W3 tách khỏi trải nghiệm thủ công. So sánh sáu đầu vào cố định với Low và Medium, không retry, tối đa 12 lượt và 1 USD trong trần chung 45 USD. Không dùng kết quả mock để kết luận chất lượng model. Xem [rubric](scripts/w3/rubric.md) và [cách thử](docs/testing.md#w3).

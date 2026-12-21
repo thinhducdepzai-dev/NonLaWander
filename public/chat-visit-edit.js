@@ -82,7 +82,7 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
     const direction = implicit[1] === 'xuong' ? 'muon hon' : implicit[1].startsWith('len') ? 'som hon' : implicit[1];
     text = 'doi cho nay ' + direction + ' ' + implicit[2].replace(/^mot /u, '1 ');
   }
-  const move = /^(?:doi|chuyen|lui) (.+) (?:sang|den|luc) (\d{1,2})(?:h| gio)(?: (\d{2}))?$/.exec(text);
+  const move = /^(?:doi|chuyen|lui) (.+) (?:sang|den|toi|luc) (\d{1,2})(?:h| gio)(?: (\d{2}))?$/.exec(text);
   const relative = /^(doi|chuyen|lui|day) (.+?) (muon hon |tre hon |som hon |them )?(?:(\d+) (phut|tieng|gio)|nua (?:tieng|gio))$/u.exec(text);
   const remove = /^(?:bo|xoa) (?:luot ghe|diem|cho|quan) (?:thu (nhat|hai|ba|\d+)|cuoi(?: cung)?|dau tien)$/u.exec(text);
   const replace = !move && !relative && replacementIntent(text);

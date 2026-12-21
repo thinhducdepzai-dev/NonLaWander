@@ -1,0 +1,879 @@
+{
+  "ids": [
+    "discovery-pilot-d11-osm-way-9566542",
+    "discovery-pilot-d11-osm-node-4311854914",
+    "discovery-pilot-d11-osm-way-879841441",
+    "discovery-pilot-d11-osm-node-4662691589",
+    "discovery-pilot-d11-814e19311bfb6ad33ef36f8a",
+    "discovery-pilot-d11-osm-way-1234036432",
+    "discovery-pilot-d11-osm-node-3678370944",
+    "discovery-pilot-d11-051e5cd916b72a8b97d71214",
+    "discovery-pilot-d11-osm-node-445345255",
+    "discovery-pilot-d11-osm-node-4210706604",
+    "discovery-pilot-d11-osm-node-4381918992",
+    "discovery-pilot-d11-osm-node-4596779991",
+    "discovery-pilot-d11-osm-node-5344208223",
+    "discovery-pilot-d11-osm-node-7140198385",
+    "discovery-pilot-d11-osm-node-11449233337",
+    "discovery-pilot-d11-osm-way-28869505",
+    "discovery-pilot-d11-osm-way-218414273",
+    "discovery-pilot-d11-osm-way-704147262",
+    "discovery-pilot-d11-osm-way-1117240270",
+    "discovery-pilot-d11-osm-way-1189686007",
+    "discovery-pilot-d11-osm-way-37625751",
+    "discovery-pilot-d11-osm-way-37629143",
+    "discovery-pilot-d11-osm-way-37933050",
+    "discovery-pilot-d11-osm-way-37933258",
+    "discovery-pilot-d11-osm-way-37933849",
+    "discovery-pilot-d11-osm-way-186664791",
+    "discovery-pilot-d11-osm-way-207178319",
+    "discovery-pilot-d11-osm-way-228075195",
+    "discovery-pilot-d11-osm-way-697326496",
+    "discovery-pilot-d11-osm-way-698018249",
+    "discovery-pilot-d11-osm-way-700627452",
+    "discovery-pilot-d11-osm-way-1162603502",
+    "discovery-pilot-d11-osm-way-1219991538",
+    "discovery-pilot-d11-osm-way-1582902098",
+    "discovery-pilot-d11-osm-way-1582902152",
+    "discovery-pilot-d11-osm-way-1582903205",
+    "discovery-pilot-d11-osm-node-11615961410",
+    "discovery-pilot-d11-osm-node-13531364501",
+    "discovery-pilot-d11-osm-node-4504646891",
+    "discovery-pilot-d11-osm-node-4499978190",
+    "discovery-pilot-d11-osm-node-12090398186",
+    "discovery-pilot-d11-osm-way-1190941789",
+    "discovery-pilot-d11-osm-node-3575190009",
+    "discovery-pilot-d11-osm-node-14356383701",
+    "discovery-pilot-d11-osm-node-4898407622",
+    "discovery-pilot-d11-osm-node-7176861743",
+    "discovery-pilot-d11-osm-node-11301609147",
+    "discovery-pilot-d11-osm-node-4383436892",
+    "discovery-pilot-d11-osm-node-11346186768",
+    "discovery-pilot-d11-osm-node-721836715",
+    "discovery-pilot-d11-osm-way-1219438153",
+    "discovery-pilot-d11-osm-node-4709634891",
+    "discovery-pilot-d11-osm-node-4739350321",
+    "discovery-pilot-d11-osm-node-4759687343",
+    "discovery-pilot-d11-osm-node-5332620122",
+    "discovery-pilot-d11-osm-node-7168561626",
+    "discovery-pilot-d11-osm-node-4227974092",
+    "discovery-pilot-d11-osm-node-7114209485",
+    "discovery-pilot-d11-osm-node-12657775781",
+    "discovery-pilot-d11-osm-node-7473461213",
+    "discovery-pilot-d11-osm-node-11615961397",
+    "discovery-pilot-d11-osm-node-11868107987",
+    "discovery-pilot-d11-osm-node-995391083",
+    "discovery-pilot-d11-osm-way-1302250723",
+    "discovery-pilot-d11-osm-node-4486828192",
+    "discovery-pilot-d11-osm-node-10241471509",
+    "discovery-pilot-d11-osm-node-5340817221",
+    "discovery-pilot-d11-osm-node-12328253201",
+    "discovery-pilot-d11-osm-node-4772225421",
+    "discovery-pilot-d11-osm-node-5116302421",
+    "discovery-pilot-d11-osm-node-11672789769",
+    "discovery-pilot-d11-osm-node-12987360701",
+    "discovery-pilot-d11-osm-node-11782452949",
+    "discovery-pilot-d11-osm-way-704147364",
+    "discovery-pilot-d11-osm-node-11772843569",
+    "discovery-pilot-d11-osm-way-1582902092",
+    "discovery-pilot-d11-osm-way-1582903215",
+    "discovery-pilot-d11-osm-way-704153620",
+    "discovery-pilot-d11-osm-way-696389268",
+    "discovery-pilot-d11-osm-relation-21404732",
+    "discovery-pilot-d11-osm-way-1040742615",
+    "discovery-pilot-d11-osm-way-242518340",
+    "discovery-pilot-d11-osm-way-702185155",
+    "discovery-pilot-d11-osm-way-704134587",
+    "discovery-pilot-d11-osm-way-185535416",
+    "discovery-pilot-d11-osm-way-1510802054",
+    "discovery-pilot-d11-osm-node-6051320086",
+    "discovery-pilot-d11-osm-node-13907404701",
+    "discovery-pilot-d11-osm-node-13630080601",
+    "discovery-pilot-d11-osm-node-14482734219",
+    "discovery-pilot-d11-osm-node-10158964415",
+    "discovery-pilot-d11-osm-node-11591740420",
+    "discovery-pilot-d11-osm-node-13907404801",
+    "discovery-pilot-d11-osm-node-12661290607",
+    "discovery-pilot-d11-osm-node-12644649664",
+    "discovery-pilot-d11-osm-node-11883624469",
+    "discovery-pilot-d11-osm-node-12614290467",
+    "discovery-pilot-d11-osm-node-11676649769",
+    "discovery-pilot-d11-osm-node-11609602708",
+    "discovery-pilot-d11-osm-node-10298555575",
+    "discovery-pilot-d11-osm-node-11083594406",
+    "discovery-pilot-d11-osm-way-704153616",
+    "discovery-pilot-d11-osm-node-11683507069",
+    "discovery-pilot-d11-osm-node-13647041501",
+    "discovery-pilot-d11-osm-node-13275273171"
+  ],
+  "inputs": [
+    {
+      "task": "intent",
+      "context": {
+        "userMessage": "Trời đổ mưa mất rồi, mình muốn giữ bữa tối nhưng đổi đoạn đi bộ thành việc gì trong nhà, ưu tiên nghệ thuật.",
+        "tripContext": {
+          "tripId": "w3-trip-0",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-23"
+        },
+        "conversationContext": {
+          "revision": 1,
+          "status": "idle",
+          "order": [],
+          "comparison": []
+        },
+        "referencedPlaces": [],
+        "referencedVisits": [],
+        "activeConstraints": [
+          {
+            "field": "transport",
+            "value": "walk",
+            "stage": null,
+            "strength": "required"
+          }
+        ],
+        "pendingAction": null,
+        "recentTurns": []
+      },
+      "agent": {
+        "tripId": "w3-trip-0",
+        "requestId": "w3-request-0",
+        "turnId": "w3-turn-0",
+        "level": "multi"
+      },
+      "reasoningEffort": "medium"
+    },
+    {
+      "task": "intent",
+      "context": {
+        "userMessage": "Mình đổi ý rồi, giữ điểm thứ hai, chỉ muốn dời điểm đầu sang 10h15, đừng xóa gì nhé.",
+        "tripContext": {
+          "tripId": "w3-trip-1",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-23"
+        },
+        "conversationContext": {
+          "revision": 1,
+          "status": "idle",
+          "order": [],
+          "comparison": []
+        },
+        "referencedPlaces": [
+          "discovery-pilot-d11-osm-node-4381918992",
+          "discovery-pilot-d11-osm-node-4596779991",
+          "discovery-pilot-d11-osm-node-4662691589"
+        ],
+        "referencedVisits": [
+          {
+            "visitId": "visit-0",
+            "placeId": "discovery-pilot-d11-osm-node-4381918992",
+            "start": 29966940
+          },
+          {
+            "visitId": "visit-1",
+            "placeId": "discovery-pilot-d11-osm-node-4596779991",
+            "start": 29967120
+          },
+          {
+            "visitId": "visit-2",
+            "placeId": "discovery-pilot-d11-osm-node-4662691589",
+            "start": 29967480
+          }
+        ],
+        "activeConstraints": [
+          {
+            "field": "transport",
+            "value": "walk",
+            "stage": null,
+            "strength": "required"
+          }
+        ],
+        "pendingAction": null,
+        "recentTurns": []
+      },
+      "agent": {
+        "tripId": "w3-trip-1",
+        "requestId": "w3-request-1",
+        "turnId": "w3-turn-1",
+        "level": "multi"
+      },
+      "reasoningEffort": "medium"
+    },
+    {
+      "task": "intent",
+      "context": {
+        "userMessage": "So sánh giúp mình hai điểm đầu về giá và chỗ ngồi, cả nhóm 3 người còn 450k thôi.",
+        "tripContext": {
+          "tripId": "w3-trip-2",
+          "startDate": "2026-12-23",
+          "endDate": "2026-12-23"
+        },
+        "conversationContext": {
+          "revision": 1,
+          "status": "idle",
+          "order": [],
+          "comparison": []
+        },
+        "referencedPlaces": [
+          "discovery-pilot-d11-osm-node-4381918992",
+          "discovery-pilot-d11-osm-node-4596779991",
+          "discovery-pilot-d11-osm-node-4662691589"
+        ],
+        "referencedVisits": [
+          {
+            "visitId": "visit-0",
+            "placeId": "discovery-pilot-d11-osm-node-4381918992",
+            "start": 29966940
+          },
+          {
+            "visitId": "visit-1",
+            "placeId": "discovery-pilot-d11-osm-node-4596779991",
+            "start": 29967120
+          },
+          {
+            "visitId": "visit-2",
+            "placeId": "discovery-pilot-d11-osm-node-4662691589",
+            "start": 29967480
+          }
+        ],
+        "activeConstraints": [
+          {
+            "field": "transport",
+            "value": "walk",
+            "stage": null,
+            "strength": "required"
+          }
+        ],
+        "pendingAction": null,
+        "recentTurns": []
+      },
+      "agent": {
+        "tripId": "w3-trip-2",
+        "requestId": "w3-request-2",
+        "turnId": "w3-turn-2",
+        "level": "simple"
+      },
+      "reasoningEffort": "medium"
+    },
+    {
+      "task": "chat",
+      "request": "Tìm noi co kien truc uu tien nghe thuat",
+      "context": {
+        "start": 29966880,
+        "end": 29967720,
+        "people": 1,
+        "budget": null,
+        "transport": "walk",
+        "wards": [],
+        "knownCost": 0,
+        "busy": []
+      },
+      "candidates": [
+        {
+          "id": "discovery-pilot-d11-osm-way-1582902098",
+          "name": "Bảo tàng Mỹ thuật Việt Nam",
+          "duration": 75,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Nghệ thuật",
+            "Văn hóa",
+            "Trong nhà",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_National_Museum_of_Fine_Arts,_Hanoi,_Vietnam_-_20131030-03.JPG",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Dãy cửa vòm và mái ngói trên mặt tiền"
+            },
+            {
+              "kind": "vibe",
+              "label": "Nghệ thuật",
+              "sourceUrl": "https://csdl.vietnamtourism.gov.vn/dest/?item=556",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Thông tin tham khảo · Phòng trưng bày mỹ thuật Việt Nam"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-1582903215",
+          "name": "Rạp Công Nhân",
+          "duration": 90,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Nghệ thuật",
+            "Nghệ thuật & giải trí"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:R%E1%BA%A1p_C%C3%B4ng_Nh%C3%A2n,_Tr%C3%A0ng_Ti%E1%BB%81n,_H%C3%A0_N%E1%BB%99i_001.JPG",
+              "checkedOn": "2026-12-20",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Mặt tiền rạp với các ô cửa vòm"
+            },
+            {
+              "kind": "vibe",
+              "label": "Nghệ thuật",
+              "sourceUrl": "https://cdt.gov.vn/data/rap-cong-nhan",
+              "checkedOn": "2026-12-20",
+              "basis": "description",
+              "quote": "Tóm tắt · Thông tin tham khảo · Rạp biểu diễn đa năng ở 42 Tràng Tiền, cần tra lịch diễn"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-37625751",
+          "name": "Lăng Chủ tịch Hồ Chí Minh",
+          "duration": 25,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Ngoài trời",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_chi_minh_mausoleum.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Hàng cột đá nhìn từ khoảng sân phía trước"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-37629143",
+          "name": "Bảo tàng Hồ Chí Minh",
+          "duration": 75,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_museum,_Hanoi_2.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Mặt tiền khối trắng và sân phía trước"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-37933050",
+          "name": "Nhà hát Lớn",
+          "duration": 90,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Ngoài trời",
+            "Nghệ thuật & giải trí"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanoi_Opera_House,_24_December_2016.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Mặt đứng nhiều cột và mái vòm nhìn từ phố"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-37933258",
+          "name": "Bảo tàng Lịch sử Quốc gia Việt Nam",
+          "duration": 75,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_Museum_of_Revolution.JPG",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Cánh nhà hai tầng với mái hiên và hàng cửa"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-228075195",
+          "name": "Cung Văn hóa Lao động Hữu nghị Việt Xô",
+          "duration": 25,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cung_V%C4%83n_h%C3%B3a_H%E1%BB%AFu_ngh%E1%BB%8B_Vi%E1%BB%87t_-_X%C3%B4_12-Jun-22_12.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Mặt tiền với hàng cột và sảnh rộng"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-697326496",
+          "name": "Chùa Một Cột",
+          "duration": 25,
+          "price": null,
+          "evidence": [
+            "Kiến trúc",
+            "Cây xanh",
+            "Ngoài trời",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Kiến trúc",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanoi,_Vietnam_(12041825854).jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Gác gỗ trên trụ giữa hồ nhỏ dưới tán cây"
+            }
+          ]
+        }
+      ],
+      "agent": {
+        "tripId": "w3-trip-3",
+        "requestId": "w3-request-3",
+        "turnId": "w3-turn-3",
+        "level": "simple"
+      }
+    },
+    {
+      "task": "chat",
+      "request": "Tìm quan ca phe co ban cong uu tien hen ho",
+      "context": {
+        "start": 29966880,
+        "end": 29967720,
+        "people": 1,
+        "budget": null,
+        "transport": "walk",
+        "wards": [],
+        "knownCost": 0,
+        "busy": []
+      },
+      "candidates": [
+        {
+          "id": "discovery-pilot-d11-osm-node-4486828192",
+          "name": "Cà Phê Dinh 13",
+          "duration": 50,
+          "price": null,
+          "evidence": [
+            "Cà phê",
+            "Ban công",
+            "Nhận xét · Vintage",
+            "Nhận xét · View hồ",
+            "Nhận xét · Hồ Gươm",
+            "Café, trà & bánh"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Cà phê",
+              "sourceUrl": "https://www.openstreetmap.org/node/4486828192",
+              "checkedOn": "2026-12-18",
+              "basis": "description",
+              "quote": "Tóm tắt · Thẻ bản đồ · Có phục vụ cà phê"
+            },
+            {
+              "kind": "vibe",
+              "label": "Ban công",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cafe,_Dinh_Tien_Hoang_street,_Hanoi.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Ban công nhỏ nhìn ra phố trong ảnh cũ"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-node-995391083",
+          "name": "Cà Phê Cosa Nostra",
+          "duration": 50,
+          "price": null,
+          "evidence": [
+            "Cà phê",
+            "Ban công",
+            "Hẹn hò",
+            "Nhận xét · Ban công",
+            "Nhận xét · Hẹn hò",
+            "Café, trà & bánh"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Cà phê",
+              "sourceUrl": "https://www.openstreetmap.org/node/995391083",
+              "checkedOn": "2026-12-18",
+              "basis": "description",
+              "quote": "Tóm tắt · Thẻ bản đồ · Có phục vụ cà phê"
+            },
+            {
+              "kind": "vibe",
+              "label": "Ban công",
+              "sourceUrl": "https://toplist.vn/top-list/quan-cafe-lang-man-nhat-o-ha-noi-danh-cho-cac-cap-doi-ngay-valentine-142-9625.htm",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Nhận xét · Gợi ý hẹn ở những góc ngồi cạnh ban công"
+            },
+            {
+              "kind": "vibe",
+              "label": "Hẹn hò",
+              "sourceUrl": "https://toplist.vn/top-list/quan-cafe-lang-man-nhat-o-ha-noi-danh-cho-cac-cap-doi-ngay-valentine-142-9625.htm",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Nhận xét · Gợi ý hẹn ở những góc ngồi cạnh ban công"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-node-4381918992",
+          "name": "Cà Phê Loading T",
+          "duration": 50,
+          "price": null,
+          "evidence": [
+            "Ban công",
+            "Nhận xét · Vintage",
+            "Nhận xét · Ban công",
+            "Nhận xét · Trong nhà",
+            "Café, trà & bánh"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Ban công",
+              "sourceUrl": "https://app.dicaphekhong.com/cafe/loading-t-8-chan-cam-quan-hoan-kiem",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Nhận xét · Gạch hoa, bàn ghế gỗ và ban công trong nhà cũ"
+            }
+          ]
+        }
+      ],
+      "agent": {
+        "tripId": "w3-trip-4",
+        "requestId": "w3-request-4",
+        "turnId": "w3-turn-4",
+        "level": "simple"
+      }
+    },
+    {
+      "task": "chat",
+      "request": "Tìm noi trong nha uu tien van hoa",
+      "context": {
+        "start": 29966880,
+        "end": 29967720,
+        "people": 1,
+        "budget": null,
+        "transport": "walk",
+        "wards": [],
+        "knownCost": 0,
+        "busy": []
+      },
+      "candidates": [
+        {
+          "id": "discovery-pilot-d11-814e19311bfb6ad33ef36f8a",
+          "name": "Bảo tàng Phụ nữ Việt Nam",
+          "duration": 75,
+          "price": null,
+          "evidence": [
+            "Trong nhà",
+            "Văn hóa",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_Women%27s_Museum,_Women%27s_Fashion_section.JPG",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Tủ hiện vật và trang phục trong phòng trưng bày"
+            },
+            {
+              "kind": "vibe",
+              "label": "Văn hóa",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnamese_Women%27s_Museum,_Women%27s_Fashion_section.JPG",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Tủ hiện vật và trang phục trong phòng trưng bày"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-1582902098",
+          "name": "Bảo tàng Mỹ thuật Việt Nam",
+          "duration": 75,
+          "price": null,
+          "evidence": [
+            "Văn hóa",
+            "Trong nhà",
+            "Kiến trúc",
+            "Nghệ thuật",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Văn hóa",
+              "sourceUrl": "https://csdl.vietnamtourism.gov.vn/dest/?item=556",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Thông tin tham khảo · Phòng trưng bày mỹ thuật Việt Nam"
+            },
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://csdl.vietnamtourism.gov.vn/dest/?item=556",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Thông tin tham khảo · Phòng trưng bày mỹ thuật Việt Nam"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-1190941789",
+          "name": "Nhà hát Múa rối nước Thăng Long",
+          "duration": 90,
+          "price": null,
+          "evidence": [
+            "Trong nhà",
+            "Văn hóa",
+            "Nghệ thuật",
+            "Trải nghiệm địa phương",
+            "Nghệ thuật & giải trí"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Final_act_of_Thang_Long_water_puppetry_show.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Sân khấu rối nước có phông và đèn biểu diễn"
+            },
+            {
+              "kind": "vibe",
+              "label": "Văn hóa",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Final_act_of_Thang_Long_water_puppetry_show.jpg",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Sân khấu rối nước có phông và đèn biểu diễn"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-704134587",
+          "name": "Bảo tàng Công an Hà Nội",
+          "duration": 75,
+          "price": null,
+          "evidence": [
+            "Trong nhà",
+            "Văn hóa",
+            "Văn hóa & di tích"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://commons.wikimedia.org/wiki/File:Emblem_of_the_city_of_Hanoi_at_the_Police_Museum.jpg",
+              "checkedOn": "2026-12-20",
+              "basis": "description",
+              "quote": "Tóm tắt · Quan sát từ ảnh · Biểu trưng trong tủ kính trưng bày"
+            },
+            {
+              "kind": "vibe",
+              "label": "Văn hóa",
+              "sourceUrl": "https://baotangcahn.hanoi.gov.vn/vi/lien-he",
+              "checkedOn": "2026-12-20",
+              "basis": "description",
+              "quote": "Tóm tắt · Trang cơ sở · Bảo tàng tại 67 Lý Thường Kiệt"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-way-1189686007",
+          "name": "Nhà hát Hồ Gươm",
+          "duration": 90,
+          "price": null,
+          "evidence": [
+            "Trong nhà",
+            "Hiện đại",
+            "Nghệ thuật & giải trí"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://hoguomopera.vn/tin-tuc/khanh-thanh-nha-hat-ho-guom-163",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Trang cơ sở · Khán phòng với thiết bị biểu diễn hiện đại, cần kiểm tra suất"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-node-12661290607",
+          "name": "ISHIDAYA - The 3rd Generation",
+          "duration": 60,
+          "price": null,
+          "evidence": [
+            "Trong nhà",
+            "Ẩm thực",
+            "Ăn uống"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://ishidaya3.vn/",
+              "checkedOn": "2026-12-20",
+              "basis": "description",
+              "quote": "Tóm tắt · Trang cơ sở · Món Nhật và không gian sử dụng chất liệu gỗ"
+            }
+          ]
+        },
+        {
+          "id": "discovery-pilot-d11-osm-node-4381918992",
+          "name": "Cà Phê Loading T",
+          "duration": 50,
+          "price": null,
+          "evidence": [
+            "Trong nhà",
+            "Nhận xét · Vintage",
+            "Nhận xét · Ban công",
+            "Nhận xét · Trong nhà",
+            "Café, trà & bánh"
+          ],
+          "ward": {
+            "id": null,
+            "name": null,
+            "status": "unverified"
+          },
+          "topicEvidence": [
+            {
+              "kind": "vibe",
+              "label": "Trong nhà",
+              "sourceUrl": "https://app.dicaphekhong.com/cafe/loading-t-8-chan-cam-quan-hoan-kiem",
+              "checkedOn": "2026-12-19",
+              "basis": "description",
+              "quote": "Tóm tắt · Nhận xét · Gạch hoa, bàn ghế gỗ và ban công trong nhà cũ"
+            }
+          ]
+        }
+      ],
+      "agent": {
+        "tripId": "w3-trip-5",
+        "requestId": "w3-request-5",
+        "turnId": "w3-turn-5",
+        "level": "simple"
+      }
+    }
+  ]
+}

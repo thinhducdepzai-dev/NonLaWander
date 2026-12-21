@@ -17,7 +17,7 @@ const normalize = value => topicKey(value).replace(/\bwi fi\b/g,'wifi').replace(
   .replace(/\b(?:cho )?ngoi ngoai troi\b/g,'cho ngoi ngoai troi');
 const contains = (text, phrase) => (' ' + text + ' ').includes(' ' + phrase + ' ');
 const venue = place => normalize(place.description?.split(' · ')[0]);
-const connectors = /^(?:goi y|tim kiem|tim|tu van|tham khao|cho minh|cho toi|hay|vui long|minh|toi|muon|can|bat buoc|phai|mot|noi|dia diem|di choi|di cung|cung|di voi|di|cho|quan|de|duoc|o dau|dau|nao|nhi|nhe|thi|nen|khi|quanh|tai|o|uong|ghe|xem|co|va|voi|ha noi|kham pha|trai nghiem|choi|tham gia|an|ban)(?: |$)/;
+const connectors = /^(?:goi y|tim kiem|tim|tu van|tham khao|cho minh|cho toi|hay|vui long|minh|toi|muon|can|bat buoc|phai|mot|noi|dia diem|diem(?! tam\b)|di choi|di cung|cung|di voi|di|cho|quan|de|duoc|o dau|dau|nao|nhi|nhe|thi|nen|khi|quanh|tai|o|uong|ghe|xem|co|va|voi|ha noi|kham pha|trai nghiem|choi|tham gia|an|ban)(?: |$)/;
 
 function clauses(words, catalog) {
   // A negative attribute needs explicit evidence of absence. Only exclude

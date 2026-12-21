@@ -27,3 +27,9 @@ Giữ các ca nghiệm thu chi tiết ở bản [SPEC đóng băng](history/SPEC
 ## Khi đổi hợp đồng
 
 Thử bộ đọc bằng `npm run library:review -- examples/library-handoff-v1.json`. Chạy replay từ Discovery theo `docs/testing.md` của repo đó. Đối chiếu cả bản ghim khi ảnh hưởng tương thích. Ghi rõ nếu thiếu checkout hoặc job bị bỏ qua. Không dùng kết quả của lệnh chỉ đọc để kết luận đã xuất bản.
+
+## W3
+
+- `npm run w3` dùng adapter có transport giả, SQLite tạm. `npm run w3 -- --preflight` chỉ đọc cấu hình và số dư chung trên máy Thịnh. `npm run explore:ai` mở sandbox mock ở cổng 4313. Chạy `node --test test/w3.test.js`.
+- Chỉ sau duyệt riêng, chạy pilot bằng `npm run w3 -- --live --start --confirm=w3` trên checkout sạch đã commit. Khi đã có pilot, dùng `--resume` thay `--start` trên cùng SHA và sổ. Không xóa bảng hoặc khởi tạo lại. Lỗi chưa quyết toán cần đối soát trước khi tiếp tục.
+- Dùng thử tương tác cần duyệt riêng, độc lập với 12 lượt pilot. `npm run explore:ai -- --live --confirm=w3-manual` cho phép tối đa 6 lượt cộng dồn, tối đa 1 USD và cùng trần 45 USD. Chọn OpenAI trong menu. Không gửi nội dung riêng tư. Dừng bằng Ctrl+C. Khi thiếu điều kiện, mở lại không có cờ live. Cả hai lệnh live lấy cấu hình từ .env.local trong checkout hoặc repo Wander chính trên Mac, không đưa khóa ra trình duyệt.
