@@ -49,13 +49,23 @@ Mỗi lượt ghé có **Visit ID** độc lập với địa điểm, suất v�
 
 ## Trợ lý
 
-**Hỏi ý kiến AI** giữ hội thoại, tham chiếu và lựa chọn model theo chuyến. Câu tư vấn chỉ đọc, kể cả khi có từ “thêm”. Thử phương án cho xem trước. Khi khách ra lệnh rõ hoặc chọn đủ trong luồng được phép ghi, kiểm tra lại và ghi đúng nháp một lần. Nếu mơ hồ, hỏi về đối tượng, giờ hoặc điều kiện còn thiếu. Chỉ báo lưu khi có biên nhận.
+**Hỏi ý kiến AI** giữ hội thoại, tham chiếu, model và quyền sửa theo chuyến. Mặc định **Luôn hỏi trước khi sửa**, kể cả chuyến cũ. Xem trước và xác nhận một lần cho cả nhóm thay đổi, gồm cả lệnh Hoàn tác trong chat. **Tự áp dụng vào nháp** chỉ dành cho lệnh đơn rõ ràng, hợp lệ và hoàn tác được. Thay đổi nhiều lượt vẫn phải xem trước. Tìm, hỏi thông tin, tư vấn và mô phỏng chỉ đọc. Khách tự chốt.
+
+Khi thiếu thông tin, hỏi từng bước, giữ câu trả lời khi quay lại, cho bỏ qua sở thích tùy chọn. Tiếp theo không cấp quyền ghi. Chọn theo thứ tự giờ của lượt có địa điểm rồi giữ Visit ID. Mơ hồ, xung đột, thay đổi quyền hoặc nháp khác phiên bản đều dừng. Kiểm tra lại nguồn, lịch, quyền và khóa ghi trước khi lưu. Chỉ báo thành công khi có biên nhận. Xem [hợp đồng công cụ](docs/architecture.md#điều-phối-và-quyền-sửa-nháp).
 
 **Lập lịch cùng AI** dùng thời gian đã chọn và hỏi lần lượt số người, vibe, món hoặc hoạt động, phường, ngân sách, phương tiện và nơi muốn ghé. Xem phương án chỉ tính tác động. Xác nhận áp dụng mới ghi. Giữ các hẹn thủ công. Nếu nháp mới thay đổi tác động thì cho xem lại và xác nhận lại.
 
 Cả hai công cụ chọn từ ID hợp lệ. Xét bằng chứng đúng nhánh và ràng buộc của khách trước khi tự xếp. Điểm có thể hiển thị vẫn có thể thiếu căn cứ để đề xuất. Với gói Explore, tự xếp cần giờ phù hợp và giá trọn lượt khi có trần. Nêu nhu cầu chưa đáp ứng. Ưu tiên phường đã chọn, giải thích khi phải tìm ngoài vùng. Không coi sở thích là điều kiện đã xác minh.
 
 LLM chỉ đề xuất. Ứng dụng giữ quyền, tính lịch và chặn phản hồi muộn. Khi model lỗi, dùng phần đã kiểm tra, luật cục bộ hoặc hỏi lại. Khách vẫn tự xếp được. Trần OpenAI chung hai repo là **45 USD**, gồm giữ chỗ, retry và phí chưa rõ. Phải được duyệt trước khi phát sinh chi phí.
+
+### Truy xuất Explore trong chuyến
+
+Với gói Explore có nhãn theo nguồn, tìm kiếm và bước tìm ứng viên của Hỏi ý kiến AI dùng chung điều kiện trên từng chi nhánh. Ghép tên, địa bàn, món, hoạt động, đặc điểm và tiện ích đã ghi nhận. Điều kiện bắt buộc phải cùng khớp. “Ưu tiên” chỉ đổi thứ tự khi còn điều kiện chính. Có thể loại một tên hoặc loại cơ sở rõ ràng. Thiếu dữ liệu không chứng minh sự vắng mặt của một tiện ích. Khi chưa hiểu điều kiện bắt buộc, trả rỗng hoặc hỏi lại.
+
+Gợi ý tránh mưa dựa vào không gian trong nhà, không bảo đảm cả hành trình có mái che. Chỗ ngồi ngoài trời cần thông tin cụ thể hơn nhãn ngoài trời. Kết quả khám phá chưa xác nhận còn chỗ, giờ hay tổng chi phí. Giữ kiểm tra lịch, quyền ghi và biên nhận riêng. Phạm vi nghiệm thu là truy xuất cục bộ trên sandbox, chưa nghiệm thu hội thoại phức tạp với model thật.
+
+Khi chỉ khám phá, trả thẻ đúng tiêu chí ngay cả lúc lịch kín. Hỏi thông tin theo thẻ dùng đúng chi nhánh và nêu rõ phần chưa biết. Khi khách yêu cầu khớp lịch, thử giờ và chặng trước khi đề xuất. Chọn xem một thẻ chưa cho phép ghi. Khi khách yêu cầu áp dụng, kiểm lại dữ kiện, lịch và quyền theo chuyến. Sau khi hủy câu hỏi, lời đổi ý mơ hồ không được tự hoàn tác lần chỉnh tay.
 
 ## Điều kiện phát hành
 

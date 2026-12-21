@@ -1,3 +1,4 @@
+import { executionSnapshot } from '../public/agent-execution.js';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
@@ -305,11 +306,16 @@ function selectionFixture() {
     const state = beginTripAgent(id, message, current.conversation?.agent, calendarOf(current.draft), { allowAutoSave: true });
     await save(state);
     const result = await runTripAgent({ ...modelInput, state });
-    await save(result.plan ? { ...state, toolsUsed: result.state.toolsUsed } : result.state);
+    if (result.plan) {
+      const snapshot = executionSnapshot(current, result.plan.requestId);
+      await browser.saveConversation(id, chat => ({ ...chat, agent:{ ...state, toolsUsed: result.state.toolsUsed },
+        proposal:{ snapshot, operation:{ plan:result.plan } } }));
+    } else await save(result.state);
     return result;
   };
   const apply = ({ plan, state, reply }, tab = browser, options) => tab.applyAgent(id, plan, {
     activeTripId, catalog: () => catalog,
+    permission:{ snapshot:tab.get(id).conversation?.proposal?.snapshot, confirmed:true, active:()=>true },
     withConversation: (chat, { undoId }) => ({ ...chat, agent: { ...state, toolsUsed: chat.agent.toolsUsed },
       messages: [...(chat?.messages ?? []), { text: reply, undoId }] }),
     ...options,
@@ -322,7 +328,7 @@ test('each itinerary stage requires a choice and two tabs save one trip record w
   const original = browser.get(id);
   const other = await browser.create();
   const first = await turn(itinerary);
-  assert.match(first.reply, /0\/3.*tự lưu vào nháp/su);
+  assert.match(first.reply, /0\/3.*quyền sửa nháp/su);
   assert.equal(first.cards[0].id, 'dinh-cafe');
   assert.equal(first.cards[0].citations[0].sourceUrl, verifiedDish.sourceUrl);
   const second = await turn('1');

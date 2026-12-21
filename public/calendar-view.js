@@ -674,8 +674,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     return true;
   }
 
-  async function undoCalendar(expected) {
-    const value = await trips.undoCalendar(trip.id, expected);
+  async function undoCalendar(expected, permission) {
+    const value = await trips.undoCalendar(trip.id, expected, permission);
     if (!value || trip?.id !== value.id || confirmed) return false;
     handleUpdate(value);
     $('calendar-session-status').hidden = true;
@@ -709,6 +709,10 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
   }
   const chat = setupCalendarChat({ getTrip: () => trip, readTrip: trips.get, getCalendar: () => calendar, save: saveChat,
     preview, apply, choosePlace: offerPlace, undo: undoCalendar, ai, getModels, allowAutoSave: trips.canApplyAgent,
+    setMode: (id, mode) => trips.setAgentMode(id, mode),
+    releaseTurn: (id, turnId) => trips.saveConversation(id, chat =>
+      chat?.agent?.running && chat.agent.turnId === turnId ? { ...chat, agent:null } : null,
+      {}, { requireStorage:true }),
     retryAi: () => checkAi(true),
     refresh(value) {
       if (value?.id !== trip?.id || confirmed) return;

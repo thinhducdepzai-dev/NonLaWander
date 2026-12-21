@@ -1404,3 +1404,32 @@ body.is-calendar main.wrapper { --wrap: 1400px; }
 }
 #explore-links a { display: inline-block; margin-right: 1rem; text-underline-offset: .18em; }
 #explore-features { white-space: pre-line; }
+
+.chat-policy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: .25rem 1rem;
+  border-bottom: 1px solid var(--ai-rule);
+  font-size: .87rem;
+}
+.chat-policy select, #chat-question input {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--ai-rule);
+  border-radius: .55rem;
+  color: inherit;
+  background: var(--ai-surface);
+  padding-inline: .55rem;
+  font: inherit;
+}
+#chat-question input { width: 100%; font-size: 1rem; margin-top: .6rem; }
+#chat-question .ai-pills { margin-top: .6rem; }
+#chat-question button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+#chat-question .ai-pill[aria-pressed="true"] { background: #465943; color: #fff; }
+#chat-question label { font-weight: 600; }
+#chat-question .field-error:empty { display: none; }
+#calendar-proposal-text { white-space: pre-line; }

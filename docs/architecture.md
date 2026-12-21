@@ -63,3 +63,20 @@ Phân biệt giới hạn lượt công cụ ở client với giới hạn model
 Backend kiểm tra mức được phép của model cấu hình trước khi giữ chỗ rồi gửi `reasoning.effort` sang Responses API. Request đời cũ thiếu trường tiếp tục dùng mặc định của model. Cả ba mức dùng cùng giới hạn 900 token đầu ra, gồm token suy luận, và cùng mức giữ chỗ 0,606075 USD/lượt. Khi phản hồi chưa hoàn tất do hết token, ghi usage vào sổ nếu có và dùng luật cục bộ.
 
 Đây là cấu hình snapshot `gpt-5.4-mini-2026-03-17` tại mốc D11b.1. Kiểm lại mã và giá trước phép đo mới. Dùng sổ SQLite chung cho hai repo, đơn vị phần triệu USD. Trong giao dịch trước dispatch, kiểm hành động, lượt, phần đã quyết toán, giữ chỗ và phí chưa rõ trong trần 45 USD cùng hạn mức con. Quyết toán một lần khi có usage. Không mặc định lỗi HTTP miễn phí. Tách mock và live. Khóa ở backend. Không dùng `.env.local` thật để thử.
+
+## Điều phối và quyền sửa nháp
+
+| Thao tác | Đầu vào → kết quả | Chặn hoặc phục hồi | Quyền |
+|---|---|---|---|
+| Đọc | tripId, lịch, ngữ cảnh → phiên bản, Visit ID, lựa chọn theo thứ tự | Sai chuyến, tham chiếu cũ hoặc trùng tên thì chọn lại | Đọc |
+| Tìm | Câu NFC, tiêu chí bắt buộc, ưu tiên, loại trừ → ID từ Explore | Không khớp thì hỏi điều kiện muốn đổi. Không tự bỏ tiêu chí | Đọc |
+| Tra cứu | ID đã chọn, loại thông tin → dữ kiện và nguồn cùng chi nhánh | Thiếu giá hoặc nguồn thì nêu phần chưa biết | Đọc |
+| Thử lịch | Lệnh hoặc các bước đề xuất → thời gian, chặng, chi phí và tác động | Xung đột, giờ cố định, thiếu căn cứ để kiểm ngân sách thì dừng, hỏi lại | Đọc |
+| Áp dụng | Đề xuất đã xác nhận hoặc lệnh đơn trực tiếp, phiên bản, nguồn → lịch và biên nhận | Đọc lại trong khóa. Quyền, lịch hoặc dữ kiện đổi thì yêu cầu kiểm tra lại | Một lần vào nháp |
+| Hoàn tác | ID thay đổi gần nhất, quyền hiện tại → lịch trước đó và biên nhận hoàn tác | ID cũ hoặc lịch đã khác thì dừng | Nháp hiện tại |
+
+Trong chat, phân luồng cục bộ ưu tiên lệnh có ID, lựa chọn, hủy và Hoàn tác. Với Explore, truy vấn rõ dùng chung bộ truy xuất. Có thể xếp hạng shortlist bằng model đã chọn. Với câu khó, khi có model dùng parser đã kiểm tra, không đưa ý định từ model thẳng vào lệnh ghi. Sai schema, lỗi mạng hoặc hết lượt thì báo giới hạn, dùng luật an toàn hoặc hỏi lại. Không thêm vòng gọi model trong bộ điều phối. Các bước hỏi thêm về lượt ghé, giờ và hoạt động buổi chiều dùng lựa chọn hoặc nhập tự do. Khi không có dữ kiện thay thế, giữ nháp.
+
+`public/agent-execution.js` tách quyền khỏi Web Locks và khả năng tạo phương án của Agent. Khi gửi, giữ mã yêu cầu, chuyến, chế độ, số lần đổi chế độ, phiên bản lịch và ID hoàn tác. Khi xác nhận, so khớp đề xuất đang lưu và thao tác thực tế. Kiểm tra lại sau khi đọc danh mục. Đổi quyền thu hồi đề xuất. Không tự chuyển đề xuất cũ sang nháp mới. Lệnh lặp không thay đổi giờ không sinh biên nhận mới. Lập lịch cùng AI và thao tác tay giữ quy trình xác nhận riêng.
+
+Trong Explore, `exploreIntent` phân biệt tìm thẻ với yêu cầu thử lịch. Với tìm kiếm đơn thuần, Agent dừng sau tìm và xếp hạng, giữ thứ tự thẻ và dấu vết dữ kiện. Khi áp dụng thẻ, thử lại đúng ID trên danh mục và nháp mới nhất rồi đi qua cùng lệnh ghi. Khi còn nhiều thẻ chưa chọn, hỏi lại. Với khung tự do, thử thêm mốc mở cửa và thời điểm đủ thời gian đi bộ. Mỗi mốc vẫn phải qua lệnh lịch. Không áp dụng các mốc bổ sung cho giờ chính xác hoặc giờ đã chọn.

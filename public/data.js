@@ -1,3 +1,4 @@
+import { isExploreCatalog, searchExplore } from './explore-retrieval.js';
 import { applyLibraryUpdates, sourcedPlaces, sourcedSessions } from './library-sources.js';
 import { materializeLibrary, readLibrary } from './library-import.js';
 import { topicKey, matchesTopic } from './library-topics.js';
@@ -185,36 +186,6 @@ export function exploreMatch(place, zone, ceiling) {
   return !ceiling || (ceiling==='unknown' ? amount==null : Number.isSafeInteger(amount)&&amount<=Number(ceiling));
 }
 
-// Compose preferences only in signed Explore. A missing feature is not a match.
-// Use the existing accent folding for both source labels and user input.
-const alternatives = {
-  green: ['khong gian xanh','nhieu cay xanh'], lake: ['ngam ho','view dep','tam nhin'],
-  rooftop: ['rooftop'], study: ['hoc','tu hoc'], friends: ['ban be'],
-  vintage: ['co dien'], food: ['an uong'], hoankiem: ['ho hoan kiem'],
-};
-function exploreRank(place, name) {
-  if (!name) return 1;
-  const title = topicKey(place.name);
-  if (title === name) return 100;
-  if (title.includes(name)) return 90;
-  if (topicKey([place.address,place.category,place.explore.zone,place.description].join(' ')).includes(name)) return 80;
-  const features = place.explore.features ?? [];
-  // Longer phrases first so "học tập" cannot leave a dangling "tập".
-  const phrases = features.flatMap(({ id, label, kind }) =>
-    [topicKey(label), ...(alternatives[id] ?? [])].map(key => ({ key, kind })));
-  if (place.icon === 'coffee' && /cà phê/i.test(place.description)) phrases.push({key:'ca phe'});
-  if (place.icon === 'food') phrases.push({key:'an uong'});
-  let rest = ' ' + name + ' ';
-  let score = 0;
-  for (const {key,kind} of phrases.sort((a,b)=>b.key.length-a.key.length)) {
-    if (!rest.includes(' '+key+' ')) continue;
-    rest = rest.replace(' '+key+' ', ' ');
-    score += kind === 'suggestion' ? 1 : kind === 'review' ? 2 : 3;
-  }
-  rest = rest.replace(/\b(dia diem|di choi|trai nghiem|cung|de|khi|uong|co|va|cho|quan|o|ha noi|quanh)\b/g,' ').trim();
-  return rest ? 0 : score;
-}
-
 export function exploreSearchLinks(place) {
   const query = [place.name,place.address || 'Hà Nội'].join(' ');
   return ['https://www.tiktok.com/search','https://www.threads.com/search'].map((base,i)=>{
@@ -226,10 +197,8 @@ export function exploreSearchLinks(place) {
 
 export function searchLibraryPlaces(query, group, catalog = libraryPlaces) {
   const name = topicKey(query);
-  if (catalog.length && catalog.every(p=>p.explore?.features)) {
-    return catalog.filter(p=>!group || p.category===group)
-      .map(place=>({place,score:exploreRank(place,name)})).filter(r=>r.score>0)
-      .sort((a,b)=>b.score-a.score).map(r=>r.place);
+  if (isExploreCatalog(catalog)) {
+    return searchExplore(query, catalog).filter(place => !group || place.category === group);
   }
   const related = new Set(usesTestLibrary
     ? experiences.filter((item) => topicKey(item.name).includes(name)).flatMap(({ placeIds }) => placeIds) : []);

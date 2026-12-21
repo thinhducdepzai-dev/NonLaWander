@@ -1,3 +1,4 @@
+import { canExecute, executionIssue, executionMode, sourceSnapshot } from './agent-execution.js';
 import { remember } from './conversation-memory.js';
 import { areas, experienceById, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
 import { agentLimits } from './agent-limits.js';
@@ -139,7 +140,13 @@ export function createBrowserTripStore(storage, locks) {
   const sandboxIds = ids => ids.filter(id => typeof id === 'string' && /^discovery-pilot-d(?:9|11)-/.test(id));
   for (const name of ['changeCalendar','addVisit','confirm']) {
     store[name] = (...args) => transact(async () => {
-      const [id,command] = args;
+      const [id,command,options] = args;
+      if (name === 'changeCalendar' && options?.withConversation) {
+        if (!locks) return { error: 'Trình duyệt chưa hỗ trợ khóa ghi giữa các tab.' };
+        const { reason } = await refreshAgentLibrary(options.sources?.map(([key]) => key) ?? []);
+        if (reason) return { error: reason };
+        return raw.changeCalendar(...args);
+      }
       const ids = name === 'confirm' ? calendarOf(store.get(id)?.draft)?.events.map(e => e.placeId) ?? [] :
         [command?.event?.placeId,command?.placeId,command?.changes?.placeId];
       const check = sandboxIds(ids);
@@ -151,6 +158,8 @@ export function createBrowserTripStore(storage, locks) {
     });
   }
   store.canApplyAgent = Boolean(locks);
+  if (!locks) store.undoCalendar = (id, expected, permission) => permission
+    ? Promise.resolve(null) : transact(() => raw.undoCalendar(id, expected));
   const applyAgent = store.applyAgent;
   // Refuse automatic writes on origins where the browser cannot serialize tabs.
   store.applyAgent = locks ? (id, plan, options = {}) => applyAgent(id, plan, {
@@ -388,10 +397,28 @@ export function createTripStore(storage) {
       calendarUndoId: newVisitId(), calendarUndoPreferences: undoPreferences };
   }
 
-  function changeCalendar(id, command, { preview = false, expected, calendarVersion, editRevision, withConversation } = {}) {
+  function setAgentMode(id, mode) {
+    const trip = get(id);
+    if (!trip || !['ask','auto'].includes(mode)) return null;
+    if (mode === executionMode(trip)) return trip;
+    const chat = trip.conversation;
+    return write({ ...trip, agentMode: mode, agentModeRevision: (trip.agentModeRevision ?? 0) + 1,
+      ...(chat && { conversation: remember(trip, { ...chat, proposal: null, clarification: null, visitEdit: null,
+        agent: chat.agent?.running || chat.proposal?.operation?.plan ? null : chat.agent }) }) }, true);
+  }
+
+  function changeCalendar(id, command, { preview = false, expected, calendarVersion, editRevision, withConversation, permission, sources } = {}) {
     const trip = get(id);
     const calendar = trip && calendarOf(trip.draft);
     if (!calendar?.mode) return { error: 'Thiết lập thời gian chuyến đi trước.' };
+    if (!preview && (withConversation || permission)) {
+      if (command.id && calendar.events.some(event=>event.id === command.id && event.fixed))
+        return { error:'Lượt này có giờ cố định.' };
+      if (!withConversation || !canExecute(trip, permission, { command }) ||
+          JSON.stringify(sources) !== JSON.stringify(sourceSnapshot(calendar, command))) {
+        return { error: 'Lịch, nguồn hoặc quyền sửa vừa thay đổi. Hãy gửi lại yêu cầu.' };
+      }
+    }
     if (editRevision && editRevision !== JSON.stringify([trip.conversation?.visitEdit, trip.conversation?.agent?.turnId, trip.conversation?.messages?.length ?? 0])) {
       return { error: 'Lựa chọn vừa thay đổi ở lượt khác. Hãy chọn lại.' };
     }
@@ -401,7 +428,7 @@ export function createTripStore(storage) {
     if (result.event && placeById[result.event.placeId]?.unavailable &&
         !calendar.events.some(e=>e.id===result.event.id && e.placeId===result.event.placeId))
       return { error: 'Chi nhánh không còn khả dụng.' };
-    if (calendarVersion && !result.error) {
+    if ((calendarVersion || permission) && !result.error) {
       const receipts = Object.entries(trip.agentReceipts ?? {});
       const origin = receipts.find(([, receipt]) => receipt?.added?.some(event => event.id === command.id));
       const budgets = origin?.[1].budgets ?? (origin?.[0] === trip.conversation?.agent?.requestId ? trip.conversation?.agent?.budgets : null);
@@ -423,6 +450,9 @@ export function createTripStore(storage) {
     }
     if (result.error || preview) return result;
     if (expected !== undefined && expected !== result.fingerprint) return { ...result, stale: true };
+    if (withConversation && JSON.stringify(result.calendar) === JSON.stringify(calendar))
+      return { error:'Lịch đã ở trạng thái này.' };
+    if (withConversation && executionIssue(result)) return { ...result, error: executionIssue(result) };
     if (result.issues.length) return result;
     const form = budget === null ? trip.draft.form : { ...trip.draft.form, budget: String(budget) };
     const draft = calendarChange({ ...trip.draft, form }, result.calendar, calendar);
@@ -431,6 +461,12 @@ export function createTripStore(storage) {
     if (withConversation || trip.conversation) {
       const chat = withConversation ? withConversation(change, trip.conversation) : trip.conversation;
       const event = result.event ?? result.previousEvent;
+      if (withConversation) {
+        const requestId = permission.snapshot.id;
+        if (Object.hasOwn(trip.agentReceipts ?? {}, requestId)) return { error: 'Yêu cầu đã được áp dụng.' };
+        next.agentReceipts = { ...trip.agentReceipts, [requestId]: { signature: JSON.stringify(command),
+          visitId: event?.id, undoId: change.undoId, after: JSON.stringify(planSnapshot(draft)) } };
+      }
       next.conversation = remember(trip, chat, { type: command.type, visitId: event?.id ?? command.id,
         placeId: event?.placeId, previousPlaceId: result.previousEvent?.placeId, undoId: change.undoId });
     }
@@ -438,8 +474,9 @@ export function createTripStore(storage) {
     return saved ? { ...change, trip: saved } : { storageFailed: true };
   }
 
-  function undoCalendar(id, expected) {
+  function undoCalendar(id, expected, permission) {
     const trip = get(id);
+    if (permission && (!expected || !canExecute(trip, permission, { undoId: expected }))) return null;
     if (!isCalendar(trip?.draft.calendarUndo)) return null;
     if (expected && trip.draft.calendarUndoId !== expected) return null;
     const agentReceipt = Object.values(trip.agentReceipts ?? {}).find((receipt) => receipt?.undoId === trip.draft.calendarUndoId);
@@ -456,16 +493,23 @@ export function createTripStore(storage) {
     const planning = trip.planning?.result?.undoId === calendarUndoId && calendarUndoId
       ? { ...trip.planning, result: { undone: true } } : trip.planning;
     const next = { ...trip, planning, draft: { ...draft, calendar: calendarUndo } };
-    if (trip.conversation) {
-      const last = trip.conversation.memory?.lastChange;
+    if (permission) {
+      if (Object.hasOwn(trip.agentReceipts ?? {}, permission.snapshot.id)) return null;
+      next.agentReceipts = { ...trip.agentReceipts, [permission.snapshot.id]: {
+        undone:calendarUndoId, after:JSON.stringify(planSnapshot(draft)) } };
+    }
+    if (trip.conversation || permission) {
+      const last = trip.conversation?.memory?.lastChange;
       const event = calendarUndo.events.find(e => e.id === last?.visitId);
       next.conversation = remember(trip, { ...trip.conversation, agent: null, proposal: null, visitEdit: null,
-        lastVisitEdit: null }, { type: 'undo', visitId: event?.id, placeId: event?.placeId, undone: calendarUndoId });
+        lastVisitEdit: null, clarification: null,
+        ...(permission && {messages: [...(trip.conversation?.messages ?? []), ...(permission.messages ?? []),
+          {author:'demo',text:'Đã hoàn tác thay đổi trên lịch nháp.'}]}) }, { type: 'undo', visitId: event?.id, placeId: event?.placeId, undone: calendarUndoId });
     }
-    return write(next, Boolean(agentReceipt));
+    return write(next, Boolean(agentReceipt || permission));
   }
 
-  function applyAgent(id, plan, { withConversation, activeTripId, catalog = loadLibrary, refreshCatalog } = {}) {
+  function applyAgent(id, plan, { withConversation, activeTripId, catalog = loadLibrary, refreshCatalog, permission } = {}) {
     if (id !== plan?.tripId || activeTripId?.() !== id || !/^[a-z0-9-]+$/u.test(plan?.requestId ?? '')) return { error: 'scope' };
     const trip = readTrip(id);
     if (!trip) return { error: 'scope' };
@@ -473,7 +517,7 @@ export function createTripStore(storage) {
     const previous = Object.hasOwn(trip.agentReceipts ?? {}, plan.requestId) && trip.agentReceipts[plan.requestId];
     if (previous) return previous.signature === signature ? { receipt: previous, trip, replayed: true } : { error: 'duplicate' };
     const agent = trip.conversation?.agent;
-    if (!agent?.autoSave || !agent.running || agent.tripId !== id || agent.requestId !== plan.requestId ||
+    if (!agent?.autoSave || (!agent.running && !permission?.confirmed) || agent.tripId !== id || agent.requestId !== plan.requestId ||
       agent.turnId !== plan.turnId || !agent.stages.length || plan.steps.length !== agent.stages.length ||
       agent.stages.some((_, index) => {
         const pick = agent.picks[index];
@@ -488,16 +532,17 @@ export function createTripStore(storage) {
       const ids = [...new Set([...plan.steps.map(({ selection }) => selection.id),
         ...calendarPlaceReferences(before?.events ?? [])])];
       return refreshCatalog(ids).then(({ library, reason }) => reason ? { retry: true, reason } :
-        applyAgent(id, plan, { withConversation, activeTripId, catalog: () => library }));
+        applyAgent(id, plan, { withConversation, activeTripId, permission, catalog: () => library }));
     }
     const { calendar, stage, reason } = replayAgentPlan(trip, plan, catalog(), agent);
     if (!calendar || draftContext(trip) !== plan.version) return { retry: true, stage, reason };
+    if (!canExecute(trip, permission, { plan })) return { retry: true, reason: 'Quyền hoặc lịch đã thay đổi. Hãy kiểm tra lại.' };
     const draft = calendarChange(trip.draft, calendar, before);
     const added = calendar.events.filter(({ id }) => !before.events.some((old) => old.id === id));
     const receipt = { signature, added, criteria: plan.steps.map(step => step.criteria?.text), budgets: agent.budgets, undoId: draft.calendarUndoId, after: JSON.stringify(planSnapshot(draft)) };
     const saved = write({ ...trip, draft, agentReceipts: { ...trip.agentReceipts, [plan.requestId]: receipt },
       conversation: remember(trip, withConversation({ ...trip.conversation, agent: { ...agent, toolsUsed: agent.toolsUsed + 1 } }, receipt),
-        { type: 'apply', visitId: added.at(-1)?.id, placeId: added.at(-1)?.placeId, undoId: receipt.undoId }) }, true);
+        { type: 'apply', addedCount:added.length, visitId: added.at(-1)?.id, placeId: added.at(-1)?.placeId, undoId: receipt.undoId }) }, true);
     return saved ? { receipt, trip: saved } : { storageFailed: true };
   }
 
@@ -624,7 +669,7 @@ export function createTripStore(storage) {
   return {
     list, get, create, rename, saveDraft, setParticipants, setSavedPlace, setSavedExperience, addVisit, moveVisit: moveDraftVisit,
     previewReplacement: previewDraftReplacement, replaceVisit: replaceDraftVisit, confirm, migrateLegacy,
-    setCalendarSetup, setCalendarRange, setCalendarMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation, applyAgent,
+    setCalendarSetup, setCalendarRange, setCalendarMode, setAgentMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation, applyAgent,
     previewCalendar: (id, command) => changeCalendar(id, command, { preview: true }),
     setCalendarTool, savePlanning, previewPlanning, applyPlanning, setTripWards,
     get storageProblem() { return readFailed || unsaved.size > 0; },

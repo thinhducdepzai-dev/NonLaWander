@@ -42,6 +42,12 @@ export function remember(trip, chat, change) {
   const prev = scoped(trip.id, trip.conversation);
   const same = agent && prev && agent.requestId && agent.requestId === prev.requestId;
   const memory = { version: 1, tripId: trip.id, revision: Number.isSafeInteger(old.revision) ? old.revision + 1 : 1 };
+  if (change?.type === 'create' || change?.type === 'apply' && change.addedCount === 1) {
+    memory.lastAddedId = change.visitId;
+  } else if (old.lastAddedId && !['undo','apply'].includes(change?.type) &&
+      !(change?.type === 'remove' && old.lastAddedId === change.visitId)) {
+    memory.lastAddedId = old.lastAddedId;
+  }
   if (old.lastChange) memory.lastChange = old.lastChange;
   if (change) memory.lastChange = change;
   if (same && old.order && (agent.running || agent.focusId || agent.pendingInquiry || agent.adviceOptions || agent.awaiting?.options)) {
@@ -85,7 +91,7 @@ export function conversationState(trip) {
   const visits = events.filter(e => e.placeId && e.placeId === placeId);
   const visitId = changed && changed.placeId === placeId && (!agent || agent.autoSave) ? changed.id :
     visits.length === 1 ? visits[0].id : undefined;
-  const pending = edit?.op ?? agent?.pendingInquiry ?? agent?.awaiting?.type ?? (chat.proposal ? 'proposal' : null);
+  const pending = edit?.op ?? agent?.pendingInquiry ?? agent?.awaiting?.type ?? (chat.proposal ? 'proposal' : chat.clarification ? 'question' : null);
   const constraints = [...list(agent?.constraints)];
   const add = (field, value, stage = null, strength = 'required') => {
     if (value != null && !constraints.some(c => c.field === field && c.stage === stage && (c.value === value || !['dish','vibe','activity'].includes(field))))

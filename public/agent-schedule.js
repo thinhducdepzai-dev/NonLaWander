@@ -1,3 +1,5 @@
+import { openingHours, walkMinutes } from './planner.js';
+import { isExploreCatalog } from './explore-retrieval.js';
 import { areas, experiences, searchLibraryPlaces, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCosts, calendarOf, dateOf, dayOf, dayStart, momentLabel, placeCategory,
   timeOf, wallMinute } from './calendar.js';
@@ -26,6 +28,17 @@ export function agentCriteria(text, catalog, custom = false) {
   if (/\bca phe\b/u.test(words)) groups.push('cafe');
   if (/\b(an gi|di an|bua chinh|an nhe|quan an|an (?:trua|toi|sang|ngon)|bua (?:trua|toi|sang))\b/u.test(words)) groups.push('food');
   if (/\b(hoat dong|tham quan|van hoa|giai tri)\b/u.test(words)) groups.push('activity');
+  if (isExploreCatalog(catalog)) {
+    // Day and clock are checked separately by agentDate and agentWindow.
+    const query = fold(text).replace(dateHint, ' ').replace(weekdayHint, ' ')
+      .replace(/\b(?:buoi|vao) (?:sang|chieu|toi)\b/gu, ' ')
+      .replace(new RegExp(`\\b(?:luc |tu |den )?${clock}\\b`, 'gu'), ' ')
+      .replace(/^(?:xep|lap lich|len lich)\b/u, '').trim();
+    const matches = topicKey(query) && !eggCoffeeClass(text) ? searchLibraryPlaces(query, '', catalog) : [];
+    const placeIds = new Set(matches.map(place => place.id));
+    return { exactIds: exact.filter(p => placeIds.has(p.id)).map(p => p.id), groups, vibeIds: [],
+      placeIds, strict: true, hasCriteria: Boolean(query), exploreMatches: matches };
+  }
   const specific = [...words.matchAll(/\b(lau|nuong|bun cha|ca phe trung)\b/gu)].map(([term]) => term);
   const ideas = experiences.filter(({ name }) => matchesTopic(words, name) &&
     !(specific.includes('ca phe trung') && topicKey(name) === 'uong ca phe'));
@@ -67,15 +80,15 @@ export function agentSearch({ text, custom }, catalog, trip) {
   const photo = cafe && matchesTopic(words, 'chụp ảnh');
   const meal = /\b(?:an gi|di an|bua chinh|an nhe)\b/u.test(words);
   const kind = meal && (matchesTopic(words, 'ăn nhẹ') ? 'snack' : matchesTopic(words, 'bữa chính') ? 'main' : null);
-  let candidates = catalog.filter((place) => filter.exactIds.includes(place.id) || matches(place));
-  if (cafe || meal) {
+  let candidates = filter.exploreMatches ?? catalog.filter((place) => filter.exactIds.includes(place.id) || matches(place));
+  if (!filter.exploreMatches && (cafe || meal)) {
     const specific = filter.exactIds.length || (cafe && filter.strict && !photo) || /\b(?:ca phe trung|lau|nuong|bun cha|pho)\b/u.test(words);
     candidates = (specific ? candidates : catalog).filter((place) =>
       cafe ? groupMatch.cafe(place) : mealKind(place) && (!kind || mealKind(place) === kind));
   }
   const photoEvidence = (place) => topicEvidenceFor(place, text, 'vibe').filter(({ label }) => matchesTopic(label, 'chụp ảnh'));
   const verified = photo ? candidates.filter((place) => photoEvidence(place).length) : [];
-  if (verified.length) candidates = verified;
+  if (!filter.exploreMatches && verified.length) candidates = verified;
   const needsMeal = meal && !kind && !filter.exactIds.length && !/\b(?:lau|nuong|pho|bun cha)\b/u.test(words) &&
     new Set(candidates.map(mealKind)).size > 1;
   const score = (place) => geography.score(place) + 2 * Number(requestedAreas.includes(place.area)) +
@@ -84,7 +97,7 @@ export function agentSearch({ text, custom }, catalog, trip) {
   const workshop = eggCoffeeClass(text);
   const classFacts = (place) => place.topicEvidence?.filter((fact) => fact.kind === 'topic' &&
     eggCoffeeClass(fact.label) && place.sources?.some(({ url }) => url === fact.sourceUrl)) ?? [];
-  if (workshop) candidates = catalog.filter((place) => classFacts(place).length &&
+  if (!filter.exploreMatches && workshop) candidates = catalog.filter((place) => classFacts(place).length &&
     (!filter.exactIds.length || filter.exactIds.includes(place.id)));
   const shortlisted = candidates.slice(0, 8);
   const rows = shortlisted.map((place) => {
@@ -309,11 +322,30 @@ export function agentTry({ calendar, catalog, criteria, window, candidates, pick
     return { id, start, result, candidate: candidates.find((row) => row.id === id) };
   };
   const ids = pick ? [pick.id] : criteria.exactIds.length ? criteria.exactIds : candidates.map(({ id }) => id);
-  const attempts = startsFor(calendar, window);
+  const starts = startsFor(calendar, window);
   const tries = ids.flatMap((id) => {
-    const outcomes = (pick && Number.isFinite(pick.start) ? [pick.start] : attempts).map((start) =>
-      inspect(id, start, pick?.revised ? Math.min(calendar.end, dayStart(start) + 1440) : window.end, pick?.revised));
-    return [outcomes.find(({ result }) => result) ?? outcomes[0]];
+    const place = catalog[id];
+    let attempts = starts;
+    // For an unconstrained visit the next usable gap may start at opening
+    // time or after the walk. Every proposed start still passes inspect().
+    if (place?.explore && !window.exact && !window.range && !window.flexible && !Number.isFinite(pick?.start)) {
+      const date = dateOf(window.start);
+      const extra = openingHours(place,date).slice(0,8).map(h => wallMinute(date,h.start));
+      const prior = calendar.events.filter(e => e.end >= window.start && e.end < window.end && catalog[e.placeId])
+        .sort((a,b)=>a.end-b.end).slice(0,8);
+      for (const event of prior) {
+        const walk = walkMinutes(catalog[event.placeId],place);
+        if (walk != null) extra.push(event.end + walk);
+      }
+      attempts = [...new Set([...starts, ...extra.filter(t => t >= window.start && t < window.end)])].sort((a,b)=>a-b);
+    }
+    let first;
+    for (const start of Number.isFinite(pick?.start) ? [pick.start] : attempts) {
+      const outcome = inspect(id, start, pick?.revised ? Math.min(calendar.end, dayStart(start) + 1440) : window.end, pick?.revised);
+      if (outcome.result) return [outcome];
+      first ??= outcome;
+    }
+    return [first];
   }).filter(Boolean);
   const valid = tries.filter(({ result }) => result);
   if (valid.length) return { valid };

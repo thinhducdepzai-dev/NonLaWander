@@ -1,3 +1,4 @@
+import { executionSnapshot } from '../public/agent-execution.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chatDocumentReply, maxChatDocumentBytes, readChatDocument } from '../public/chat-documents.js';
@@ -51,16 +52,18 @@ test('chat can require persistence and commit a calendar change with its message
   const other = store.create();
   store.setCalendarRange(id, wallMinute('2026-12-18', '16:00'), wallMinute('2026-12-20', '02:00'));
   store.setCalendarMode(id, 'manual');
+  store.setAgentMode(id, 'auto');
   const initial = store.get(id);
+  const permission = { snapshot: executionSnapshot(initial, 'chat-add'), active: () => true, direct:true };
   const draft = { modelId: 'local-demo', messages: [{ author: 'you', text: 'Thêm suất 19:30', attachmentName: 'notes.md' }] };
   const add = { type: 'add-session', sessionId: 'hoa-nhac-20261218-1930' };
   const withConversation = (change) => ({ ...draft, messages: [...draft.messages, { author: 'demo', text: 'Đã thêm', undoId: change.undoId }] });
   blocked = true;
   assert.equal(store.saveConversation(id, draft, {}, { requireStorage: true }), null);
-  assert.deepEqual(store.changeCalendar(id, add, { withConversation }), { storageFailed: true });
+  assert.deepEqual(store.changeCalendar(id, add, { withConversation, permission, sources: [] }), { storageFailed: true });
   assert.deepEqual(store.get(id), initial);
   blocked = false;
-  const result = store.changeCalendar(id, add, { withConversation });
+  const result = store.changeCalendar(id, add, { withConversation, permission, sources: [] });
   const reopened = createTripStore(storage).get(id);
   assert.equal(reopened.draft.calendar.events[0].sessionId, add.sessionId);
   assert.equal(reopened.conversation.messages[0].attachmentName, 'notes.md');

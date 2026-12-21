@@ -1,3 +1,5 @@
+import { dateOf } from './calendar.js';
+import { openingHours } from './planner.js';
 import { agentLimits } from './agent-limits.js';
 import { eggCoffeeClass, agentBudget, agentCriteria, agentDate, agentEvidence, agentSearch, agentTry, agentVisitImpact, agentWindow, budgetScopeAnswer,
   describeAgentRoute, draftContext, hasAgentDate, mealBudgetLabel, pickupRequest, readAgentBudgets, splitAgentStages } from './agent-schedule.js';
@@ -75,6 +77,12 @@ function evidenceReply(place, text, workshop, previous) {
     if (!fact && unspecified && dishes.length === 1) fact = dishes[0];
   }
   if (fact) source = sources.find(s => s.url === fact.sourceUrl);
+  if (!source && place.explore && !price && !activity && !vibe && !sameSource &&
+      /^(?:nguon|nguon thong tin|link)(?: o dau| tu dau| nao)?$/.test(text)) {
+    const map = sources.find(source => source.coverage && source.url);
+    if (map) return { reply:[place.name, map.title, map.coverage, map.url].join(' · '),
+      evidenceRef:{placeId:place.id,kind:'address',sourceId:map.url,status:'referenced'}, citations:[] };
+  }
   if (!source) return missing(address ? 'địa chỉ' : price ? 'giá' : activity ? 'lớp học' : vibe ? 'không gian yêu cầu' : 'thông tin này');
   const checked = fact?.checkedOn ?? source.checkedOn;
   const official = /\btrang chinh thuc\b/u.test(topicKey(source.title));
@@ -95,7 +103,7 @@ function followUp(text) {
   if (/^(?:goi y|tim|tu van)\b/u.test(text)) return null;
   if (/\b(?:nguon|link|tu dau|xac minh khi nao|chinh thuc|co chac|dan chung)\b/u.test(text) &&
       !/\b(?:di tu dau|bat dau tu dau)\b/u.test(text)) return 'source';
-  if (/\b(?:gia|bao nhieu tien)\b/u.test(text) && /\b(?:bao nhieu|the nao|may tien)\b/u.test(text)) return 'price';
+  if (/\b(?:gia|chi phi|bao nhieu tien)\b/u.test(text) && /\b(?:bao nhieu|the nao|may tien)\b/u.test(text)) return 'price';
   if (/\b(?:dia chi|mo cua|toa do|dac biet|con cho|gia do uong)\b/u.test(text)) return 'detail';
   if (/\b(?:quan|cho|phuong an)\b.*\b(?:ten gi|thi sao)\b/u.test(text) && !text.startsWith('neu ')) return 'detail';
   if (/\b(?:bao xa|co gan)\b/u.test(text)) return 'distance';
@@ -125,7 +133,8 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   // Historical positions can answer a question, never authorize a write.
   const options = history?.length ? history.map(id => live.find(o => o.id === id) ?? { id }) : live;
   const clarified = prior?.pendingInquiry && chosenOption(options, text);
-  const intent = followUp(text) ?? (clarified && prior.pendingInquiry);
+  const viewed = prior?.browse && !prior.chooseAdvice && !clarified && chosenOption(options, text);
+  const intent = followUp(text) ?? (clarified ? prior.pendingInquiry : viewed && 'detail');
   if (intent) {
     const picks = prior?.picks?.filter(Boolean) ?? [];
     const ordinal = text.replace('dau tien', 'thu nhat').match(/(?:quan|cho|muc|phuong an) (?:thu )?(?:nhat|hai|ba|[1-9])\b/u);
@@ -138,14 +147,14 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     const current = referencedVisit || (visits.length === 1 && visits[0]);
     const visit = !options.length && !picks.length && current && ['price', 'detail', 'distance', 'source'].includes(intent)
       ? { id: current.placeId } : undefined;
-    const target = namedMatches.length && !named && !ordinal ? undefined : clarified || (!ordinal && !named && recent) || (ordinal ? chosenOption(options, ordinal[0]) : named ?? focus ?? visit ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1)));
+    const target = viewed || (namedMatches.length && !named && !ordinal ? undefined : clarified || (!ordinal && !named && recent) || (ordinal ? chosenOption(options, ordinal[0]) : named ?? focus ?? visit ?? (options.length === 1 ? options[0] : options.length ? undefined : picks.at(-1))));
     return { ...prior, tripId, turnId: crypto.randomUUID(), requestId: prior?.requestId ?? crypto.randomUUID(),
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple', running: true, toolsUsed: 0, message,
       inquiry: { intent, target, question: clarified ? prior.pendingQuestion : topicKey(message.replace(/(?<!\p{L})(?:bạn|bàn)(?!\p{L})/giu, ' ')) } };
   }
   const explicit = !/[?？]/u.test(message) && /^lay ((?:quan|cho|phuong an|muc) .+) luon$/u.exec(text);
   const ordinalChoice = explicit && chosenOption(options, explicit[1]);
-  const selected = ordinalChoice ? alternatives?.find(o => o.id === ordinalChoice.id && o.preview)
+  const selected = ordinalChoice ? alternatives?.find(o => o.id === ordinalChoice.id && (o.preview || o.browse))
     : prior?.chooseAdvice && alternatives && chosenOption(alternatives, text);
   const staleFocus = prior?.focusId && alternatives?.length &&
     !alternatives.some(option => option.id === prior.focusId);
@@ -158,10 +167,13 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
       turnId: crypto.randomUUID(), toolsUsed: 0, running: true, message,
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple' };
     if (!allowAutoSave || !alternatives?.length) return { ...request, adviceReply: 'Chưa có phương án tư vấn để áp dụng trong chuyến này.' };
-    if (!selected && alternatives.length > 1) return { ...request, chooseAdvice: true,
+    const focused = prior?.browse && !prior.chooseAdvice && alternatives.find(o => o.id === prior.focusId);
+    if (!selected && !focused && alternatives.length > 1) return { ...request, chooseAdvice: true,
       adviceReply: 'Bạn muốn áp dụng phương án nào?' };
     const picks = [...request.picks];
-    const option = selected || alternatives[0];
+    const option = selected || focused || alternatives[0];
+    if (option.browse) return { ...request, browse:false, browsePick:option, picks:[option], autoSave:true,
+      chooseAdvice:false, adviceOptions:undefined, adviceReply:undefined, awaiting:null };
     const { preview, ...selection } = option;
     picks[request.stages.length - 1] = selection;
     return { ...request, picks, preview, autoSave: true, awaiting: null, adviceOptions: undefined,
@@ -446,7 +458,17 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       if (/\bmo cua\b/u.test(question)) request.evidenceRef = { placeId: place.id, kind: 'hours', status: place.hours?.length ? 'known' : 'unknown' };
       if (/\btoa do\b/u.test(question)) return answer(place.name + (Number.isFinite(place.lat) && Number.isFinite(place.lon)
         ? ' · Đã có tọa độ.' : ' · Chưa có tọa độ để tính chặng đi.'), details);
-      if (/\bmo cua\b/u.test(question)) return answer(place.name + ' · Hãy xác nhận giờ mở cửa với quán trước khi đi.', details);
+      if (/\bmo cua\b/u.test(question)) {
+        const calendar = calendarOf(getTrip(scope.tripId)?.draft);
+        const day = calendar && agentDate(request.message.replace(/(?:mục|quán|chỗ|phương án) thứ (?:hai|ba|[2-7])/giu,''), calendar);
+        if (!place.hours?.length) return answer(place.name + ' · Chưa có giờ mở cửa được xác minh.', details);
+        if (day == null) return answer(place.name + ' · Bạn muốn xem giờ mở cửa ngày nào trong chuyến?', details);
+        const date = dateOf(day);
+        const hours = openingHours(place,date).map(h => h.start + '–' + h.end);
+        return answer(place.name + ' · ' + date + ' · ' + (hours.length
+          ? 'Giờ tham khảo ' + hours.join(', ') + '. Hãy xác nhận lại trước khi đi.'
+          : 'Chưa có giờ mở cửa cho ngày này.'), details);
+      }
       if (workshop) return answer(place.name + ' · Giá lớp không phải giá đồ uống. Cần quán xác nhận ngày, giờ và chỗ.', details);
       const facts = (place.topicEvidence ?? []).filter(f => place.sources?.some(s => s.url === f.sourceUrl) && !eggCoffeeClass(f.label));
       return answer([place.name, place.address, ...facts.map(f => f.label)].filter(Boolean).join(' · '), { ...details, citations: facts });
@@ -457,6 +479,8 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       return answer([place.name, note, 'Cần quán xác nhận chỗ và khung giờ lớp cho ngày bạn chọn.'].filter(Boolean).join(' · '), details);
     }
     if (intent === 'price') return answer(`${place.name} · ${place.cost == null ? 'Chưa xác minh giá lượt ghé.' : place.cost.toLocaleString('vi-VN') + ' ₫/người.'}`, details);
+    if (!Number.isFinite(target.start) || !Number.isFinite(target.end))
+      return answer(place.name + ' · Chưa chọn giờ ghé. Bạn muốn thử khung giờ nào?', details);
     return answer(`Phương án vừa xem ghé ${place.name} từ ${timeOf(target.start)} đến ${timeOf(target.end)}. Lịch sẽ được kiểm tra lại khi áp dụng.`, details);
   }
   if (request.adviceReply) return answer(request.adviceReply, request.chooseAdvice ? {
@@ -479,6 +503,36 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if (current.error) return answer(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
   let { trip, calendar, version } = current;
   if (!calendar?.mode) return answer('Hãy thiết lập ngày và giờ chuyến trước để mình kiểm tra lịch.');
+  if (request.browsePick) {
+    const pick = request.browsePick;
+    delete request.browsePick;
+    const criteria = { text:request.stages[0], custom:false };
+    if (refreshCatalog) {
+      onProgress('find');
+      const snapshot = await refreshCatalog();
+      if (activeTripId() !== scope.tripId) return {discarded:true};
+      if (snapshot.reason) return answer(snapshot.reason);
+    }
+    const day = agentDate('', calendar);
+    if (day === null) return answer('Bạn muốn ghé vào ngày nào trong chuyến?');
+    // try rechecks the query and the current branch against the fresh catalog.
+    const result = await call('try', { criteria, step:0, calendar, initialVersion:version, request,
+      candidates:[{id:pick.id}], pick:{id:pick.id}, usedPlaces:[[pick.id,pick.decision]],
+      date:'', timeText:'', originalWindow:agentWindow('', day, calendar), final:true });
+    if (result.error === 'scope') return {discarded:true};
+    if (result.error) return answer(limited);
+    if (result.changed || result.version && result.version !== version)
+      return answer('Lịch hoặc dữ kiện đã thay đổi. Hãy tìm lại trước khi áp dụng.');
+    const visit = result.valid?.[0];
+    if (!visit) return answer([result.reason,'Mình giữ nguyên lịch. Bạn muốn thử giờ khác?'].filter(Boolean).join(' '));
+    const selection = makeChoice(visit, result);
+    request.picks = [selection];
+    const step = {selection, criteria, constraints:result.constraints, allowUnknownPrice:false};
+    return answer(describeAgentRoute(calendar, visit.result.calendar, [visit.result], result.places, trip, result.budget), {
+      choices:[selection.id], citations:selection.citations,
+      plan:{...scope,version,steps:[step],selections:request.picks,costs:visit.result.costs},
+    });
+  }
   if (request.preview) {
     const { steps, costs } = request.preview;
     delete request.preview;
@@ -499,7 +553,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if (request.awaiting?.type === 'choose') return answer('Hãy chọn một địa điểm trong danh sách.', {
     ...choiceCards(request.awaiting.options), awaiting: request.awaiting,
   });
-  if (request.transport !== 'walk' && tripTransport(trip, request.stages.join(' ')) !== 'walk') return answer(transportNotice,
+  if (!request.browse && request.transport !== 'walk' && tripTransport(trip, request.stages.join(' ')) !== 'walk') return answer(transportNotice,
     { awaiting: { type: 'transport', stage: 0 }, prompts: [{ label: 'Đi bộ', text: 'Đi bộ' }] });
   if (request.stages.length > 3) return answer('Bạn muốn kiểm tra tối đa ba lượt ghé nào trước?');
 
@@ -534,13 +588,13 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     if (search.error === 'scope') return { discarded: true };
     if (search.error) return partial(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
     if (search.unavailable) return partial(search.unavailable);
-    if (search.needsMeal) return partial('Bạn muốn ăn bữa chính hay ăn nhẹ?', {
+    if (!request.browse && search.needsMeal) return partial('Bạn muốn ăn bữa chính hay ăn nhẹ?', {
       awaiting: { type: 'meal', stage: step }, prompts: ['Bữa chính', 'Ăn nhẹ', 'Khác'].map((text) => ({ label: text, text })),
     });
     if (search.needsTopic) return partial('Bạn muốn một buổi đi chơi theo vibe nào?', {
       awaiting: { type: 'topic', stage: step }, prompts: initialOptions,
     });
-    if (agentDate(date, baseline) === null) return partial('Bạn muốn xếp vào ngày nào trong chuyến? Hãy nhập ngày/tháng.',
+    if (!request.browse && agentDate(date, baseline) === null) return partial('Bạn muốn xếp vào ngày nào trong chuyến? Hãy nhập ngày/tháng.',
       { awaiting: { type: 'date', stage: step } });
     const { criteria } = search;
     const terms = vibes.filter(v => matchesTopic(text, v.label)).map(v => ({ field: 'vibe', value: v.id, strength: 'preferred' }));
@@ -555,6 +609,8 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const mealLimit = agentBudget(request, trip, step).mealLimit;
     const pick = request.picks[step];
     if (search.workshop && !search.rows.length) return answer('Library chưa có bằng chứng đúng chi nhánh cho lớp pha cà phê trứng.');
+    if (!search.rows.length && request.browse)
+      return answer('Explore chưa có địa điểm đủ căn cứ cho các điều kiện này. Bạn muốn thay tiêu chí nào?');
     if (!search.rows.length) return partial('Library chưa có địa điểm đủ căn cứ cho phần này. Bạn muốn thử món hoặc hoạt động nào khác?', {
       awaiting: { type: 'change', stage: step },
     });
@@ -565,6 +621,8 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
         awaiting: { type: 'change', stage: step },
       });
     }
+    const browse = request.browse && !request.autoSave && request.stages.length === 1 && !search.workshop;
+    const decisions = browse && new Map(catalog().map(place => [place.id, placeDecision(place)]));
     if (model && !notice && !pick) {
       const input = { task: 'chat', request: criteria.text.slice(0, 600), context: search.context,
         candidates, agent: scope };
@@ -576,6 +634,15 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       const order = [...new Set((ranked.options ?? []).flatMap(({ ids }) => ids))];
       const rank = (id) => order.includes(id) ? order.indexOf(id) : order.length;
       candidates = candidates.toSorted((a, b) => rank(a.id) - rank(b.id));
+    }
+    if (browse) {
+      const shown = candidates.slice(0, 5);
+      const current = new Map(catalog().map(place => [place.id, place]));
+      if (shown.some(({ id }) => decisions.get(id) !== placeDecision(current.get(id))))
+        return answer('Dữ kiện vừa thay đổi. Hãy tìm lại để xem kết quả mới.');
+      request.adviceOptions = shown.map(({ id, name }) => ({ id, name, browse:true, decision:decisions.get(id) }));
+      return answer([notice, 'Có ' + shown.length + ' gợi ý trong Explore. Chưa kiểm tra giờ ghé và chặng đi.']
+        .filter(Boolean).join(' '), {choices:shown.map(row=>row.id), citations:optionCitations(shown)});
     }
     if (search.workshop) {
       request.classPlaces = candidates.map(({ id, name }) => ({ id, name }));
@@ -729,7 +796,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
       `Đã chọn ${selected.length}/${request.stages.length} địa điểm${selected.length ? ` · ${selected.join(', ')}` : ''}`,
       `Chọn cho mục ${stage + 1}: ${request.stages[stage]}`,
       result.pickup?.pending ? 'Chọn phương án đã kiểm tra. Mốc đón bạn cần có trên lịch nháp trước khi tự lưu.'
-        : 'Khi chọn đủ, các lượt sẽ tự lưu vào nháp nếu lịch vẫn hợp lệ.',
+        : 'Khi chọn đủ, mình sẽ kiểm tra lịch trước khi áp dụng theo quyền sửa nháp.',
     ].filter(Boolean).join('\n'), { ...choiceCards(choices), awaiting: { type: 'choose', stage, options: choices } });
   }
 }

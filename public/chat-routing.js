@@ -44,6 +44,19 @@ export function vietnamese(original) {
     offset: relative ? (relative[1]==='som hon' ? -1 : 1)*(relative[2]==='nua tieng' ? 30 : parseInt(relative[2],10)) : null };
 }
 
+// Classify before generating a plan. A clock, a day or an explicit request to
+// fit a visit requires simulation. A normal search has no calendar constraint.
+export function exploreIntent(input) {
+  const text = input.search.replace(/^(?:(?:thoi|vay|minh doi y|cho minh|cho toi|toi muon|minh muon|hay|vui long) )+/, '');
+  if (input.budget || /\b(?:lap lich|xep|them|thay|bo diem|doi diem|doi gio|roi|so sanh|ap dung|xoa|dat cho)\b/.test(text)) return;
+  const query = text.replace(/^(?:tim kiem|tim|goi y|tham khao|tu van|kham pha) (?:giup (?:minh|toi) )?/, '');
+  if (query === text && !/^(?:quan ca phe|ca phe|nha hang|bao tang|nghe thuat|cong vien|cho chup anh)\b/.test(text)) return;
+  if (/\b(?:gia bao nhieu|dia chi|nguon|mo cua luc|the nao|o dau)\b/.test(query)) return;
+  const fit = input.times.length || /\b(?:hom nay|ngay mai|thu (?:hai|ba|tu|nam|sau|bay)|chu nhat|(?:buoi|vao) (?:sang|chieu|toi)|(?:trong|voi|hop|vua) lich|con kip|khung gio|luc \d+)\b/.test(query) ||
+    /\d+[./-]\d+/.test(input.normalized);
+  return { browse:!fit, query:query.replace(/ (?:nhe|di|voi)$/, '') };
+}
+
 export function routeChat(message, memory = {}, { available = true, visits = [] } = {}) {
   const input = vietnamese(message);
   const { intentKey: t, normalized, budget } = input;
@@ -56,13 +69,20 @@ export function routeChat(message, memory = {}, { available = true, visits = [] 
   if (/^(?:huy|thoi|dung lai|(?:khoan )?giu nguyen nhu cu)$/u.test(t)) return result('local','cancel');
   if (negative && /\bhoi (?:thu|thoi)\b/u.test(t)) return result('local','negative');
   if (/\bquay lai\b.*\b(?:doi|move|thay)\b/u.test(t)) return deep('multiple_intents');
+  if (!question && !negative && /^(?:thoi )?lam nhu cu(?: di)?$/.test(input.search))
+    return memory.pending ? result('local','cancel') : result(memory.undoId ? 'local':'clarify','undo',!!memory.undoId);
+  if (!question && !negative && (/^giu (?:nguyen )?(hai|ba|\d+) diem dau (?:doi|thay) diem cuoi$/.test(input.search) ||
+      /^(?:thay|doi) (?:quan|diem|cho) (?:nay|do|vua them) (?:bang|sang) /.test(input.search) ||
+      /^(?:doi|chuyen|lui|bo|xoa) (?:diem|luot ghe|quan) (?:thu |dau|cuoi|vua them)/.test(input.search)))
+    return result(visits.length || memory.visitId ? 'local':'clarify','edit',!!(visits.length || memory.visitId));
   if (mixed) return deep('multiple_intents');
   if (negative) return result('local','negative');
   if (/\b(?:so sanh|so voi|doi y|nghi lai)\b/u.test(t)) return deep('comparison_or_change');
   if (budget?.unit === 'group' || budget?.unit === 'ambiguous') return result('clarify','group_budget');
   if (/^(?:thu|xem truoc|cho xem) /u.test(t)) return result('local','consult');
   if (/^(?:hoan tac|undo)$/u.test(t) && !question) return result(memory.undoId ? 'local':'clarify','undo',!!memory.undoId);
-  if (/\b(?:nguon|link|tu dau|chinh thuc|trang do|gia the nao|gia bao nhieu|bao nhieu tien|co ban)\b/u.test(t))
+  if (/\b(?:nguon|link|tu dau|chinh thuc|trang do|gia the nao|gia bao nhieu|bao nhieu tien|co ban)\b/u.test(t) ||
+      (!budget && !/\b(?:va|roi|tung cach)\b/.test(t) && /\b(?:chi phi|dia chi|mo cua|toa do)\b/.test(t)))
     return result(memory.placeId || visits.length===1 ? 'local':'clarify','inquiry');
   if (question && /\b(?:doi|move|them|xoa|bo|ap dung|xep|dat|lay|dua|chi hoi)\b/u.test(t)) return result('local','consult');
   if (/^(?:chon )?(?:(?:muc|phuong an|quan) )?(?:thu )?(?:\d+|nhat|hai|ba)$/u.test(t))

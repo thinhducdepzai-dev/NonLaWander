@@ -1,3 +1,4 @@
+import { searchLibraryPlaces } from './data.js';
 import { dayStart, momentLabel, placeCategory, openingNote } from './calendar.js';
 import { matchesTopic, topicKey, placeDecision } from './library-topics.js';
 import { walkMinutes } from './planner.js';
@@ -66,6 +67,16 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   if (consult && !(pending && /\b(?:gia bao nhieu|bao nhieu tien)\b/u.test(text))) return null;
   const visits = calendar.events.filter(e => e.placeId).toSorted((a,b) => a.start-b.start);
   const places = new Map(catalog.map(p => [p.id,p]));
+  const keepDinner = / giu (?:nguyen )?bua toi$/.test(text);
+  if (keepDinner) text = text.replace(/ giu (?:nguyen )?bua toi$/, '');
+  const keepFirst = /^giu (?:nguyen )?(hai|ba|\d+) diem dau (?:doi|thay) diem cuoi$/.exec(text);
+  const replacement = /^(?:thay|doi) (?:quan|diem|cho) (?:nay|do|vua them) bang (.+)$/.exec(text);
+  if (keepFirst) {
+    const count = Number(({hai:2,ba:3})[keepFirst[1]] ?? keepFirst[1]);
+    if (visits.length <= count) return { reply:'Điểm cuối cũng thuộc các điểm cần giữ. Bạn muốn đổi điểm nào?' };
+    text = 'doi diem nay';
+  }
+  if (replacement) text = 'doi quan nay';
   const implicit = /^(?:dich|day|lui|doi) (xuong|len som hon|len|som hon|muon hon) (.+)$/u.exec(text);
   if (implicit) {
     const direction = implicit[1] === 'xuong' ? 'muon hon' : implicit[1].startsWith('len') ? 'som hon' : implicit[1];
@@ -94,6 +105,7 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   });
   const pick = Boolean(pending && (index || named?.length));
 
+  const criteria = pick ? pending.criteria : replacement?.[1];
   const selection = index ? pending?.ids[Number(({nhat:1,hai:2,ba:3})[index[1]] ?? index[1])-1] : named?.length === 1 && named[0];
   if (pending && /\b(?:gia bao nhieu|bao nhieu tien)\b/u.test(text)) {
     const number = /(?:thu |muc |quan |phuong an )(nhat|hai|ba|\d+)\b/u.exec(text)?.[1];
@@ -114,8 +126,19 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   if (move && (Number(move[2]) >= 24 || Number(move[3]) >= 60)) {
     return { reply: 'Giờ chưa hợp lệ. Bạn muốn dời sang giờ nào, ví dụ 15:30?' };
   }
+  const ordinal = /^(?:diem|luot ghe|quan) (?:thu )?(dau tien|dau|nhat|hai|ba|tu|bon|nam|sau|bay|tam|chin|muoi|cuoi(?: cung)?|\d+)$/.exec(target);
+  const latest = /^(?:quan|diem|luot ghe) vua them$/.test(target) || replacement?.[0].includes('vua them');
   let targets;
   if (pick) targets = visits.filter(e => e.id === (pending.targetId ?? selection));
+  else if (latest) targets = visits.filter(event => event.id === context.lastAddedId);
+  else if (keepFirst) targets = visits.slice(-1);
+  else if (ordinal) {
+    const n = ordinal[1];
+    const position = n.startsWith('cuoi') ? visits.length : Number(({'dau tien':1,dau:1,nhat:1,hai:2,ba:3,tu:4,bon:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10})[n] ?? n);
+    targets = visits.filter((_, index) => index === position - 1);
+  }
+  else if (target === 'luot ghe' || target === 'diem') targets = visits;
+  else if (referenced && context.visitId) targets = visits.filter(event => event.id === context.visitId);
   else if (referenced) targets = visits.filter(event => !references.length || references.includes(event.placeId));
   else if (remove) {
     const index = remove[1] ? Number(({ nhat: 1, hai: 2, ba: 3 })[remove[1]] ?? remove[1]) - 1
@@ -126,10 +149,14 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   else if (target === 'ca phe' || intent === 'cafe') targets = visits.filter(e => isCafeVisit(e, places.get(e.placeId)));
   else targets = visits.filter(e => topicKey(e.title) === target);
   const choose = (items, targetId) => ({reply:'Bạn chọn mục nào? '+items.map((e,i)=> (i+1)+'. '+e.label).join(' · ')+'. Trả lời “Chọn 1”, “Chọn 2”…',
-    pending:{op,intent,offset,startMinute,targetId,ids:items.map(e=>e.id),version:JSON.stringify(calendar)}});
+    pending:{op,intent,offset,startMinute,targetId,criteria,keepDinner:keepDinner || pick && pending.keepDinner,labels:items.map(e=>e.label),ids:items.map(e=>e.id),version:JSON.stringify(calendar)}});
   if (!targets.length) return {reply:'Chưa tìm thấy lượt ghé phù hợp trong nháp. Bạn muốn chỉnh lượt nào?'};
   if (targets.length > 1) return choose(targets.map(e=>({id:e.id,label:e.title+' · '+momentLabel(e.start)})));
   const event = targets[0];
+  if ((keepDinner || pick && pending.keepDinner) && (matchesTopic(event.title, 'bữa tối') ||
+      event.category === 'food' && event.start - dayStart(event.start) >= 17*60)) {
+    return {reply:'Đây có thể là bữa tối cần giữ nguyên. Bạn muốn chỉnh lượt khác nào?'};
+  }
   if (event.fixed) return {reply:'Lượt này có giờ cố định. Bạn muốn điều chỉnh mục nào khác?'};
   if (op === 'chooseReplacement') {
     if (event.workshop || event.sessionId) return {reply:'Lượt này gắn với khung sự kiện. Bạn muốn chỉnh lượt nào khác?'};
@@ -141,7 +168,9 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
     const distance = anchor && current && walkMinutes(anchor, current);
     if (intent === 'near' && distance == null) return { reply: 'Cần xác định một quán cà phê và chặng đi hiện tại để so khoảng cách.' };
     if (!current) return { reply: 'Chưa xác minh được địa điểm hiện tại. Hãy chọn lại lượt ghé.' };
-    const options = catalog.filter(place => {
+    const pool = criteria ? searchLibraryPlaces(criteria, '', catalog) : catalog;
+    const options = pool.filter(place => {
+      if (place.explore && !place.hours?.length) return false;
       if (current?.wardId && context.wardIds?.includes(current.wardId) && !context.wardIds.includes(place.wardId)) return false;
       if (place.hours?.length && openingNote({ ...event, placeId: place.id }, { [place.id]: place })) return false;
       if (!compatible(place, current, event, kind, context.criteria?.[event.id])) return false;
@@ -151,6 +180,7 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
       const minutes = walkMinutes(anchor, place);
       return minutes != null && minutes < distance;
     });
+    if (!options.length && criteria) return {reply:'Chưa có nơi thay thế đủ căn cứ cho tiêu chí này. Mình giữ nguyên lịch. Bạn muốn tìm theo tiêu chí nào khác?'};
     if (!options.length) return {reply:'Library chưa có lựa chọn khác đủ căn cứ. Bạn muốn nới điều kiện nào?'};
     const question = choose(options.map(place => ({id:place.id, label:place.name+' · '+(place.address ?? '')})), event.id);
     return {reply:'Bạn muốn thay '+event.title+' bằng quán nào? '+question.reply,
@@ -162,6 +192,8 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
     if (pending.anchor && placeDecision(places.get(pending.anchor.id)) !== pending.anchor.decision) {
       return {reply:'Điểm xuất phát vừa đổi. Hãy kiểm tra lại chặng đi.'};
     }
+    if (criteria && !searchLibraryPlaces(criteria, '', catalog).some(p=>p.id === selection))
+      return {reply:'Tiêu chí đã chọn chưa được xác minh lại. Mình giữ nguyên lịch.'};
     if (!place || !pending.original || placeDecision(places.get(event.placeId)) !== pending.original ||
         placeDecision(place) !== pending.snapshots[pending.ids.indexOf(selection)]) {
       return {reply:'Dữ liệu địa điểm vừa đổi. Hãy chọn lại quán thay thế.'};

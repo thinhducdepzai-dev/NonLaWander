@@ -464,12 +464,19 @@
             <h2 id="calendar-ai-title" tabindex="-1"><span data-icon="message-circle"></span>Hỏi ý kiến AI</h2>
             <button type="button" class="ai-tool-close" aria-label="Đóng Hỏi ý kiến AI, quay về lịch" data-calendar-close-panel><span data-icon="close"></span></button>
           </header>
+          <label class="chat-policy">Quyền sửa nháp
+            <select id="calendar-agent-mode">
+              <option value="ask">Luôn hỏi trước khi sửa</option>
+              <option value="auto">Tự áp dụng vào nháp</option>
+            </select>
+          </label>
           <div id="calendar-chat-history" class="ai-tool-body" aria-label="Cuộc trò chuyện">
             <div id="calendar-chat-welcome" class="ai-welcome">
               <p id="calendar-chat-trip" class="helper"></p>
               <h3>Bạn muốn khám phá gì?</h3>
             </div>
             <ol id="calendar-messages" class="calendar-messages" aria-live="polite"></ol>
+            <section id="chat-question" class="calendar-proposal" aria-label="Làm rõ yêu cầu" hidden></section>
             <section id="calendar-proposal" class="calendar-proposal" aria-labelledby="calendar-proposal-title" hidden>
               <h3 id="calendar-proposal-title">Xem trước đề xuất</h3>
               <p id="calendar-proposal-text"></p>
