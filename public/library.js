@@ -338,7 +338,7 @@ function renderSources(sources = [], place) {
   }));
 }
 
-function renderDetailImage(image) {
+function renderDetailImage(image, gallery = [], index = 0) {
   const figure = $('library-detail-image');
   figure.hidden = !image;
   figure.replaceChildren();
@@ -375,6 +375,59 @@ function renderDetailImage(image) {
   } }), fallback);
   if (image.caption) figure.append(caption, frame);
   else figure.append(frame, caption);
+  if (gallery.length > 1) {
+    const nav = document.createElement('div');
+    nav.className = 'photo-choices';
+    nav.setAttribute('role', 'group');
+    nav.setAttribute('aria-label', 'Chọn ảnh địa điểm');
+    gallery.forEach((photo, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = i + 1;
+      button.setAttribute('aria-label', 'Ảnh ' + (i + 1) + ' · ' + photo.caption);
+      button.setAttribute('aria-pressed', String(i === index));
+      button.onclick = () => {
+        renderDetailImage(photo, gallery, i);
+        figure.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      };
+      nav.append(button);
+    });
+    figure.append(nav);
+  }
+}
+
+function visualLinks(place, links) {
+  const target = place.explore.photoLink;
+  const search = new URL('https://www.bing.com/images/search');
+  search.searchParams.set('q', [place.name, place.address || 'Hà Nội'].join(' '));
+  if (target?.mode === 'embed' && /^https:\/\/www\.tiktok\.com\/player\/v1\/\d+$/.test(target.url)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Tải nội dung từ TikTok';
+    button.onclick = () => {
+      if (!(Date.now() < Date.parse(target.expires))) return;
+      const frame = document.createElement('iframe');
+      frame.title = place.name + ' · TikTok';
+      frame.referrerPolicy = 'no-referrer';
+      frame.sandbox = 'allow-scripts allow-same-origin';
+      frame.width = 320;
+      frame.height = 480;
+      frame.src = target.url + '?autoplay=0';
+      button.replaceWith(frame);
+    };
+    links.append(button);
+  }
+  const add = (url, text) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.rel = 'noopener noreferrer';
+    link.target = '_blank';
+    link.textContent = text;
+    links.append(link);
+  };
+  if (target?.mode === 'source' && target.url.startsWith('https://'))
+    add(target.url, 'Ảnh tại ' + new URL(target.url).hostname.replace(/^www\./, ''));
+  add(search.href, 'Xem ảnh trên Internet');
 }
 
 function updateFilters() {
@@ -428,6 +481,12 @@ function renderDetail(place) {
   $('library-experience-places').hidden = true;
   if (!place) return;
 
+  if (place.unavailable) {
+    $('library-detail-description').textContent = place.unavailable === 'uncertain'
+      ? 'Có thể đã đóng cửa. Hãy kiểm tra trước khi đi.' : 'Địa điểm hiện không khả dụng.';
+    $('library-detail-content').hidden = true;
+    return;
+  }
   $('library-detail-category').textContent = place.category;
   if (place.explore) {
     $('library-detail-description').textContent += place.explore.state === 'PARTIAL'
@@ -796,6 +855,14 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
   links.hidden = !sourcePlace?.explore;
   links.replaceChildren();
   if (!links.hidden) {
+    if (sourcePlace.explore.health) {
+      const status = document.createElement('span');
+      status.textContent = sourcePlace.explore.health.state === 'ACTIVE'
+        ? 'Có ghi nhận hoạt động gần đây. Hãy kiểm tra giờ trước khi đi.'
+        : 'Chưa xác minh tình trạng hoạt động.';
+      links.append(status);
+      visualLinks(sourcePlace, links);
+    }
     for (const {url,title} of exploreSearchLinks(sourcePlace)) {
       const link = document.createElement('a');
       link.href=url;
@@ -806,7 +873,7 @@ export function renderLibrary(hash, focus, previousHash, renderActions, savedIte
     }
     links.append('Kết quả tìm kiếm chưa xác minh.');
   }
-  renderDetailImage(image);
+  renderDetailImage(image, sourcePlace?.explore?.gallery);
 
   const heading = $(isList ? 'library-title' : 'library-detail-title');
   document.title = isList ? 'Explore · NonLa Wander' : `${heading.textContent} · Explore · NonLa Wander`;

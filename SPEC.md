@@ -22,6 +22,8 @@ NonLa là web lập lịch đi chơi cá nhân hóa tại Hà Nội cho người
 
 ## Explore
 
+**D13 · Sandbox.** Chạy `npm run explore` từ Wander độc lập sau `npm ci`. 105 điểm hiện mặc định, 42 có ảnh, 2 điểm nghi đóng vẫn giữ ID. Máy chủ dev và start giữ chế độ riêng. Giữ 107 ID của D12.4. Kiểm chữ ký gói tình trạng và ảnh gắn với đúng dữ liệu gốc. Tạm ẩn chi nhánh có bằng chứng bất lợi, chặn gợi ý và lượt ghé mới, giữ nguyên lịch cũ kèm cảnh báo. Chưa xác minh khác với đang mở. Khi hết hạn, dấu hiệu hoạt động trở về chưa xác minh. Mở lại phải có căn cứ đúng chi nhánh. Tối đa bốn ảnh có quyền kèm tác giả, nguồn, giấy phép. Tách ảnh tại nguồn, nhúng có phép do khách chủ động tải và tìm ảnh theo địa điểm. Liên kết không tính vào độ phủ ảnh.
+
 **D11c · Explore.** Ưu tiên ảnh thật, không gian, hoạt động, vị trí và liên kết tham khảo trên 77 điểm. Giá tùy chọn, không đặt chỉ tiêu độ phủ giá. Chỉ áp dụng trần khi khách yêu cầu. Thiếu giá vẫn được xem và thêm tay, không đủ căn cứ để xác nhận tổng trong ngân sách. Wander có thể ra mắt trước khi Discovery tự động hóa hoàn toàn. D11 hoàn tất phạm vi kỹ thuật MVP sandbox với gói D11c, chưa sẵn sàng production. Còn 49 điểm thiếu ảnh, cần kiểm tra độ mới, hoàn thiện tự động hóa và quy trình cập nhật production. Truy vấn phức tạp vẫn có thể bỏ sót điểm phù hợp.
 
 Tên khách nhìn thấy là **Explore**. Giữ `#library`, API, khóa lưu trữ và tên module cũ để đọc lại chuyến. Điều hướng chung nối Home, My Projects và Explore. Trong chuyến, cho mở cạnh lịch trên desktop, trên màn hình hẹp trả về đúng chuyến, ngày và vị trí thao tác.

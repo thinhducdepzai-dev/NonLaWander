@@ -4,7 +4,7 @@ Chọn đúng loại đầu vào trước khi kiểm tra. `GET /api/library` tr�
 
 ## Explore sandbox
 
-`npm run explore` đọc `data/explore/hanoi.json` và `signed.json` từ repo `NonLa-Discovery` cạnh Wander. `scripts/explore.mjs` dùng khóa công khai đã ghim trong repo, xác minh Ed25519, đích `wander:explore:sandbox`, profile `d11c-osm-v1` với `explore-v3-public.pem` (vẫn đọc D11b.1 và D11b.2 bằng khóa cũ), hash dataset, ID, nhánh, phiên bản và hash ảnh. Dữ liệu nguồn đã tuyển chọn và gói ký phải cùng phiên bản. Không tái ký để bỏ qua lỗi kiểm tra.
+`npm run explore` dùng scripts/current-explore.mjs và gói D13 độc lập trong scripts/release. Gói D12.4 chỉ được tin với phần tình trạng D13 hợp lệ trên đường này. Replay cũ qua `node scripts/explore.mjs` đọc `data/explore/hanoi.json` và `signed.json` từ repo `NonLa-Discovery` cạnh Wander. `scripts/explore.mjs` dùng khóa công khai đã ghim trong repo, xác minh Ed25519, đích `wander:explore:sandbox`, profile `d11c-osm-v1` với `explore-v3-public.pem` (vẫn đọc D11b.1 và D11b.2 bằng khóa cũ), hash dataset, ID, nhánh, phiên bản và hash ảnh. Dữ liệu nguồn đã tuyển chọn và gói ký phải cùng phiên bản. Không tái ký để bỏ qua lỗi kiểm tra.
 
 Wander dựng SQLite trong bộ nhớ, khóa chỉ đọc, chặn ghi qua màn duyệt và tắt OAuth. Model chỉ mock, điểm hiển thị là dữ liệu thật của lô. Giữ ID cũ nếu đã đối chiếu, các điểm còn lại có ID theo loại đối tượng và mã OSM. Không tự ghép cùng tên giữa các kho. Khi bằng chứng vé hết hạn, bỏ vé khỏi snapshot mới. Nháp cần kiểm tra lại trước khi ghi. Bản chốt vẫn đọc được từ trình duyệt. Gói không tự chạy D10.
 

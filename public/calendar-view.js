@@ -321,7 +321,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     open.className = 'calendar-event-open';
     open.setAttribute('aria-label', `${event.title}, ${timeRange(event.start, event.end)}`);
     timing.textContent = `${timeOf(event.start)}–${timeOf(event.end)}`;
-    const warning = { temporary: 'Tạm đóng cửa', moved: 'Đã chuyển địa chỉ', closed: 'Đã đóng cửa',
+    const warning = { uncertain: 'Có thể đã đóng cửa', temporary: 'Tạm đóng cửa', moved: 'Đã chuyển địa chỉ', closed: 'Đã đóng cửa',
       permanent: 'Đã đóng cửa', expired: 'Cần xác minh lại', revoked: 'Đã thu hồi' }[place?.unavailable];
     title.textContent = warning ? warning + ' · ' + event.title : event.title;
     if (warning) open.setAttribute('aria-label', title.textContent + ', ' + timing.textContent);
