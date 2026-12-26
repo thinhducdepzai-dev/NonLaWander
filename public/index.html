@@ -361,6 +361,17 @@
         <h1 id="calendar-setup-title" tabindex="-1">Chuyến đi của bạn diễn ra khi nào?</h1>
         <p id="calendar-pending-session" class="helper" hidden></p>
         <p class="helper">Giờ Hà Nội (UTC+7)</p>
+        <details id="trip-intake">
+          <summary class="text-button">Trao đổi trước khi chọn ngày</summary>
+          <form id="trip-intake-form">
+            <label class="field">Bạn dự định đi khi nào?
+              <input id="trip-intake-message" maxlength="500" required placeholder="Ví dụ, cuối tuần sau đi hai hôm">
+            </label>
+            <button class="text-button" type="submit">Gửi</button>
+            <div id="trip-intake-reply" class="helper" role="status"></div>
+            <button id="trip-intake-use" class="primary-button" type="button" hidden>Dùng khung chuyến và số người</button>
+          </form>
+        </details>
         <form id="calendar-range-form" novalidate>
           <div class="calendar-range-fields">
             <fieldset class="field">

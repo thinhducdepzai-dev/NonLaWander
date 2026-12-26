@@ -96,6 +96,19 @@ function scoreClause(query, {title,address,zone,terms}) {
   return score;
 }
 
+// View evidence is only an alternative to a request for a waterside location.
+export function lakeViewAlternatives(query, catalog) {
+  if (!/\bben ho$/.test(query)) return;
+  return searchExplore(query.replace(/ben ho$/, 'view ho'), catalog)
+    .filter(p=>p.explore.features.some(f=>f.id==='lake' && f.kind!=='suggestion' && f.url)).slice(0,5);
+}
+
+// Only score the optional clause on branches that already passed the filters.
+export function preferredExploreIds(query, matches, catalog) {
+  const {preferred} = exploreRequest(query, catalog);
+  return new Set(preferred ? matches.filter(p=>scoreClause(preferred,evidence(p))).map(p=>p.id) : []);
+}
+
 export function searchExplore(query, catalog) {
   const key = normalize(query);
   if (!key) return query?.trim() ? [] : catalog.slice();

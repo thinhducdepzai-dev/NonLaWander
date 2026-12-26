@@ -1,4 +1,7 @@
-import { momentLabel } from './calendar.js';
+import { calendarBudget, calendarLegs, dayStart, momentLabel, orderedEvents, timeOf } from './calendar.js';
+import { agentTry } from './agent-schedule.js';
+import { executionIssue } from './agent-execution.js';
+import { searchLibraryPlaces } from './data.js';
 import { topicKey } from './library-topics.js';
 
 // Navigation only returns data. In particular, answering the final question
@@ -14,10 +17,75 @@ export function exploreQuestions(snapshot) {
   ]);
 }
 
+export function walkingQuestion(input, calendar) {
+  if (!/\b(?:thay|doi) (?:doan|chang) di bo\b/.test(input.search)) return;
+  const hasLeg = calendar.events.some(e=>e.category==='travel') || calendarLegs(calendar.events).length > 0;
+  const indoor = /\btrong nha\b/.test(input.search) && !/\b(?:khong|tru|dung)\b/.test(input.search);
+  const preference = /(?:ưu tiên|uu tien) ([\p{L} ]{1,60})[.!]?$/iu.exec(input.normalized);
+  const goal = 'hoạt động' + (indoor ? ' trong nhà' : '') + (preference ? ', ưu tiên ' + preference[1] : '');
+  const note = hasLeg ? '' : 'Nháp chưa có chặng đi bộ để thay. ';
+  return note + 'Bạn muốn thay chặng đi bộ nào bằng ' + goal + '?';
+}
+
+// Keep the exact activity requested, without turning a walk into a visit.
+// The clarification is only valid for the next turn in the same draft.
+export function walkingGoal(input) {
+  const match = /\b(?:doan|chang) di bo (?:sang|bang) (.+)$/.exec(input.search);
+  if (match && !input.times.length && !input.budget && !/\b(?:dung|khong|tru|neu|chua)\b/.test(input.search))
+    return match[1];
+}
+
+export function gapRequest(input) {
+  if (input.times.length || input.budget) return;
+  const pair = /^(?:(?:y (?:minh|toi) la|thu|xem truoc) )?(?:them|chen|xep) (.+?) (?:vao )?giua (?:hai|2) (?:quan|diem|luot ghe) (dau|cuoi)(?: tien)?$/.exec(input.search);
+  if (pair) return {query:pair[1],end:pair[2]};
+}
+
+export function gapPreview({query,end},trip,places) {
+  const calendar=trip.draft.calendar;
+  const visits=orderedEvents(calendar.events.filter(e=>e.placeId));
+  const [left,right]=end==='dau' ? visits.slice(0,2) : visits.slice(-2);
+  if (!right || left.end>=right.start || dayStart(left.start)!==dayStart(right.start))
+    return 'Cần hai lượt ghé cùng ngày với khoảng trống ở giữa. Bạn muốn thử chặng nào?';
+  const anchors='Giữ nguyên ' + left.title + ' và ' + right.title + '. ';
+  const candidates=searchLibraryPlaces(query,'',places)
+    .filter(p=>!p.unavailable && p.id!==left.placeId && p.id!==right.placeId);
+  if (!candidates.length)
+    return anchors + 'Chưa tìm được nơi đủ căn cứ cho hoạt động này, nên chưa thể tính hai chặng đi bộ.';
+  const catalog=Object.fromEntries(places.map(p=>[p.id,p]));
+  const budget=calendarBudget(trip.draft);
+  const trial=agentTry({calendar,catalog,candidates,budget,criteria:{exactIds:[]},
+    window:{start:left.end,end:right.start},repair:false});
+  for (const {result} of trial.valid ?? []) {
+    if (executionIssue({...result,budget})) continue;
+    const {event,afterLegs}=result;
+    const incoming=afterLegs.find(l=>l.from.id===left.id && l.to.id===event.id);
+    const outgoing=afterLegs.find(l=>l.from.id===event.id && l.to.id===right.id);
+    if (![incoming,outgoing].every(l=>Number.isFinite(l?.minutes) && !l.unknown && !l.explicit)) continue;
+    return anchors + 'Đi bộ khoảng ' + incoming.minutes + ' phút đến ' + event.title +
+      ', ghé ' + momentLabel(event.start) + '–' + timeOf(event.end) + ', rồi đi bộ khoảng ' +
+      outgoing.minutes + ' phút đến ' + right.title + '. ' +
+      (result.costs.missingCostCount ? 'Chưa đủ giá để tính tổng. ' : '') + 'Chỉ xem trước, chưa đổi nháp.';
+  }
+  return anchors + 'Chưa xác nhận được phương án vừa khung giờ, ngân sách và cả hai chặng đi bộ.';
+}
+
+// The composer and the step form accept the same exact clock. A question
+// or a second instruction must never be consumed as a confirmation.
+export function timeReply(form, text) {
+  if (!form?.steps[form.index]?.move || /[?？]/u.test(text)) return;
+  const value = text.trim().replace(/[.!]+$/u,'').replace(/\s+(?:nhé|nhe|được đấy|duoc day)$/iu,'');
+  return advanceQuestion(form,'next',value).selection;
+}
+
 export function missingTimeQuestion(snapshot, input) {
-  if (!/^(?:move|chuyen|lui) (?:diem|luot ghe|quan)(?: (?:nay|do|vua them|dau tien|cuoi(?: cung)?|thu (?:nhat|hai|ba|\d+)))?$/.test(input.intentKey)) return;
+  if (/[?？]/u.test(input.original)) return;
+  const request = input.normalized.replace(/[.!]+$/, '').replace(/ (?:giúp|giup) (?:tôi|toi|mình|minh|tớ|to)$/iu, '');
+  const move = request.replace(/^(?:đổi giờ|doi gio) /iu,'Dời ');
+  if (!/^(?:doi|chuyen|lui) (?:diem|luot ghe|quan)(?: (?:nay|do|vua them|dau tien|cuoi(?: cung)?|thu (?:nhat|hai|ba|\d+)))?$/.test(topicKey(move)) ||
+      move===request && !/^(?:move|chuyen|lui) /.test(input.intentKey)) return;
   return startQuestion(snapshot, [
-    {label:'Bạn muốn dời sang giờ nào?', choices:['09:00','14:00','17:00'], move:input.normalized.replace(/[.!]+$/, '')},
+    {label:'Bạn muốn dời sang giờ nào?', choices:['09:00','14:00','17:00'], move},
   ]);
 }
 

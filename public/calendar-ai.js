@@ -1,13 +1,16 @@
 import { executionMode, executionSnapshot, stillCurrent, sourceSnapshot, executionIssue } from './agent-execution.js';
-import { editQuestion, exploreQuestions, missingTimeQuestion, renderQuestion } from './chat-clarification.js';
+import { editQuestion, exploreQuestions, gapPreview, gapRequest, walkingGoal, missingTimeQuestion, timeReply, renderQuestion, walkingQuestion } from './chat-clarification.js';
 import { intentContext, validIntent, safeContext } from './intent.js';
-import { exploreIntent, routeChat } from './chat-routing.js';
+import { exploreIntent, ordinalReferences, previewPlan, routeChat, visitPosition } from './chat-routing.js';
 import { conversationState } from './conversation-memory.js';
 import { workshopSlot } from './workshop-slot.js';
-import { visitEdit } from "./chat-visit-edit.js";
-import { isExploreCatalog, exploreRequest } from './explore-retrieval.js';
+import { browseSlots, implicitPreview } from './semantic-slots.js';
+import { capture, inspect } from './semantic-frame.js';
+import { compareVisits, describePair, comparisonEditQuestion, removalChoices, removalPreview } from './chat-comparison.js';
+import { keepFirstReplacement, ordinalEdit, visitEdit } from "./chat-visit-edit.js";
+import { isExploreCatalog, exploreRequest, lakeViewAlternatives } from './explore-retrieval.js';
 import { searchLibraryPlaces, refreshAgentLibrary, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
-import { availableStart, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
+import { availableStart, calendarCosts, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
 import { eventLibraryHref, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { libraryImage } from './library-images.js';
 import { wardPreference, wards } from './wards.js';
@@ -356,7 +359,7 @@ const progressLabels = {
 };
 
 function reasonForPreview(message) {
-  const change = /^nếu ((?:dời|chuyển|lùi) .+?) thì sao[?？.]?$/iu.exec(message.trim());
+  const change = /^nếu ((?:dời|chuyển|lùi|đẩy) .+?) thì sao[?？.]?$/iu.exec(message.trim());
   return change && 'Xem trước ' + change[1];
 }
 
@@ -685,7 +688,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const current = readTrip(trip.id);
     if (!current) return;
     if (turn.analysis && (current.conversation?.memory?.revision ?? 0) !== turn.intentRevision) return refresh(current);
-    if (appliesAdvice(message) && chat.agent?.turnId !== current.conversation?.agent?.turnId) {
+    if ((appliesAdvice(message) || turn.routing.adviceIndex !== undefined) && chat.agent?.turnId !== current.conversation?.agent?.turnId) {
       refresh(current);
       return;
     }
@@ -694,7 +697,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       return;
     }
     const conversation = { ...chat, ...current.conversation };
-    const agent = beginTripAgent(trip.id, message, turn.routing?.browse ? null : conversation.agent, calendarOf(current.draft), { allowAutoSave: allowAutoSave && !turn.routing?.readOnly, memory: conversationState(current) });
+    const agent = beginTripAgent(trip.id, message, turn.routing?.browse || turn.routing?.reason === 'preview_plan' ? null : conversation.agent, calendarOf(current.draft), { allowAutoSave: allowAutoSave && !turn.routing?.readOnly, memory: conversationState(current) });
     if (turn.routing?.browse && !agent.inquiry) agent.browse = true;
     if (turn.routing?.readOnly && agent.autoSave && !agent.inquiry) agent.autoSave = false;
     if (turn.analysis) {
@@ -746,6 +749,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         return composer.showError(stale);
       }
       const needsChoice = agent.inquiry ? !agent.inquiry.target : result.state?.awaiting || result.state?.chooseAdvice;
+      if (result.state?.adviceOptions?.some(o=>o.preview) && !agent.inquiry) result.state.adviceSnapshot = turn.snapshot;
       const outcome = needsChoice || result.plan ? 'choice' : 'done';
       const reply = { author: 'demo', text: result.reply, groundedRecommendation: true,
         citations: result.citations, agentPlaces: result.choices, agentCards: result.cards, prompts: result.prompts, agentTurn: agent.turnId };
@@ -783,9 +787,11 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           const reason = saved.reason ?? (saved.retry ? 'Lịch nháp hoặc dữ kiện Library vừa thay đổi.' :
             'Lựa chọn này đã thay đổi ở một lượt chat khác.');
           const stage = saved.stage === undefined ? '' : `Mục ${saved.stage + 1} · ${result.state.stages[saved.stage]}. `;
-          result.state.awaiting = { type: 'retry' };
+          if (saved.stage !== undefined) result.state.picks[saved.stage] = null;
+          result.state.awaiting = { type: 'retry', stage: saved.stage };
+          const next = saved.stage === undefined ? 'Hãy kiểm tra lại phương án trước khi lưu.' : 'Bấm Kiểm tra lại để chọn lại mục này.';
           if (!await persist((latest) => latest.agent?.turnId === agent.turnId &&
-            record(latest, { ...reply, text: `${stage}${reason} Hãy kiểm tra lại phương án trước khi lưu.`, citations: [], agentPlaces: [],
+            record(latest, { ...reply, text: `${stage}${reason} ${next}`, citations: [], agentPlaces: [],
               prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] }))) return;
         }
       } else if (!await persist((latest) => latest.agent?.turnId === agent.turnId && record(latest, reply))) return;
@@ -856,7 +862,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     const decision = routeChat(message, memory, { visits, available: activeChatModel(getModels(), chat.modelId).provider !== 'demo' });
     const { input: parsed, ...routing } = decision;
     turn.routing = routing;
-    const localReply = async (text, cancel = false, extra = {}) => {
+    const localReply = async (text, cancel = false, extra = {}, agentPlaces) => {
       if (!isActive() || requests.get(trip.id) !== turn || getTrip()?.id !== trip.id) return;
       const saved = await save(current => {
         if (requests.get(trip.id) !== turn || !stillCurrent(readTrip(trip.id),turn.snapshot)) return null;
@@ -868,18 +874,118 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         if (cancel && !sameRun && current?.memory?.revision !== chat.memory?.revision) return null;
         return { ...current, ...(cancel && { agent: null, proposal: null, visitEdit: null, clarification:null }), ...extra,
           messages: [...(current?.messages ?? []), messageProgress(turn, extra.proposal ? 'choice' : routing.requiresClarification ? 'clarify' : 'done'),
-            { author: 'demo', text }] };
+            { author: 'demo', text, agentPlaces }] };
       });
       if (saved) composer.clear();
       else composer.showError('Hội thoại vừa thay đổi. Hãy kiểm tra lại.');
     };
     if (!attachment && !selection) {
       let { reason } = routing;
+      if (reason === 'repeat_visits') {
+        Object.assign(routing,{readOnly:true,writeEligible:false});
+        const groups = Map.groupBy(visits.toSorted((a,b)=>a.start-b.start),v=>v.placeId);
+        const repeats = [...groups.values()].filter(group=>group.length>1);
+        if (!repeats.length) return localReply('Chưa thấy hai lượt cùng địa điểm trong lịch nháp.');
+        const details = repeats.map(group=>group[0].title + ' · ' + group.map(v=>momentLabel(v.start)).join(', '));
+        return localReply(['Mỗi lần ghé được giữ riêng. Mình giữ nguyên lịch.',...details].join('\n'),true);
+      }
+      if (reason === 'visit_time') {
+        Object.assign(routing,{readOnly:true,writeEligible:false});
+        const positions = ordinalReferences(parsed.search);
+        const explicit = /\b(?:luot|trong lich|tu dau lich)\b/.test(parsed.search);
+        const target = positions.length===1 && (explicit || !memory.order?.ids?.length) &&
+          visits.toSorted((a,b)=>a.start-b.start)[visitPosition(positions[0],visits.length)-1];
+        return localReply(target ? target.title + ' · ' + momentLabel(target.start) + ' → ' + timeOf(target.end) :
+          'Bạn muốn xem giờ của lượt thứ mấy trong lịch nháp?');
+      }
+      if (reason === 'confirm_policy' || reason === 'total_cost' ||
+          (reason === 'edit' && !visits.length && /\b(?:diem|luot ghe|quan)\b/.test(parsed.search))) {
+        Object.assign(routing,{route:'local',readOnly:true,writeEligible:false,requiresClarification:false});
+        progress('read');
+        if (reason === 'confirm_policy')
+          return localReply('Chỉ bạn có thể chốt lịch. Hãy kiểm tra nháp rồi dùng nút chốt lịch.');
+        if (reason === 'edit') return localReply('Lịch nháp chưa có lượt ghé nào để chỉnh. Bạn muốn tìm địa điểm nào?',true);
+        if (!visits.length) return localReply('Nháp chưa có lượt ghé để tính chi phí.');
+        const refreshed = await refreshAgentLibrary(visits.map(e=>e.placeId),undefined,{forSearch:true});
+        if (refreshed.reason) return localReply(refreshed.reason);
+        const catalog = Object.fromEntries(refreshed.library.filter(p=>!p.unavailable).map(p=>[p.id,p]));
+        const {total,missingCostCount} = calendarCosts(calendar.events,undefined,catalog);
+        const known = total || !missingCostCount ? 'Chi phí đã biết ' + vnd.format(total) + ' ₫/người.' : '';
+        return localReply([known,missingCostCount && 'Còn ' + missingCostCount + ' lượt chưa có giá trọn lượt. Chưa thể xác nhận tổng chi phí.'].filter(Boolean).join(' '));
+      }
+      if (reason === 'cancel') return localReply('Đã dừng yêu cầu. Lịch nháp được giữ nguyên.', true);
+      if (routing.adviceIndex !== undefined) {
+        const index = routing.adviceIndex;
+        const option = chat.agent?.adviceOptions?.[index];
+        if (!option?.preview || option.id !== memory.order?.ids?.[index] || chat.agent.turnId !== memory.order?.group)
+          return localReply('Bạn muốn chọn phương án nào trong danh sách vừa xem?');
+        if (!stillCurrent(trip,chat.agent.adviceSnapshot)) return localReply(stale,true);
+        return sendAgentMessage('Lấy phương án ' + (index+1) + ' luôn',trip,chat,undefined,null,turn,progress);
+      }
       if (chat.visitEdit && routing.reason === 'selection' && !stillCurrent(trip,chat.clarification?.snapshot))
         return localReply(stale, true);
       if (chat.proposal && !routing.readOnly && appliesAdvice(message)) return applyProposal(turn, progress);
+      const continuation = timeReply(chat.clarification, message);
+      if (continuation) {
+        const current = readTrip(trip.id);
+        if (!stillCurrent(current,chat.clarification.snapshot) ||
+            current.conversation?.memory?.revision !== chat.memory?.revision) return localReply(stale,true);
+        const edit = visitEdit(continuation,calendar,loadLibrary(),null,[],{visitId:memory.visitId,lastAddedId:memory.lastAddedId});
+        if (edit?.command?.type === 'move') {
+          Object.assign(routing,{route:'local',reason:'edit',writeEligible:false,requiresClarification:false});
+          return proposeOrRun({command:edit.command},edit.label,turn,progress,localReply,false);
+        }
+        return localReply(edit?.reply ?? 'Bạn muốn dời lượt ghé nào?',true,edit?.pending ? {
+          visitEdit:edit.pending, clarification:editQuestion(turn.snapshot,edit.pending,calendar)
+        } : {});
+      }
+      // A clock without the matching turn cannot complete a previous edit,
+      // including after another tab changed mode and cleared the question.
+      if (!chat.clarification && parsed.times.length===1 &&
+          /^\d+h(?:\d\d)?(?: nhe)?$/.test(topicKey(parsed.parsed)))
+        return localReply('Chưa có yêu cầu chỉnh giờ đang chờ. Bạn muốn dời lượt nào?',true);
+      if (parsed.times.length===1 && parsed.times[0].kind==='start' &&
+          /^(?:them|dua|xep)\b/.test(parsed.search) && dayCount(calendar)===1) {
+        const at = dayStart(calendar.start)+parsed.times[0].minutes;
+        const busy = calendar.events.find(e=>e.fixed && e.start<=at && e.end>at);
+        if (busy) {
+          Object.assign(routing,{route:'local',readOnly:true,writeEligible:false});
+          return localReply('Khung giờ này trùng với hẹn cố định “' + busy.title + '”. Mình giữ nguyên lịch.',true);
+        }
+      }
+      const removal = removalPreview(parsed,chat.visitEdit,calendar);
+      if (removal) {
+        if (!stillCurrent(trip,chat.clarification?.snapshot)) return localReply(stale,true);
+        Object.assign(routing,{route:'local',reason:'consult',readOnly:true,writeEligible:false,requiresClarification:false});
+        progress('check');
+        const result = preview({type:'remove',id:removal.id});
+        return localReply(['Bỏ ' + removal.title,executionIssue(result) || proposalImpact(result),
+          'Chỉ xem trước, chưa thay đổi nháp.'].join(' '),true);
+      }
       const clockQuestion = !routing.readOnly && visits.length && missingTimeQuestion(turn.snapshot,parsed);
+      // A position in search results identifies a branch, not a scheduled visit.
+      if (chat.agent?.adviceOptions?.length && ordinalReferences(parsed.search).length &&
+          /\b(?:bo|xoa|chuyen|lui|doi|thay) (?:quan|diem|cho)\b/.test(parsed.search)) {
+        Object.assign(routing,{route:'clarify',reason:'edit',readOnly:true,writeEligible:false,requiresClarification:true});
+        return localReply('Bạn muốn chỉnh lượt thứ mấy tính từ đầu lịch nháp? Thẻ vừa xem là gợi ý địa điểm.',true);
+      }
+      const clarifyEdit = comparisonEditQuestion(parsed.search,chat.agent?.referenceOptions,visits);
+      if (clarifyEdit) {
+        Object.assign(routing,{route:'clarify',reason:'edit',readOnly:true,writeEligible:false,requiresClarification:true});
+        const pending = removalChoices(parsed,chat.agent?.referenceOptions,calendar);
+        return localReply(clarifyEdit,true,pending ? {
+          visitEdit:pending,clarification:editQuestion(turn.snapshot,pending,calendar)
+        } : {});
+      }
       if (clockQuestion) {
+        // e.g. “dời điểm này” loses its focus when the question clears the agent.
+        const step = clockQuestion.steps[0];
+        if (/ (?:nay|do)$/.test(topicKey(step.move))) {
+          const targetId = chat.contextId ?? memory.visitId;
+          const index = visits.toSorted((a,b)=>a.start-b.start).findIndex(e=>e.id===targetId);
+          if (index<0 && (targetId || memory.placeId || visits.length!==1)) return localReply('Bạn muốn dời lượt ghé thứ mấy trong lịch nháp?',true);
+          step.move = 'Dời lượt ghé thứ ' + (index<0 ? 1 : index+1);
+        }
         progress('clarify');
         routing.requiresClarification = true;
         await localReply('Cần giờ mới để kiểm tra lịch.', true, {clarification:clockQuestion});
@@ -893,7 +999,50 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         history.scrollTop = history.scrollHeight;
         return;
       }
-      const discovery = isExploreCatalog(places) && exploreIntent(parsed);
+      const explore = isExploreCatalog(places);
+      const plan = explore && previewPlan(parsed);
+      if (plan) {
+        Object.assign(routing, {route:'local', reason:'preview_plan', readOnly:true, writeEligible:false, requiresClarification:false});
+        return sendAgentMessage(plan, trip, chat, undefined, null, turn, progress);
+      }
+      const walk = walkingQuestion(parsed,calendar);
+      if (walk) {
+        progress('read');
+        Object.assign(routing, {route:'clarify', reason:'walking_leg', readOnly:true, writeEligible:false, requiresClarification:true});
+        const query = walkingGoal(parsed);
+        const agent = query && {tripId:trip.id,requestId:crypto.randomUUID(),turnId:turn.progressId,
+          stages:[],picks:[],autoSave:false,level:'simple',walking:{query,snapshot:turn.snapshot}};
+        return localReply(walk,true,agent ? {agent} : {});
+      }
+      const gap = explore && gapRequest(parsed);
+      if (gap) {
+        Object.assign(routing,{route:'local',reason:'gap_preview',readOnly:true,writeEligible:false,requiresClarification:false});
+        if (gap.query==='hoat dong') {
+          const prior = chat.agent?.walking;
+          if (!prior || chat.messages.at(-2)?.progressId!==chat.agent.turnId)
+            return localReply('Bạn muốn thêm hoạt động gì vào khoảng trống này?',true);
+          if (!stillCurrent(trip,prior.snapshot)) return localReply(stale,true);
+          gap.query = prior.query;
+        }
+        progress('find');
+        const fresh = await refreshAgentLibrary(visits.map(e=>e.placeId),undefined,{forSearch:true});
+        if (fresh.reason) return localReply(fresh.reason,true);
+        progress('check');
+        return localReply(gapPreview(gap,trip,fresh.library),true);
+      }
+      if (keepFirstReplacement(parsed.search) && !/[?？]/.test(message)) {
+        reason = 'edit';
+        Object.assign(routing, {route:'local', reason, readOnly:true, writeEligible:false, requiresClarification:false});
+      }
+      const discovery = explore && (exploreIntent(parsed) ??
+        (routing.route==='fallback' && browseSlots(parsed,places)));
+      const alternatives = discovery?.browse && lakeViewAlternatives(discovery.query, loadLibrary());
+      if (alternatives) {
+        progress('find');
+        Object.assign(routing, {route:'clarify', reason:'lake_view', readOnly:true, writeEligible:false, requiresClarification:true});
+        return localReply((alternatives.length ? 'Các nơi dưới đây có thông tin nhìn ra hồ, chưa xác minh sát bờ. ' : '') +
+          'Bạn cần ở sát bờ hồ hay chỉ cần nhìn ra hồ?', true, {}, alternatives.map(p=>p.id));
+      }
       if (discovery) {
         reason = 'search';
         Object.assign(routing, {route:'local', reason, readOnly:true, writeEligible:false,
@@ -903,8 +1052,110 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         routing.route = 'local';
         routing.requiresClarification = false;
       }
-      if (routing.route === 'clarify' && !['group_budget','undo','edit'].includes(reason))
+      if (reason === 'budget_unit' || reason === 'group_budget') {
+        const {unit,amounts,minimum,people,scope} = parsed.budget;
+        const group = unit==='group';
+        if (amounts.length!==1 || minimum!=null || !amounts[0] || unit==='ambiguous')
+          return localReply('Bạn muốn dùng một mức ngân sách nào, cho cả nhóm hay mỗi người?',true);
+        const amount = vnd.format(amounts[0]) + ' ₫';
+        if (!group) return localReply('Mức ' + amount + ' dành cho cả nhóm hay mỗi người?',true);
+        // Keep the conversational group amount separate from the per-person draft.
+        const agent = {tripId:trip.id,requestId:crypto.randomUUID(),turnId:turn.progressId,
+          stages:[],picks:[],level:'simple',autoSave:false,constraints:[
+            {field:'budget',value:amounts[0],unit:'group',stage:null,scope},
+            ...(people ? [{field:'people',value:people,stage:null}] : [])
+          ]};
+        return localReply('Ngân sách ' + amount + ' cho cả nhóm' + (people ? ' ' + people + ' người' : '') +
+          '. Chưa thể xác nhận đủ ngân sách khi thiếu giá trọn lượt. ' +
+          (scope ? 'Bạn muốn kiểm tra địa điểm nào?' : 'Mức này tính cho cả chuyến hay riêng một hoạt động?'),true,{agent});
+      }
+      if (routing.route === 'clarify' && !['undo','edit'].includes(reason))
         return localReply(reason === 'selection' || reason === 'apply' ? 'Bạn muốn chọn phương án nào?' : 'Bạn muốn hỏi địa điểm nào?');
+      const showComparison = (comparison, notice='') => {
+        // The pair can be referenced in later questions, never applied as a plan.
+        const agent = comparison.ids && {tripId:trip.id, requestId:turn.requestId ?? crypto.randomUUID(),
+          turnId:turn.progressId, level:'simple', stages:[], picks:[], autoSave:false,
+          referenceOptions:comparison.referenceOptions};
+        return localReply(notice + comparison.reply,true,{agent},comparison.ids);
+      };
+      // Model output can narrow a local interpretation, never grant direct execution.
+      const resolveRequest = (intent, context, notice = '') => {
+        const edit = ordinalEdit(parsed, calendar, intent);
+        const comparison = !edit && compareVisits(parsed, calendar, loadLibrary(), intent, context);
+        if (!edit && !comparison) return;
+        progress('read');
+        routing.readOnly = true;
+        routing.writeEligible = false;
+        routing.requiresClarification = Boolean(edit && !edit.command && !edit.preview || comparison && !comparison.ids);
+        if (turn.analysis) turn.analysis.waiting = routing.requiresClarification;
+        const respond = (text, cancel, extra) => localReply(notice + text, cancel, extra, comparison?.ids);
+        if (comparison) return showComparison(comparison,notice);
+        if (edit.command) return proposeOrRun({command:edit.command}, edit.label, turn, progress, respond, false);
+        if (edit.preview) {
+          progress('check');
+          const result = preview(edit.preview);
+          return respond([edit.reply, executionIssue(result) || 'Có thể thực hiện.', proposalImpact(result)].join(' '), true);
+        }
+        return respond(edit.reply, true);
+      };
+      const showSemantic = async (frame,intent) => {
+        // No executable proposal or model-supplied text crosses into storage.
+        Object.assign(routing,{readOnly:true,writeEligible:false});
+        const fresh = await refreshAgentLibrary(visits.map(e=>e.placeId),undefined,{forSearch:true});
+        if (fresh.reason) return localReply(fresh.reason,true);
+        const catalog = Object.fromEntries(fresh.library.map(p=>[p.id,p]));
+        const current = readTrip(trip.id);
+        if (!current || !stillCurrent(current,turn.snapshot)) return;
+        const checked = inspect(frame,current,intent,catalog);
+        turn.analysis.semantic = checked.status;
+        if (checked.status==='browse') {
+          routing.browse=true;
+          routing.criteria=exploreRequest(checked.query,fresh.library);
+          routing.requiresClarification=false;
+          return sendAgentMessage('Tìm '+checked.query,trip,chat,undefined,null,turn,progress);
+        }
+        if (checked.status==='hours') {
+          const position=visits.toSorted((a,b)=>a.start-b.start).findIndex(e=>e.id===checked.visit)+1;
+          routing.requiresClarification=false;
+          return sendAgentMessage('Giờ mở cửa lượt ghé thứ '+position+' trong lịch?',trip,chat,undefined,null,turn,progress);
+        }
+        if (checked.status==='read') {
+          const pair = checked.branches.map(id=>visits.find(e=>e.placeId===id));
+          const attribute = [/\b(?:gia|re hon|dat hon)\b/.test(parsed.search) && 'gia',
+            parsed.search.includes('cho ngoi') && 'cho ngoi'].filter(Boolean).join(' ');
+          if (attribute && pair.every(e=>e && visits.filter(v=>v.placeId===e.placeId).length===1)) {
+            routing.requiresClarification = false;
+            return showComparison(describePair(parsed,pair,fresh.library,attribute));
+          }
+        }
+        if (checked.status==='simulated') {
+          const event = visits.find(e=>e.id===checked.visit);
+          const verb = checked.op==='move' ? 'Dời' : 'Bỏ';
+          const command = {type:checked.op,id:event.id};
+          if (checked.op==='move') command.start = dayStart(event.start)+checked.minute;
+          progress('check');
+          const trial = preview(command);
+          routing.requiresClarification = false;
+          return localReply([verb,event.title,executionIssue(trial) || proposalImpact(trial),
+            'Chỉ xem trước, chưa thay đổi nháp.'].join(' '),true);
+        }
+        const prompts = {time:'Bạn muốn dời sang mấy giờ?',day:'Bạn muốn đi ngày nào?',
+          unit:'Ngân sách cho cả nhóm hay mỗi người?',simulation:'Lịch có xung đột hoặc thiếu dữ kiện. Bạn muốn thử giờ khác không?',
+          fixed:'Lượt này cố định. Bạn muốn chỉnh lượt nào khác?'};
+        return localReply(prompts[checked.reason] ?? prompts[intent.missing?.[0]] ??
+          'Bạn muốn xem hoặc chỉnh lượt ghé nào trong lịch nháp?',true);
+      };
+      // Extended or multi-clause forms go through the confirmation-only path.
+      if (routing.route === 'fallback' || reason === 'edit' &&
+          /\b(?:giu|de nguyen|dum|gium|lan ghe)\b/.test(parsed.search)) {
+        const response = resolveRequest();
+        if (response) return response;
+        const implicit = routing.route==='fallback' && implicitPreview(parsed);
+        if (implicit) {
+          turn.analysis={parser:'local-slots'};
+          return showSemantic(capture(trip,message),implicit);
+        }
+      }
       if (routing.route === 'llm_intent') {
         routing.readOnly = true;
         routing.requiresClarification = true;
@@ -919,10 +1170,12 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         const level = continuing && (previous?.level || chat.agent?.level) ||
           (['multiple_constraints','multiple_intents'].includes(reason) ? 'multi' : 'simple');
         const agent = { tripId: trip.id, requestId: turn.requestId, turnId: turn.progressId, level };
+        const frame = capture(trip,message);
         const snapshot = JSON.stringify([trip.draft, trip.conversation]);
         turn.intentRevision = chat.memory?.revision ?? 0;
         const reasoningEffort = composer.reasoningEffort();
         progress('intent');
+        const previewOnly = ai.previewOnly;
         const result = await ai.options({ task: 'intent', context, agent, reasoningEffort });
         const latest = readTrip(trip.id);
         if (!latest || requests.get(trip.id) !== turn || !isActive() || getTrip()?.id !== trip.id ||
@@ -933,12 +1186,21 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         const intent = result.intent;
         if (intent) progress('validate');
         turn.analysis = { requestId: turn.requestId, level, usage: result.usage };
+        if (previewOnly && intent?.version !== 'shadow1') {
+          routing.writeEligible = false;
+          turn.analysis.semantic = 'stop';
+          const limited = ['budget','attempt-limit','agent-turn'].includes(result.code);
+          return localReply((limited ? 'Đã hết hạn mức AI.' : 'Chưa phân tích được yêu cầu.') +
+            ' Mình giữ nguyên lịch. Bạn muốn xem trước thay đổi nào?',true);
+        }
+        if (intent?.version === 'shadow1') return showSemantic(frame,intent);
         if (!validIntent(intent, context)) {
           const limited = ['budget','attempt-limit','agent-turn'].includes(result.code);
           if (limited) progress('limit');
           progress('fallback');
-          return localReply((limited ? 'Đã hết hạn mức AI. ' : 'AI chưa phân tích được yêu cầu. ') +
-            'Mình giữ nguyên lịch. Bạn nêu rõ địa điểm hoặc giờ cần xem nhé.');
+          const notice = limited ? 'Đã hết hạn mức AI. ' : 'AI chưa phân tích được yêu cầu. ';
+          return resolveRequest(undefined, context, notice) ??
+            localReply(notice + 'Mình giữ nguyên lịch. Bạn nêu rõ địa điểm hoặc giờ cần xem nhé.', true);
         }
         turn.analysis.intent = intent;
         turn.analysis.waiting = true;
@@ -948,8 +1210,15 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           time: 'Bạn muốn đi lúc mấy giờ?', day: 'Bạn muốn đi ngày nào?', people: 'Có bao nhiêu người đi?',
           scope: 'Mức này dành cho một người hay cả nhóm?', budget: 'Ngân sách của bạn là bao nhiêu?',
           target: 'Bạn muốn hỏi địa điểm hay lượt ghé nào?', source: 'Bạn muốn xem nguồn của thông tin nào?' };
+        if (action === 'unknown' && field === 'intent') {
+          progress('fallback');
+          const fallback = resolveRequest();
+          if (fallback) return fallback;
+        }
         if (field || intent.mode === 'clarify' || action === 'unknown')
           return localReply(prompts[field] ?? 'Bạn muốn tìm địa điểm, hỏi thông tin hay chỉnh lịch?');
+        const resolved = resolveRequest(intent, context);
+        if (resolved) return resolved;
         if (intent.mode === 'execute' || intent.intents.some(i => ['add','replace','move','remove','cancel'].includes(i)))
           return localReply('Mình chưa sửa lịch. Bạn xác nhận thao tác và lượt ghé cụ thể nhé.');
         if (intent.intents.length > 1 || !['source','price','search','suggest'].includes(action))
@@ -973,12 +1242,10 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         progress('read');
         return proposeOrRun({undoId:memory.undoId}, 'Khôi phục lịch trước lần chỉnh sửa gần nhất.', turn, progress, localReply, true);
       }
-      if (reason === 'cancel') return localReply('Đã dừng yêu cầu. Lịch nháp được giữ nguyên.', true);
       if (reason === 'negative') return localReply('Mình sẽ giữ nguyên lịch nháp.', !/[?？]/u.test(message));
       if (reason === 'multiple_intents' && /\b(?:dung|khong (?:doi|muon)|chua|giu|bo|doi|move)\b/u.test(parsed.intentKey))
         return localReply('Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?');
-      if (reason === 'group_budget') return localReply('Mức này dành cho cả nhóm. Bạn muốn giới hạn mỗi người bao nhiêu?');
-      if (reason === 'consult' && !/^(?:neu .*ap dung|neu (?:doi|chuyen|lui)|co the doi|thu|xem truoc|cho xem) /u.test(parsed.search))
+      if (reason === 'consult' && !/^(?:neu .*ap dung|neu (?:doi|chuyen|lui|day)|co the doi|thu|xem truoc|cho xem) /u.test(parsed.search))
         return localReply('Mình chưa thay đổi nháp. Bạn muốn xem trước tác động lên lượt nào?');
       if (/\b(?:cho|quan) hien tai\b/u.test(parsed.search)) {
         const place = loadLibrary().find(p => p.id === memory.placeId);
@@ -1028,7 +1295,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       const editRevision = revision(chat);
       if (!feedback && edit.command) {
         return proposeOrRun({command:edit.command}, edit.label, turn, progress, localReply,
-          !chat.visitEdit && !turn.analysis, {editRevision});
+          !chat.visitEdit && !chat.agent?.referenceOptions && !turn.analysis, {editRevision});
       }
       if (!isActive() || getTrip()?.id !== trip.id) return;
       const saved = await save(current => {
@@ -1121,7 +1388,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
     }
     if (response.command && !routing.readOnly && !attachment) {
       return proposeOrRun({command:response.command}, response.label, turn, progress, localReply,
-        Boolean(response.direct && !workshop), workshop ? {workshopRequest:message} : {});
+        Boolean(response.direct && !workshop && !chat.agent?.referenceOptions), workshop ? {workshopRequest:message} : {});
     }
     if (response.command) reply('Mình chưa sửa lịch. Hãy gửi lệnh riêng nếu bạn muốn thay đổi.');
     messages[latestChat.messages.length].steps = [...turn.steps, 'done'];

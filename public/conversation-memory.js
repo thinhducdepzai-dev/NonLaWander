@@ -1,5 +1,6 @@
 // Compact references only. Calendar, agent and receipts own executable data.
 import { topicKey, matchesTopic } from './library-topics.js';
+import { ordinalReferences, visitPosition } from './chat-routing.js';
 
 const fields = new Set(['dish','activity','vibe','area','date','time','duration','transport',
   'people','budget','rejected','keep']);
@@ -53,7 +54,7 @@ export function remember(trip, chat, change) {
   if (same && old.order && (agent.running || agent.focusId || agent.pendingInquiry || agent.adviceOptions || agent.awaiting?.options)) {
     memory.order = old.order;
   }
-  const choices = agent?.awaiting?.options ?? agent?.adviceOptions ?? agent?.classPlaces;
+  const choices = agent?.awaiting?.options ?? agent?.adviceOptions ?? agent?.referenceOptions ?? agent?.classPlaces;
   if (choices?.length && !agent.running && !agent.pendingInquiry &&
       (!memory.order || !agent.focusId && (choices.length !== old.order.ids.length ||
         choices.some((o,i) => o.id !== old.order.ids[i])))) {
@@ -89,7 +90,7 @@ export function conversationState(trip) {
   const placeId = agent ? agent.focusId ?? (agent.autoSave && !agent.running && !agent.awaiting ? changed?.placeId : undefined) ?? (agent.adviceOptions?.length === 1 ? agent.adviceOptions[0].id :
     agent.classPlaces?.length === 1 ? agent.classPlaces[0].id : undefined) : changed?.placeId;
   const visits = events.filter(e => e.placeId && e.placeId === placeId);
-  const visitId = changed && changed.placeId === placeId && (!agent || agent.autoSave) ? changed.id :
+  const visitId = agent?.referenceOptions ? undefined : changed && changed.placeId === placeId && (!agent || agent.autoSave) ? changed.id :
     visits.length === 1 ? visits[0].id : undefined;
   const pending = edit?.op ?? agent?.pendingInquiry ?? agent?.awaiting?.type ?? (chat.proposal ? 'proposal' : chat.clarification ? 'question' : null);
   const constraints = [...list(agent?.constraints)];
@@ -97,7 +98,7 @@ export function conversationState(trip) {
     if (value != null && !constraints.some(c => c.field === field && c.stage === stage && (c.value === value || !['dish','vibe','activity'].includes(field))))
       constraints.push({ field, value, stage, strength });
   };
-  add('people', trip.draft?.participants);
+  if (!constraints.some(c=>c.field==='people')) add('people', trip.draft?.participants);
   const cap = Number(trip.draft?.form?.budget);
   if (cap > 0 && Number.isSafeInteger(cap)) constraints.push({ field: 'budget', value: cap, unit: 'person', stage: null, strength: 'required' });
   add('transport', agent?.transport ?? trip.draft?.form?.transport);
@@ -149,25 +150,32 @@ export function buildConversationContext(trip, userMessage) {
     arr.push(value);
     if (bytes(result) > contextLimit) arr.pop();
   };
-  // A calendar ordinal may precede any selection in chat. Only project IDs and start minutes.
+  // Number before truncating. A gap in this projection must never renumber a visit.
   const visits = list(trip.draft?.calendar?.events);
-  const ordinal = /\b(?:diem|luot ghe) (?:dau|thu|cuoi|[123])\b/.test(topicKey(userMessage));
-  const ordered = ordinal ? visits.filter(e => id(e.placeId) && id(e.id) && Number.isSafeInteger(e.start))
+  const text = topicKey(userMessage);
+  const mentions = ordinalReferences(text);
+  const ordered = mentions.length ? visits.filter(e => e.placeId)
     .toSorted((a,b) => a.start - b.start) : [];
-  const selected = ordered.length > 6 ? [...ordered.slice(0,5), ordered.at(-1)] : ordered;
+  const requested = mentions.map(word => ordered[visitPosition(word,ordered.length)-1]).filter(Boolean);
+  if (/\b(?:hai|2) (?:diem|luot ghe) cuoi\b/.test(text)) requested.push(...ordered.slice(-2));
+  const selected = [...new Set([...requested, ordered.at(-1), ...ordered])].filter(Boolean)
+    .slice(0,6).sort((a,b)=>a.start-b.start);
+  if (requested.length) result.referencedPlaces = [...new Set([...requested.map(e=>id(e.placeId)).filter(Boolean), ...ids])].slice(0,8);
   for (const e of [...selected, ...visits.filter(e => !selected.includes(e))]) {
     if (result.referencedVisits.length >= 6) break;
+    if (!id(e.id) || !id(e.placeId) || !Number.isSafeInteger(e.start)) continue;
     if (selected.includes(e) || ids.includes(e.placeId) || e.id === state.targetVisitId || state.editOptions?.some(o => o.visitId === e.id))
-      append(result.referencedVisits, { visitId: id(e.id), placeId: id(e.placeId), start: Number.isSafeInteger(e.start) ? e.start : undefined });
+      append(result.referencedVisits, { visitId:e.id, placeId:e.placeId, start:e.start,
+        ...(ordered.length > 6 && { ordinal:ordered.indexOf(e)+1 }) });
   }
   for (const {placeId} of result.referencedVisits) {
-    if (ordinal && placeId && !result.referencedPlaces.includes(placeId) && result.referencedPlaces.length < 8)
+    if (mentions.length && placeId && !result.referencedPlaces.includes(placeId) && result.referencedPlaces.length < 8)
       append(result.referencedPlaces, placeId);
   }
   for (const c of state.constraints.slice(0,24)) {
     if (Number.isFinite(c.value) || safe(c.value) && c.value.length <= 240)
       append(result.activeConstraints, { field: id(c.field), value: c.value, stage: Number.isInteger(c.stage) ? c.stage : null,
-        strength: id(c.strength), unit: id(c.unit) });
+        strength: id(c.strength), unit: id(c.unit), ...(id(c.scope) && {scope:c.scope}) });
   }
   for (const [scope, b] of [['trip',state.budgets?.trip], ...Object.entries(state.budgets?.meals ?? {}).slice(0,8)]) {
     if (Number.isFinite(b?.max)) append(result.activeConstraints, { field: 'budget', unit: 'person', scope: id(scope),

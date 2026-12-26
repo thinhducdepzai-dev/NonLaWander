@@ -30,6 +30,9 @@ Thử bộ đọc bằng `npm run library:review -- examples/library-handoff-v1.
 
 ## W3
 
+- [40 hành trình bốn mức](agent-recovery-design.md#6-bộ-đánh-giá-và-trình-tự-triển-khai) dùng `node scripts/w3/semantic/replay.mjs all 1440` hoặc `all 390` với Chrome và Playwright như bộ 30. Dùng `shadow` để thử riêng parser giả lập. So từng bước với rubric trước khi chạy score.mjs. Ca thiếu vẫn giữ trong mẫu số.
+- [30 hành trình offline](../scripts/w3/journeys/README.md) dùng Demo và Chrome, gồm tham chiếu sau tải lại, giá và nguồn, quyền ghi, Undo, bản chốt và chuyến đối chứng. Chạy `node --test test/w3-journeys.test.js` để kiểm khóa và logic chấm. Chạy trình duyệt riêng theo hướng dẫn trong bộ đề.
+
 - `npm run w3` dùng adapter có transport giả, SQLite tạm. `npm run w3 -- --preflight` chỉ đọc cấu hình và số dư chung trên máy Thịnh. `npm run explore:ai` mở sandbox mock ở cổng 4313. Chạy `node --test test/w3.test.js`.
 - Chỉ sau duyệt riêng, chạy pilot bằng `npm run w3 -- --live --start --confirm=w3` trên checkout sạch đã commit. Khi đã có pilot, dùng `--resume` thay `--start` trên cùng SHA và sổ. Không xóa bảng hoặc khởi tạo lại. Lỗi chưa quyết toán cần đối soát trước khi tiếp tục.
 - Dùng thử tương tác cần duyệt riêng, độc lập với 12 lượt pilot. `npm run explore:ai -- --live --confirm=w3-manual` cho phép tối đa 6 lượt cộng dồn, tối đa 1 USD và cùng trần 45 USD. Chọn OpenAI trong menu. Không gửi nội dung riêng tư. Dừng bằng Ctrl+C. Khi thiếu điều kiện, mở lại không có cờ live. Cả hai lệnh live lấy cấu hình từ .env.local trong checkout hoặc repo Wander chính trên Mac, không đưa khóa ra trình duyệt.

@@ -374,15 +374,28 @@ export function createTripStore(storage) {
     return write({ ...trip, calendarSetup: { ...setup, editingRange: !!input.editingRange } });
   }
 
-  function setCalendarRange(id, start, end) {
+  function saveIntake(id, revision, change) {
+    const trip = get(id);
+    if (!trip || trip.draft.calendar || (trip.intake?.revision ?? 0)!==revision) return null;
+    const intake = { ...change, revision:revision+1 };
+    return write({ ...trip, intake },true);
+  }
+
+  function setCalendarRange(id, start, end, intakeRevision) {
     const trip = get(id);
     if (!trip || !validCalendarRange(start, end)) return null;
     const current = calendarOf(trip.draft);
     if (current?.mode || current?.events.length) return null;
     const form = { ...trip.draft.form, startDate: dateOf(start), endDate: dateOf(end - 1) };
     const draft = { ...trip.draft, form, plan: null, calendar: { start, end, mode: null, events: [] } };
+    if (intakeRevision !== undefined) {
+      const state = trip.intake?.state;
+      if (!trip.intake?.ready || trip.intake.revision !== intakeRevision || state?.start !== start || state?.end !== end ||
+          !isParticipantCount(state.people) || current) return null;
+      draft.participants = state.people;
+    }
     const calendarSetup = { ...trip.calendarSetup, editingRange: false };
-    return write({ ...trip, draft, calendarSetup });
+    return write({ ...trip, draft, calendarSetup },intakeRevision !== undefined);
   }
 
   function setCalendarMode(id, mode) {
@@ -669,7 +682,7 @@ export function createTripStore(storage) {
   return {
     list, get, create, rename, saveDraft, setParticipants, setSavedPlace, setSavedExperience, addVisit, moveVisit: moveDraftVisit,
     previewReplacement: previewDraftReplacement, replaceVisit: replaceDraftVisit, confirm, migrateLegacy,
-    setCalendarSetup, setCalendarRange, setCalendarMode, setAgentMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation, applyAgent,
+    saveIntake, setCalendarSetup, setCalendarRange, setCalendarMode, setAgentMode, changeCalendar, undoCalendar, setCalendarPreferences, saveConversation, applyAgent,
     previewCalendar: (id, command) => changeCalendar(id, command, { preview: true }),
     setCalendarTool, savePlanning, previewPlanning, applyPlanning, setTripWards,
     get storageProblem() { return readFailed || unsaved.size > 0; },

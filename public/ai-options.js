@@ -67,7 +67,9 @@ export function checkedOptions(value, candidates) {
 export function createAiClient(fetcher = globalThis.fetch) {
   let mode;
   let checking;
+  let previewOnly = false;
   return {
+    get previewOnly() { return previewOnly; },
     get availability() { return { mode, checking: Boolean(checking) }; },
     available({ retry = false } = {}) {
       if (checking) return checking;
@@ -75,7 +77,10 @@ export function createAiClient(fetcher = globalThis.fetch) {
       checking = Promise.resolve()
         .then(() => fetcher('/api/wander-ai/status', { cache: 'no-store' }))
         .then((response) => response.ok ? response.json() : null)
-        .then((result) => ['mock', 'openai'].includes(result?.mode) ? result.mode : null)
+        .then((result) => {
+          previewOnly = result?.previewOnly === true;
+          return ['mock', 'openai'].includes(result?.mode) ? result.mode : null;
+        })
         .catch(() => null)
         .then((result) => { mode = result; return mode; })
         .finally(() => { checking = undefined; });

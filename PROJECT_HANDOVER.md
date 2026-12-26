@@ -1,6 +1,6 @@
 # NonLa · Bàn giao dự án và đường tới MVP
 
-Ngày đối chiếu 21/12/2026 · [Wander](https://github.com/thinhducdepzai-dev/NonLaWander) · [Discovery, cần quyền đọc](https://github.com/thinhducdepzai-dev/NonLa-Discovery)
+Ngày đối chiếu 26/12/2026 · [Wander](https://github.com/thinhducdepzai-dev/NonLaWander) · [Discovery, cần quyền đọc](https://github.com/thinhducdepzai-dev/NonLa-Discovery)
 
 ## Đọc nhanh trong 5 phút
 
@@ -10,10 +10,10 @@ NonLa giúp biến một câu như “Chiều mưa, muốn xem nghệ thuật r�
 
 |Phạm vi|Mốc đã kiểm|Ý nghĩa|
 |---|---|---|
-|Wander main trước tài liệu này|[132c466](https://github.com/thinhducdepzai-dev/NonLaWander/commit/132c4669e43a56b5cf59340676dfb8e70dc237f0) · [CI #59](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/50811680175) xanh|Chỉ thêm kết quả vào SPEC sau [W3 db8f79a, CI #58](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/50810661810)|
+|Wander main|[24ecf00](https://github.com/thinhducdepzai-dev/NonLaWander/commit/24ecf00fa479dd8607d502c392456cda3689e324) · [CI #60](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/50815029635) xanh|Recovery mới chỉ ở local, gồm cả bốn thay đổi cũ ở mục 10|
 |Discovery main|[dff8d63](https://github.com/thinhducdepzai-dev/NonLa-Discovery/commit/dff8d63193cace0247c557d809f79b0404f6b89d) · [CI #39](https://github.com/thinhducdepzai-dev/NonLa-Discovery/actions/runs/50752434771) xanh|Sandbox có dữ liệu thật. Chưa phát hành production|
 |Explore D13|107 ID, 105 hiện, 42 có ảnh trực tiếp, 105 có lối tìm ảnh, 2 ẩn|Không bảo đảm còn mở hoặc đủ điều kiện tự xếp|
-|Agent|26/32 hội thoại offline. 0/6 lần phân tích ý định live qua validator|**Ưu tiên W3 Recovery. Giữ 2.10a.6 mở**|
+|Agent|26/32 trước Recovery, 32/32 hồi quy cũ và [30/30 hành trình mới](scripts/w3/journeys/README.md) ở Demo local. Lần đo live gần nhất vẫn 0/6 intent qua validator|**Giữ 2.10a.6 mở**. Xem [giới hạn phép đo](#recovery)|
 |Google Places|Mock riêng ngoài main|Không SDK thật, chưa bật billing cho thử nghiệm|
 
 Gemini Neon dự kiến là công cụ viết mã. Runtime vẫn dùng luật và tùy chọn OpenAI. Chưa có lý do thay provider hay viết lại Agent. Không kế thừa phê duyệt trả phí cũ. Đọc kiểm kê local trước khi sửa.
@@ -168,7 +168,33 @@ Ca 4–6 đo ranking trên ba câu Local vốn đạt. Không suy lỗi schedule
 <a id="recovery"></a>
 ## 6. Checklist W3 Recovery theo thứ tự
 
-1. [ ] Tái hiện ca 2 và 3 bằng test nhỏ. Phân biệt visit, selected, compare, option, recent và phạm vi chuyến. Thử ID lạ, trùng nơi, lịch bị đổi. Từ chối an toàn, giữ validator chặt.
+### Mốc offline 26/12/2026
+
+Đã xác nhận hai HEAD trên GitHub khớp bảng đầu tài liệu. Bản sạch từ `git archive 24ecf00` tái hiện sáu lỗi trong Chrome 1440 px. Ca 2 với intent mock hợp lệ vẫn hỏi lại trước khi đến bộ tính lịch. Bản thử sau sửa gồm bốn thay đổi cũ chưa commit và mã Recovery. CI ở bảng trên chỉ áp dụng cho các SHA đã đẩy.
+
+|Kiểm tra|Kết quả và phạm vi|
+|---|---|
+|`node --test test/w3-recovery.test.js`, `npm test`|11 ca mới, 413/413 tổng cộng. `npm run w3` diễn tập 12 request mock. Giữ nguyên manifest, câu, nhãn, rubric và dữ liệu ký. OpenAI và Exa thật 0 lượt, 0 USD.|
+|Chrome headless 1440 và 390 px, D13 theo mốc 21/12, lịch 23/12 theo rubric|32/32 hội thoại Demo ở mỗi kích thước, 42 bước chính, 5/5 lệnh ghi và Hoàn tác, không thấy ghi ngoài ý. Đối chiếu ID, biên nhận, tải lại, bản chốt và chuyến khác. Ca 15 chỉ đưa hai thẻ **nhìn ra hồ** để hỏi lại, chưa xác nhận sát bờ. Đây là bộ hồi quy đã dùng khi sửa.|
+|Ngoài bộ câu|Ca 2 thử thêm intent mock với thứ tự giữ trước dời. Chỉ đề xuất, duyệt mới ghi. Phản hồi chậm sau khi tab khác sửa nháp hoặc đổi quyền rồi đổi lại đều bị chặn. Dời đúng lượt 6/8 cùng nơi rồi Undo. Từ chuyến đã có ngày giờ, thử ca 17 → “Áp dụng phương án 2” → duyệt hai lượt → dời lượt hai → duyệt → Hoàn tác → duyệt và tải lại.|
+|Discovery `dff8d63` đọc Wander `24ecf00` cộng thay đổi local|6/6 test Explore. Replay `scripts/d11-{check,http,structured}.mjs`, `scripts/ci/explore.mjs` và `scripts/ci/current-explore.mjs` đạt. Gói 77 và 107 ID tương thích. CI Discovery vẫn ghim `aace5b7` cho các bước này.|
+
+Đối chiếu lời khách với thứ tự thật trước khi rút gọn ngữ cảnh. So sánh có thể quy hai Visit ID về hai chi nhánh có trong ngữ cảnh, còn dời và xóa phải giữ Visit ID. Không suy vai trò từ vị trí trong mảng model trả về. Chỉ một số cấu trúc câu có đủ căn cứ để dựng lệnh. Với các lệnh này, mô phỏng và kiểm tra trước khi xin duyệt kể cả khi model trả `execute`. Câu hỏi về giá, chỗ ngồi và kế hoạch chỉ xem giữ nguyên nháp. Mức Medium vẫn là dự phòng của bộ chọn reasoning, Demo vẫn là model mặc định.
+
+### Hành trình v1.2 · 26/12/2026
+
+Wander `24ecf00` cộng thay đổi local, D13, CI chưa bao gồm bản sửa. [Bộ đề, cách chạy và kết quả](scripts/w3/journeys/README.md) ghi nhận Demo từ 17/22 lên 22/22 và 8/8 ca giữ riêng. Chrome 1440 và 390 px đều đạt 30/30, 10/10 lần ghi và Hoàn tác. Đã sửa mất ngữ cảnh so sánh, hỏi tiếp về nguồn, trả lời giờ trong chat và chặn xóa nhầm sau so sánh. `npm test` đạt 418/418. Chi phí 0 USD. Chưa tìm thấy đủ 150 câu gốc trong repo. Hai batch Intent A/B là tập riêng.
+
+Chưa chứng minh khả năng hiểu hội thoại tự do, tạo chuyến chưa có ngày giờ, xử lý mọi câu ghép hay trả lời tiếp sau mọi câu hỏi làm rõ. Chưa đo lại model thật. Bước kế tiếp là thu hành trình do người khác tự diễn đạt và đo số lần khách phải sửa tay. Giữ Low/900 làm đối chứng nếu có duyệt mới. Số lượt hết token của Medium không giải thích được lỗi ứng dụng bỏ qua intent hợp lệ.
+
+### Thiết kế tiếp theo · 26/12/2026
+
+[Thiết kế, kết quả và cách chạy](docs/agent-recovery-design.md) · Wander `24ecf00` cộng Recovery local, Discovery `dff8d63` không sửa. Demo D13 ở 1440 và 390 px tăng từ 4/10 lên 10/10 câu dễ (lần đầu chỉ đo 1440 px). Sau X08 đạt sơ bộ 40/40, 8/8 ghi hoặc Undo, 6/6 bước nguồn. Trao đổi trước chọn ngày chuyển khung chung và số người khi khách bấm, giữ ngân sách nhóm và giới hạn từng ngày trong phần xem trước. Tám cách diễn đạt khác từ 5/8 lên 7/8 khi chạy lại. Đề chưa có người chấm độc lập.
+
+`npm test` 438/438, hồi quy v1.2 đạt 30/30 ở mỗi kích thước, 12 request W3 mock. Thử `shadow1` qua chat 4/4 phản hồi giả lập, chỉ đọc và mô phỏng. Giữ V1, Demo và reasoning dự phòng. Chưa chạy lại 32 ca trình duyệt lịch sử trong lượt này. Không gọi API thật, 0 USD. CI chưa chứa thay đổi local.
+
+
+1. [x] Tái hiện ca 2 và 3 bằng test nhỏ. Phân biệt visit, selected, compare, option, recent và phạm vi chuyến. Thử ID lạ, trùng nơi, lịch bị đổi. Từ chối an toàn, giữ validator chặt.
 2. [ ] Khóa vai trò giữ/thêm/thay/bỏ, bắt buộc/ưu tiên/phủ định, đơn vị và scope. Kiểm cả quote, số người, giờ và tiền.
 3. [ ] Dùng lại công cụ lập lịch cho câu tự do. Tôn trọng “đừng lưu”, giờ cố định, thời lượng, di chuyển và dữ kiện thiếu.
 4. [ ] Hỏi đúng một câu về phần còn thiếu. Test đổi ý, Next/Back, hủy, hết trần và lỗi provider.
@@ -319,10 +345,10 @@ Wander còn untracked .agents/skills/{antislop,antislop-layoutmobile,antislop-ui
 
 1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), mục Agent trong [architecture](docs/architecture.md), [testing](docs/testing.md) và mục 4–6 bên trên. Đối chiếu checklist khi có quyền. Ưu tiên code, test và biên nhận khi tài liệu mâu thuẫn.
 2. Kiểm Git cả hai phía nếu có quyền. Giữ nguyên bốn diff và file ngoài Git ở mục 10. Mở calendar-ai.js, intent.js, conversation-memory.js, agent-execution.js và wander-ai.mjs. Đọc cases.json và rubric trước khi chấm.
-3. Việc đầu tiên là tái hiện ca 2 và 3 offline, thêm ca âm cùng chi nhánh hai lượt, ID hết hạn và hai chuyến. Viết test trước sửa. Không nới validator, đổi nhãn, thêm framework hay thay model mặc định.
+3. Đối chiếu mốc Recovery ở mục 6 và [test hồi quy](test/w3-recovery.test.js). Nếu thiếu mã local, tái hiện ca 2 và 3 trước. Viết test trước sửa. Không nới validator, đổi nhãn, thêm framework hay thay model mặc định.
 4. Hỏi chủ dự án trước khi đổi runtime, chính sách ghi, tiêu chí nghiệm thu, dữ liệu có quyền hạn chế, bật dịch vụ trả phí, triển khai production hoặc commit/push chưa được giao. Đừng suy quyền từ phiên trước.
 5. Sau mỗi milestone cập nhật ngày, SHA đã đo, CI, bộ dữ liệu, lệnh, số đo thật/mock, giới hạn và bước tiếp theo trong tài liệu này. Tránh vòng lặp ghi SHA của chính commit tài liệu. Kiểm liên kết và loại thông tin riêng trước push.
 
 **Prompt khởi động**
 
-> Đọc PROJECT_HANDOVER.md và AGENTS.md. Bắt đầu W3 Recovery offline bằng tái hiện ca 2 và 3 trên checkout sạch. Truy vết kiểu tham chiếu Visit ID và Place ID, thêm regression, đề xuất sửa nhỏ nhất, kiểm quyền ghi, Undo và bản chốt. Bảo toàn mọi diff local. Không gọi API thật, đổi model, sửa Discovery, stage, commit hoặc push. Báo kết quả trước và sau cùng các điểm chưa chắc chắn.
+> Đọc PROJECT_HANDOVER.md và AGENTS.md. Kiểm kê, sao lưu và xác định bản Recovery đang có. Tiếp tục mục 6 offline, ưu tiên kiểm tra độc lập hội thoại nhiều lượt, điều kiện bắt buộc, quyền ghi, Undo và bản chốt. Bảo toàn mọi diff local. Không gọi API thật, đổi model, sửa Discovery, stage, commit hoặc push. Báo kết quả trước và sau cùng các điểm chưa chắc chắn.

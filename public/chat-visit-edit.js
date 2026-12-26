@@ -1,5 +1,6 @@
+import { visitPosition } from './chat-routing.js';
 import { searchLibraryPlaces } from './data.js';
-import { dayStart, momentLabel, placeCategory, openingNote } from './calendar.js';
+import { dayStart, momentLabel, placeCategory, openingNote, timeOf } from './calendar.js';
 import { matchesTopic, topicKey, placeDecision } from './library-topics.js';
 import { walkMinutes } from './planner.js';
 
@@ -45,6 +46,62 @@ function compatible(place, current, event, kind, criteria) {
     other.kind === fact.kind && topicKey(other.label) === topicKey(fact.label)));
 }
 
+const positionPattern = '(?:thu )?(dau tien|dau|nhat|hai|ba|tu|bon|nam|sau|bay|tam|chin|muoi|cuoi(?: cung)?|\\d+)';
+const ordinal = new RegExp('^(?:diem|luot ghe|quan) ' + positionPattern + '$');
+const reference = '(?:diem|luot(?: ghe)?|lan(?: ghe)?) ' + positionPattern;
+const preserve = '(?:giu (?:nguyen )?|de nguyen )' + reference;
+const keepBefore = new RegExp('^'+preserve+' ');
+const keepAfter = new RegExp(' '+preserve+'$');
+const guardedMove = new RegExp('^(?:doi|chuyen|lui|cho) ' + reference +
+  ' (?:sang|den|toi|luc) (\\d{1,2}h(?:\\d{2})?)(?: (?:dung|khong) (?:xoa|bo)(?: gi(?: het)?)?)?$');
+const guardedRemoval = new RegExp('^(?:bo|xoa) ' + reference + '$');
+
+// V1 has no target roles. Bind preservation independently of clause order.
+// Only a single change is eligible here, and it still needs confirmation.
+export function ordinalEdit(input, calendar, intent) {
+  if (/[?？]/.test(input.original)) return;
+  let text = topicKey(input.parsed).replace(/^(?:(?:minh|toi) doi y roi |(?:minh|toi) muon |(?:ban )?giup (?:minh|toi) |vui long |cho (?:minh|toi) |vay |the )+/, '')
+    .replace(/ (?:nhe|thoi|(?:gium|dum|giup) (?:minh|toi|to))$/, '');
+  const before = keepBefore.exec(text);
+  const after = keepAfter.exec(text);
+  if (before && after) return;
+  const keep = (before ?? after)?.[1];
+  if (keep) text = text.replace(before ? keepBefore : keepAfter,'');
+  text = text.replace(/^(?:chi )?(?:muon )?/,'');
+  const match = guardedMove.exec(text) ?? guardedRemoval.exec(text);
+  if (!match || !keep && text.startsWith('cho ')) return;
+  const [,change,clock] = match;
+  const visits = calendar.events.filter(e=>e.placeId).toSorted((a,b)=>a.start-b.start);
+  const resolve = word => visits[visitPosition(word,visits.length)-1];
+  const held = keep && resolve(keep);
+  const event = resolve(change);
+  const ask = { reply:'Bạn muốn giữ lượt nào và chỉnh lượt nào trong lịch nháp?' };
+  if (!event || keep && (!held || held.id === event.id)) return ask;
+  const type = clock ? 'move' : 'remove';
+  if (clock && (input.times.length !== 1 || input.times[0].kind !== 'start')) return ask;
+  if (intent) {
+    const ids = new Set([held?.id,event.id].filter(Boolean));
+    const [time] = intent.changes;
+    if (!['execute','preview'].includes(intent.mode) || intent.missing.length ||
+        !intent.intents.includes(type) || intent.intents.some(x=>x!==type && !(held && x==='preserve')) ||
+        intent.targets.length !== ids.size || intent.targets.some(t=>t.kind!=='visit' || !ids.delete(t.ref)) ||
+        intent.changes.length !== Number(Boolean(clock)) ||
+        clock && (time.field!=='time' || time.strength!=='required' || !['add','replace'].includes(time.operation) ||
+          time.scope!=='item' || time.value!==timeOf(input.times[0].minutes))) return ask;
+  }
+  if (event.fixed) return {reply:'Lượt này có giờ cố định. Bạn muốn điều chỉnh mục nào khác?'};
+  const command = {type,id:event.id};
+  if (clock) command.start = dayStart(event.start) + input.times[0].minutes;
+  const name = visit => visit.title + (visits.some(v=>v.id!==visit.id && v.title===visit.title) ?
+    ' (' + momentLabel(visit.start) + ')' : '');
+  const label = (clock ? 'Dời ' : 'Bỏ ') + name(event) + (held ? '. Giữ nguyên ' + name(held) : '');
+  return intent?.mode === 'preview' ? {preview:command,reply:label} : {command,label};
+}
+
+export function keepFirstReplacement(text) {
+  return /^giu (?:nguyen )?(hai|ba|[1-9]\d*) diem dau (?:doi|thay) diem cuoi(?: (?:bang|sang) (.+?)(?: khac)?)?(?: nhe)?$/.exec(text);
+}
+
 export function visitEdit(message, calendar, catalog, pending, references = [], context = {}) {
   let text = topicKey(message.replace(/(\d{1,2})\s*(?:h|giờ|:)\s*(\d{2})(?!\d)/iu, '$1h $2'))
     .replace(/^(?:lam on |hay |vui long |minh muon |toi muon (?!(?:an gan)))/u, '')
@@ -59,8 +116,8 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   if (consult && /\b(?:doi|thay) (?:cho|quan|diem) (?:nay|do|vua roi)\b/u.test(text)) {
     return { reply: 'Có thể xem các lựa chọn thay thế. Bạn muốn đổi sang loại địa điểm nào?' };
   }
-  if (consult && /^(?:thu|xem truoc|cho xem) /u.test(text) && /\b(?:doi|lui|chuyen|bo|xoa)\b/u.test(text)) {
-    const preview = visitEdit(text.replace(/^(?:thu|xem truoc|cho xem) /u, ''), calendar, catalog, pending, references, context);
+  if (consult && /^(?:thu|xem truoc|cho xem) /u.test(text) && /\b(?:doi|lui|chuyen|day|bo|xoa)\b/u.test(text)) {
+    const preview = visitEdit(text.replace(/^(?:thu|xem truoc|cho xem) /u, '').replace(/ (?:xem|thi) sao$/, '').replace(/^day /,'doi '), calendar, catalog, pending, references, context);
     if (preview?.command) return { preview: preview.command, reply: preview.label };
     return { reply: preview?.reply ?? 'Bạn muốn xem trước thay đổi nào?' };
   }
@@ -69,7 +126,7 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   const places = new Map(catalog.map(p => [p.id,p]));
   const keepDinner = / giu (?:nguyen )?bua toi$/.test(text);
   if (keepDinner) text = text.replace(/ giu (?:nguyen )?bua toi$/, '');
-  const keepFirst = /^giu (?:nguyen )?(hai|ba|\d+) diem dau (?:doi|thay) diem cuoi$/.exec(text);
+  const keepFirst = keepFirstReplacement(text);
   const replacement = /^(?:thay|doi) (?:quan|diem|cho) (?:nay|do|vua them) bang (.+)$/.exec(text);
   if (keepFirst) {
     const count = Number(({hai:2,ba:3})[keepFirst[1]] ?? keepFirst[1]);
@@ -105,7 +162,7 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   });
   const pick = Boolean(pending && (index || named?.length));
 
-  const criteria = pick ? pending.criteria : replacement?.[1];
+  const criteria = pick ? pending.criteria : keepFirst?.[2] ?? replacement?.[1];
   const selection = index ? pending?.ids[Number(({nhat:1,hai:2,ba:3})[index[1]] ?? index[1])-1] : named?.length === 1 && named[0];
   if (pending && /\b(?:gia bao nhieu|bao nhieu tien)\b/u.test(text)) {
     const number = /(?:thu |muc |quan |phuong an )(nhat|hai|ba|\d+)\b/u.exec(text)?.[1];
@@ -126,15 +183,15 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
   if (move && (Number(move[2]) >= 24 || Number(move[3]) >= 60)) {
     return { reply: 'Giờ chưa hợp lệ. Bạn muốn dời sang giờ nào, ví dụ 15:30?' };
   }
-  const ordinal = /^(?:diem|luot ghe|quan) (?:thu )?(dau tien|dau|nhat|hai|ba|tu|bon|nam|sau|bay|tam|chin|muoi|cuoi(?: cung)?|\d+)$/.exec(target);
+  const positionMatch = ordinal.exec(target);
   const latest = /^(?:quan|diem|luot ghe) vua them$/.test(target) || replacement?.[0].includes('vua them');
   let targets;
   if (pick) targets = visits.filter(e => e.id === (pending.targetId ?? selection));
   else if (latest) targets = visits.filter(event => event.id === context.lastAddedId);
   else if (keepFirst) targets = visits.slice(-1);
-  else if (ordinal) {
-    const n = ordinal[1];
-    const position = n.startsWith('cuoi') ? visits.length : Number(({'dau tien':1,dau:1,nhat:1,hai:2,ba:3,tu:4,bon:4,nam:5,sau:6,bay:7,tam:8,chin:9,muoi:10})[n] ?? n);
+  else if (positionMatch) {
+    const n = positionMatch[1];
+    const position = visitPosition(n, visits.length);
     targets = visits.filter((_, index) => index === position - 1);
   }
   else if (target === 'luot ghe' || target === 'diem') targets = visits;
@@ -180,6 +237,8 @@ export function visitEdit(message, calendar, catalog, pending, references = [], 
       const minutes = walkMinutes(anchor, place);
       return minutes != null && minutes < distance;
     });
+    if (!options.length && keepFirst && criteria && pool.some(place=>place.id===event.placeId))
+      return {reply:'Ngoài ' + current.name + ', chưa có nơi khác đủ căn cứ cho món hoặc hoạt động này. Mình giữ nguyên lịch. Bạn muốn đổi tiêu chí nào?'};
     if (!options.length && criteria) return {reply:'Chưa có nơi thay thế đủ căn cứ cho tiêu chí này. Mình giữ nguyên lịch. Bạn muốn tìm theo tiêu chí nào khác?'};
     if (!options.length) return {reply:'Library chưa có lựa chọn khác đủ căn cứ. Bạn muốn nới điều kiện nào?'};
     const question = choose(options.map(place => ({id:place.id, label:place.name+' · '+(place.address ?? '')})), event.id);

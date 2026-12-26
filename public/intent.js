@@ -54,7 +54,8 @@ export function safeContext(c, tripId) {
     a && keys({...a, order:0, comparison:0},'revision status requestId focus selected order fact evidenceStatus comparison attribute anchor') &&
     [a.order,a.comparison,c.referencedPlaces,c.recentTurns].every(l => Array.isArray(l) && l.length <= 8 && l.every(x => typeof x === 'string')) &&
     (c.pendingAction === null || typeof c.pendingAction === 'string') &&
-    Array.isArray(c.referencedVisits) && c.referencedVisits.length <= 6 && c.referencedVisits.every(v => keys(v,'visitId placeId start')) &&
+    Array.isArray(c.referencedVisits) && c.referencedVisits.length <= 6 && c.referencedVisits.every(v =>
+      keys(v,'visitId placeId start ordinal') && (v.ordinal === undefined || Number.isSafeInteger(v.ordinal) && v.ordinal > 0)) &&
     Array.isArray(c.activeConstraints) && c.activeConstraints.every(v => keys(v,'field value stage strength unit scope min max hard'));
 }
 
@@ -87,21 +88,31 @@ export function validIntent(v,c) {
   return diagnoseIntent(v,c).valid;
 }
 
+// A comparison reads branch facts. Never use this conversion for an edit.
+export function comparisonPlace({kind,ref}, c) {
+  if (kind === 'option') return c.conversationContext.order[Number(ref)-1];
+  if (kind === 'recent') return c.referencedPlaces.includes(ref) ? ref : undefined;
+  if (kind !== 'compare' && kind !== 'visit') return;
+  const visits = c.referencedVisits.filter(v=>v.visitId === ref);
+  if (kind === 'compare' && c.referencedPlaces.includes(ref)) return visits.length ? undefined : ref;
+  if (visits.length === 1 && c.referencedPlaces.includes(visits[0].placeId)) return visits[0].placeId;
+}
+
 export function diagnoseIntent(v,c) {
   const error = schemaError(intentSchema,v);
   if (error) return error;
   const a = c.conversationContext;
+  const comparing = v.intents.includes('compare');
   for (const [index,{kind,ref}] of v.targets.entries()) {
     const ok = { selected: ref === a.focus || ref === a.selected, option: /^[1-8]$/u.test(ref) && !!a.order[Number(ref)-1],
       visit: c.referencedVisits.some(x => x.visitId === ref), recent: c.referencedPlaces.includes(ref),
-      anchor: ref === a.anchor, compare: c.referencedPlaces.includes(ref),
+      anchor: ref === a.anchor, compare: comparing && comparisonPlace({kind,ref},c),
       source: ['official','review','address','menu','price'].includes(ref) };
     if (!ok[kind]) return failure(kind === 'option' ? 'invalid-option-index' : 'unknown-reference',
       '$.targets['+index+'].ref');
   }
-  if (v.intents.includes('compare') && !v.missing.includes('target') &&
-      new Set(v.targets.filter(t => ['compare','option','recent'].includes(t.kind))
-        .map(t => t.kind === 'option' ? a.order[Number(t.ref)-1] : t.ref)).size < 2) return failure('ambiguous-target','$.targets');
+  if (comparing && !v.missing.includes('target') &&
+      new Set(v.targets.map(t=>comparisonPlace(t,c)).filter(Boolean)).size < 2) return failure('ambiguous-target','$.targets');
   const seen = new Map();
   for (const [index,{field:f, value:x, quote, unit, scope, strength}] of v.changes.entries()) {
     const reject = (code,prop='value') => failure(code,'$.changes['+index+'].'+prop);
@@ -109,9 +120,12 @@ export function diagnoseIntent(v,c) {
     if ((f === 'budget') !== (unit !== 'none')) return reject('budget-unit-mismatch','unit');
     const clock = t => /^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(t);
     const parsed = vietnamese(quote);
+    if (comparing && f === 'people' && ![...parsed.search.matchAll(/\b(\d+) nguoi\b/g)].some(m=>m[1]===x))
+      return reject('unsupported-normalization');
     if (f === 'budget') {
       if (!parsed.budget?.amounts.includes(Number(x))) return reject('unsupported-normalization');
       if (parsed.budget.unit && parsed.budget.unit !== unit) return reject('budget-unit-mismatch','unit');
+      if (comparing && vietnamese(c.userMessage).budget?.unit !== unit) return reject('budget-unit-mismatch','unit');
     }
     if (f === 'time' && !parsed.times.some(t => t.minutes === Number(x.slice(0,2))*60 + Number(x.slice(3)))) return reject('invalid-time');
     if (f === 'window' && !x.split('-').every(part => parsed.times.some(t =>

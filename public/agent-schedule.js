@@ -1,5 +1,5 @@
 import { openingHours, walkMinutes } from './planner.js';
-import { isExploreCatalog } from './explore-retrieval.js';
+import { isExploreCatalog, preferredExploreIds } from './explore-retrieval.js';
 import { areas, experiences, searchLibraryPlaces, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCosts, calendarOf, dateOf, dayOf, dayStart, momentLabel, placeCategory,
   timeOf, wallMinute } from './calendar.js';
@@ -37,7 +37,7 @@ export function agentCriteria(text, catalog, custom = false) {
     const matches = topicKey(query) && !eggCoffeeClass(text) ? searchLibraryPlaces(query, '', catalog) : [];
     const placeIds = new Set(matches.map(place => place.id));
     return { exactIds: exact.filter(p => placeIds.has(p.id)).map(p => p.id), groups, vibeIds: [],
-      placeIds, strict: true, hasCriteria: Boolean(query), exploreMatches: matches };
+      placeIds, strict: true, hasCriteria: Boolean(query), exploreMatches: matches, query };
   }
   const specific = [...words.matchAll(/\b(lau|nuong|bun cha|ca phe trung)\b/gu)].map(([term]) => term);
   const ideas = experiences.filter(({ name }) => matchesTopic(words, name) &&
@@ -68,7 +68,7 @@ function mealKind(place) {
   return null;
 }
 
-export function agentSearch({ text, custom }, catalog, trip) {
+export function agentSearch({ text, custom }, catalog, trip, selectedId) {
   const filter = agentCriteria(text, catalog, custom);
   const requestedWards = wards.filter(({ name }) => matchesTopic(text, name)).map(({ id }) => id);
   const geography = wardPreference(requestedWards.length ? requestedWards : trip.wardIds);
@@ -93,19 +93,23 @@ export function agentSearch({ text, custom }, catalog, trip) {
     new Set(candidates.map(mealKind)).size > 1;
   const score = (place) => geography.score(place) + 2 * Number(requestedAreas.includes(place.area)) +
     2 * Number(filter.placeIds.has(place.id));
-  candidates.sort((a, b) => Number(filter.exactIds.includes(b.id)) - Number(filter.exactIds.includes(a.id)) || score(b) - score(a));
+  const preferred = filter.exploreMatches ? preferredExploreIds(filter.query, candidates, catalog) : new Set();
+  candidates.sort((a, b) => Number(preferred.has(b.id)) - Number(preferred.has(a.id)) ||
+    Number(filter.exactIds.includes(b.id)) - Number(filter.exactIds.includes(a.id)) || score(b) - score(a));
   const workshop = eggCoffeeClass(text);
   const classFacts = (place) => place.topicEvidence?.filter((fact) => fact.kind === 'topic' &&
     eggCoffeeClass(fact.label) && place.sources?.some(({ url }) => url === fact.sourceUrl)) ?? [];
   if (!filter.exploreMatches && workshop) candidates = catalog.filter((place) => classFacts(place).length &&
     (!filter.exactIds.length || filter.exactIds.includes(place.id)));
   const shortlisted = candidates.slice(0, 8);
+  const selected = selectedId && candidates.find(({ id }) => id === selectedId);
+  if (selected && !shortlisted.includes(selected)) shortlisted.push(selected);
   const rows = shortlisted.map((place) => {
     const facts = workshop ? classFacts(place) : topicEvidenceFor(place, text);
     const supporting = meal ? mainDishEvidence(place) : null;
     return placeCandidate(place, geography, facts.length ? facts : supporting ?? []);
   });
-  return { rows, workshop, exactIds: filter.exactIds, needsMeal, cafe, photo, photoUnknown: photo && !verified.length, meal };
+  return { rows, preferred, workshop, exactIds: filter.exactIds, needsMeal, cafe, photo, photoUnknown: photo && !verified.length, meal };
 }
 
 export function splitAgentStages(message) {

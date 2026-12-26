@@ -1,3 +1,4 @@
+import * as semantic from './public/semantic-frame.js';
 import * as candidate from './intent-v2.mjs';
 import { intentSchema, instructions, safeContext, validIntent } from './public/intent.js';
 import { DatabaseSync } from 'node:sqlite';
@@ -172,6 +173,9 @@ function normalizedRequest(value, validateContext = safeContext) {
 }
 
 function mockProvider(input, version = 'v1') {
+  if (input.task === 'intent' && version === 'shadow1') return {
+    payload:{version,act:'clarify',operations:[],missing:['intent']}, usage:{cost:0,input:0,cached:0,output:0}
+  };
   if (input.task === 'intent') return { payload: { version, intents: ['unknown'], mode: 'clarify',
     targets: [], changes: [], missing: ['intent'] }, usage: { cost: 0, input: 0, cached: 0, output: 0 } };
   const options = input.candidates.slice(0, 3).map(({ id, evidence }) => ({
@@ -183,7 +187,7 @@ function mockProvider(input, version = 'v1') {
 const retryableTransport = (error) => error instanceof TypeError || error?.name === 'TimeoutError' || error?.name === 'AbortError';
 
 function openAiProvider(key, fetcher, version) {
-  const parser = version === 'v2' ? candidate : { schema: intentSchema, instructions };
+  const parser = version === 'shadow1' ? semantic : version === 'v2' ? candidate : { schema: intentSchema, instructions };
   return async ({ request, context, candidates = [], task, reasoningEffort }) => {
     const { minItems, maxItems } = optionLimits(candidates.length);
     const count = minItems === maxItems ? minItems : `${minItems}–${maxItems}`;
@@ -234,13 +238,14 @@ function openAiProvider(key, fetcher, version) {
 }
 
 export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis.fetch, provider, limit, retry = true, intentVersion = 'v1' } = {}) {
-  if (!['v1','v2'].includes(intentVersion)) throw new TypeError('Invalid intent version');
+  if (!['v1','v2','shadow1'].includes(intentVersion)) throw new TypeError('Invalid intent version');
   const active = mode === 'mock' || (mode === 'openai' && typeof key === 'string' && key.trim() && ledger);
   if (!active) return { mode: 'off', stats: () => [], suggest: async () => ({ code: 'off' }) };
   const account = ledger ?? createWanderLedger(':memory:', { limit });
   const call = provider ?? (mode === 'mock' ? input => mockProvider(input, intentVersion) : openAiProvider(key, fetcher, intentVersion));
   return {
     mode,
+    previewOnly: intentVersion === 'shadow1',
     limits: account.limits,
     stats: account.stats,
     close: account.close,
@@ -260,6 +265,11 @@ export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis
         }
         account.settle(id, result.usage, maxCallCost, result);
         if (value.task === 'intent' && !result.reason) {
+          if (intentVersion === 'shadow1') {
+            if (!semantic.grounded(result.payload,value.context.userMessage))
+              return withUsage({code:'provider',reason:'invalid-intent'});
+            return withUsage({intent:result.payload});
+          }
           if (intentVersion === 'v2') {
             const verdict = candidate.diagnose(result.payload, value.context);
             if (!verdict.valid) return withUsage({ code: 'provider', reason: 'invalid-intent' });
@@ -305,7 +315,7 @@ export async function handleWanderAi(request, response, ai, path) {
     response.end(JSON.stringify(payload));
   };
   if (!allowed(request)) return send(403, {});
-  if (request.method === 'GET' && path === '/api/wander-ai/status') return send(200, { mode: ai.mode });
+  if (request.method === 'GET' && path === '/api/wander-ai/status') return send(200, { mode: ai.mode, ...(ai.previewOnly && { previewOnly:true }) });
   if (request.method === 'GET' && path === '/api/wander-ai/usage') {
     return send(200, { ...(ai.limits ?? { limit: wanderLimit }), usage: ai.stats() });
   }
