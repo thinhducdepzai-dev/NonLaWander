@@ -1,12 +1,12 @@
 import { canExecute, executionIssue, executionMode, sourceSnapshot } from './agent-execution.js';
 import { remember } from './conversation-memory.js';
-import { areas, experienceById, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
+import { areas, experienceById, exploreVersion, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
 import { agentLimits } from './agent-limits.js';
 import { draftContext } from './agent-schedule.js';
 import { standardAdmissions, calendarBudget, calendarCommand, calendarCostKey, calendarCosts, calendarEventCost, calendarOf, calendarPlaceReferences, dateOf, isCalendar, validCalendarRange } from './calendar.js';
 import { planningImpact } from './calendar-options.js';
 import { optionCitations } from './ai-options.js';
-import { planCalendarDraft, planningForm, planningIssue, planningQuestions, planningTopicEvidence, updatePlanning } from './calendar-planning.js';
+import { intakeVibes, limitsIssue, planCalendarDraft, planningBudget, planningForm, planningIssue, planningPriceNotice, planningQuestions, planningTopicEvidence, updatePlanning } from './calendar-planning.js';
 import { appendVisit, dateIndex, draftBudget, moveVisit, newVisitId, placeCost, prepareRequest, previewReplacement } from './planner.js';
 import { normalizeWardIds } from './wards.js';
 import { replayAgentPlan } from './trip-agent.js';
@@ -158,6 +158,20 @@ export function createBrowserTripStore(storage, locks) {
     });
   }
   store.canApplyAgent = Boolean(locks);
+  store.applyPlanning = (id, options) => transact(async () => {
+    const trip = store.get(id);
+    const planning = trip?.planning;
+    if (planning && (!planning.result || planning.result.undone) &&
+        (planning.answers?.limits || intakeVibes(trip).length)) {
+      if (!locks) return { error: 'Không thể xác minh khóa ghi giữa các tab. Hãy mở Wander trên localhost hoặc HTTPS.' };
+      if (exploreVersion) {
+        const ids = calendarPlaceReferences(trip.draft.calendar.events);
+        const { reason } = await refreshAgentLibrary(ids, undefined, { forSearch: true });
+        if (reason) return { error: reason };
+      }
+    }
+    return raw.applyPlanning(id, options);
+  });
   if (!locks) store.undoCalendar = (id, expected, permission) => permission
     ? Promise.resolve(null) : transact(() => raw.undoCalendar(id, expected));
   const applyAgent = store.applyAgent;
@@ -394,7 +408,7 @@ export function createTripStore(storage) {
           !isParticipantCount(state.people) || current) return null;
       draft.participants = state.people;
     }
-    const calendarSetup = { ...trip.calendarSetup, editingRange: false };
+    const calendarSetup = { ...trip.calendarSetup, editingRange: false, intakeRevision };
     return write({ ...trip, draft, calendarSetup },intakeRevision !== undefined);
   }
 
@@ -611,6 +625,8 @@ export function createTripStore(storage) {
     if (planning.step !== planningQuestions.length - 1) return { error: 'Xác nhận các câu hỏi trước khi lập lịch.' };
     const invalid = planningQuestions.find((question) => planningIssue(question, planning.answers[question.key]));
     if (invalid) return { error: planningIssue(invalid, planning.answers[invalid.key]) };
+    const issue = limitsIssue(trip, planning.answers);
+    if (issue) return { error: issue };
     const result = planCalendarDraft(calendar, planning.answers, candidateIds);
     if (candidateIds) {
       const scheduled = new Set(result.calendar.events.map(calendarCostKey));
@@ -620,16 +636,23 @@ export function createTripStore(storage) {
     }
     const participants = Number(planning.answers.people);
     const budget = planning.answers.budget === '' ? null : Number(planning.answers.budget);
-    const { total } = calendarCosts(result.calendar.events);
-    if (budget !== null && total > budget) {
+    const { total, missingCostCount } = calendarCosts(result.calendar.events);
+    const cap = planningBudget(planning.answers);
+    if (cap !== null && total > cap) {
       return { error: 'Chi phí đã biết của lịch hiện tại vượt ngân sách nhóm đã chọn. Hãy sửa ngân sách hoặc lịch trước khi áp dụng.' };
+    }
+    if (planning.answers.limits && cap !== null && missingCostCount) return { error: 'Chưa đủ giá để kiểm tra ngân sách.' };
+    if (planning.answers.limits && !result.added.length && !result.attached.length) {
+      return { error: ['Chưa xếp được lượt mới theo giờ và giới hạn đã chọn.',
+        ...(cap !== null ? [planningPriceNotice() || 'Chỉ tự xếp nơi có giá trọn lượt. Bạn vẫn có thể thêm tay trong Explore.'] : []),
+        ...result.notes].join(' ') };
     }
     const impact = planningImpact(calendar, result, participantCount(trip.draft), participants, budget);
     const changedPlaces = [...new Set(impact.changes.filter(({ sessionId }) => !sessionId).map(({ placeId }) => placeById[placeId]).filter(Boolean))];
     const citations = optionCitations(changedPlaces.map((place) => ({ name: place.name, topicEvidence: planningTopicEvidence(place, planning.answers) })));
     const signature = JSON.stringify(impact.changes.map(({ title, placeId, sessionId, start, end }) => [title, placeId, sessionId, start, end]));
     const fingerprint = JSON.stringify([calendar, planning.answers, participantCount(trip.draft), calendarBudget(trip.draft),
-      signature, impact.cost, impact.legs]);
+      signature, impact.cost, impact.legs, result.notes]);
     return { calendar, planning, result, participants, budget, fingerprint, signature,
       impact: { times: impact.times, cost: impact.cost, legs: impact.legs, notes: result.notes, ...(citations.length && { citations }) } };
   }

@@ -2,12 +2,32 @@ import { dateOf, dayCount, dayMinutes, timeOf, validCalendarRange, wallMinute } 
 import { visitPosition, vietnamese } from './chat-routing.js';
 import { featureSlots } from './semantic-slots.js';
 import { openingHours } from './planner.js';
-import { matchesTopic } from './library-topics.js';
+import { matchesTopic, topicKey } from './library-topics.js';
 
 const pad = n=>String(n).padStart(2,'0');
 const date = (d,m,y)=>y+'-'+pad(m)+'-'+pad(d);
 const personWords = ['mot','hai','ba','bon','nam','sau','bay','tam','chin','muoi'];
 const count = word=>Number(word) || personWords.indexOf(word)+1;
+
+// Intake can only update a preview. A separate veto on saving the calendar
+// does not negate a requested start time. Keep any unknown clause intact.
+const veto = new Set(['dung','khong','chua','khoan']);
+const writes = new Set(['ghi','luu','chot','ap dung']);
+const destinations = new Set(['lich','lich nhap','ban nhap','chuyen di']);
+function calendarVeto(clause) {
+  const words=topicKey(clause).split(' ');
+  if (!veto.has(words.shift())) return false;
+  const action=words.splice(0,words[0]==='ap'?2:1).join(' ');
+  if (!writes.has(action)) return false;
+  while (['voi','da','nhe','nha'].includes(words.at(-1))) words.pop();
+  return destinations.has(words.join(' '));
+}
+
+function timeScope(input) {
+  const clauses=input.normalized.split(/[,;.!]+/u).filter(s=>s.trim());
+  const remaining=clauses.filter(s=>!calendarVeto(s));
+  return remaining.length===1 && remaining.length<clauses.length ? topicKey(remaining[0]) : input.search;
+}
 
 // Explicit dates only. Never silently choose which weekend or year was intended.
 function dates(input) {
@@ -37,10 +57,12 @@ export function intakeTurn(previous, message, places) {
   } else if (!state.starts) {
     return say('Bạn đến và rời Hà Nội ngày nào, lúc mấy giờ? Ví dụ 12/03/2027 đến 13/03/2027 từ 9h đến 18h.');
   } else if (times.length) {
-    const index = visitPosition(/\bngay (?:thu )?(\w+)/.exec(search)?.[1] ?? '',state.starts.length)-1;
-    const lower = times[0].kind==='before' && /\b(?:dung|khong) (?:bat dau )?truoc\b/.test(search);
-    if (times.length!==1 || !Number.isInteger(index) || index<0 || index>=state.starts.length ||
-        !lower && (times[0].kind!=='start' || !search.includes('bat dau') || /\b(?:dung|khong)\b/.test(search)) ||
+    const scope=timeScope(input);
+    const days = [...scope.matchAll(/\bngay (?:thu )?(\w+)/g)];
+    const index = visitPosition(days[0]?.[1] ?? '',state.starts.length)-1;
+    const lower = times[0].kind==='before' && /\b(?:dung|khong) (?:bat dau )?truoc\b/.test(scope);
+    if (days.length!==1 || times.length!==1 || !Number.isInteger(index) || index<0 || index>=state.starts.length ||
+        !lower && (times[0].kind!=='start' || !scope.includes('bat dau') || scope.split(' ').some(w=>veto.has(w))) ||
         times[0].minutes>=state.end%dayMinutes || (index===0 && times[0].minutes<state.start%dayMinutes))
       return say('Bạn muốn bắt đầu ngày thứ mấy, lúc mấy giờ trong khung chuyến?');
     state.starts[index] = lower ? Math.max(state.starts[index],times[0].minutes) : times[0].minutes;
@@ -60,9 +82,24 @@ export function intakeTurn(previous, message, places) {
     if (!whole) return say('Bạn ghi lại ngân sách cho toàn chuyến hay từng ngày nhé.');
     state.budget={amount:budget.amounts[0],unit:budget.unit};
   }
-  const {features} = featureSlots(search,places);
-  if (features.length && /\b(?:khong|dung|tru|bo)\b/.test(search)) return say('Bạn muốn giữ hoạt động nào?');
-  if (features.length) state.goals=features.map(({id,label})=>[id,label]);
+  const {features,rest} = featureSlots(search,places);
+  if (features.length) {
+    const goals = new Map(state.goals);
+    const remove = ['bo so thich','bo uu tien'].includes(rest.join(' '));
+    const replace = search.startsWith('thay bang ') || search.startsWith('doi sang ');
+    const ambiguous = rest.some(word=>['khong','dung','tru','bo','ghet','tranh','phai','cam'].includes(word)) ||
+      matchesTopic(search,'bat buoc') || matchesTopic(search,'chi khi') ||
+      (!replace && (rest.includes('doi') || rest.includes('thay')));
+    if (!remove && ambiguous) {
+      return say('Mình chỉ chuyển sở thích để ưu tiên khi xếp lịch. Bạn muốn giữ sở thích nào?');
+    }
+    if (replace) goals.clear();
+    for (const {id,label} of features) {
+      if (remove) goals.delete(id);
+      else goals.set(id,label);
+    }
+    state.goals=[...goals];
+  }
   const summary = dateOf(state.start)+' đến '+dateOf(state.end)+' · '+timeOf(state.start)+'–'+timeOf(state.end)+' · '+state.people+' người.';
   if (!state.goals?.length) return say(summary+' Bạn muốn trải nghiệm gì ở Hà Nội?',true);
   const cost = state.budget ? state.budget.amount.toLocaleString('vi-VN')+' ₫ '+(state.budget.unit==='group'?'cả nhóm':'mỗi người')+

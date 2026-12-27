@@ -87,3 +87,32 @@ test('A cost follow-up for one card differs from comparing two routes', () => {
   assert.equal(routeChat('Chi phí thế nào?', memory).reason,'inquiry');
   assert.equal(routeChat('Gợi ý các tuyến và chi phí mỗi tuyến', memory).reason,'multiple_constraints');
 });
+
+test('P1 · preview the current card at exactly the requested time, with no plan even in auto mode',async()=>{
+  const {cardTrialMinute}=await import('../public/semantic-slots.js');
+  const f=setup();
+  const {state}=await f.browse();
+  const preview=(text,prior=state)=>{
+    const minute=cardTrialMinute(vietnamese(text));
+    assert.ok(Number.isInteger(minute),text);
+    return f.run(beginTripAgent(prior.tripId,text,prior,f.calendar,{allowAutoSave:true,trialMinute:minute}));
+  };
+  for(const text of ['Thử thêm quán này vào 14:20 có được không?', 'Xem thử ghé chỗ đó lúc 14h20',
+    'Nhét điểm này vào 14h20 có trùng lịch không?']) {
+    const result=await preview(text);
+    assert.match(result.reply,/Vườn.*14:20/);
+    assert.ok(!result.plan && !result.state.autoSave);
+    assert.ok(!(await f.run(f.prepare('Áp dụng phương án đó',result.state))).plan);
+  }
+  for(const text of ['Thêm chỗ đó vào 10:00','Thử ghé nơi đó tầm 14h','Thử đặt quán đó lúc 14h nếu có bàn',
+    'Xem thử ghé chỗ đó lúc 14h hoặc 15h','Thử ghé chỗ đó lúc 16h ngày mai','Thử thêm chỗ đó lúc 14h rồi chốt'])
+    assert.equal(cardTrialMinute(vietnamese(text)),undefined,text);
+  const ask='Thử xếp nơi đó lúc 10:00 có vướng gì không?';
+  const closed=await preview(ask);
+  assert.ok(!closed.plan && !closed.reply.includes('13:35'),closed.reply);
+  const multiple=await preview(ask,{...state,adviceOptions:[...state.adviceOptions,{id:'other',browse:true}]});
+  assert.match(multiple.reply,/nào/);
+  f.place.address='Địa chỉ khác';
+  assert.match((await preview(ask)).reply,/thay đổi/);
+  f.unchanged();
+});

@@ -1,4 +1,4 @@
-import { asksHours, ordinalReferences, visitPosition } from './chat-routing.js';
+import { asksAddress, asksHours, ordinalMatches, visitPosition } from './chat-routing.js';
 import { openingHours } from './planner.js';
 import { agentLimits } from './agent-limits.js';
 import { eggCoffeeClass, agentBudget, agentCriteria, agentDate, agentEvidence, agentSearch, agentTry, agentVisitImpact, agentWindow, budgetScopeAnswer,
@@ -51,7 +51,7 @@ function workshopNote(place) {
 function evidenceReply(place, text, workshop, previous) {
   const sources = place.sources ?? [];
   const facts = (place.topicEvidence ?? []).filter(f => sources.some(s => s.url === f.sourceUrl));
-  const address = /\bdia chi\b/u.test(text);
+  const address = asksAddress(text);
   const feature = place.explore && facts.find(f=>f.kind==='vibe' && matchesTopic(text,f.label));
   const vibe = feature || /\b(?:vibe|view|khong gian|chup anh|yen tinh)\b/u.test(text);
   const price = /\b(?:gia|phi)\b/u.test(text);
@@ -112,10 +112,10 @@ function evidenceReply(place, text, workshop, previous) {
 function followUp(text) {
   if (/^(?:quay lai|xem) (?:phuong an|quan|cho) /u.test(text)) return 'detail';
   if (/^(?:goi y|tim|tu van)\b/u.test(text)) return null;
-  if (/\b(?:nguon|link|tu dau|xac minh khi nao|doi chieu|chinh thuc|co chac|dan chung|bai nao|hop lam viec)\b/u.test(text) &&
+  if (/\b(?:nguon|link|duong dan|tu dau|xac minh khi nao|doi chieu|chinh thuc|co chac|dan chung|bai nao|hop lam viec)\b/u.test(text) &&
       !/\b(?:di tu dau|bat dau tu dau)\b/u.test(text)) return 'source';
   if (/\b(?:gia|chi phi|bao nhieu tien)\b/u.test(text) && /\b(?:bao nhieu|the nao|may tien)\b/u.test(text)) return 'price';
-  if (asksHours(text) || /\b(?:dia chi|toa do|dac biet|con cho|gia do uong)\b/u.test(text)) return 'detail';
+  if (asksHours(text) || asksAddress(text) || /\b(?:toa do|dac biet|con cho|gia do uong)\b/u.test(text)) return 'detail';
   if (/\b(?:quan|cho|phuong an)\b.*\b(?:ten gi|thi sao)\b/u.test(text) && !text.startsWith('neu ')) return 'detail';
   if (/\b(?:bao xa|co gan)\b/u.test(text)) return 'distance';
   if (/^(?:con |xem )?(?:lua chon|phuong an|quan) nao khac\b/u.test(text)) return 'alternatives';
@@ -135,7 +135,7 @@ export function isTripAgentMessage(message, state, legacy) {
     (splitAgentStages(message).length > 1 && (message.includes('→') || /\b(?:uong|quan) ca phe\b/u.test(text))));
 }
 
-export function beginTripAgent(tripId, message, previous, calendar, { allowAutoSave = false, memory } = {}) {
+export function beginTripAgent(tripId, message, previous, calendar, { allowAutoSave = false, memory, trialMinute } = {}) {
   const text = topicKey(message);
   const prior = previous?.tripId === tripId ? previous : null;
   const alternatives = prior?.adviceOptions;
@@ -143,17 +143,33 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
   const history = prior && memory?.tripId === tripId && memory.requestId === prior.requestId ? memory.order?.ids : null;
   // Historical positions can answer a question, never authorize a write.
   const options = history?.length ? history.map(id => live.find(o => o.id === id) ?? { id }) : live;
+  if (trialMinute!==undefined) {
+    const request={...prior,tripId,turnId:crypto.randomUUID(),requestId:prior?.requestId ?? crypto.randomUUID(),
+      level:'simple',message,toolsUsed:0,running:true,autoSave:false,trialOnly:true};
+    const pick=prior?.focusId ? options.find(o=>o.id===prior.focusId) : options.length===1 && options[0];
+    if (!prior?.browse || !pick?.browse || !pick.decision || !prior.stages?.[0] ||
+        !Number.isInteger(trialMinute) || trialMinute<0 || trialMinute>=1440)
+      return {...request,adviceReply:'Bạn muốn thử giờ cho địa điểm nào trong danh sách?'};
+    return {...request,browseTrial:{pick,minute:trialMinute},adviceReply:undefined};
+  }
   const clarified = prior?.pendingInquiry && chosenOption(options, text);
   const viewed = prior?.browse && !prior.chooseAdvice && !clarified && chosenOption(options, text);
   const intent = followUp(text) ?? (clarified ? prior.pendingInquiry : viewed && 'detail');
   if (intent) {
     const picks = prior?.picks?.filter(Boolean) ?? [];
-    const ordinals = ordinalReferences(text);
+    // These aliases are for reading a list only. Never expand the grammar
+    // that authorizes an edit or selects an option for application.
+    const referenceText=text.replace(/\b(?:co so|the|cai dung)\b/gu,'muc')
+      .replace(/\b(quan|cho|noi|diem|muc|phuong an) so /gu,'$1 thu ');
+    const ordinals = ordinalMatches(referenceText);
     const visits = orderedEvents(calendar?.events?.filter(event=>event.placeId) ?? []);
     const inCalendar = /\b(?:trong lich|tren lich|luot ghe)\b/.test(text);
-    const useVisits = inCalendar || (!options.length && !picks.length && !/\b(?:muc|phuong an|trong cap)\b/.test(text));
+    const cardOnly=/\b(?:muc|phuong an|trong cap)\b/.test(text) || ordinals.some(([ref])=>ref.startsWith('muc '));
+    const useVisits = inCalendar || (!options.length && !picks.length && !cardOnly);
     const pool = useVisits ? visits.map(e=>({id:e.placeId,visitId:e.id,name:e.title,start:e.start,end:e.end})) : options;
-    const ordinal = ordinals.length === 1 && pool[visitPosition(ordinals[0],pool.length)-1];
+    const [ref,word]=ordinals[0] ?? [];
+    const ordinal = ordinals.length === 1 && !(inCalendar && cardOnly) && (word!=='sau' || ref.endsWith('thu sau')) &&
+      pool[visitPosition(word,pool.length)-1];
     const namedMatches = [...pool, ...picks].filter(option => matchesTopic(text, option.name));
     const named = new Set(namedMatches.map(option => option.id)).size === 1 ? namedMatches[0] : undefined;
     const recent = /\b(?:vua chon|vua roi)\b/u.test(text) && picks.at(-1);
@@ -188,6 +204,7 @@ export function beginTripAgent(tripId, message, previous, calendar, { allowAutoS
     const request = { ...prior, tripId, requestId: prior?.requestId ?? crypto.randomUUID(),
       turnId: crypto.randomUUID(), toolsUsed: 0, running: true, message,
       stages: prior?.stages ?? [], level: prior?.level ?? 'simple' };
+    if (prior?.trialOnly) return {...request,autoSave:false,adviceReply:'Giờ vừa xem chỉ là mô phỏng. Hãy nêu địa điểm và giờ muốn thêm vào nháp.'};
     if (!allowAutoSave || !alternatives?.length) return { ...request, adviceReply: 'Chưa có phương án tư vấn để áp dụng trong chuyến này.' };
     const focused = prior?.browse && !prior.chooseAdvice && alternatives.find(o => o.id === prior.focusId);
     if (!selected && !focused && alternatives.length > 1) return { ...request, chooseAdvice: true,
@@ -480,7 +497,7 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     if (intent === 'detail') {
       if (/\bcon cho\b/.test(question))
         return answer(place.name + ' · Chưa xác minh còn chỗ. Bạn nên liên hệ trực tiếp với quán.',details);
-      if (/\bdia chi\b/u.test(question)) request.evidenceRef = { placeId: place.id, kind: 'address', status: place.address ? 'known' : 'unknown' };
+      if (asksAddress(question)) request.evidenceRef = { placeId: place.id, kind: 'address', status: place.address ? 'known' : 'unknown' };
       if (asksHours(question)) request.evidenceRef = { placeId: place.id, kind: 'hours', status: place.hours?.length ? 'known' : 'unknown' };
       if (/\btoa do\b/u.test(question)) return answer(place.name + (Number.isFinite(place.lat) && Number.isFinite(place.lon)
         ? ' · Đã có tọa độ.' : ' · Chưa có tọa độ để tính chặng đi.'), details);
@@ -530,8 +547,10 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
   if (current.error) return answer(limited, { awaiting: { type: 'retry' }, prompts: [{ label: 'Kiểm tra lại', text: 'Kiểm tra lại' }] });
   let { trip, calendar, version } = current;
   if (!calendar?.mode) return answer('Hãy thiết lập ngày và giờ chuyến trước để mình kiểm tra lịch.');
-  if (request.browsePick) {
-    const pick = request.browsePick;
+  if (request.browsePick || request.browseTrial) {
+    const trial=request.browseTrial;
+    const pick = trial?.pick ?? request.browsePick;
+    delete request.browseTrial;
     delete request.browsePick;
     const criteria = { text:request.stages[0], custom:false };
     if (refreshCatalog) {
@@ -543,15 +562,21 @@ export async function runTripAgent({ state, activeTripId, getTrip, catalog = loa
     const day = agentDate('', calendar);
     if (day === null) return answer('Bạn muốn ghé vào ngày nào trong chuyến?');
     // try rechecks the query and the current branch against the fresh catalog.
+    const timeText=trial ? timeOf(trial.minute) : '';
     const result = await call('try', { criteria, step:0, calendar, initialVersion:version, request,
       candidates:[{id:pick.id}], pick:{id:pick.id}, usedPlaces:[[pick.id,pick.decision]],
-      date:'', timeText:'', originalWindow:agentWindow('', day, calendar), final:true });
+      date:'', timeText, originalWindow:agentWindow(timeText, day, calendar), final:true });
     if (result.error === 'scope') return {discarded:true};
     if (result.error) return answer(limited);
     if (result.changed || result.version && result.version !== version)
       return answer('Lịch hoặc dữ kiện đã thay đổi. Hãy tìm lại trước khi áp dụng.');
     const visit = result.valid?.[0];
     if (!visit) return answer([result.reason,'Mình giữ nguyên lịch. Bạn muốn thử giờ khác?'].filter(Boolean).join(' '));
+    if (trial) {
+      if (visit.start!==day+trial.minute) return answer('Chưa kiểm tra được đúng giờ bạn hỏi. Mình giữ nguyên nháp.');
+      return answer(visit.result.event.title+' · '+momentLabel(visit.start)+' → '+timeOf(visit.result.event.end)+
+        '. Chỉ xem trước, chưa thay đổi nháp.');
+    }
     const selection = makeChoice(visit, result);
     request.picks = [selection];
     const step = {selection, criteria, constraints:result.constraints, allowUnknownPrice:false};

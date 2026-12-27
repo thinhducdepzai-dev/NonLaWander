@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createWanderServer } from '../../../server.mjs';
 import { currentExplore } from '../../current-explore.mjs';
 import ids from '../journeys/ids.json' with {type:'json'};
+import { seed } from './fixture.mjs';
 import { journeys, verify } from './score.mjs';
 
 import { createWanderAi } from '../../../wander-ai.mjs';
@@ -15,6 +16,10 @@ const sample = ['S01','auto',[['Bạn dịch điểm đầu đến 10h15 giúp t
 const invalid = ['S02','auto',[['Giữ điểm cuối, dời điểm đầu sang 10h30']]];
 const search = 'Mách mình vài chỗ thật yên để ngồi đọc sách với';
 const hours = 'Điểm thứ nhì trong lịch mở đến tối à?';
+const preferred = 'Mình cần chỗ đọc sách, ưu tiên yên ắng nhé';
+const multi = 'Điểm cuối để nguyên, giữ điểm thứ hai, quán đầu đi lúc 10h05 nha';
+const omitted = multi+' miễn là còn chỗ';
+const probes = [['S05','auto',[[preferred,'search']]],['S06','auto',[[multi,'simulate']]]];
 // Historical probes are separate from the locked 40. Keep their original expectations.
 const variants = [
  ['P1','empty',[['Mách mình vài chỗ thật yên để ngồi đọc sách với','search']]],
@@ -26,9 +31,24 @@ const variants = [
  ['P7','day',[['Mình chưa muốn bỏ lượt cuối đâu nhé','keep']]],
  ['P8','day',[['So giá điểm đầu với điểm thứ hai','compare'],['Cho mình xin link điểm thứ hai','source']]]
 ];
+const setupRun = ['setup','setup-hours'].includes(filter);
+const p4 = variants.find(([id])=>id==='P4')[2][0];
+const reviewCases = [
+  ['R1','day',[p4,['@reload','retain'],['@double-approve','write'],['Hoàn tác','propose'],['@approve','undo']]],
+  ['R2','auto',[p4,['Hủy yêu cầu','cancel']]],
+  ['R3','auto',[p4,['@tab-edit','retain'],['@approve','block']]],
+  ['R4','day',[p4,['@withdraw','retain'],['@approve','block']]],
+  ['R5','auto',[p4,['@toggle','retain'],['@approve','block']]],
+  ['R6','auto',[[p4[0]+'?','simulate']]],
+  ['R7','auto',[[p4[0].replace('10h05','12h35'),'block']]],
+];
+const hoursOnly = filter==='setup-hours';
 const selected = filter==='variants' ? variants :
-  filter==='setup' ? journeys.filter(([id])=>id==='X08') :
-  filter==='shadow' ? [sample,invalid,['S03','auto',[[search,'search']]],['S04','auto',[[hours,'fact']]]] :
+  filter==='review' ? reviewCases :
+  filter==='slots' ? probes :
+  setupRun ? journeys.filter(([id])=>id==='X08') :
+  filter==='shadow' ? [sample,invalid,['S03','auto',[[search,'search']]],['S04','auto',[[hours,'fact']]],
+    ...probes,['S07','auto',[[omitted,'clarify']]]] :
   journeys.filter(([id])=>filter==='all' || filter.split(',').some(prefix=>id.startsWith(prefix)));
 assert.ok(selected.length && ['390','1440'].includes(width));
 const {chromium} = createRequire(import.meta.url)('playwright');
@@ -38,6 +58,17 @@ const exploreAi = filter==='shadow' ? createWanderAi({
   mode:'mock',intentVersion:'shadow1',retry:false,provider:async({context})=>{
     calls++;
     const usage={cost:0,input:0,cached:0,output:0};
+    if (context?.userMessage===preferred) return {usage,payload:{version:'shadow1',act:'explore',missing:[],
+      operations:[{op:'search',instruction:preferred,target:'chỗ',constraints:['đọc sách','yên ắng'].map((quote,i)=>({
+        field:'feature',strength:i?'preferred':'required',scope:'item',unit:'none',quote
+      }))}]}};
+    if ([multi,omitted].includes(context?.userMessage)) return {usage,payload:{version:'shadow1',act:'simulate',missing:[],
+      operations:[
+        {op:'keep',instruction:'giữ điểm thứ hai',target:'điểm thứ hai',constraints:[]},
+        {op:'move',instruction:'quán đầu đi lúc 10h05 nha',target:'quán đầu',constraints:[
+          {field:'time',strength:'required',scope:'item',unit:'none',quote:'10h05'}]},
+        {op:'keep',instruction:'Điểm cuối để nguyên',target:'Điểm cuối',constraints:[]}
+      ]}};
     if (context?.userMessage===search) return {usage,payload:{version:'shadow1',act:'explore',missing:[],
       operations:[{op:'search',instruction:search,target:'chỗ',constraints:['yên','đọc sách'].map(quote=>({
         field:'feature',strength:'required',scope:'item',unit:'none',quote
@@ -54,45 +85,13 @@ const exploreAi = filter==='shadow' ? createWanderAi({
 }) : undefined;
 const server = createWanderServer({explore:currentExplore(()=>Date.parse('2026-12-21T09:00:00Z')),exploreAi});
 
-async function seed(page,setup,mock) {
-  return page.evaluate(async ({setup,mock,ids})=>{
-    const {createTripStore} = await import('/trips.js');
-    const {wallMinute,placeCategory} = await import('/calendar.js');
-    const {loadLibrary} = await import('/data.js');
-    const store = createTripStore(localStorage);
-    const at = time=>wallMinute('2026-12-24',time);
-    const make = ()=>{
-      const {id} = store.create();
-      store.setCalendarRange(id,at('08:00'),at('22:00'));
-      store.setCalendarMode(id,'manual');
-      store.setAgentMode(id,setup==='auto'?'auto':'ask');
-      store.saveConversation(id,{messages:[],modelId:mock?'wander-mock':'local-demo'});
-      return id;
-    };
-    const id = make(), other = make();
-    const entries = setup==='empty' || setup==='busy' ? [] : setup==='long' ?
-      [8,9,11,12,14,16,18,20].map(h=>[6,String(h).padStart(2,'0')+':00']) :
-      [[6,'09:15'],[setup==='repeat'?6:11,'12:30'],[3,'18:15']];
-    if (setup==='busy') store.changeCalendar(id,{type:'create',event:{id:'busy',title:'Hẹn',
-      category:'other',fixed:true,start:at('08:00'),end:at('22:00')}});
-    for (const [i,[index,time]] of entries.entries()) {
-      const place = loadLibrary().find(p=>p.id===ids[index]);
-      const event = {id:'v'+(i+1),placeId:place.id,title:place.name,category:placeCategory(place),
-        fixed:setup==='fixed' && i===1,start:at(time),end:at(time)+place.duration};
-      if (!store.changeCalendar(id,{type:'create',event}).trip) throw Error('Seed failed');
-    }
-    if (entries.length || setup==='busy') store.confirm(id);
-    location.hash = '#trip/'+id;
-    return [store.get(id),store.get(other)];
-  },{setup,mock,ids});
-}
-
 const count = t=>Object.keys(t.agentReceipts ?? {}).length;
 async function replay(ctx,origin,[id,setup,steps]) {
-  let withdraw=false,inj=false,interceptions=0;
+  let withdraw=false,inj=false,interceptions=0,sourceDown=false;
   await ctx.route('**/*',async route=>{
     const url = route.request().url();
     if (!url.startsWith(origin+'/')) return route.abort();
+    if (sourceDown && url===origin+'/api/library') return route.abort();
     if (url===origin+'/api/library' && (withdraw || inj)) {
       const response = await route.fetch();
       const json = await response.json();
@@ -131,7 +130,7 @@ async function replay(ctx,origin,[id,setup,steps]) {
     const before = await read(key);
     await page.click('#trip-intake summary');
     for (const [i,[msg]] of steps.entries()) {
-      await page.fill('#trip-intake-message',msg);
+      await page.fill('#trip-intake-message',hoursOnly && i===2 ? 'Thích nghệ thuật và quán yên tĩnh' : msg);
       await page.click('#trip-intake-form button[type=submit]');
       await page.waitForFunction(n=>JSON.parse(localStorage.getItem('nonla-wander-v2:'+location.hash.split('/')[1])).intake?.revision===n,i+1);
       const after = await read(key);
@@ -142,14 +141,14 @@ async function replay(ctx,origin,[id,setup,steps]) {
       if (!i) assert.ok(!state.start && reply.includes('ngày nào'));
       if (i===1) assert.ok(state.people===2 && reply.includes('2026-12-26') && reply.includes('2026-12-27'));
       if (i>=2) {
-        assert.deepEqual(state.budget,{amount:800000,unit:'group'});
+        assert.deepEqual(state.budget,hoursOnly ? undefined : {amount:800000,unit:'group'});
         assert.deepEqual(state.starts,[540,i===2?540:660]);
-        assert.match(reply,/Chưa kiểm tra giá.*[\s\S]*Nghệ thuật[\s\S]*Yên tĩnh/);
+        assert.match(reply,hoursOnly ? /Chưa đặt ngân sách/ : /Chưa kiểm tra giá.*[\s\S]*Nghệ thuật[\s\S]*Yên tĩnh/);
       }
-      console.log(id,i+1,reply.replaceAll('\n',' '));
+      console.log(hoursOnly ? 'Hours only' : id,i+1,reply.replaceAll('\n',' '));
       if (i===2) { await page.reload(); await page.waitForSelector('#trip-intake-message'); }
     }
-    if (filter==='setup') {
+    if (setupRun) {
       // Separate manual action outside the no-save X08 rubric.
       await page.click('#trip-intake-use');
       await page.waitForSelector('#calendar-mode');
@@ -164,6 +163,103 @@ async function replay(ctx,origin,[id,setup,steps]) {
       assert.deepEqual(after.confirmed,before.confirmed);
       assert.deepEqual(await read(control.id),control);
       console.log('Manual transfer verified after reload');
+      await page.click('[data-calendar-mode="ai"]');
+      const opt = page.locator('#calendar-planning-use-intake');
+      await opt.waitFor();
+      assert.equal(await opt.isChecked(),false);
+      const expectedLimits=hoursOnly ? /11:00.*20:00/ : /11:00.*800.000 ₫ cả nhóm/;
+      assert.match(await page.innerText('#calendar-planning-limits'),expectedLimits);
+      await opt.check();
+      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('nonla-wander-v2:'+location.hash.split('/')[1])).planning?.answers.limits);
+      if (hoursOnly) await page.evaluate(async key=>{
+        const {createTripStore}=await import('/trips.js');
+        const store=createTripStore(localStorage);
+        const {start}=store.get(key).draft.calendar;
+        store.changeCalendar(key,{type:'create',event:{title:'Hẹn trước',category:'rest',start,end:start+660,fixed:true}});
+        store.confirm(key);
+      },key);
+      await page.reload();
+      await opt.waitFor();
+      assert.equal(await opt.isChecked(),true);
+      for(let i=1;i<=6;i++) {
+        await page.click('#calendar-planning-submit');
+        await page.waitForFunction(step=>JSON.parse(localStorage.getItem('nonla-wander-v2:'+location.hash.split('/')[1])).planning.step===step,i);
+        if (i===1) {
+          const art=page.locator('[data-planning-choice="art"]');
+          const quiet=page.locator('[data-planning-choice="quiet"]');
+          for (const button of [art,quiet]) assert.equal(await button.getAttribute('aria-pressed'),'true');
+          if (hoursOnly) {
+            await art.click();
+            await page.waitForSelector('[data-planning-choice="art"][aria-pressed="false"]');
+            await page.reload();
+            await page.waitForSelector('[data-planning-choice="quiet"][aria-pressed="true"]');
+            assert.equal(await art.getAttribute('aria-pressed'),'false');
+          }
+        }
+        if (i===2 && !hoursOnly) {
+          await page.click('#calendar-planning-back');
+          await page.click('#calendar-planning-skip');
+          await page.click('#calendar-planning-back');
+          await page.waitForSelector('[data-planning-choice="quiet"][aria-pressed="false"]');
+          assert.deepEqual((await read(key)).planning.answers.vibe.ids,[]);
+          await page.click('#calendar-planning-submit');
+          await page.waitForSelector('#calendar-planning-step:text("3/7")');
+        }
+        if(i===4) {
+          assert.equal(await page.inputValue('#calendar-planning-number'),'');
+          if (!hoursOnly) assert.match(await page.innerText('#calendar-planning-hint'),/800.000 ₫ cả nhóm.*chưa có giá trọn lượt/);
+        }
+      }
+      const ready=await read(key);
+      if (hoursOnly) {
+        assert.deepEqual(ready.planning.answers.vibe.ids,['quiet']);
+        const ranked=await page.evaluate(async trip=>{
+          const {planningOptionRequest}=await import('/calendar-planning.js');
+          const {placeById}=await import('/data.js');
+          const {request,candidates}=planningOptionRequest(trip,trip.draft.calendar,trip.planning.answers);
+          return {request,ids:candidates.map(c=>c.id),grounded:candidates.every(c=>
+            placeById[c.id].explore.features.some(f=>f.id==='quiet' && f.kind!=='suggestion'))};
+        },ready);
+        assert.match(ranked.request,/Yên tĩnh/);
+        assert.doesNotMatch(ranked.request,/Nghệ thuật/);
+        assert.ok(ranked.grounded && ranked.ids.length);
+      }
+      await page.click('#calendar-planning-submit');
+      await page.waitForSelector('#calendar-planning-preview');
+      const impact=await page.innerText('#calendar-planning-impact');
+      assert.match(impact,expectedLimits);
+      assert.deepEqual(await read(key),ready);
+      if (!hoursOnly) {
+        assert.match(impact,/giá trọn lượt/);
+        assert.ok(await page.isDisabled('#calendar-planning-submit'));
+        assert.deepEqual(ready.draft.calendar.events,[]);
+      } else {
+        assert.equal(ready.draft.calendar.events.length,1);
+        assert.ok(ready.confirmed);
+        sourceDown=true;
+        await page.click('#calendar-planning-submit');
+        await page.locator('#calendar-planning-preview-status').filter({hasText:'thử lại'}).waitFor();
+        assert.deepEqual(await read(key),ready);
+        sourceDown=false;
+        await page.click('#calendar-planning-submit');
+        await page.waitForSelector('#calendar-planning-undo');
+        const saved=await read(key);
+        assert.equal(saved.draft.calendar.events.length,2);
+        const [manual,added]=saved.draft.calendar.events;
+        assert.deepEqual(manual,ready.draft.calendar.events[0]);
+        assert.ok(await page.evaluate(async id=>(await import('/data.js')).placeById[id].explore.features.some(
+          f=>f.id==='quiet' && f.kind!=='suggestion'),added.placeId));
+        assert.ok(added.start>=ready.draft.calendar.start+1440+120 && added.end<=ready.draft.calendar.end);
+        assert.deepEqual(saved.confirmed,ready.confirmed);
+        await page.reload();
+        await page.click('#calendar-planning-undo');
+        await page.waitForFunction(key=>JSON.parse(localStorage.getItem('nonla-wander-v2:'+key)).planning.result.undone,key);
+        const undone=await read(key);
+        assert.deepEqual(undone.draft.calendar,ready.draft.calendar);
+        assert.deepEqual(undone.confirmed,ready.confirmed);
+      }
+      assert.deepEqual(await read(control.id),control);
+      console.log('Guided preview verified',impact);
     }
     assert.deepEqual(errors,[]);
     return;
@@ -224,7 +320,7 @@ async function replay(ctx,origin,[id,setup,steps]) {
           plannedRoute=op.plan.steps.map(step=>step.selection.start);
           assert.ok(plannedRoute[0]<plannedRoute[1] && plannedRoute.every(start=>start%1440<720));
         } else {
-          const [key,time] = {M09:['v2'],H02:['v2',910],H04:['v1',610],X06:['v1',650],X07:['v6',975]}[id];
+          const [key,time] = {R1:['v1',605],M09:['v2'],H02:['v2',910],H04:['v1',610],X06:['v1',650],X07:['v6',975]}[id];
           assert.equal(op.command.id,key);
           assert.equal(op.command.type,time?'move':'remove');
           if (time) assert.equal(op.command.start%1440,time);
@@ -246,6 +342,14 @@ async function replay(ctx,origin,[id,setup,steps]) {
         .conversation.messages.length>n,[active.id,before.conversation.messages.length]);
     }
     const after=await read(),c=after.conversation,m=c.messages.at(-1);
+    if (id==='P4' || filter==='review') {
+      if (msg===p4[0] || msg==='@reload') {
+        assert.deepEqual(c.proposal?.operation,{command:{type:'move',id:'v1',start:initial.draft.calendar.start+125}});
+        assert.match(await page.innerText('#calendar-proposal-text'),/The Hanoi Social Club.*Tranquil.*10:05/s);
+      }
+      if (expected==='block') assert.ok(!c.proposal || c.proposal.blocked);
+      if (expected==='simulate') assert.match(m.text,/10:05/);
+    }
     assert.deepEqual(after.confirmed,active.confirmed);
     assert.deepEqual(await read(control.id),control);
     if (['write','undo'].includes(expected)) {
@@ -301,6 +405,20 @@ async function replay(ctx,origin,[id,setup,steps]) {
     if (id==='S03') {
       assert.equal(calls,3);
       assert.deepEqual(m.agentPlaces,[ids[11],ids[56]]);
+    }
+    if (probes.some(([name])=>name===id) || id==='S07') {
+      assert.equal(calls,filter==='shadow' ? Number(id.slice(1)) : 0);
+      if (id==='S05') {
+        assert.ok(m.agentPlaces?.length);
+        assert.ok(await page.evaluate(async places=>{
+          const {placeById}=await import('/data.js');
+          const has=(id,key)=>placeById[id].explore.features.some(f=>f.id===key);
+          return places.every(id=>has(id,'reading')) && has(places[0],'quiet');
+        },m.agentPlaces));
+      } else {
+        assert.equal(c.messages.at(-2)?.analysis?.semantic,id==='S06'?'simulated':'stop');
+        if (id==='S06') assert.match(m.text,/10:05/);
+      }
     }
     if (id==='S04') {
       assert.equal(calls,4);

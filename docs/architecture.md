@@ -15,8 +15,16 @@
 | Ý khách | Phạm vi |
 |---|---|
 | Hỏi, phủ định, so sánh, nếu thử, hỏi giá thẻ vừa chọn | Đọc, trả lời có căn cứ hoặc hỏi lại. Giữ lịch. |
+| Từ chối đề xuất đang chờ | Thu hồi đề xuất và lựa chọn liên quan trong hội thoại. Giữ nháp, bản chốt, biên nhận và quyền Hoàn tác trước đó. |
+| Xác nhận đề xuất bằng chat | Chỉ nhận lời đồng ý rõ ràng cho đề xuất đang xem. Đối chiếu phiên bản hội thoại khi ghi, cùng mã đề xuất, thao tác và phiên bản nháp. Không lấy câu chọn địa điểm làm xác nhận sửa lịch. |
 | Cân nhắc phương án | Tính thử và nêu tác động. Chờ khách chọn hoặc áp dụng. |
+| Hỏi thử dời một lượt rồi nhắc lại giờ vừa xem | Mô phỏng thành công lưu `movePreview` riêng theo chuyến. Nếu lời tiếp theo vừa nhắc giờ đó vừa yêu cầu dời, đối chiếu lượt chat ngay trước, phiên bản, quyền, Visit ID và giờ bắt đầu. Chỉ tạo đề xuất để duyệt. Đồng ý với giờ đơn thuần chưa đủ để sửa. |
+| Đổi ý sau khi bị chặn | Phân giải lại vai trò giữ và dời từ câu mới. Nếu vị trí vượt số lượt có địa điểm, báo số lượt và hỏi lại. Không tự thay bằng lượt cuối. |
+| Dời một lượt kèm lời dặn không chỉnh lượt khác | Giữ nguyên mệnh đề gốc, phân giải từng Visit ID. Nếu hiểu đủ thì chỉ mô phỏng và báo lỗi từ bộ kiểm lịch. Câu hỏi ở cuối cũng giới hạn toàn bộ thao tác ở mức xem thử. |
+| Dừng chỉnh sửa rồi xem giờ | Thu hồi đề xuất đang chờ và đọc giờ từ nháp hiện tại. Nếu lời dừng đã rõ thì vẫn thu hồi khi câu hỏi sau đó chưa rõ. Không hoàn tác thay đổi đã lưu. |
 | Lệnh chỉnh rõ đúng lượt hoặc đã chọn đủ trong luồng được phép | Đối chiếu quyền, danh mục, phiên bản, ràng buộc rồi ghi một lần. Giữ bản chốt. |
+| Hỏi tiếp về nhiều lần ghé cùng nơi | Chỉ dùng nhóm vừa hiển thị khi xác định được một chi nhánh, các Visit ID theo giờ còn khớp, quyền và nháp còn hiệu lực. Nếu không rõ “sau” hay “sáu”, hỏi thứ tự. |
+| Đổi tiêu chí khi đang xem Explore | Tìm lại theo đặc điểm có căn cứ, tách điều kiện bắt buộc và ưu tiên. Không sửa lịch. |
 | Có nhiều lượt cùng tên, thiếu thông tin, tác động mới | Hỏi đúng phần vướng, giữ lựa chọn hợp lệ. Cùng tên chưa xác định Visit ID. |
 
 Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có thể chạy. Bản local dùng Demo cục bộ hoặc model do cấu hình máy chủ bật, lưu lựa chọn theo chuyến và trở về mặc định nếu model đã lưu mất khả dụng. Dấu + nhận một tệp văn bản UTF-8 dạng .txt hoặc .md, tối đa 100 KB (100.000 byte) mỗi tin nhắn. Sau khi gửi, lịch sử giữ tên tệp và kết quả đối chiếu. Nội dung được đọc trong trình duyệt và dùng cho lần gửi đó. Demo đối chiếu tên địa điểm trong tệp với Explore. Chỉ lời nhắn của khách có thể yêu cầu sửa lịch. Nếu ghi hội thoại thất bại, bản đang soạn vẫn có thể sửa, gỡ tệp hoặc gửi lại trong phiên hiện tại. Khi gửi lệnh sửa lịch qua chat, ghi thay đổi lịch và hội thoại cùng nhau.
@@ -80,3 +88,16 @@ Trong chat, phân luồng cục bộ ưu tiên lệnh có ID, lựa chọn, hủ
 `public/agent-execution.js` tách quyền khỏi Web Locks và khả năng tạo phương án của Agent. Khi gửi, giữ mã yêu cầu, chuyến, chế độ, số lần đổi chế độ, phiên bản lịch và ID hoàn tác. Khi xác nhận, so khớp đề xuất đang lưu và thao tác thực tế. Kiểm tra lại sau khi đọc danh mục. Đổi quyền thu hồi đề xuất. Không tự chuyển đề xuất cũ sang nháp mới. Lệnh lặp không thay đổi giờ không sinh biên nhận mới. Lập lịch cùng AI và thao tác tay giữ quy trình xác nhận riêng.
 
 Trong Explore, `exploreIntent` phân biệt tìm thẻ với yêu cầu thử lịch. Với tìm kiếm đơn thuần, Agent dừng sau tìm và xếp hạng, giữ thứ tự thẻ và dấu vết dữ kiện. Khi áp dụng thẻ, thử lại đúng ID trên danh mục và nháp mới nhất rồi đi qua cùng lệnh ghi. Khi còn nhiều thẻ chưa chọn, hỏi lại. Với khung tự do, thử thêm mốc mở cửa và thời điểm đủ thời gian đi bộ. Mỗi mốc vẫn phải qua lệnh lịch. Không áp dụng các mốc bổ sung cho giờ chính xác hoặc giờ đã chọn.
+
+Khi tìm theo nhiều đặc điểm, `explore-retrieval.js` kiểm từng điều kiện bắt buộc trên cùng chi nhánh. Tên quán không thay cho bằng chứng về đặc điểm. Thứ tự thẻ đã hiển thị chỉ dùng để phân giải câu hỏi tiếp theo. Khi khách hỏi thử một giờ cụ thể, `trip-agent.js` cần một thẻ duy nhất hoặc thẻ đã chọn, kiểm lại dữ kiện và mô phỏng đúng giờ. Kết quả `trialOnly` không sinh đề xuất ghi, kể cả khi còn chỗ. Muốn thêm vào nháp sau đó, khách cần nêu rõ địa điểm và giờ.
+
+Khi hỏi giờ trên nháp, “giữa” cần một lượt chính giữa duy nhất, “áp chót” cần ít nhất hai lượt. Tính trên các lượt gắn địa điểm theo giờ, kể cả khi trùng chi nhánh. Hỏi lại nếu số lượt khách nêu không khớp hoặc chưa rõ danh sách. Các vị trí tương đối này chỉ dùng để đọc. Đếm lượt thiếu giá trọn lượt bằng `calendarCosts` sau khi đọc lại danh mục.
+
+Khi mô phỏng, hai đích nối trực tiếp bằng “và” có thể dùng chung động từ giữ. Kiểm lại từng đoạn trong câu gốc và từng Visit ID. Không suy ra lệnh dời hay xóa từ đích đứng riêng. Lời đổi ý đi kèm một yêu cầu phủ định rõ ràng dừng yêu cầu đang chờ và giữ nguyên nháp.
+
+### Chọn công cụ khi câu có nhiều cách hiểu
+
+- Giữ câu gốc bên cạnh khóa tìm kiếm đã bỏ dấu. Phân biệt từ đệm với tên đặc điểm, số lượng với giờ, và câu giới thiệu bối cảnh với điều kiện cần kiểm. Khi tìm mới sau khi bỏ một bộ lọc, phải có ngữ cảnh duyệt thẻ và một yêu cầu tìm đầy đủ. Nếu còn điều kiện bắt buộc chưa có bằng chứng thì giữ kết quả rỗng.
+- Xác định tập tham chiếu trước khi tính thứ tự. Giá lượt ăn uống dùng các lượt thuộc nhóm ăn uống. Một lần ghé lặp dùng danh sách Visit ID vừa hiển thị còn đúng phiên bản. Nếu thứ tự nhóm khác thứ tự toàn lịch, chặn bộ chỉnh sửa cũ chỉ biết toàn lịch. Không dùng thứ tự thẻ để dời lượt.
+- Nếu thiếu giờ, lưu đích cùng phiên bản nháp và kiểm lại ở lượt trả lời. Lệnh mới có giờ viết cách, lệnh có nhiều đích giữ và lệnh theo lần ghé lặp đều cần duyệt. Chỉ một đích được dời. Đề xuất phải qua mô phỏng, kiểm xung đột và kiểm lại khi duyệt.
+- Ở nhánh dự phòng Demo, yêu cầu về lịch hoặc dữ kiện còn thiếu đích dẫn tới câu hỏi làm rõ. Tìm kiếm tự do cần dấu hiệu tìm nơi, tên chi nhánh hoặc đặc điểm trong danh mục. Khi truy lỗi, đối chiếu cả `routing`, `analysis.semantic`, `steps`, lệnh chờ và biên nhận. Một câu trả lời giống nhau có thể xuất phát từ nhiều đường xử lý.

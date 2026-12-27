@@ -6,19 +6,108 @@ export function isExploreCatalog(catalog) {
 
 // Vocabulary maps to evidence, never to branch IDs. Keep broad outdoor spaces
 // separate from the OSM seating amenity, and suggestions weaker than facts.
-const aliases = {
-  green: ['khong gian xanh','nhieu cay xanh'], lake: ['ngam ho','view dep','tam nhin','nhin ra ho'],
+// Keep broad retrieval hints separate from synonyms used to interpret a request.
+export const featureAliases = {
+  green: ['khong gian xanh','nhieu cay xanh'], lake: ['ngam ho','nhin ra ho'],
   rooftop: ['rooftop'], study: ['hoc','tu hoc','hoc bai'], friends: ['ban be'],
-  vintage: ['co dien'], food: ['an uong','di an','quan an','an gi'], hoankiem: ['ho hoan kiem'],
-  photo: ['chup hinh'], quiet: ['yen tinh','yen ang'], family: ['ca nha'],
-  indoor: ['tranh mua','tru mua','troi mua'], cafe: ['coffee'],
+  vintage: ['co dien'], food: ['an uong'], hoankiem: ['ho hoan kiem'],
+  photo: ['chup hinh'], quiet: ['yen tinh','yen ang'],
+  indoor: ['tranh mua','tru mua'], cafe: ['coffee'],
+};
+const aliases = {
+  ...featureAliases, lake: [...featureAliases.lake,'view dep','tam nhin'],
+  food: [...featureAliases.food,'di an','quan an','an gi'], family: ['ca nha'],
+  indoor: [...featureAliases.indoor,'troi mua'],
 };
 const normalize = value => topicKey(value).replace(/\bwi fi\b/g,'wifi').replace(/\bmay lanh\b/g,'dieu hoa')
   .replace(/\b(?:cho )?ngoi ngoai troi\b/g,'cho ngoi ngoai troi');
 const contains = (text, phrase) => (' ' + text + ' ').includes(' ' + phrase + ' ');
 const venue = place => normalize(place.description?.split(' · ')[0]);
+
+// Keep the span of each feature until modifiers have been bound. Both the
+// semantic parser and Explore need the same longest-match vocabulary.
+export function featureTokens(text, catalog, {shortNames=false}={}) {
+  const labels = new Map();
+  for (const place of catalog) {
+    if (place.unavailable) continue;
+    for (const {id,label} of place.explore?.features ?? []) {
+      for (const phrase of [topicKey(label), ...(featureAliases[id] ?? [])])
+        if (phrase) labels.set(phrase,{id,label});
+    }
+  }
+  if (shortNames && labels.has('yen tinh')) labels.set('yen',labels.get('yen tinh'));
+  if (labels.get('ca phe')?.id==='cafe') labels.set('quan ca phe',labels.get('ca phe'));
+  const widths=[...new Set([...labels.keys()].map(key=>key.split(' ').length))].sort((a,b)=>b-a);
+  const words=topicKey(text).split(' ').filter(Boolean);
+  const tokens=[];
+  for (let i=0;i<words.length;) {
+    const width=widths.find(n=>i+n<=words.length && labels.has(words.slice(i,i+n).join(' ')));
+    if (!width) { tokens.push({phrase:words[i++]}); continue; }
+    const phrase=words.slice(i,i+width).join(' ');
+    tokens.push({...labels.get(phrase),phrase});
+    i+=width;
+  }
+  return tokens;
+}
+
+// Only an activity or audience can take a suitability marker. Degree
+// modifiers apply to atmosphere, never to amenities, price or opening hours.
+const purposes = new Set(['date','reading','work','study','photo','friends','family']);
+const seatedActivities = new Set(['reading','study','work']);
+const styles = new Set(['modern','vintage']);
+const qualities = new Set(['quiet','slow','modern','vintage','open','green']);
+const degree = new Set(['chut','ti','ty','xiu']);
+const plurals = new Set(['cac','vai']);
+const venues = new Set(['quan','quan ca phe','noi','diem','cho']);
+function compileClause(text,catalog) {
+  const tokens=featureTokens(text,catalog);
+  const parts=[];
+  const features=tokens.filter(t=>t.id);
+  // A paired conjunction must introduce at least two nonempty conditions.
+  // Keep unmatched markers as unknown words instead of widening the search.
+  const markers=tokens.flatMap((t,i)=>t.phrase==='vua' ? [i] : []);
+  const paired=markers.length>=2 && markers.every((start,i)=>
+    tokens.slice(start+1,markers[i+1]).some(t=>t.id));
+  let modified=false;
+  for (let i=0;i<tokens.length;i++) {
+    const {id,phrase}=tokens[i];
+    if (plurals.has(phrase) && venues.has(tokens[i+1]?.phrase)) continue;
+    if (paired && phrase==='vua' || phrase==='ma' && tokens[i+1]?.phrase==='phai' ||
+        phrase==='ngoi' && seatedActivities.has(tokens[i+1]?.id) ||
+        phrase==='kieu' && styles.has(tokens[i+1]?.id)) {
+      modified=true;
+      continue;
+    }
+    if (phrase==='ma' && tokens[i+1]?.phrase==='con' &&
+        tokens.slice(0,i).some(t=>t.id) && tokens.slice(i+2).some(t=>t.id)) {
+      parts.push('va');
+      i++;
+      modified=true;
+      continue;
+    }
+    if (purposes.has(id)) {
+      const link = ['cho','voi','de'].includes(parts.at(-1)) ? 1 : 0;
+      const marker = parts.at(-1-link);
+      if (marker==='hop' || marker==='danh' && parts.at(-1)==='cho') {
+        parts.length-=1+link;
+        if (marker==='hop' && ['phu','thich'].includes(parts.at(-1))) parts.pop();
+        modified=true;
+      }
+    }
+    parts.push(phrase);
+    if (qualities.has(id) && tokens[i+1]?.phrase==='mot' && degree.has(tokens[i+2]?.phrase)) {
+      modified=true;
+      i+=2;
+    }
+  }
+  // Once a feature query is recognised, check every feature on the same
+  // branch, including the ones without modifiers.
+  return {text:parts.join(' '),bound:modified || features.length>1 ? features : []};
+}
+
 const connectors = /^(?:goi y|tim kiem|tim|tu van|tham khao|cho minh|cho toi|hay|vui long|minh|toi|muon|can|bat buoc|phai|mot|noi|dia diem|diem(?! tam\b)|di choi|di cung|cung|di voi|di|cho|quan|de|duoc|o dau|dau|nao|nhi|nhe|thi|nen|khi|quanh|tai|o|uong|ghe|xem|co|va|voi|ha noi|kham pha|trai nghiem|choi|tham gia|an|ban)(?: |$)/;
 
+const queryWords = key => key.replace(/(?: duoc)? khong$/, '').trim();
 function clauses(words, catalog) {
   // A negative attribute needs explicit evidence of absence. Only exclude
   // a known identity or a primary type, never infer absence from missing tags.
@@ -28,12 +117,12 @@ function clauses(words, catalog) {
   if (excluded && !catalog.some(p => normalize(p.name) === excluded || venue(p) === excluded)) return;
   const [hard, soft, extra] = positive.split(/\buu tien\b/).map(s=>s.trim());
   if (extra !== undefined || soft === '' || soft && /\b(?:bat buoc|phai|nhung|can|chi|toi da|duoi|tren|tu|den)\b|[0-9]/.test(soft)) return;
-  return {hard, soft, excluded};
+  return {hard:compileClause(hard,catalog),soft:soft && compileClause(soft,catalog),excluded};
 }
 
 export function exploreRequest(query, catalog) {
-  const parsed = clauses(normalize(query).replace(/(?: duoc)? khong$/, ''), catalog);
-  return { required:parsed?.hard ?? null, preferred:parsed?.soft ?? null, excluded:parsed?.excluded ?? null,
+  const parsed = clauses(queryWords(normalize(query)),catalog);
+  return { required:parsed?.hard.text ?? null, preferred:parsed?.soft?.text ?? null, excluded:parsed?.excluded ?? null,
     unresolved:parsed ? null : query };
 }
 
@@ -64,11 +153,16 @@ function evidence(place) {
   add(title, 20);
   add(address);
   add(zone);
-  return {title, address, zone, terms: [...terms].sort(([a],[b])=>b.length-a.length)};
+  return {title, address, zone, place, terms: [...terms].sort(([a],[b])=>b.length-a.length)};
 }
 
-function scoreClause(query, {title,address,zone,terms}) {
-  let rest = query;
+function scoreClause({text,bound}, {title,address,zone,terms,place}) {
+  // A title or address containing a feature name is not evidence for it.
+  for (const {id} of bound) {
+    if (id==='cafe' && venue(place)==='quan ca phe') continue;
+    if (!place.explore.features.some(f=>f.id===id)) return 0;
+  }
+  let rest = text;
   let score = 0;
   while (rest) {
     if (/^pho co\b/.test(rest) && !terms.some(([term])=>term==='pho co')) return 0;
@@ -105,31 +199,32 @@ export function lakeViewAlternatives(query, catalog) {
 
 // Only score the optional clause on branches that already passed the filters.
 export function preferredExploreIds(query, matches, catalog) {
-  const {preferred} = exploreRequest(query, catalog);
+  const preferred = clauses(queryWords(normalize(query)),catalog)?.soft;
   return new Set(preferred ? matches.filter(p=>scoreClause(preferred,evidence(p))).map(p=>p.id) : []);
 }
 
 export function searchExplore(query, catalog) {
   const key = normalize(query);
-  if (!key) return query?.trim() ? [] : catalog.slice();
-  const words = key.replace(/\b(?:duoc )?khong$/, '').trim();
+  if (!key) return query?.trim() ? [] : catalog.filter(place=>!place.unavailable);
+  const words = queryWords(key);
   if (!words || /\b(?:va|co ca|bat buoc|phai|nhung|ngoai tru)$/.test(words)) return [];
   const parsed = clauses(words, catalog);
   return catalog.map(place => {
+    if (place.unavailable) return {place,score:0};
     const title = normalize(place.name);
-    if (key === title) return {place,score:100};
+    if (key === title && !parsed?.hard.bound.length) return {place,score:100};
     if (!parsed || parsed.excluded && [title,venue(place)].includes(parsed.excluded)) return {place,score:0};
     const {hard,soft} = parsed;
     const facts = evidence(place);
     let score = scoreClause(hard, facts);
-    if (!soft && !parsed.excluded && key !== 'pho' && !/\b(?:va|can|tim|goi y)\b/.test(key)) {
+    if (!soft && !hard.bound.length && !parsed.excluded && key !== 'pho' && !/\b(?:va|can|tim|goi y)\b/.test(key)) {
       if (title.includes(key)) score = 90;
       else if ([facts.address,facts.zone,normalize(place.category)].some(value=>value.includes(key)) &&
         !['ca phe','quan ca phe'].includes(key)) score = Math.max(8,score);
     }
     if (soft) {
       const bonus = scoreClause(soft, facts);
-      if (!hard || /^(?:goi y|tim)$/.test(hard)) score = bonus;
+      if (!hard.text || /^(?:goi y|tim)$/.test(hard.text)) score = bonus;
       else if (score && bonus) score += 30;
     }
     return {place,score};

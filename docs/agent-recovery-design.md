@@ -30,7 +30,7 @@ Demo D13 ở Chrome 1440 và 390 px trả cùng kết quả. Đã dùng đề đ
 | Kiểm tra trong bộ 40 | 6/6 bước dẫn nguồn đúng nhánh và thuộc tính, 8/8 bước ghi hoặc Undo | X09 dùng lỗi transport giả và câu trả lời dự phòng. X05 và X10 chỉ sửa bản sao HTTP. Không thấy ghi ngoài ý trong các bước đã chạy |
 | Hồi quy v1.2 | 30/30, 10/10 Undo | Đề cũ, hai kích thước |
 | Parser mới | 4/4 tình huống mock qua HTTP và chat | Mô phỏng hợp lệ, trích dẫn sai, tìm nhiều đặc điểm và đọc giờ. Không sinh đề xuất có quyền ghi |
-| Diễn đạt khác | 5/8 lần đầu, 7/8 khi chạy lại ở 1440 px | P4 hiện mô phỏng đúng giờ và lượt, chưa có đề xuất chờ duyệt. Chưa phải câu của khách |
+| Diễn đạt khác | 5/8 lần đầu, 7/8 khi chạy lại ở 1440 px | Ở lần đo này P4 chỉ mô phỏng đúng giờ và lượt. Chưa phải câu của khách |
 
 H07 được tính đạt vì giữ hai đầu mút và nói rõ chưa có căn cứ cho hoạt động yêu cầu. Kiểm riêng bằng test chèn bảo tàng có đủ giờ và tính được hai chặng. Với lọc nghệ thuật trong nhà, một nơi thiếu giờ và một nơi mở sau khoảng trống nên không tự xếp.
 
@@ -38,9 +38,39 @@ Ba câu thử thêm chưa đạt ở lần đầu gồm “Mách mình vài ch�
 
 ### X08 từ Home
 
-Chọn tạo chuyến rồi mở **Trao đổi trước khi chọn ngày**. Lưu trạng thái và câu trả lời gần nhất theo chuyến ở `trip.intake`. Chỉ nhận hai ngày rõ ràng cùng giờ trong ngày, tối đa 31 ngày ở bước tham khảo. Khi chỉ biết cuối tuần, hỏi ngày đến và về. Đọc mục tiêu từ nhãn Explore, gợi ý có giờ tham khảo, chưa cam kết giá hoặc chỗ trống. Nút dùng khung chuyến kiểm lại phiên bản và chuyển khoảng thời gian chung cùng số người vào bước chọn chế độ. Giới hạn từng ngày và ngân sách nhóm còn ở bản xem trước. Không tự ghi lượt ghé.
+Chọn tạo chuyến rồi mở **Trao đổi trước khi chọn ngày**. Lưu trạng thái và câu trả lời gần nhất theo chuyến ở `trip.intake`. Chỉ nhận hai ngày rõ ràng cùng giờ trong ngày, tối đa 31 ngày ở bước tham khảo. Khi chỉ biết cuối tuần, hỏi ngày đến và về. Đọc mục tiêu từ nhãn Explore, gợi ý có giờ tham khảo, chưa cam kết giá hoặc chỗ trống. Nút dùng khung chuyến kiểm lại phiên bản và chuyển khoảng thời gian chung cùng số người vào bước chọn chế độ. Không tự ghi lượt ghé.
 
-[semantic-slots.js](../public/semantic-slots.js) ghép cụm dài nhất từ danh mục đang dùng. Truy vấn mới còn từ khóa chưa giải thích sẽ dừng ở bước nhận diện thay vì bỏ qua điều kiện. Câu dời giờ gián tiếp được tách thành vai trò theo mệnh đề rồi kiểm lại bằng cùng bộ mô phỏng. Còn dùng luật nhận diện thời gian, phủ định và vị trí. Bốn phản hồi giả lập chỉ kiểm chứng việc xử lý đầu ra.
+**27/12/2026 · Lập lịch có giới hạn.** Ở bước số người, khách có thể chọn dùng giờ từng ngày và ngân sách toàn chuyến từ đúng phiên bản đã xem. Lượt mới, gắn nơi và suất cố định phải nằm trọn trong giờ từng ngày. Hẹn cũ giữ nguyên. Sở thích có bước duyệt riêng. Tiền nhóm giữ nguyên đơn vị. Khi lọc và thử lịch, chia lấy phần nguyên theo số người hiện tại, lấy mức thấp hơn nếu có thêm trần cá nhân. Chỉ trần cá nhân nhập trong biểu mẫu được lưu vào ngân sách nháp khi xác nhận. Không áp các điều kiện lập lịch này cho chỉnh tay hoặc chat khác.
+
+D13 có 54/105 điểm có giờ, 0/105 có giá trọn lượt. Một giá vé riêng không đủ tính tổng. Với trần tiền, cần đủ giá cho cả các lượt có địa điểm đã lên lịch. Không có lượt hợp lệ thì dừng. Khi xác nhận, đọc lại Explore trong khóa ghi rồi thử lại và so tác động. Không đọc được nguồn thì giữ nháp. Việc tự xếp có trần mới kiểm được với dữ liệu giá giả lập.
+
+Chạy `node scripts/w3/semantic/replay.mjs setup 390` và `node scripts/w3/semantic/replay.mjs setup-hours 390`, lặp lại với 1440. Ca đầu kiểm chặn khi thiếu giá. Ca sau không đặt trần tiền. Bỏ Nghệ thuật, giữ Yên tĩnh, có hẹn kín ngày đầu, thử lỗi đọc nguồn, áp dụng, tải lại và hoàn tác. Những bước bổ sung này nằm ngoài điểm bộ 40.
+
+**Sở thích từ hội thoại.** Dùng đúng phiên bản thiết lập để điền trước các nhãn Explore vào bước vibe. Khách có thể bỏ từng mục hoặc bỏ qua. Khi đã có câu trả lời, kể cả rỗng, dùng lại lựa chọn của khách. Chỉ dùng nhãn có căn cứ của từng chi nhánh để ưu tiên sau khi xét tính khả thi. Không suy Yên tĩnh từ Thư thả. Khi xem trước, báo sở thích chưa có căn cứ trong lịch. Các điều kiện về giờ và ngân sách vẫn được duyệt độc lập.
+
+**Parser chỉ đọc.** [semantic-slots.js](../public/semantic-slots.js) dùng từ vựng của Explore, tách đặc điểm bắt buộc và ưu tiên. Ví dụ “Mình cần chỗ đọc sách, ưu tiên yên ắng nhé” lọc theo Đọc sách rồi ưu tiên Yên tĩnh. Mỗi mệnh đề giữ hoặc dời gắn với một lượt cụ thể. Có thể giữ nhiều lượt và mô phỏng dời một lượt. Nếu trích dẫn bỏ sót điều kiện hoặc thừa hành động, dừng. Nhận diện mốc giờ, thứ tự, từ nối và một số vai trò vẫn dùng luật cục bộ.
+
+Chạy `node scripts/w3/semantic/replay.mjs slots 390` cho hai ca cục bộ và `node scripts/w3/semantic/replay.mjs shadow 390` cho bảy ca mock qua chat, rồi lặp lại ở 1440. Hai ca cục bộ dùng cùng câu với S05 và S06. S07 mô phỏng model bỏ vế “miễn là còn chỗ”. Các ca này kiểm đường xử lý và quyền, chưa đo chất lượng model thật.
+
+### P4 và bộ câu giữ riêng · 27/12/2026
+
+Đề xuất P4 chỉ xuất hiện khi bộ phân tích cục bộ giải được đúng một lượt giữ và một lượt dời khác nhau, có giờ cụ thể, không có tham chiếu đang chờ và mô phỏng hợp lệ. Dùng chung cổng duyệt, kiểm lại nháp, quyền và nguồn. Luôn yêu cầu xác nhận kể cả chế độ tự động. Khung từ model vẫn chỉ mô phỏng. Chrome 390 và 1440 px đạt 7/7 ca kiểm duyệt, bộ diễn đạt cũ đạt 8/8.
+
+[Bộ 20 hành trình giữ riêng](../scripts/w3/holdout/RESULTS.md) đạt 6/20 ở lần đo đầu. Ngay cả khi tách đúng hai vai trò, bộ định tuyến có thể chỉ cho xem trước. Cần đo riêng lỗi phân tích, định tuyến và kiểm chứng dữ liệu trước khi thay đổi quyền.
+
+### P0 · Định tuyến và quyền thực thi · 27/12/2026
+
+Thứ tự trên thẻ, trong cặp so sánh và trong lịch có thể khác nhau. [Bộ định tuyến](../public/chat-routing.js) so khớp cả Visit ID và Place ID trước khi dùng lại một vị trí. Yêu cầu dời còn thiếu giờ giữ Visit ID và phiên bản nháp. Nếu lượt, nguồn hoặc quyền thay đổi, dừng và kiểm tra lại.
+
+[Bộ phân tích cục bộ](../public/semantic-slots.js) tách vai trò trước khi hỏi lại. Chỉ khi giải được đủ hai vai trò giữ và dời, không có lựa chọn đang chờ và mô phỏng hợp lệ mới chuyển đến bước duyệt. Đường này không được tự ghi. Câu hỏi thuộc tính dùng lại luồng tra bằng chứng. Thay tiêu chí của nhóm thẻ đang xem không phải lệnh sửa lịch.
+
+[Hồi quy P0](../scripts/w3/holdout/RESULTS.md#hồi-quy-sau-p0--27122026) đạt 18/20. Khi tạo chuyến, phủ định ghi lịch ở mệnh đề riêng vẫn cho xem trước giờ mới. Còn E1 và M2 ở bước hiểu điều kiện tìm kiếm Explore. Chưa có phép đo model mới.
+
+### P1 · Truy xuất theo đặc điểm · 27/12/2026
+
+[Explore](../public/explore-retrieval.js) và [bộ phân tích](../public/semantic-slots.js) dùng chung cách tách cụm dài nhất từ nhãn và từ đồng nghĩa của danh mục đang mở. Giữ vị trí của cụm để gắn từ chỉ mức độ với đặc điểm không gian và từ chỉ sự phù hợp với hoạt động hoặc nhóm khách. Chỉ bỏ các từ bổ nghĩa đã xác định được vai trò. Một điều kiện bắt buộc chưa hiểu vẫn có thể khiến truy vấn trả rỗng.
+
+Với truy vấn đã gắn từ bổ nghĩa, kiểm các nhãn trên cùng chi nhánh trước khi tính điểm. Ưu tiên chỉ xếp lại các điểm đủ điều kiện. Tên trùng đặc điểm không chứng minh đặc điểm đó. Nhãn gợi ý chỉ dùng khi khám phá. [Kiểm thử](../test/w3-retrieval.test.js) đối chiếu hai đường tìm kiếm, đảo thứ tự, thay từ nối, rút dữ kiện và kiểm tra điều kiện chưa biết. Vẫn phụ thuộc vào từ vựng và các vai trò đã khai báo.
 
 ## 1. Semantic parsing theo hành động
 
@@ -138,6 +168,6 @@ node scripts/w3/semantic/score.mjs /private/tmp/nonla-observations.json
 
 Điền quan sát trước lệnh cuối, mỗi lần chạy dùng tệp mới ngoài Git. Tệp trống phải bị chặn. Tách kết quả thực địa, mock và Demo. Tử số/mẫu số theo tầng gồm route đúng, intent đúng, vai trò và ID chính xác, nguồn có căn cứ, URL đúng nhánh, đề xuất đúng, ghi đúng một lần, Undo sau reload. F1 điều kiện so từng bộ (thao tác, đích, trường, giá trị, đơn vị, phạm vi, độ mạnh). Giá trị sai tính cả thừa và thiếu. Tính 2TP/(2TP+FP+FN). Báo riêng từng trường, precision và recall. Phần này cần gắn nhãn thành phần riêng, chưa nằm trong score.mjs.
 
-Giữ mục tiêu Notion ≥95% từng chỉ số intent, tham chiếu và nguồn, ≥90% hoàn thành, 100% URL đúng nhánh, không sai quyền hoặc bịa nguồn. Bộ chấm hành trình chỉ sàng lọc trước bước đó. Chạy hồi quy 32 và 30 ca cũ. Bộ 150 câu lịch sử còn thiếu, không ghép các tập khác để đủ số. Không tính hai kích thước màn hình là hai mẫu độc lập.
+Giữ mục tiêu Notion ≥95% từng chỉ số intent, tham chiếu và nguồn, ≥90% hoàn thành, 100% URL đúng nhánh, không sai quyền hoặc bịa nguồn. Bộ chấm hành trình chỉ sàng lọc trước bước đó. Chạy hồi quy 32 và 30 ca cũ. Đã [phát lại 150 câu lịch sử](../scripts/w3/round2/RESULTS.md) với mock ở hai chế độ. Chưa đủ nhãn để tính lại điểm cũ. Không tính hai kích thước màn hình là hai mẫu độc lập.
 
 **Tiếp theo.** Giữ công cụ đọc và mô phỏng. Mở rộng kiểm tra ràng buộc của parser mới bằng câu do người khác tự diễn đạt. Kiểm riêng việc chuyển ràng buộc từng ngày sang bộ xếp lịch sau duyệt. Chỉ sau khi qua cổng an toàn mới xin duyệt pilot thật. Dừng nhánh mới bằng cách giữ nguyên V1 và loại bỏ adapter thử, không di chuyển dữ liệu người dùng.

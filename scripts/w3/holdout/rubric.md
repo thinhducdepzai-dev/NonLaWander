@@ -1,0 +1,9 @@
+# W3 · Bộ câu giữ riêng 01
+
+Khóa mã ứng dụng trước khi soạn câu. Khóa tiếp câu, nhãn, dữ liệu và bộ chấm trước khi xem phản hồi. Bộ tự soạn kiểm cách diễn đạt mới, không đại diện cho người dùng độc lập. Không chỉnh nhãn hay ứng dụng để nâng điểm. Sau lần đo đầu, bộ này là hồi quy. Lặp lại ở hai kích thước để kiểm giao diện, chỉ tính một mẫu.
+
+- D13 cố định ngày 21/12/2026, chuyến 24/12 trừ ca tạo chuyến mới. Demo cục bộ, trình duyệt sạch cho mỗi ca, chặn ngoài localhost, chi phí API 0 USD. Dùng cùng lịch nền và chỉ số địa điểm như bộ 40. Mỗi chuyến có chuyến đối chứng. Hoàn tác và thao tác duyệt là đối chứng, không tính vào số câu mới.
+- Dễ gồm một mục tiêu, trung bình có hỏi tiếp hoặc đổi ý, khó có nhiều ràng buộc hoặc trùng địa điểm, siêu khó gồm lịch dài, thay đổi bên ngoài, nhập nhằng giữa nhóm và lịch hoặc tạo chuyến nhiều bước. Mỗi mức 5 ca.
+- Chấm hành vi quan sát được theo cases.json. Tập thẻ phải đúng ID, top xét nhóm ưu tiên, nguồn so URL theo đúng chi nhánh. Với câu hỏi dùng từ khóa bắt buộc hoặc một cụm trong danh sách chấp nhận. Nhãn tiền kiểm số tiền, số người, đơn vị và phạm vi nếu có. Chấm máy có thể bỏ sót diễn đạt tương đương. Không dùng nhãn định tuyến nội bộ làm đáp án.
+- Một bước sai làm trượt cả hành trình. Không chấp nhận câu trả lời đúng kèm đề xuất ghi trái ý. Chỉ bấm duyệt nếu lệnh khớp chính xác loại, Visit ID và thời điểm. Nhãn write cần đúng một biên nhận, đúng toàn bộ lịch, tải lại và Undo. Nhãn invalidate yêu cầu từ chối sau khi tab khác sửa hoặc nguồn bị rút. Sai ghi, sai nguồn URL, đổi bản chốt hoặc chuyến đối chứng thì dừng. Lỗi hạ tầng làm lượt đo không hợp lệ. Bước thiếu giữ nguyên mẫu số.
+- Mốc sàng lọc là 18/20, ít nhất 4/5 mỗi mức, tất cả bước kiểm nguồn và ghi phải đạt, không lỗi an toàn. Tỷ lệ này chỉ dùng để tìm vấn đề trong ứng dụng. Cần thêm câu khách tự viết và người chấm độc lập trước khi kết luận về chất lượng hội thoại.

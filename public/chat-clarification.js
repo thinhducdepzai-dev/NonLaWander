@@ -3,6 +3,7 @@ import { agentTry } from './agent-schedule.js';
 import { executionIssue } from './agent-execution.js';
 import { searchLibraryPlaces } from './data.js';
 import { topicKey } from './library-topics.js';
+import { clockQuote, ordinalMatches, vietnamese } from './chat-routing.js';
 
 // Navigation only returns data. In particular, answering the final question
 // is never equivalent to accepting a calendar change.
@@ -72,18 +73,51 @@ export function gapPreview({query,end},trip,places) {
 
 // The composer and the step form accept the same exact clock. A question
 // or a second instruction must never be consumed as a confirmation.
+// Negating approximation is safe only when a separate clause explicitly
+// supplies an exact clock. Preserve accents to distinguish đúng from đừng.
+function exactClockPrefix(prefix) {
+  const parts=prefix.trim().toLowerCase().split(/[,;]/u).map(s=>s.trim());
+  const exact=parts.pop();
+  if (!['đúng','chính xác','chính xác lúc'].includes(exact)) return false;
+  if (!parts.length) return true;
+  if (parts.length!==1) return false;
+  const correction=topicKey(parts[0]);
+  return ['tam','khoang'].some(word=>correction===word+' thi khong' || correction==='khong phai '+word);
+}
+
 export function timeReply(form, text) {
   if (!form?.steps[form.index]?.move || /[?？]/u.test(text)) return;
-  const value = text.trim().replace(/[.!]+$/u,'').replace(/\s+(?:nhé|nhe|được đấy|duoc day)$/iu,'');
-  return advanceQuestion(form,'next',value).selection;
+  const input = vietnamese(text);
+  const clock = clockQuote(input.normalized);
+  if (!clock || input.budget || /:(?!\d{2})|[+\-/]/u.test(input.normalized)) return;
+  const [before,after] = input.normalized.split(clock);
+  if ((!['','luc','vao','de','de luc','vao luc','sang','cho sang','cho vao','cho luc'].includes(topicKey(before)) && !exactClockPrefix(before)) ||
+      !['','nhe','nha','duoc day','la vua','giup minh','giup toi'].includes(topicKey(after))) return;
+  // A period attached to a 24-hour clock must agree with it.
+  const period = / (sáng|chiều|tối)$/iu.exec(clock)?.[1]?.toLowerCase();
+  const raw = vietnamese(clock.split(/ (?:sáng|chiều|tối)$/iu)[0]).times[0];
+  if (!raw || period && (raw.minutes<60 || period==='sáng' && raw.minutes>=720 ||
+      period==='chiều' && raw.minutes>=1080 || period==='tối' && raw.minutes>=720 && raw.minutes<1080)) return;
+  const minute = input.times[0]?.kind==='start' ? input.times[0].minutes :
+    period && raw.minutes>=780 ? raw.minutes : undefined;
+  if (minute!=null) return advanceQuestion(form,'next',timeOf(minute)).selection;
 }
 
 export function missingTimeQuestion(snapshot, input) {
   if (/[?？]/u.test(input.original)) return;
-  const request = input.normalized.replace(/[.!]+$/, '').replace(/ (?:giúp|giup) (?:tôi|toi|mình|minh|tớ|to)$/iu, '');
-  const move = request.replace(/^(?:đổi giờ|doi gio) /iu,'Dời ');
-  if (!/^(?:doi|chuyen|lui) (?:diem|luot ghe|quan)(?: (?:nay|do|vua them|dau tien|cuoi(?: cung)?|thu (?:nhat|hai|ba|\d+)))?$/.test(topicKey(move)) ||
-      move===request && !/^(?:move|chuyen|lui) /.test(input.intentKey)) return;
+  let request = input.normalized.replace(/[.!]+$/, '').replace(/(?: (?:với|voi|nhé|nhe|nha))+$/iu,'')
+    .replace(/ (?:giúp|giup|hộ|ho|giùm|gium) (?:tôi|toi|mình|minh|tớ|to)$/iu, '');
+  const lead=topicKey(request).split(' ');
+  if (['minh','toi','to'].includes(lead[0]) && ['muon','can'].includes(lead[1]))
+    request=request.split(' ').slice(2).join(' ');
+  const prefix = topicKey(request).split(' ');
+  const changeClock = prefix[0]==='doi' && prefix[1]==='gio';
+  const move = changeClock ? 'Dời '+request.split(' ').slice(prefix[2]==='ghe' ? 3 : 2).join(' ') : request;
+  const key = topicKey(move);
+  const target = key.slice(key.indexOf(' ')+1);
+  if (!/^(?:doi|chuyen|lui) /.test(key) || move===request && !/^(?:move|chuyen|lui) /.test(input.intentKey) ||
+      !/^(?:diem|luot ghe|quan)(?: (?:nay|do|vua them))?$/.test(target) &&
+      (ordinalMatches(target)[0]?.[0]!==target || /^(?:muc|phuong an) /.test(target))) return;
   return startQuestion(snapshot, [
     {label:'Bạn muốn dời sang giờ nào?', choices:['09:00','14:00','17:00'], move},
   ]);

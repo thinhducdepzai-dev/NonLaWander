@@ -1,7 +1,7 @@
 // Read-only semantic adapter. No model dispatch, storage, permission or proposal.
-import { browseSlots, clauseRole } from './semantic-slots.js';
+import { browseSlots, clauseRole, resolveFrameVisit } from './semantic-slots.js';
 import { schemaError } from './intent.js';
-import { ordinalReferences, visitPosition, vietnamese } from './chat-routing.js';
+import { ordinalReferences, vietnamese } from './chat-routing.js';
 import { ordinalEdit } from './chat-visit-edit.js';
 import { topicKey } from './library-topics.js';
 import { calendarOf, calendarBudget, calendarCommand, dayStart, orderedEvents } from './calendar.js';
@@ -31,9 +31,26 @@ export const instructions = [
   'Mỗi thao tác có một đích. Chép nguyên văn cụm chỉ đích vào target, cả mệnh đề vào instruction.',
   'Tách giữ và dời. So sánh hai đích dùng hai compare. Gắn điều kiện đúng thao tác.',
   'quote giữ cả đơn vị. Chỉ ngân sách dùng group, person hoặc unknown. Còn lại dùng none.',
-  'Tìm nơi dùng search, trích từng đặc điểm bắt buộc vào feature hoặc activity. Hỏi giờ dùng inspect.',
+  'Tìm nơi dùng search, trích từng đặc điểm vào feature hoặc activity. Giữ required cho bắt buộc và preferred cho ưu tiên. Hỏi giờ dùng inspect.',
   'Phân biệt hỏi, thử, hủy và chỉnh. Thiếu dữ kiện ghi missing. Không đoán.'
 ].join(' ');
+
+// Only the immediately preceding display can supply an occurrence group.
+export function repeatScope(trip) {
+  const chat=trip.conversation;
+  const group=chat?.repeatGroup;
+  if (!group || chat.messages?.at(-2)?.progressId!==group.snapshot?.id) return;
+  return stillCurrent(trip,group.snapshot) && Array.isArray(group.ids) ? group.ids : [];
+}
+
+// A preview is evidence for "that time", never an executable proposal.
+export function matchesMovePreview(trip,command) {
+  const chat=trip.conversation;
+  const previous=chat?.movePreview;
+  return !!previous && chat.messages?.at(-2)?.progressId===previous.snapshot?.id &&
+    stillCurrent(trip,previous.snapshot) && previous.command?.type==='move' &&
+    command.type==='move' && previous.command.id===command.id && previous.command.start===command.start;
+}
 
 function references(trip) {
   const chat = trip.conversation;
@@ -79,8 +96,8 @@ export function inspect(frame, trip, result, catalog) {
   if (act==='explore' && operations.length===1 && operations[0].op==='search') {
     const slots=browseSlots(input,Object.values(catalog));
     if (!slots || constraints.length!==slots.features.length ||
-        constraints.some(c=>!['activity','feature'].includes(c.field) || c.strength!=='required' || c.scope!=='item') ||
-        !slots.features.every(f=>constraints.some(c=>topicKey(c.quote)===f.phrase))) return stop('criteria');
+        constraints.some(c=>!['activity','feature'].includes(c.field) || c.scope!=='item') ||
+        !slots.features.every(f=>constraints.some(c=>c.strength===f.strength && topicKey(c.quote)===f.phrase))) return stop('criteria');
     return {status:'browse',query:slots.query};
   }
   const explicitCalendar = /\b(?:trong lich|tu dau lich|tren lich)\b/.test(input.search);
@@ -88,13 +105,13 @@ export function inspect(frame, trip, result, catalog) {
   if (!explicitCalendar && (options?.length || !pair?.length && trip.conversation?.memory?.order?.ids?.length))
     return stop('ambiguous');
   const resolved = [];
+  const repeats = explicitCalendar ? undefined : repeatScope(trip);
   for (const {op,target} of operations) {
     const words = ordinalReferences(topicKey(target));
     if (/\b(?:phuong an|muc|the|danh sach|trong cap)\b/.test(topicKey(target)) || words.length!==1) return stop('reference');
-    const event = visits[visitPosition(words[0],visits.length)-1];
+    const event = resolveFrameVisit(target,words[0],visits,null,repeats);
     if (!event || visits.filter(e=>e.id===event.id).length!==1) return stop('reference');
-    const option = pair?.[visitPosition(words[0],pair.length)-1];
-    if (!explicitCalendar && pair?.length && (event.id!==option?.visitId || event.placeId!==option?.id)) return stop('ambiguous');
+    if (!explicitCalendar && pair?.length && !resolveFrameVisit(target,words[0],visits,pair,repeats)) return stop('ambiguous');
     if (!Object.hasOwn(catalog,event.placeId) || !catalog[event.placeId] || catalog[event.placeId].unavailable) return stop('source');
     resolved.push({op,event});
   }
@@ -128,19 +145,15 @@ export function inspect(frame, trip, result, catalog) {
   // A new phrasing can be simulated without matching a whole legacy sentence.
   // An existing, contradictory interpretation always wins a veto.
   const local = ordinalEdit(input,calendar);
-  const verbs = {move:/\b(?:doi|dich|chuyen|day|lui)\b/,keep:/\bgiu\b/,remove:/\b(?:xoa|bo)\b/};
   const residual = operations.reduce((text,o)=>text.replace(o.instruction,' '),frame.message);
-  const extra = topicKey(residual);
+  const extra = topicKey(residual).split(' ').filter(Boolean);
   if (local && (local.command?.id!==event.id || local.command?.type!==op || local.command?.start!==candidate.start) ||
-      /\b(?:xoa|bo|doi|chuyen|dich|day|lui|giu)\b/.test(extra) ||
-      /\b(?:ngay|hom|mai|thang|tuan|nguoi|phut|uu tien|chi khi|neu|truoc|sau khi|toi da|it nhat)\b/.test(input.search.replace('xem truoc','')) ||
-      /\d+[./-]\d+/.test(input.original) ||
-      input.budget || /\b(?:dung|khoan|khong|chua|tru|ngoai tru|huy|thay|them|truoc khi|ngay mai)\b/.test(input.search) ||
-      ordinalReferences(input.search).length!==operations.length ||
-      operations.some(o=>ordinalReferences(topicKey(o.instruction)).length!==1 ||
-        !verbs[o.op].test(topicKey(o.instruction)) &&
-          clauseRole(o.instruction,o.target,o.constraints[0]?.quote)!==o.op)) return stop('disagreement');
+      extra.some(word=>!['va','con','roi','ban','giup','minh','toi','nhe','nha'].includes(word)) ||
+      input.budget || ordinalReferences(input.search).length!==operations.length ||
+      operations.some((o,i)=>clauseRole(o.instruction,o.target,o.constraints[0]?.quote,operations[i-1],frame.message)!==o.op))
+    return stop('disagreement');
   const simulation = calendarCommand(calendar,candidate,calendarBudget(trip.draft),catalog);
-  if (executionIssue({...simulation,budget:calendarBudget(trip.draft)})) return stop('simulation');
+  const issue=executionIssue({...simulation,budget:calendarBudget(trip.draft)});
+  if (issue) return {...stop('simulation'),issue};
   return {status:'simulated',op,visit:event.id,minute:input.times[0]?.minutes};
 }

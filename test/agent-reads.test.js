@@ -109,3 +109,27 @@ test('simulate a gap with both walks and preserve the two anchors',async()=>{
   assert.match(reply('Chèn lớp học làm gốm trên núi giữa hai lượt ghé cuối'),/Chưa tìm/);
   assert.deepEqual(trip,before);
 });
+
+test('P1 · read-only card positions follow the displayed order and never the calendar or focus',async()=>{
+  const options=[11,6].map(i=>({id:places[i].id,name:places[i].name,browse:true}));
+  const prior={tripId:'t',requestId:'r',browse:true,adviceOptions:options,focusId:options[0].id};
+  const ask=(msg,history=options)=>beginTripAgent('t',msg,prior,calendar,
+    {allowAutoSave:true,memory:{tripId:'t',requestId:'r',order:{ids:history.map(o=>o.id)}}});
+  for (const ref of ['Quán số hai','Cơ sở thứ hai','Thẻ số 2']) {
+    for(const order of [options,options.toReversed()]){
+      const text=ref+' nằm trên đường nào nhỉ?';
+      const state=ask(text,order);
+      assert.equal(state.inquiry?.intent,'detail',ref);
+      assert.equal(state.inquiry.target.id,order[1].id);
+      assert.ok(!state.autoSave);
+      const result=await runTripAgent({state,activeTripId:()=>'t',catalog:()=>places,getTrip:()=>({draft:{calendar}})});
+      assert.ok(result.reply.includes(places.find(p=>p.id===order[1].id).address));
+      assert.ok(!result.plan);
+    }
+  }
+  for(const text of ['Địa chỉ cơ sở thứ năm?', 'Địa chỉ thẻ đầu và quán số hai?', 'Thẻ số hai hay thẻ số ba ở đường nào?'])
+    assert.ok(!ask(text).inquiry.target,text);
+  assert.equal(ask('Địa chỉ của cơ sở đầu?').inquiry.target.id,options[0].id);
+  assert.equal(ask('Địa chỉ quán số hai trong lịch?').inquiry.target.visitId,'visit11');
+  assert.ok(!ask('Địa chỉ thẻ số hai trong lịch?').inquiry.target);
+});

@@ -1,6 +1,6 @@
 import { dayOf, momentLabel, timeOf } from './calendar.js';
-import { planningForm, planningIssue, planningOptionRequest, planningQuestions } from './calendar-planning.js';
-import { eventSessionById, placeById } from './data.js';
+import { describeLimits, intakeLimits, intakeVibes, planningForm, planningIssue, planningOptionRequest, planningPriceNotice, planningQuestions } from './calendar-planning.js';
+import { eventSessionById, placeById, vibes } from './data.js';
 import { icon } from './icons.js';
 import { wardPreference } from './wards.js';
 import { setupWardPicker } from './ward-picker.js';
@@ -12,6 +12,8 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
   const form = $('calendar-planning-form');
   const choices = $('calendar-planning-choices');
   const people = $('calendar-planning-people');
+  const limitsLabel = $('calendar-planning-limits');
+  const useIntake = $('calendar-planning-use-intake');
   const peopleOptions = [...people.querySelectorAll('input')];
   const numberField = $('calendar-planning-number-field');
   const number = $('calendar-planning-number');
@@ -89,6 +91,19 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     $('calendar-planning-range').textContent = when;
     $('calendar-planning-range').hidden = progress.step !== 0;
     const choosingPeople = question.key === 'people';
+    const limits = progress.answers.limits;
+    const available = choosingPeople && intakeLimits(trip);
+    limitsLabel.hidden = !choosingPeople || !(available || limits);
+    useIntake.checked = Boolean(limits);
+    if (!limitsLabel.hidden) {
+      limitsLabel.querySelector('span').textContent = available ? describeLimits(available)
+        : 'Khung chuyến đã đổi. Hãy bỏ chọn để lập lịch theo giờ hiện tại.';
+    }
+    if (question.key === 'budget' && limits?.budget) {
+      title.textContent = 'Bạn muốn đặt thêm trần mỗi người cho lịch nháp không?';
+      $('calendar-planning-hint').textContent = [describeLimits(limits),
+        'Bỏ qua vẫn giữ giới hạn từ cuộc trao đổi cho lần lập lịch này.', planningPriceNotice()].join(' ');
+    }
     people.hidden = !choosingPeople;
     if (choosingPeople) {
       if (changed || value !== peopleValue) {
@@ -113,9 +128,15 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
       $('calendar-planning-previous-area').textContent = `Khu vực du lịch đã lưu: ${[...legacy, value.custom].filter(Boolean).join(', ')}.`;
     }
     choices.hidden = choosingWards || !question.options;
-    if (!choices.hidden && choices.dataset.question !== question.key) {
-      choices.dataset.question = question.key;
-      choices.replaceChildren(...question.options.map((option) => {
+    const imported = question.key === 'vibe' ? intakeVibes(trip) : [];
+    if (imported.length) $('calendar-planning-hint').textContent =
+      'Đã điền sở thích từ cuộc trao đổi. Bạn có thể bỏ từng mục hoặc bỏ qua bước này.';
+    if (!choices.hidden && choices.dataset.question !== key) {
+      choices.dataset.question = key;
+      const options = question.key === 'vibe'
+        ? question.options.filter(option => vibes.includes(option) || imported.includes(option.id) || value.ids.includes(option.id))
+        : question.options;
+      choices.replaceChildren(...options.map((option) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ai-pill';
@@ -279,7 +300,8 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
 
   function update(value, step) {
     const { question } = current();
-    return save({ key: question.key, value, step });
+    return save({ key: question.key, value, step,
+      ...(question.key === 'people' && !limitsLabel.hidden && { useIntake: useIntake.checked }) });
   }
 
   function go(step) {
@@ -290,6 +312,7 @@ export function setupCalendarPlanning({ getTrip, getCalendar, save, preview, app
     title.focus({ preventScroll: true });
   }
 
+  useIntake.addEventListener('change', () => update(current().value));
   people.addEventListener('change', (event) => {
     peopleChoice = event.target.value;
     peopleValue = peopleChoice === 'other' ? '' : peopleChoice;

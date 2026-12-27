@@ -30,6 +30,7 @@ Thử bộ đọc bằng `npm run library:review -- examples/library-handoff-v1.
 
 ## W3
 
+- [Vòng 3 trên P0.5](../scripts/w3/round3/RESULTS.md) gồm 40 hành trình mới, 67 lượt. Kiểm khóa bằng `node --test test/w3-round3.test.js`. Chạy riêng ở 1440 và 390 px rồi so đủ các quan sát. Giữ điểm lần đầu, mọi lần sau chỉ tính hồi quy.
 - [40 hành trình bốn mức](agent-recovery-design.md#6-bộ-đánh-giá-và-trình-tự-triển-khai) dùng `node scripts/w3/semantic/replay.mjs all 1440` hoặc `all 390` với Chrome và Playwright như bộ 30. Dùng `shadow` để thử riêng parser giả lập. So từng bước với rubric trước khi chạy score.mjs. Ca thiếu vẫn giữ trong mẫu số.
 - [30 hành trình offline](../scripts/w3/journeys/README.md) dùng Demo và Chrome, gồm tham chiếu sau tải lại, giá và nguồn, quyền ghi, Undo, bản chốt và chuyến đối chứng. Chạy `node --test test/w3-journeys.test.js` để kiểm khóa và logic chấm. Chạy trình duyệt riêng theo hướng dẫn trong bộ đề.
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBrowserTripStore, createTripStore } from '../public/trips.js';
-import { canExecute, executionIssue, executionMode, executionSnapshot, sourceSnapshot, stillCurrent } from '../public/agent-execution.js';
+import { mayAutoApply, canExecute, executionIssue, executionMode, executionSnapshot, sourceSnapshot, stillCurrent } from '../public/agent-execution.js';
 import { advanceQuestion, editQuestion, exploreQuestions, missingTimeQuestion } from '../public/chat-clarification.js';
 import { visitEdit } from '../public/chat-visit-edit.js';
 import { routeChat } from '../public/chat-routing.js';
@@ -149,4 +149,33 @@ test('the storage boundary rejects a repeated clock edit even with a new request
   assert.ok(first.trip);
   assert.ok(store.changeCalendar(id,command,options(capture())).error);
   assert.equal(store.get(id).draft.calendarUndoId,first.undoId);
+});
+
+test('P0 · a second tab can revoke chat and button approval without changing the draft',()=>{
+  const {store,id,adapter,capture,command,options,before}=setup();
+  const tab=createTripStore(adapter);
+  const snapshot=capture();
+  const pending=store.saveConversation(id,{proposal:{snapshot,operation:{command}}});
+  const chat=options(snapshot,true);
+  chat.permission.confirmationRevision=pending.conversation.memory.revision;
+  assert.ok(canExecute(pending,chat.permission,{command}));
+  tab.saveConversation(id,current=>({...current,messages:[{author:'demo',text:'?'}]}));
+  assert.ok(store.changeCalendar(id,command,chat).error);
+  assert.ok(canExecute(store.get(id),options(snapshot,true).permission,{command}));
+  tab.saveConversation(id,current=>({...current,proposal:null}));
+  assert.ok(store.changeCalendar(id,command,options(snapshot,true)).error);
+  const latest=store.get(id);
+  assert.deepEqual(latest.draft,before.draft);
+  assert.deepEqual(latest.confirmed,before.confirmed);
+  assert.deepEqual(latest.agentReceipts,before.agentReceipts);
+});
+
+test('P0 · auto-save cannot override a question, unresolved reference or model decision',()=>{
+  const turn={snapshot:{mode:'auto'},routing:routeChat('Dời điểm đầu sang 10h',{}, {visits:[{id:'a'}]})};
+  assert.equal(mayAutoApply(turn),true);
+  for(const patch of [{readOnly:true},{requiresClarification:true},{route:'clarify'},{route:'fallback'},{writeEligible:false}])
+    assert.equal(mayAutoApply({...turn,routing:{...turn.routing,...patch}}),false);
+  for(const patch of [{snapshot:{mode:'ask'}},{analysis:{}},{fromStep:true},
+    {routing:routeChat('Áp dụng phương án đó')}])
+    assert.equal(mayAutoApply({...turn,...patch},true),false);
 });

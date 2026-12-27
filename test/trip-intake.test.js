@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {intakeTurn} from '../public/trip-intake.js';
 import {journeys} from '../scripts/w3/semantic/score.mjs';
+import { createBrowserTripStore, createTripStore } from '../public/trips.js';
+import { planningForm, planningOptionRequest } from '../public/calendar-planning.js';
+import { wallMinute } from '../public/calendar.js';
+
 const places=[{explore:{features:[{id:'quiet',label:'Yên tĩnh'},{id:'art',label:'Nghệ thuật'}]}}];
 const turn=(s,m)=>intakeTurn(s,m,places);
 test('Home · separate group total and daily lower bounds',()=>{
@@ -29,8 +33,26 @@ test('a duration does not determine who pays',()=>{
   assert.equal(turn(state,'800k cả hai ngày mỗi người').state.budget.unit,'person');
 });
 
+test('intake · a calendar veto is scoped to saving, never to another day or to a negated clock',()=>{
+  const first=turn(null,'11/04/2027 đến 13/04/2027 từ 9h đến 18h, hai người');
+  const change='Ngày ba bắt đầu lúc 11 giờ rưỡi';
+  for (const text of [change+'; chưa chốt lịch nhé','Đừng ghi bản nháp, '+change,
+    'Khoan áp dụng lịch. '+change]) {
+    const next=turn(first.state,text);
+    assert.equal(next.ready,true,text);
+    assert.deepEqual(next.state.starts,[540,540,690]);
+    assert.deepEqual(first.state.starts,[540,540,540]);
+  }
+  for (const text of ['Ngày ba đừng bắt đầu lúc 11 giờ, chưa chốt lịch',
+    'Đừng lưu lịch nếu ngày ba bắt đầu lúc 11 giờ',change+', đừng lưu lịch trừ khi có vé',
+    'Ngày hai và ngày ba bắt đầu lúc 11 giờ',change+', không lưu lịch, dời ngày đầu']) {
+    const next=turn(first.state,text);
+    assert.equal(next.ready,false,text);
+    assert.deepEqual(next.state,first.state,text);
+  }
+});
+
 test('setup preview is isolated and only the reviewed revision can be used',async()=>{
-  const {createTripStore}=await import('../public/trips.js');
   const data=new Map();
   const store=createTripStore({setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null});
   const {id}=store.create(),other=store.create();
@@ -47,4 +69,165 @@ test('setup preview is isolated and only the reviewed revision can be used',asyn
   assert.deepEqual(saved.draft.calendar.events,[]);
   assert.deepEqual(store.get(other.id),other);
   assert.ok(!store.saveIntake(id,2,first));
+});
+
+function planner({ amount = 60000, unit = 'group', people = '2', useIntake = true, budget = '', ids = ['ngoc-son'], session = false } = {}) {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const store = createTripStore(storage);
+  const { id } = store.create();
+  const other = store.create();
+  const first = turn(null, '18/12/2026 đến 19/12/2026 từ 9h đến 20h, hai người');
+  const preview = turn(first.state, 'Ngày hai đừng bắt đầu trước 11 giờ');
+  preview.state.budget = { amount, unit };
+  const { start, end } = preview.state;
+  store.saveIntake(id, 0, preview);
+  store.setCalendarRange(id, start, end, 1);
+  store.setCalendarMode(id, 'ai');
+  store.savePlanning(id, { key: 'people', value: people, useIntake, step: 4 });
+  store.savePlanning(id, { key: 'budget', value: budget, step: session ? 2 : 6 });
+  if (session) store.savePlanning(id, { key: 'idea', value: { ids: ['event-session'], custom: '' }, step: 6 });
+  store.savePlanning(id, { key: 'places', value: { ids, custom: '' } });
+  function request() {
+    const trip = store.get(id);
+    return planningOptionRequest(trip, trip.draft.calendar, planningForm(trip).answers);
+  }
+  return { store, storage, id, other, request };
+}
+
+test('X08 · daily windows survive reload, manual appointments, preview, confirmation and Undo', () => {
+  const { store, storage, id, other } = planner();
+  const at = (date, time) => wallMinute('2026-12-' + date, time);
+  const block = store.changeCalendar(id, { type: 'create', event: { title: 'Bận', category: 'rest',
+    start: at(18, '09:00'), end: at(18, '20:00'), fixed: true } }).event;
+  const before = store.confirm(id);
+  const tab = createTripStore(storage);
+  const preview = tab.previewPlanning(id);
+  assert.match(preview.impact.times[0], /19\/12.*11:00/);
+  assert.match(preview.impact.notes.join(' '), /60.000 ₫.*nhóm/);
+  assert.deepEqual(store.get(id), before);
+  const applied = tab.applyPlanning(id, { expected: preview.fingerprint });
+  assert.deepEqual(applied.trip.draft.calendar.events[0], block);
+  assert.equal(applied.trip.draft.calendar.events[1].start, at(19, '11:00'));
+  assert.equal(applied.trip.draft.form.budget, '');
+  assert.deepEqual(store.applyPlanning(id, { expected: preview.fingerprint }).receipt, applied.receipt);
+  const undone = store.undoCalendar(id, applied.receipt.undoId);
+  assert.deepEqual(undone.draft.calendar, before.draft.calendar);
+  assert.deepEqual(undone.confirmed, before.confirmed);
+  assert.deepEqual(store.get(other.id), other);
+});
+
+test('X08 · full-trip group cap is exact, recalculated per party and combined with a separate personal cap', () => {
+  for (const [settings, expected] of [
+    [{ amount: 59999 }, 29999], [{ people: '3' }, 20000], [{ unit: 'person' }, 60000],
+    [{ budget: '29000' }, 29000], [{ useIntake: false }, null], [{ amount: 0 }, 0],
+  ]) {
+    const { request, store, id } = planner(settings);
+    const input = request();
+    assert.equal(input.context.budget, expected);
+    const fits = expected === null || expected >= 30000;
+    assert.equal(input.candidates.length, Number(fits));
+    assert.equal(Boolean(store.previewPlanning(id, ['ngoc-son']).error), !fits);
+  }
+});
+
+test('X08 · unknown price is not free, missing existing costs stop planning, group cap includes all visits', () => {
+  const { store, id, request } = planner({ ids: ['nha-hat-lon'] });
+  assert.deepEqual(request().candidates, []);
+  assert.match(store.previewPlanning(id).error, /giá/);
+  store.changeCalendar(id, { type: 'create', event: { title: 'Hẹn', category: 'sight', placeId: 'nha-hat-lon',
+    start: wallMinute('2026-12-18', '10:00'), end: wallMinute('2026-12-18', '11:00') } });
+  assert.match(store.previewPlanning(id).error, /chưa có giá/);
+  const pair = planner({ ids: ['ngoc-son', 'ma-may'] });
+  assert.ok(pair.store.previewPlanning(pair.id, ['ngoc-son','ma-may']).error);
+});
+
+test('X08 · only fixed sessions fully inside the daily window can be proposed', () => {
+  const { store, id, request } = planner({ amount: 800000, session: true, ids: [] });
+  assert.deepEqual(request().candidates.map(c => c.id), ['session:hoa-nhac-20261218-1730','session:ky-uc-pho-20261219-1600']);
+  assert.ok(store.previewPlanning(id, ['session:hoa-nhac-20261218-1930']).error);
+});
+
+test('X08 · a later change to party size invalidates an approved preview and never drops the cap', async () => {
+  const { store, storage, id } = planner({ amount: 120000 });
+  const preview = store.previewPlanning(id);
+  assert.ok(preview.fingerprint);
+  const other = createTripStore(storage);
+  other.savePlanning(id, { key: 'places', value: { ids: ['ngoc-son'], custom: '' }, step: 0 });
+  other.savePlanning(id, { key: 'people', value: '3', step: 6 });
+  const before = other.get(id);
+  const stale = store.applyPlanning(id, { expected: preview.fingerprint });
+  assert.ok(stale.stale);
+  assert.match(stale.impact.cost, /90.000 ₫ nhóm/);
+  assert.deepEqual(store.get(id), before);
+  const unlocked = createBrowserTripStore(storage, null);
+  assert.match((await unlocked.applyPlanning(id, { expected: stale.fingerprint })).error, /khóa ghi/);
+  assert.deepEqual(store.get(id), before);
+  other.savePlanning(id, { key: 'places', value: { ids: ['ngoc-son'], custom: '' }, step: 0 });
+  other.savePlanning(id, { key: 'people', value: '5', step: 6 });
+  assert.ok(store.applyPlanning(id, { expected: stale.fingerprint }).error);
+  assert.deepEqual(store.get(id).draft.calendar.events, []);
+});
+
+test('X08 · cannot attach before daily start or silently re-use stale intake', () => {
+  const { id, store, storage } = planner();
+  const original = store.changeCalendar(id, { type: 'create', event: { title: 'Tham quan', category: 'sight',
+    start: wallMinute('2026-12-19', '09:00'), end: wallMinute('2026-12-19', '10:00') } }).event;
+  const preview = store.previewPlanning(id);
+  assert.ok(preview.fingerprint);
+  assert.match(preview.impact.times[0], /18\/12/);
+  const key = 'nonla-wander-v2:' + id;
+  const trip = JSON.parse(storage.getItem(key));
+  trip.intake.revision++;
+  storage.setItem(key, JSON.stringify(trip));
+  assert.match(store.applyPlanning(id, { expected: preview.fingerprint }).error, /đã thay đổi/);
+  assert.deepEqual(store.get(id).draft.calendar.events, [original]);
+});
+
+test('X08 · ranking cannot see a branch when every free gap is outside daily hours', () => {
+  const { store, id, request } = planner();
+  for (const [day, time] of [['18', '09:00'], ['19', '11:00']]) {
+    const date = '2026-12-' + day;
+    const result = store.changeCalendar(id, { type: 'create', event: { title: 'Hẹn', category: 'rest',
+      start: wallMinute(date, time), end: wallMinute(date, '20:00') } });
+    assert.ok(result.event);
+  }
+  assert.deepEqual(request().candidates, []);
+  assert.ok(store.previewPlanning(id, ['ngoc-son']).error);
+});
+
+test('X08 · import reviewed goals once, keep custom answers and respect skip on reload', () => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+  const store = createTripStore(storage);
+  const { id } = store.create();
+  const preview = turn(null, '18/12/2026 đến 19/12/2026 từ 9h đến 20h, hai người');
+  preview.state.goals = [['photo', 'Chụp ảnh'], ['photo', 'Chụp ảnh'], ['unknown', 'Nhãn lạ']];
+  store.saveIntake(id, 0, preview);
+  const { start, end } = preview.state;
+  store.setCalendarRange(id, start, end, 1);
+  const trip = store.setCalendarMode(id, 'ai');
+  assert.deepEqual(planningForm(trip).answers.vibe.ids, ['photo']);
+  assert.deepEqual(planningForm({ ...trip, calendarSetup: {} }).answers.vibe.ids, []);
+  const previous = { ids: ['food'], custom: 'Bữa sáng' };
+  assert.deepEqual(planningForm({ ...trip, planning: { answers: { vibe: previous } } }).answers.vibe, previous);
+  store.savePlanning(id, {key:'people',value:'2',step:1,useIntake:false});
+  store.savePlanning(id, {key:'vibe',value:{ids:[],custom:''},step:2});
+  assert.deepEqual(planningForm(createTripStore(storage).get(id)).answers.vibe.ids, []);
+  assert.deepEqual(store.get(id).draft, trip.draft);
+});
+
+test('X08 · additive interests, explicit removal and ambiguous or mandatory criteria', () => {
+  const first = turn(null,'18/12/2026 đến 19/12/2026 từ 9h đến 20h, hai người');
+  const quiet = turn(first.state,'Mình thích nơi yên ắng');
+  assert.deepEqual(quiet.state.goals,[['quiet','Yên tĩnh']]);
+  const both = turn(quiet.state,'Mình cũng thích nghệ thuật');
+  assert.deepEqual(both.state.goals,[['quiet','Yên tĩnh'],['art','Nghệ thuật']]);
+  assert.deepEqual(turn(both.state,'Bỏ sở thích yên tĩnh').state.goals,[['art','Nghệ thuật']]);
+  assert.deepEqual(turn(both.state,'Đổi sang yên tĩnh').state.goals,[['quiet','Yên tĩnh']]);
+  for (const text of ['Bắt buộc phải yên tĩnh','Mình ghét nghệ thuật','Không thích nghệ thuật nhưng muốn yên tĩnh']) {
+    const update = turn(quiet.state,text);
+    assert.equal(update.ready,false,text);
+    assert.deepEqual(update.state.goals,quiet.state.goals);
+  }
 });

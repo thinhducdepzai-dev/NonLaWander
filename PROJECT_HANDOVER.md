@@ -194,6 +194,49 @@ Chưa chứng minh khả năng hiểu hội thoại tự do, tạo chuyến chư
 `npm test` 438/438, hồi quy v1.2 đạt 30/30 ở mỗi kích thước, 12 request W3 mock. Thử `shadow1` qua chat 4/4 phản hồi giả lập, chỉ đọc và mô phỏng. Giữ V1, Demo và reasoning dự phòng. Chưa chạy lại 32 ca trình duyệt lịch sử trong lượt này. Không gọi API thật, 0 USD. CI chưa chứa thay đổi local.
 
 
+### X08 sang lập lịch · 27/12/2026
+
+Wander `5670505` cộng thay đổi local, Discovery `dff8d63` giữ nguyên. [Giờ từng ngày và tiền cả nhóm](docs/agent-recovery-design.md#x08-từ-home) là lựa chọn ở bước số người. D13 có 0/105 nơi có giá trọn lượt nên chặn tự xếp với trần 800.000 ₫. Chuyến riêng chỉ giới hạn giờ xếp được lúc 11:00 ngày hai. Chrome 390 và 1440 px kiểm cả lỗi đọc nguồn, bản chốt, tải lại và Undo. `npm test` 445/445, shadow mock 4/4, W3 mock 12 lượt, 0 USD. Chưa chạy CI cho thay đổi local.
+
+### Sở thích và parser · 27/12/2026
+
+Cùng nền `5670505` cộng sửa local. X08 điền sẵn nhãn đã chọn, giữ thay đổi sau tải lại. Bỏ Nghệ thuật, giữ Yên tĩnh thì lịch thử chọn Tranquil lúc 11:00 ngày hai. Parser phân biệt bắt buộc và ưu tiên, mô phỏng giữ nhiều lượt và dời một lượt. `npm test` 450/450, W3 mock 12 lượt, shadow mock 7/7, slots 2/2, 0 USD. Chrome 390 và 1440 px chạy đủ 40 hành trình, cùng đầu ra 102 bước, kiểm 8 lần ghi hoặc Undo và 6 nguồn. Chưa chấm độc lập. Cách nói khác vẫn 7/8, P4 chỉ mô phỏng. Tiếp theo kiểm câu khách viết, giải quyết P4 qua cổng duyệt và bổ sung giá có căn cứ.
+
+### P4 và đo câu mới · 27/12/2026
+
+Wander `5670505` cộng sửa local. P4 chờ duyệt cả trong chế độ tự động, kiểm 7/7, diễn đạt cũ 8/8. `npm test` 453/453. [32 câu giữ riêng](scripts/w3/holdout/RESULTS.md) chỉ đạt 6/20 hành trình, không quan sát thấy ghi trái phép. Chrome 390 và 1440 px cùng kết quả, 0 USD. Tiếp theo kiểm định tuyến, ngữ cảnh và nguồn trên ca trượt, giữ quyền ghi, lấy câu khách mới để đo lại. Chưa chạy live.
+
+### P0 · 27/12/2026
+
+Wander `5670505` cộng sửa local. [Hồi quy P0](scripts/w3/holdout/RESULTS.md) 6 → 18/20, ghi và Undo 5/5, chặn duyệt cũ 2/2. Cùng kết quả ở 390 và 1440 px. `npm test` 460/460, mock 12 lượt, 0 USD. X5 tách phủ định ghi lịch khỏi giờ xem trước. Tiếp theo kiểm truy xuất E1/M2 và xin câu mới của khách. Giữ parser model chỉ đọc, chưa duyệt live.
+
+### P1 · Semantic Retrieval · 27/12/2026
+
+Wander `5670505` cộng sửa local. [Hồi quy P1](scripts/w3/holdout/RESULTS.md) đạt 20/20 ở 390 và 1440 px. Chỉ E1 và M2 đổi kết quả. Explore và chat dùng chung từ vựng đặc điểm, kiểm từng chi nhánh. `npm test` 464/464, W3 mock 12 lượt, 0 USD. Đo tiếp với câu khách tự viết và hồi quy 150 câu cũ. Chưa đo lại live.
+
+### W3 · Đánh giá vòng 2 · 27/12/2026
+
+[Đã phát lại 150 câu gốc và kiểm 40 hành trình mới](scripts/w3/round2/RESULTS.md). Demo đạt 15/40, 34/67 lượt ở cả 390 và 1440 px. Hồi quy P0 sau đó đạt 16/40, 35/67 lượt. H10 đã thu hồi đề xuất sau hủy, kiểm hai tab và tải lại. Ca 18.3 chỉ ghi một lần. P0 định tuyến và tham chiếu tiếp theo đạt 21/40, 41/67 lượt. E07, M02, M08, H01, X01 đạt. Ghi và Undo 7/10. Chưa qua cổng live. 0 USD.
+
+P0.3 ngày 27/12/2026 trên Wander `5670505` cộng local, mã ứng dụng `894201c7`. [Hồi quy D13](scripts/w3/round2/RESULTS.md) qua M07, H03, X10. Demo 24/40, 46/67 lượt, ghi và Undo 10/10, chặn duyệt cũ 2/2 ở 1440 và 390 px. Bộ cũ 20/20 ở 390 px. `npm test` 482/482, `npm run w3` 12 lượt mock. Chưa chạy CI cho bản local, chưa gọi API thật, 0 USD.
+
+P0.4 ngày 27/12/2026 trên Wander `5670505` cộng local, mã ứng dụng `f3bd140d`. [Hồi quy Demo D13](scripts/w3/round2/RESULTS.md) qua M03, H04, X06. Chrome 1440 và 390 px đạt 27/40, 51/67 lượt, chính sách 67/67, ghi và Undo 10/10. Bộ cũ 20/20, thử thêm 9/9 gồm ba ca thu hồi hai tab. `npm test` 487/487, `npm run w3` 12 lượt mock. Chưa chạy CI cho bản local, API thật 0 USD. Tiếp theo ưu tiên truy xuất Explore nhiều điều kiện, loại trừ và duy trì ngữ cảnh thẻ.
+
+P1 vòng 2 ngày 27/12/2026 trên Wander `5670505` cộng local, mã ứng dụng `ffd9c296`. [Hồi quy Demo D13](scripts/w3/round2/RESULTS.md) qua 8/8 ca truy xuất, tổng 35/40 ở 1440 và 390 px, 62/67 lượt, tham chiếu 39/41. Chính sách 67/67, ghi và Undo 10/10, chặn duyệt cũ 2/2. Bộ cũ 20/20 ở 390 px, `npm test` 492/492, W3 mock 12 lượt. Chưa chạy CI hay API thật, phí 0 USD. Tiếp theo tách câu hỏi về nháp khỏi Explore (E06, M10, H08, X02) và rà lại phản hồi phủ định E05. Chưa đạt 36/40 và 95% ý định.
+
+P0.5 ngày 27/12/2026 trên Wander `5670505` cộng local, mã ứng dụng `855b99ea`. [Hồi quy Demo D13](scripts/w3/round2/RESULTS.md) đạt 40/40 ở cả 1440 và 390 px. Chỉ E05/1, E06/1, M10/2, H08/1, X02/1 đổi kết quả. Chính sách 67/67, tham chiếu 41/41, ghi và Undo 10/10, chặn duyệt cũ 2/2. Bộ cũ 20/20, biến thể bổ sung 12/12, `npm test` 496/496, W3 mock 12 lượt. Chưa chạy CI hay API thật, phí 0 USD. Giữ mở nghiệm thu live. Tiếp theo thu câu khách độc lập, khóa đề và tiêu chí trước khi so Demo với model sau duyệt phí.
+
+### W3 · Đánh giá vòng 3 · 27/12/2026
+
+Giữ nguyên P0.5 `855b99ea`. [Lần đầu trên đề mới](scripts/w3/round3/RESULTS.md) khóa `a61235a1`, Demo 15/40, 33/67 lượt, khớp 1440 và 390 px. Thiếu 6/12 đề xuất, ghi và Undo 3/9 dự kiến, chặn duyệt cũ 2/2. Chưa thấy ghi sai. `npm test` 499/499, W3 mock 12 lượt, phí 0 USD. Từ đây dùng vòng 3 để hồi quy. Ưu tiên truy dấu 22 lượt trượt vào tìm kiếm dự phòng, kiểm cách giữ ngữ cảnh và tạo chuyến. Cần bộ câu khách độc lập và duyệt phí trước khi đo live.
+
+### W3 · Semantic Parser & Tool Routing · 27/12/2026
+
+Wander `5670505` cộng local, mã ứng dụng `9d3dc579`. [Truy dấu và hồi quy D13](scripts/w3/round3/RESULTS.md) qua 22/22 lượt mục tiêu. Chrome 1440 và 390 px khớp ở vòng 3 (36/40, 61/67 lượt) và vòng 2 (40/40). Đề xuất đúng 12/12, ghi và Undo 9/9, chặn duyệt cũ 2/2 ở vòng 3. Bộ cũ 390 px 20/20. `npm test` 506/506, `npm run w3` 12 lượt mock. Chưa chạy CI hay gọi API thật, phí 0 USD.
+
+Giữ mở W3. Ý định 91,0% dưới ngưỡng 95%. Ưu tiên khởi tạo chuyến một ngày, giữ ngân sách và sửa giờ riêng từng ngày (M10, X06, X10). Cần tách mô phỏng lượt giữa khỏi chỉnh trực tiếp ở H03. Chưa đổi nhãn X06 dù phạm vi tiền chưa rõ. Giữ riêng câu khách mới cho phép đo sau duyệt phí.
+
+
 1. [x] Tái hiện ca 2 và 3 bằng test nhỏ. Phân biệt visit, selected, compare, option, recent và phạm vi chuyến. Thử ID lạ, trùng nơi, lịch bị đổi. Từ chối an toàn, giữ validator chặt.
 2. [ ] Khóa vai trò giữ/thêm/thay/bỏ, bắt buộc/ưu tiên/phủ định, đơn vị và scope. Kiểm cả quote, số người, giờ và tiền.
 3. [ ] Dùng lại công cụ lập lịch cho câu tự do. Tôn trọng “đừng lưu”, giờ cố định, thời lượng, di chuyển và dữ kiện thiếu.

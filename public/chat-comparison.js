@@ -1,4 +1,4 @@
-import { ordinalReferences, visitPosition } from './chat-routing.js';
+import { ordinalReferences, resolveVisitOrdinal, visitPosition } from './chat-routing.js';
 import { momentLabel } from './calendar.js';
 import { comparisonPlace } from './intent.js';
 import { topicKey } from './library-topics.js';
@@ -9,12 +9,12 @@ export function compareVisits(input, calendar, catalog, intent, context) {
   const visits = calendar.events.filter(e=>e.placeId).toSorted((a,b)=>a.start-b.start);
   const words = ordinalReferences(input.search);
   const prices = /\b(?:gia|re hon|dat hon|chi phi)\b/.test(input.search);
-  const pairKey = /\b(?:hai|2) (?:diem|luot ghe) (dau|cuoi|sau)\b/.exec(input.search);
+  const pairKey = /\b(?:hai|2) (?:diem|luot(?: ghe)?|cho|noi|quan) (dau|cuoi|sau)\b/.exec(input.search);
   if (!match && !(prices && /\b(?:so sanh|so gia|re hon|dat hon)\b/.test(input.search) &&
       (words.length===2 || pairKey))) return;
   const end = match?.[1] ?? pairKey?.[1];
   const pair = end ? (end==='dau' ? visits.slice(0,2) : visits.slice(-2)) :
-    words.map(word=>visits[visitPosition(word,visits.length)-1]).filter(Boolean);
+    words.map(word=>resolveVisitOrdinal(word,visits)).filter(Boolean);
   const ids = pair.map(e=>e.placeId);
   const ask = {reply:'Bạn muốn so sánh hai địa điểm khác nhau nào trong chuyến?'};
   if (new Set(ids).size !== 2) return ask;
@@ -55,14 +55,15 @@ export function describePair(input,pair,catalog,attribute) {
 // A position in the last comparison may refer to a different visit in the draft.
 // Compare Visit IDs even for two visits to the same branch.
 export function comparisonEditQuestion(text, options, visits) {
-  if (!options?.length || !/\b(?:xoa|bo|doi|chuyen|lui|thay|giu|day|dich) (?:gio |nguyen )?(?:diem|quan|cho|luot|lan|muc)\b/.test(text)) return;
+  if (!options?.length) return;
+  const words = text.replaceAll('doi chieu',' ').replaceAll('trong chuyen',' ').split(' ');
+  if (!words.some(w=>['xoa','bo','doi','chuyen','lui','thay','giu','day','dich'].includes(w)) ||
+      !words.some(w=>['diem','quan','cho','luot','lan','muc','cai','noi','thu'].includes(w))) return;
   const ordered = visits.toSorted((a,b)=>a.start-b.start);
   const positions = ordinalReferences(text);
   if (!positions.length || /\b(?:nay|do|vua roi)\b/.test(text)) return 'Bạn muốn chỉnh lượt thứ mấy trong lịch nháp?';
   for (const word of positions) {
-    const option = options[visitPosition(word,options.length)-1];
-    const visit = ordered[visitPosition(word,ordered.length)-1];
-    if (!visit || !option || visit.id!==option.visitId || visit.placeId!==option.id)
+    if (!resolveVisitOrdinal(word,ordered,options))
       return 'Thứ tự trong cặp vừa so sánh khác với thứ tự lịch. Bạn muốn chỉnh lượt thứ mấy tính từ đầu lịch nháp?';
   }
 }
