@@ -1,6 +1,6 @@
 {
   "mode": "mock",
-  "fingerprint": "45e0af5214593761d814852134dfaf1449788807b34320b1b3749feb2f98b94f",
+  "fingerprint": "a58d392cc915c74173f3e4a597fedeac0170cf16ea1637c06d1d0ce40e2e52ec",
   "model": "gpt-5.4-mini-2026-03-17",
   "cap": 700000,
   "reserve": 606075,

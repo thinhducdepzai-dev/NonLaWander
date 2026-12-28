@@ -33,6 +33,26 @@ export function balance(path,run='w3-pairs') {
   } finally { db.close(); }
 }
 
+// These imported charges have no usage. Keep their full cost in the global
+// totals. Never extend this exception to new errors, even another HTTP 401.
+export function checkIntakeLedger(db) {
+  const pending=db.prepare(`SELECT id,task,state,amount,input,cached,output
+    FROM wander_ai_attempts WHERE mode='openai' AND state!='settled'`).all();
+  if (!pending.length) return;
+  const sources=new Set(['2.10b-401-1','2.10b-401-2']);
+  check(pending.length===sources.size &&
+    db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='history_import'").get(),
+    'Unverified intake charges');
+  const imported=db.prepare(`SELECT source FROM history_import h WHERE h.attempt=?
+    AND NOT EXISTS (SELECT 1 FROM w3_attempts WHERE attempt=h.attempt)
+    AND NOT EXISTS (SELECT 1 FROM wander_agent_attempts WHERE attempt_id=h.attempt)`);
+  for (const row of pending) {
+    check(row.state==='unknown' && row.task==='chat' && row.amount===maxCallCost &&
+      row.input===null && row.cached===null && row.output===null &&
+      sources.delete(imported.get(row.id)?.source),'Unverified intake charge');
+  }
+}
+
 // One row per dispatch. Link and result commit in the shared reserve/settle transactions.
 export function openRun({path,key,manual=false,resume=false,manifest,plan,fetcher,intake}) {
   check(existsSync(path) && typeof fetcher==='function' && key && maxCallCost===606075 && wanderLimit===45000000,'W3 configuration');
@@ -70,13 +90,17 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
   }
   try {
     guard.exec('BEGIN IMMEDIATE');
-    const {started}=balance(path,run);
+    const {started,remaining}=balance(path,run);
     check(manual || started===resume,'Use original W3 start/resume state');
     db=new DatabaseSync(path);
     db.exec(`PRAGMA busy_timeout=5000;
       CREATE TABLE IF NOT EXISTS w3_runs(run TEXT PRIMARY KEY,pin TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS w3_attempts(run TEXT,seq INTEGER,request TEXT NOT NULL,effort TEXT NOT NULL,
       attempt INTEGER UNIQUE NOT NULL,result TEXT,PRIMARY KEY(run,seq),UNIQUE(run,request));`);
+    if (intake) {
+      check(remaining>=maxCallCost,'Insufficient shared budget');
+      checkIntakeLedger(db);
+    }
     const found=db.prepare('SELECT pin FROM w3_runs WHERE run=?').get(run);
     if(!found){
       check(!rows(db).length,'Orphaned W3 attempts');
@@ -87,6 +111,7 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
     const pilot={
       check(con,task,mode,amount){
         const past=verify(con);
+        if (intake) checkIntakeLedger(con);
         if(mode!=='openai'||!active||amount!==maxCallCost||active.input.task!==task)return {code:'input'};
         if(past.length>=max || past.some(r=>r.request===active.request))return {code:'attempt-limit'};
         if(!manual && (plan[past.length]?.request!==active.request ||

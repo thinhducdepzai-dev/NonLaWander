@@ -1,7 +1,7 @@
 # NonLa · Bàn giao hiện tại
 
 <a id="start"></a>
-**28/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. Điểm nghẽn hiện tại là hiểu câu tiếp nối về ngân sách và giờ khởi hành. **Bước kế tiếp là thu câu độc lập và chờ duyệt pilot chỉ đọc.** Chưa được duyệt gọi API thật, commit, push hay triển khai.
+**28/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. Điểm nghẽn hiện tại là hiểu câu tiếp nối về ngân sách và giờ khởi hành. **Pilot chỉ đọc đã qua kiểm tra ngân sách offline.** Chờ duyệt bản sửa và duyệt lại trước khi gọi API. W3 chưa nghiệm thu.
 
 ## Bắt đầu tại đây
 
@@ -11,26 +11,26 @@
 
 | Repo | Nhánh và HEAD đã kiểm tại máy | Trạng thái |
 |---|---|---|
-| Wander | `handoff/w3-x08-20261226` · `13558ca3646163bc718444f8e9b9d0059ba45e20` | Có thay đổi chưa stage và tệp mới, gồm parser, pilot và test. Clone HEAD riêng sẽ thiếu mã. Chưa có CI cho bản local. |
+| Wander | `handoff/w3-x08-20261226` · `6fbc99c84e726a2d05ebd5aeb8fc79d92870bf5e` | [Draft PR #2](https://github.com/thinhducdepzai-dev/NonLaWander/pull/2). HEAD là bản trước sửa. Thay đổi kiểm ngân sách và khóa pilot còn local, chưa có CI mới. |
 | Discovery | `main` · `dff8d63193cace0247c557d809f79b0404f6b89d` | Giữ nguyên tệp bàn giao Devin và `output/` ngoài Git. Chỉ sửa khi được giao. |
 
 <a id="w3"></a>
 ## Bằng chứng và giới hạn
 
-Mã ứng dụng `a50cbdc4` và [mã yêu cầu](scripts/w3/intake/pilot/manifest.sha256) `45e0af52` là tiền tố SHA-256, khác Git SHA. Các tập dưới đây có mục đích riêng, không cộng điểm.
+Mã ứng dụng `a50cbdc4` và [mã yêu cầu](scripts/w3/intake/pilot/manifest.sha256) `a58d392c` là tiền tố SHA-256, khác Git SHA. Các tập dưới đây có mục đích riêng, không cộng điểm.
 
 | Phép đo | Kết quả gần nhất |
 |---|---|
 | [40 câu đơn tự soạn](scripts/w3/intake/pilot/RESULTS.md) | **21/40**. Đúng 8/15 đổi giờ, 3/15 phạm vi tiền, 10/10 cần dừng. Cả 19 lỗi giữ nguyên bản xem trước. Chỉ 11/30 yêu cầu thay đổi thành công. |
 | [Hồi quy Demo trên Chrome](scripts/w3/intake/RESULTS.md) | Vòng 2 đạt 40/40, vòng 3 đạt 39/40, ghi và Undo 9/9 ở vòng 3. Khởi tạo chuyến 12/12, câu bổ sung 11/16. X06 vẫn hỏi phạm vi tiền nhóm dù nhãn cũ kỳ vọng toàn chuyến. |
-| Kỹ thuật offline | `npm test` 530/530, tập trung 24/24. Pilot mới có 12/12 biên nhận mock, phí 0 USD. Chưa đo pilot mới bằng model thật hoặc câu khách. |
+| Kỹ thuật offline | `npm test` 535/535, pilot và W3 20/20. Pilot mới có 12/12 biên nhận mock, phí 0 USD. Chưa đo pilot mới bằng model thật hoặc câu khách. |
 | [Pilot live cũ](scripts/w3/rubric.md) | Đã dùng hết 12 lượt, 0/6 phản hồi phân tích ý định hợp lệ. Không khởi tạo lại. Giữ mặc định hiện hành. |
 
 <a id="recovery"></a>
 ## Thứ tự tiếp tục
 
 1. Thu câu từ năm người chưa xem đề, mỗi người tám tình huống. Dùng [phiếu](scripts/w3/intake/pilot/PARTICIPANT.md) và [quy trình ẩn danh](scripts/w3/intake/pilot/RUBRIC.md). Chưa thu mẫu. Chấm offline riêng, không đưa câu khách vào Git hoặc API.
-2. Đề xuất duyệt [pilot](scripts/w3/intake/pilot/run.mjs) trên tám câu giả lập đã khóa. Bốn cặp V1 và parser mới về giờ, thêm bốn câu tiền chỉ dùng parser mới vì V1 cần số tiền trong lượt hiện tại. GPT-5.4 mini Low/900, tối đa 12 lượt tuần tự, không retry. Cần checkout sạch đã commit và duyệt phí riêng. Kiểm lại giá, snapshot, số dư và khoản chưa rõ trước khi gửi. Trần đề xuất 0,70 USD trong 45 USD chung hai repo, giữ chỗ 0,606075 USD mỗi lượt. Dừng khi không đối soát được. Chỉ tiếp tục từ checkpoint cùng SHA và sổ.
+2. [Pilot](scripts/w3/intake/pilot/run.mjs) `w3-intake-v1` chưa khởi tạo, 0/12 lượt, 0 USD. Hai khoản lịch sử `2.10b-401-1` và `2.10b-401-2` vẫn chưa rõ phí, giữ đủ 1,212150 USD. Sổ còn 43,254579 USD khi kiểm chỉ đọc. [Cơ chế mới](scripts/w3/intake/pilot/RESULTS.md) giữ nguyên 12 nội dung gửi. Sau duyệt commit và kiểm CI, cần duyệt lại trước live trên checkout sạch đúng SHA mới. Kiểm lại giá, manifest, sổ và trạng thái chưa chạy. Đề xuất tám câu giả lập, GPT-5.4 mini Low/900, chỉ đọc, tối đa 12 lượt tuần tự, không retry, trần 0,70 USD.
 3. So trích xuất trước và sau validation, sai đích, hỏi lại, độ trễ và phí. Ưu tiên tham chiếu gián tiếp, phủ định, đổi ý và phạm vi tiền. Giữ nguyên nhãn đã khóa, tránh vá từng câu. Kiểm thêm hội thoại nhiều lượt, hai chuyến, hai tab, đổi quyền, lỗi provider và Undo sau tải lại.
 4. Chỉ đóng W3 khi có bằng chứng độc lập và live theo checklist. Ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hay bịa nguồn. Pilot nhỏ chưa đủ nghiệm thu.
 

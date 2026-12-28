@@ -5,12 +5,11 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createWanderAi, createWanderLedger, maxCallCost } from '../../../../wander-ai.mjs';
 import { verify, runtime } from '../lock.mjs';
-import { balance, check, hash, intakeCap, localConfig, model, openRun } from '../../budget.mjs';
+import { check, hash, intakeCap, localConfig, model, openRun } from '../../budget.mjs';
 import { cases, contract, grade, measure, observe, selected } from './evaluate.mjs';
 
 const root=new URL('../../../../',import.meta.url);
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
-const experiment='w3-intake-v1';
 const intake={contract,grade};
 function request(kind,userMessage,index) {
   const tripId='synthetic-four-days';
@@ -114,8 +113,6 @@ async function main() {
     check(!git('status','--porcelain') && git('ls-files','scripts/w3/intake/pilot/run.mjs'),'Clean committed checkout required');
     manifest.revision=git('rev-parse','HEAD');
     const {path,key}=localConfig();
-    const {rows,remaining}=balance(path,experiment);
-    check(remaining>=maxCallCost && !rows.some(r=>r.state!=='settled'),'Check ledger before pilot');
     opts={path,key,fetcher:globalThis.fetch,resume:args[1]==='--resume'};
   } else {
     check(!args.length || args.length===1 && args[0]==='--offline','Unsupported intake flags');

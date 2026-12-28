@@ -182,3 +182,78 @@ test('intake pilot · live cannot be enabled by old flags or user-supplied input
     assert.doesNotMatch(result.stdout+result.stderr,/invalid-offline-test-value/);
   }
 });
+
+function withHistory(config,change='') {
+  const db=new DatabaseSync(config.path);
+  try {
+    db.exec(`CREATE TABLE history_import(source TEXT PRIMARY KEY,attempt INTEGER UNIQUE,evidence TEXT);
+      INSERT INTO wander_ai_attempts(id,task,mode,amount,state) VALUES
+        (1,'chat','openai',606075,'unknown'),(2,'chat','openai',606075,'unknown');
+      INSERT INTO history_import(source,attempt) VALUES ('2.10b-401-1',1),('2.10b-401-2',2);`);
+    if(change) db.exec(change);
+  } finally { db.close(); }
+}
+
+test('intake · two imported charges stay fully held across start and resume',async()=>{
+  const {config,sent}=fixture();
+  withHistory(config);
+  await run(config,1);
+  await run({...config,resume:true});
+  assert.equal(sent.length,12);
+  const {rows,remaining}=balance(config.path);
+  assert.deepEqual({...rows.find(r=>r.state==='unknown')},{state:'unknown',n:2,amount:2*maxCallCost});
+  assert.equal(remaining,wanderLimit-2*maxCallCost-rows.find(r=>r.state==='settled').amount);
+});
+
+test('intake · unrelated, altered or in-flight charges block before creating a run',async()=>{
+  for(const change of [
+    'DROP TABLE history_import',
+    'DELETE FROM wander_ai_attempts WHERE id=1',
+    "INSERT INTO wander_agent_attempts(attempt_id,trip_id,request_id,turn_id,level) VALUES(1,'t','r','u','simple')",
+    "UPDATE history_import SET source='2.10b-401-3' WHERE attempt=1",
+    "UPDATE wander_ai_attempts SET state='reserved' WHERE id=1",
+    "UPDATE wander_ai_attempts SET task='intent' WHERE id=1",
+    'UPDATE wander_ai_attempts SET amount=amount-1 WHERE id=1',
+    'UPDATE wander_ai_attempts SET input=1 WHERE id=1',
+    "INSERT INTO wander_ai_attempts(task,mode,amount,state) VALUES('chat','openai',606075,'unknown')",
+    `INSERT INTO wander_ai_attempts(task,mode,amount,state) VALUES('chat','openai',${wanderLimit-3*maxCallCost+1},'settled')`
+  ]) {
+    const {config,sent}=fixture();
+    withHistory(config,change);
+    await assert.rejects(run(config));
+    assert.equal(sent.length,0);
+    assert.equal(balance(config.path,'w3-intake-v1').started,false);
+  }
+});
+
+test('intake · another writer introduces an unknown charge between calls',async()=>{
+  const {config,sent}=fixture(async(...args)=>{
+    const db=new DatabaseSync(config.path);
+    db.exec("INSERT INTO wander_ai_attempts(task,mode,amount,state) VALUES('chat','openai',606075,'unknown')");
+    db.close();
+    return mockTransport(...args);
+  });
+  withHistory(config);
+  await assert.rejects(run(config));
+  await assert.rejects(run({...config,resume:true}));
+  assert.equal(sent.length,1);
+});
+
+test('intake · exact remaining reserve permits only the first call',async()=>{
+  const {config,sent}=fixture();
+  withHistory(config,`INSERT INTO wander_ai_attempts(task,mode,amount,state)
+    VALUES('chat','openai',${wanderLimit-3*maxCallCost},'settled')`);
+  assert.equal(balance(config.path).remaining,maxCallCost);
+  await assert.rejects(run(config));
+  assert.equal(sent.length,1);
+  assert.ok(balance(config.path).remaining<maxCallCost);
+});
+
+test('intake · missing usage with historical holds stops without retry or resume',async()=>{
+  const {config,sent}=fixture(()=>new Response(null,{status:401}));
+  withHistory(config);
+  await assert.rejects(run(config));
+  await assert.rejects(run({...config,resume:true}));
+  assert.equal(sent.length,1);
+  assert.equal(balance(config.path).remaining,wanderLimit-3*maxCallCost);
+});
