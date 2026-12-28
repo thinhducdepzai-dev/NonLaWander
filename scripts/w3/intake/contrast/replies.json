@@ -1,0 +1,22 @@
+{
+ "E1":[[1,"hôm đầu","khởi hành","8h35"],[4,"Hôm thứ tư","rời nhà","9h12"]],
+ "E2":[[2,"Ngày hai","đi","9h18"],[5,"ngày chót","xuất phát","11h07"]],
+ "E3":[[3,"hôm ba","đi","8h48"],[1,"Ngày đầu","bắt đầu","10h16"]],
+ "E4":[[4,"Hôm thứ tư","khởi hành","9h27"],[2,"ngày hai","lên đường","10h32"]],
+ "E5":[[5,"hôm cuối","khởi hành","10h22"],[3,"ngày thứ ba","Đi","9h42"]],
+ "M1":[null,["trip","trọn chuyến"]],
+ "M2":[null,["trip","cả năm ngày"],["trip","cả bốn ngày"]],
+ "M3":[["trip","suốt chuyến"],null],
+ "M4":[["trip","toàn bộ chuyến"],[2,"hôm hai","rời khách sạn","8h55"]],
+ "M5":[["trip","trọn chuyến"],[5,"Hôm cuối","đi","9h24"]],
+ "H1":[[2,"hôm hai","đi","9h33"],[2,"hôm hai","đi","9h33"]],
+ "H2":[[1,"Hôm đầu","khởi hành","10h08"],[1,"ngày đầu","xuất phát","10h08"]],
+ "H3":[[3,"Ngày ba","đi","8h52"],[3,"ngày ba","rời nhà","8h52"]],
+ "H4":[[5,"hôm cuối","đi","11h13"],[5,"Hôm cuối","lên đường","11h13"]],
+ "H5":[[4,"Hôm thứ tư","rời khách sạn","9h47"],[4,"Hôm thứ tư","rời khách sạn","9h47"]],
+ "X1":[[3,"hôm ba","đi","9h21"],[3,"hôm ba","đi","9h21"]],
+ "X2":[[1,"Hôm đầu","khởi hành","10h27"],[1,"hôm đầu","khởi hành","10h27"]],
+ "X3":[[2,"Ngày hai","xuất phát","8h44"],[2,"hôm hai","xuất phát","8h44"]],
+ "X4":[["trip","từ đầu đến cuối chuyến đi"],null],
+ "X5":[["trip","xuyên suốt chuyến"],null]
+}

@@ -31,12 +31,14 @@ const terms = {
   approximate:['tam','khoang'],
   lower:['dung bat dau truoc','khong bat dau truoc','dung truoc','khong truoc'],
   particle:['rieng','minh','toi','to','bon minh','tui minh','cho','giup','nhe','nha','luc','vao',
-    'cu','moi','mot ti','mot chut','chut','muon'],
+    'cu','moi','mot ti','mot chut','chut','muon','chac chan'],
 };
 const moneyTerms = {
   trip:['ca chuyen','toan chuyen','suot chuyen','toan bo chuyen','tong chuyen','tron chuyen'],
-  day:['moi ngay','tung ngay','mot ngay'],
-  veto:['khong','dung','tru','chua','neu','hay','hoac','bua','an trua','an toi'],
+  day:['moi ngay','tung ngay','mot ngay','theo ngay'],
+  veto:['khong','dung','tru','chua','neu','hay','hoac','bua','an trua','an toi','khoan','doi da','co le','can nhac',
+    'chi khi','mien la','gia su','trong truong hop','tam dung','hoan','huy','doi y','de sau','thoi khoi',
+    'a thoi','thoi bo','thoi de','tam thoi','de xem','de mai','suy nghi','ban lai'],
   particle:['khong gian','tinh','tinh chung','cho','minh','toi','to','nhe','nha','nay','di','do','la'],
 };
 function lexicon(groups) {
@@ -47,6 +49,16 @@ function lexicon(groups) {
 }
 const schedule=lexicon(terms);
 const scopes=lexicon(moneyTerms);
+// A repeated payer is useful evidence only when it agrees with the pending
+// quote. Do not treat arbitrary party words as harmless filler.
+const payers=Object.fromEntries(Object.entries({
+  person:['mỗi người','từng người','đầu người'],
+  group:['quỹ chung','cả nhóm','cả đội','đội mình','nhóm mình','cả nhà'],
+}).map(([unit,owners])=>[unit,lexicon({
+  ...moneyTerms,owner:owners.map(topicKey),
+  trip:[...moneyTerms.trip,'xuyen suot chuyen','tu dau den cuoi chuyen'],
+  particle:[...moneyTerms.particle,'hay tinh',...(unit==='person'?['rieng']:[])],
+})]));
 function relativeDay(tokens,i) {
   if (!['ngay','hom'].includes(tokens[i])) return;
   const ordinal=tokens[i+1]==='thu';
@@ -80,7 +92,8 @@ function scan(text,dict) {
     // Accent folding merges a period with a pronoun and a delay with a wish.
     if (dict===schedule && raw==='tối') role='evening';
     if (dict===schedule && raw==='muộn') role='later';
-    if (role==='veto' && raw==='trù') role='unknown';
+    // Keep accented nouns and affirmative verbs distinct from vetoes.
+    if (role==='veto' && ['trù','dùng','đúng','khoản','hãy'].includes(raw)) role='unknown';
     if (role!=='particle') slots.push({role:role ?? 'unknown',quote,...(day && {value:day.value})});
     i+=size;
   }
@@ -158,13 +171,160 @@ export function resolveStart(frame,state) {
   return {index,minute:relation==='minimum'?Math.max(current,minutes):minutes};
 }
 
-// A standalone answer must be wholly explained. With a new amount, the
-// caller also parses the unit, party and preferences from the same message.
-export function budgetFrame(input) {
-  const slots=scan(input.normalized,scopes);
+// A separate, undecided duration does not invalidate an affirmative
+// amount and payer. Never infer a number from a conditional or alternative.
+function deferredScope(input) {
+  const [claim,...tail]=input.normalized.split(/[,;!]+|\s+(?:nhưng|còn|nhung)\s+/iu).filter(s=>s.trim());
+  if (!tail.length || input.budget?.amounts.length!==1) return false;
+  const prefix=vietnamese(claim);
+  if (!prefix.budget || prefix.budget.unit!==input.budget.unit ||
+      prefix.budget.amounts[0]!==input.budget.amounts[0] ||
+      scan(claim,scopes).some(s=>s.role!=='unknown')) return false;
+  const rest=topicKey(tail.join(' '));
+  return /\b(chua|hay|hoac)\b/.test(rest) &&
+    /\b(thoi gian|thoi han|pham vi|ngay|chuyen|hom)\b/.test(rest) &&
+    !/\b(neu|tien|so luong|muc|gia|phi|ve|bua|nguoi|nhom|tru|khong|dung)\b/.test(rest);
+}
+
+// A veto on arithmetic is not a veto on the period. Only omit an entire
+// standalone clause whose sole action is a calculation we never perform.
+export function scopeText(text) {
+  return text.split(/[,;.!]/u).filter(clause=>{
+    const words=clause.trim().toLowerCase().split(/\s+/u);
+    if (!['đừng','không','khong'].includes(words[0])) return true;
+    words.shift();
+    while (['nhé','nha','ạ'].includes(words.at(-1))) words.pop();
+    if (words[0]==='tự') words.shift();
+    return !['nhân','nhân lên','cộng dồn'].includes(words.join(' '));
+  }).join(' ');
+}
+
+// Standalone scope answers require complete coverage. When an amount is
+// supplied the caller independently validates party size, payer and unit.
+export function budgetFrame(input,unit) {
+  const text=scopeText(input.normalized);
+  const slots=scan(text,scopes);
   const found=slots.filter(s=>s.role!=='unknown');
-  if (/[?？]/u.test(input.normalized) || found.length>1 || found[0]?.role==='veto')
+  // A later decision can cancel the entire amount, even after a complete
+  // affirmative clause. Keep "thôi" as a particle when it only limits scope.
+  if (input.budget) {
+    const words=input.normalized.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const postpone=words.some((word,i)=>
+      ['đợi','chờ','hoãn','khoan'].includes(word) ||
+      ['bàn','quyết','tính','chốt','xem','nói','nhận'].includes(word) && words[i+1]==='sau');
+    const reversal=input.normalized.split(/[,;.!]+/u).some(clause=>{
+      const tokens=topicKey(clause).split(' ');
+      if (['a','ma','nhung'].includes(tokens[0])) tokens.shift();
+      return tokens[0]==='thoi';
+    });
+    if (postpone || reversal) return {intent:'clarify',scope:'ambiguous'};
+  }
+  if (/[?？]/u.test(input.normalized) || found.length>1 || found[0]?.role==='veto') {
+    if (input.budget && deferredScope(input)) return {intent:'clarify',scope:'pending'};
     return {intent:'clarify',scope:'ambiguous'};
-  if (!input.budget && slots.length!==found.length) return;
+  }
+  if (!input.budget && slots.length!==found.length) {
+    if (!payers[unit]) return;
+    const explicit=scan(text,payers[unit]);
+    const period=explicit.find(s=>s.role==='trip' || s.role==='day');
+    if (explicit.length===2 && period && explicit.some(s=>s.role==='owner'))
+      return {intent:'budget_scope',scope:period.role,evidence:[period]};
+    return;
+  }
   if (found.length) return {intent:'budget_scope',scope:found[0].role,evidence:found};
+}
+
+// Resolve a quoted ordinal or a relative offset from a known trip boundary.
+// The provider's proposed index is checked separately, never used as an anchor.
+export function departureDay(quote,days) {
+  if (!quote) return;
+  const words=topicKey(quote).split(' ');
+  const direct=relativeDay(words,0);
+  if (direct?.size===words.length) return direct.value==='last'?days:direct.value;
+  if (['hom','ngay','bua'].includes(words[0])) words.shift();
+  if (words[0]==='ngay') words.shift();
+  if (words.slice(0,2).join(' ')==='lien ke') words.splice(0,2);
+  const offset={truoc:-1,sau:1}[words.shift()];
+  if (!Number.isInteger(offset)) return;
+  const anchor=relativeDay(words,0);
+  if (anchor?.size===words.length) return (anchor.value==='last'?days:anchor.value)+offset;
+  if (['ngay ve','hom ve','ngay ket thuc'].includes(words.join(' '))) return days+offset;
+}
+
+// Retain a single unresolved departure for the next turn only. This local
+// reference never enters the planning limits or the provider prompt.
+const markers=['nếu','chờ','đợi','phải','khi','tùy'];
+const weather=new Set(['mưa','bão','nắng','trời','gió','rét']);
+export function departureContext(input,days) {
+  if (input.budget || input.times.length!==1 || input.normalized.length>600) return;
+  const words=input.normalized.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tokens=words.map(topicKey);
+  const daysMentioned=tokens.flatMap((_,i)=>relativeDay(tokens,i)??[]);
+  if (daysMentioned.length!==1) return;
+  const day=daysMentioned[0].value==='last'?days:daysMentioned[0].value;
+  if (day>days) return;
+  const start=words.findIndex(w=>markers.includes(w));
+  if (start<0) return;
+  // Keep only the prerequisite. Exclude the actual departure and clock.
+  const terms=[];
+  for (let i=start+1;i<words.length;i++){
+    const word=words[i];
+    if (['thì','mới','rồi','đã'].includes(word) || relativeDay(tokens,i) || /\d/u.test(word)) break;
+    if (!['xem','có','còn','nhé','nha'].includes(word)) terms.push(word);
+  }
+  if (!terms.length || terms.length>12) return;
+  if (terms.at(-1)==='không') terms.pop();
+  if (!terms.length) return;
+  return {day,minutes:input.times[0].minutes,terms,
+    compound:terms.filter(t=>['và','hoặc'].includes(t)).length};
+}
+
+// Parse a complete withdrawal clause, not arbitrary text around a clock.
+// A topic must be grounded in the preceding request. A partial withdrawal
+// leaves the remaining request conditional and cannot enable a preview.
+function withdraw(clause,prior) {
+  const words=clause.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  let concession=false,waiting=false;
+  if (['mình','tớ','tôi'].includes(words[0])) words.shift();
+  const take=phrase=>{
+    const prefix=phrase.split(' ');
+    if (!prefix.every((word,i)=>words[i]===word)) return false;
+    words.splice(0,prefix.length);
+    return true;
+  };
+  const ends=word=>words.at(-1)===word && words.pop();
+  if (['bỏ','rút','gỡ','hủy'].some(take)) {
+    if (take('cả hai') && prior.compound===1)
+      return (take('điều kiện') || take('yêu cầu')) && !words.length;
+    if (!['điều kiện','yêu cầu','chuyện'].some(take)) return false;
+    ends('đi');
+  } else if (take('dù') || take('bất kể')) {
+    if (!ends('không') || !ends('hay') && !ends('hoặc')) return false;
+    concession=true;
+  } else if (take('không cần') || take('khỏi')) {
+    if (!take('chờ') && !take('đợi')) return false;
+    waiting=true;
+    ends('nữa');
+  } else return false;
+  if (prior.compound || !words.length || words.length>6 ||
+      words.some(w=>['nếu','khi','nhưng','chưa','đừng','không','trừ','vẫn','hay','hoặc','và','khoan'].includes(w))) return false;
+  if (words.join(' ')==='thời tiết') return prior.terms.some(w=>weather.has(w));
+  const topic=words.filter(w=>w!=='có' && w!=='còn');
+  if (!topic.length) return false;
+  const source=prior.terms.slice();
+  // With "regardless of", polarity and subject/predicate order are immaterial.
+  if (concession) return topic.sort().join(' ')===source.sort().join(' ');
+  if (waiting && ['đồng ý','xác nhận','phản hồi','trả lời'].includes(source.slice(-2).join(' ')))
+    return topic.join(' ')===source.slice(0,-2).join(' ');
+  return topic.join(' ')===source.join(' ');
+}
+
+export function unconditionalDeparture(input,prior) {
+  if (!Array.isArray(prior?.terms) || input.budget || input.times.length!==1 || input.times[0].minutes!==prior.minutes ||
+      /[?？+−–—-]/u.test(input.normalized)) return;
+  const clauses=input.normalized.split(/[,;.!]+/u).map(s=>s.trim()).filter(Boolean);
+  if (clauses.length!==2) return;
+  const i=clauses.findIndex(s=>!!clockQuote(s));
+  if (i<0 || !withdraw(clauses[1-i],prior)) return;
+  return vietnamese(clauses[i]);
 }

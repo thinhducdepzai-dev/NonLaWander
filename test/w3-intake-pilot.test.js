@@ -12,7 +12,40 @@ import { prepare,run,mockTransport,summarize } from '../scripts/w3/intake/pilot/
 import { cases,measure,grade,observe } from '../scripts/w3/intake/pilot/evaluate.mjs';
 import { readerReport } from '../scripts/w3/intake/pilot/reader.mjs';
 
-const prepared=await prepare();
+// Frozen 70fb83a inputs for transport tests only. Never refresh the pilot
+// lock for a changed runtime. The original live CLI must reject drift.
+const readPilot=name=>readFileSync(new URL('../scripts/w3/intake/pilot/'+name,import.meta.url),'utf8');
+const lock=readPilot('locked.sha256');
+const captured=[
+  ['E01','v1','3e303648d604382f3bb00cb85ec3da0d0e360f1f5d6b851bf3b379fb3cf46eb3'],
+  ['E01','structured','159fe7dbc92fa40c75d446884067f5945a7c3820181ef783f37aaa8f6a60081b'],
+  ['M01','structured','ca3bab75e1f26e3136780aa6d344572a880d0f50600c795ceb730a593390cd4a'],
+  ['M01','v1','a0f3ac4bc574121feae2bf72921ef241b4cbf9fd63e55394bb9460f51bfc3d93'],
+  ['H01','v1','72acaa26398f1c8c5ded6fbaab980837bab8f5441e174aae5bcf1dc45ec1a10b'],
+  ['H01','structured','aa96b79690e45fae6576e60672219eba56567837b9d85810cb4f917f8f58b6f9'],
+  ['X01','structured','56b35150302aaca11fb0b948498bef916a51129b110c991ebe9cdef43ded7d29'],
+  ['X01','v1','04a68bcad570f146ffd65305e34ccbde2d17e11ad324993074042f7a50e831b6'],
+  ['E06','structured','48f692d1463dffcf4988eaefaa25f6c1b6bc9f83fddacf9bd23ba8e4e9891be7'],
+  ['M06','structured','1e06431ee24128391337b3937ec15b3606b7d3dcb1edfded12105702a2e132e3'],
+  ['H06','structured','335d69022b832a8f968b66a59610fb9d780467cf3245bae544262e19600e03a1'],
+  ['X06','structured','a0fc3254bd589ac162a7b8dd1f72061995f197e9b33b28c515dcb19b3cf31cf9'],
+];
+const requests=captured.map(([, ,request])=>request);
+const build=lock.split(' ')[0];
+for (const line of lock.trim().split('\n').slice(1)) {
+  const [digest,file]=line.split('  ');
+  assert.equal(hash(readPilot(file)),digest,file);
+}
+const prepared={manifest:{lock:hash(lock),build,requests},plan:captured.map(([id,arm,request],index)=>{
+  const [,kind,userMessage]=cases.find(row=>row[0]===id);
+  const tripId='synthetic-four-days';
+  const agent={tripId,requestId:'w3-intake-'+index,turnId:'turn-'+index,level:'simple'};
+  const context={userMessage,tripContext:{tripId,startDate:'2028-05-17',endDate:'2028-05-20',startTime:'08:00',endTime:'20:00'},
+    conversationContext:{order:[],comparison:[]},referencedVisits:[],referencedPlaces:[],activeConstraints:[],
+    pendingAction:null,recentTurns:[kind==='hours'?'Xem trước bốn ngày. Ngày nào bạn muốn đổi giờ khởi hành?':
+      'Nhóm có 1.250.000 đồng. Số tiền này cho cả chuyến hay mỗi ngày?']};
+  return {request,id,arm,input:{task:'intent',agent,context,reasoningEffort:'low'}};
+})};
 const {plan,manifest}=prepared;
 const mock=async(payload,usage={input_tokens:1700,output_tokens:120})=>Response.json({model,status:'completed',usage,
   output:[{content:[{type:'output_text',text:JSON.stringify(payload)}]}]});
@@ -29,7 +62,8 @@ function fixture(transport=mockTransport) {
 }
 
 test('intake pilot · frozen paired inputs, private labels, safe summaries and idempotent checkpoint',async()=>{
-  const lock=readFileSync(new URL('../scripts/w3/intake/pilot/manifest.sha256',import.meta.url),'utf8').trim();
+  await assert.rejects(prepare(),/Changed experiment or app/);
+  const lock=readPilot('manifest.sha256').trim();
   assert.equal(hash(JSON.stringify(manifest)),lock);
   const {sent,config}=fixture();
   const partial=await run(config,3);

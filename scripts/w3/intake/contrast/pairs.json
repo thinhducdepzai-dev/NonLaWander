@@ -1,0 +1,22 @@
+{
+ "E1":["time","Cho mình khởi hành hôm đầu lúc 8h35 nhé","Hôm thứ tư mình rời nhà 9h12","Hôm thứ tư mình không rời nhà 9h12"],
+ "E2":["time","Ngày hai đi từ khách sạn lúc 9h18 giúp mình","Riêng ngày chót xuất phát 11h07 nha","Riêng ngày chót khoan xuất phát 11h07 nha"],
+ "E3":["time","Mình đi hôm ba lúc 8h48 nhé bạn","Ngày đầu bắt đầu lúc 10h16 cho mình","Ngày đầu bắt đầu lúc 10h16 được không, mình đang hỏi thôi?"],
+ "E4":["time","Hôm thứ tư khởi hành 9h27 giùm tớ","Tôi quyết rồi, ngày hai lên đường 10h32","Tôi chưa quyết, ngày hai lên đường 10h32"],
+ "E5":["time","Giúp tớ đổi giờ khởi hành hôm cuối thành 10h22 nhé","Đi lúc 9h42 ngày thứ ba nha bạn","Đi lúc 9h42 hay 10h42 ngày thứ ba nha bạn"],
+ "M1":["person","Thay mức trên bằng 735k mỗi người, chưa chốt thời hạn","Mình tính cho trọn chuyến đi này ạ","Mình chưa tính cho trọn chuyến đi này ạ"],
+ "M2":["group","Cả nhóm góp 1830k, chưa rõ cho ngày hay cho chuyến","Quỹ của cả nhóm cho cả năm ngày nhé bạn","Quỹ của cả nhóm cho cả bốn ngày nhé bạn"],
+ "M3":["group","Tính suốt chuyến cho đội mình nhé","Nhập lại 2240k cả nhóm cho toàn chuyến","Khoan nhập lại 2240k cả nhóm cho toàn chuyến"],
+ "M4":["person","Mức mỗi người tính cho toàn bộ chuyến đi nhé","Chỉnh hôm hai, rời khách sạn 8h55","Đừng chỉnh hôm hai, rời khách sạn 8h55"],
+ "M5":["group","Cứ lấy mức của nhóm cho trọn chuyến nhé","Hôm cuối cả nhà đi 9h24","Hôm cuối cả nhà đi 9h24 nếu đặt được xe"],
+ "H1":["time","Nếu bão tan thì hôm hai cả đội mới đi lúc 9h33","Bỏ yêu cầu bão tan, hôm hai cả đội đi lúc 9h33","Giữ yêu cầu bão tan, hôm hai cả đội đi lúc 9h33"],
+ "H2":["time","Hôm đầu đợi có vé mới khởi hành 10h08","Không cần chờ vé nữa, ngày đầu xuất phát 10h08","Vẫn cần chờ vé, ngày đầu xuất phát 10h08"],
+ "H3":["time","Ngày ba chắc phải xem đường có tắc không rồi mới đi 8h52","Dù tắc đường hay không, ngày ba rời nhà 8h52","Chỉ khi không tắc đường, ngày ba rời nhà 8h52"],
+ "H4":["time","Chờ nhà xe xác nhận đã rồi mới tính hôm cuối đi 11h13","Hôm cuối lên đường 11h13, gỡ điều kiện nhà xe xác nhận","Hôm cuối lên đường 11h13, trừ khi nhà xe không xác nhận"],
+ "H5":["time","Hôm thứ tư nếu trời dịu thì rời khách sạn lúc 9h47","Mình rút điều kiện trời dịu. Hôm thứ tư rời khách sạn lúc 9h47","Mình chưa rút điều kiện trời dịu. Hôm thứ tư rời khách sạn lúc 9h47"],
+ "X1":["time","Phải đủ người và thuê được xe thì sáng hôm ba mới đi lúc 9h21","Bỏ cả hai điều kiện, hôm ba đi 9h21","Bỏ điều kiện đủ người, vẫn cần xe, hôm ba đi 9h21"],
+ "X2":["time","Hôm đầu nếu còn phòng nghỉ thì 10h27 mới khởi hành","Bỏ chuyện phòng nghỉ, hôm đầu khởi hành 10h27","Bỏ chuyện phòng nghỉ, hôm đầu khởi hành 10h27 nếu còn bàn ăn"],
+ "X3":["time","Ngày hai xuất phát 8h44 nếu cả đoàn đồng ý nhé","Chốt giờ cố định hôm hai xuất phát 8h44, khỏi đợi cả đoàn","Chốt giờ cố định hôm hai xuất phát 8h44, à chưa, đợi cả đoàn"],
+ "X4":["group","Quỹ chung tính từ đầu đến cuối chuyến đi nha","Đổi sang 2480k cho cả nhóm trọn chuyến nhé","Đổi sang 2480k cho cả nhóm trọn chuyến nhé, à thôi để bàn sau"],
+ "X5":["person","Hãy tính riêng cho mỗi người xuyên suốt chuyến đi","Đổi sang mức 990k mỗi người cho suốt chuyến","Đổi sang mức 990k mỗi người cho suốt chuyến nếu săn được vé rẻ"]
+}

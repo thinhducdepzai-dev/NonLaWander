@@ -1,6 +1,6 @@
 # W3 Recovery · Đối chứng phân tích câu trước khi tạo lịch
 
-28/12/2026 · Wander `6fbc99c` cộng thay đổi kiểm ngân sách local, ứng dụng `a50cbdc4`, mã khóa yêu cầu `a58d392c`. [Điểm máy](baseline.json) · [Quy tắc đã khóa](RUBRIC.md) · [Phiếu riêng cho người thử](PARTICIPANT.md).
+28/12/2026 · Wander `70fb83a`, ứng dụng `a50cbdc4`, mã khóa yêu cầu `a58d392c`. [Điểm máy](baseline.json) · [Quy tắc đã khóa](RUBRIC.md) · [Phiếu riêng cho người thử](PARTICIPANT.md).
 
 ## Lần đo offline đầu tiên
 
@@ -31,18 +31,36 @@ npm run w3
 npm test
 ```
 
-24/24 kiểm thử tập trung. Pilot cũ trả 200 ở 12 lượt mock. 530/530 toàn bộ, không bỏ qua. Đầu vào ngoài phạm vi bị từ chối. Không mở khóa hay sổ chính. Không chạy CI, không ghi dữ liệu người dùng, không gọi API thật. Chi phí thực tế 0 USD.
+Trên checkout sạch, baseline offline khớp từng byte và hai tệp test W3 cùng pilot đạt 20/20. Bộ đầy đủ đã qua 535/535 trước commit.
 
-## Cần duyệt riêng
+## Pilot thật đã kết thúc
 
-Đề nghị thăm dò `gpt-5.4-mini-2026-03-17`, Low, 900 token đầu ra kể cả suy luận, 12 lượt tối đa, tuần tự, không retry, `store:false`. Chỉ gửi tám câu giả lập đã khóa và ngữ cảnh chuyến giả. Dữ liệu của người thử độc lập không đi qua đường này. Chỉ lưu kết quả đã lọc trong sổ kế toán khi chạy thật.
+Checkout sạch `70fb83ac7009ba063913db1696f26eae8e7cb646`, [manifest](manifest.sha256) khớp. Đã đối chiếu 12 hash yêu cầu riêng biệt với sổ. GPT-5.4 mini snapshot `2026-03-17`, Low/900, tuần tự, không retry, không tool, `store:false`. Toàn bộ trả HTTP 200, đã quyết toán, không kích hoạt điều kiện dừng. Không ghi chuyến. Đã hết 12 lượt được duyệt, không chạy lại.
 
-Tính theo đơn giá có sẵn trong `wander-ai.mjs`, chưa xác minh giá hiện hành. Với giả định mỗi lượt 1.000–3.000 token đầu vào không cache và 200–900 token đầu ra, 12 lượt khoảng 0,0198–0,0756 USD. Đây là kịch bản ước tính. Mỗi lần gọi phải còn chỗ giữ 0,606075 USD theo giới hạn ngữ cảnh của repo. Trần kế toán pilot mới 0,70 USD nằm trong 45 USD chung. Sau quyết toán, chỉ phần phí đã ghi nhận tiếp tục tính vào trần. Khoản chưa rõ mới vẫn bị giữ và buộc dừng.
+| Nhánh | Schema | Trích xuất | Qua validator | Đạt đủ | p50 / p95 (ms) | USD |
+|---|---:|---:|---:|---:|---:|---:|
+| V1 | 4/4 | 1/4 | 3/4 | 1/4 | 2530 / 5150 | 0,007592 |
+| Có cấu trúc | 8/8 | 8/8 | 8/8 | 8/8 | 1419 / 3099 | 0,006674 |
 
-### Kiểm tra ngân sách trước pilot
+Trên bốn cặp giờ cùng đề, khung mới thắng 3, hòa 1, thua 0 theo trích xuất qua validation. Phí bốn lượt mới 0,003386 USD. Bốn câu tiền chỉ thử khung mới vì V1 cần số tiền ngay trong câu. Mẫu quá nhỏ để kết luận ưu thế chung hay ước lượng độ trễ production.
 
-Hai khoản chat nhập từ lịch sử `2.10b-401-1` và `2.10b-401-2` thiếu usage. Giữ nguyên trạng thái unknown và tính đủ 2 × 0,606075 USD vào trần chung. Không kết luận HTTP 401 miễn phí. Chỉ pilot intake chấp nhận sổ không có khoản chờ hoặc đúng cặp trên khi đủ dự phòng, không có token và không gắn với W3 hay lượt Agent. Nếu chỉ còn một khoản chưa rõ thì dừng để kiểm tra lại. Kiểm lúc mở phiên và trong giao dịch giữ chỗ từng lượt.
+| Ca | Nhánh | Đạt đủ | Chẩn đoán | ms | Vào | Ra (gồm suy luận) | Suy luận | Phí (phần triệu USD) |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| E01 | v1 | Không | validated | 5150 | 658 | 364 | 281 | 2132 |
+| E01 | structured | Có | agree | 3099 | 441 | 91 | 32 | 741 |
+| M01 | structured | Có | unresolved | 1518 | 448 | 153 | 85 | 1025 |
+| M01 | v1 | Không | unsupported-normalization | 3492 | 665 | 415 | 295 | 2367 |
+| H01 | v1 | Không | validated | 2530 | 668 | 336 | 190 | 2013 |
+| H01 | structured | Có | unresolved | 1417 | 451 | 111 | 48 | 838 |
+| X01 | structured | Có | clarify | 1419 | 448 | 99 | 72 | 782 |
+| X01 | v1 | Có | validated | 1690 | 665 | 129 | 83 | 1080 |
+| E06 | structured | Có | unresolved | 1456 | 443 | 63 | 19 | 616 |
+| M06 | structured | Có | unresolved | 2057 | 444 | 230 | 192 | 1368 |
+| H06 | structured | Có | unresolved | 1199 | 452 | 69 | 19 | 650 |
+| X06 | structured | Có | clarify | 1245 | 451 | 70 | 43 | 654 |
 
-So với manifest `45e0af52`, chỉ khóa runner và mã ngân sách thay đổi trong danh sách tệp khóa. Cả 12 hash nội dung gửi, mã ứng dụng, nhãn và điểm offline giữ nguyên. Test SQLite tạm đạt 20/20 gồm sát trần, khoản lạ giữa hai lượt, sai nguồn và lỗi 401 mới. Đọc sổ chung riêng cho thấy 0,533271 USD đã quyết toán, 1,212150 USD giữ lại và 43,254579 USD còn khả dụng. Chưa gửi lượt thật.
+E01 và H01 qua validator V1 nhưng trượt tiêu chí trích xuất. M01 còn bị từ chối chuẩn hóa. Không lưu phản hồi thô nên chưa xác định trường sai cụ thể. Khung mới nhận đúng ba ngày và giờ, ba phạm vi tiền và hai ca cần hỏi lại. Năm ca M01, H01, E06, M06, H06 là `unresolved` khi so với luật cục bộ. Điểm đạt theo nhãn không chứng minh ứng dụng áp dụng được. Tiếp theo kiểm offline bước chuyển sang bản xem trước, giữ phạm vi theo ngày và không mở quyền ghi.
 
-Cần duyệt lại live trên SHA mới. Sau duyệt kiểm tra lại giá, snapshot, số dư, sổ chung và checkout sạch đã commit. Nếu giá hoặc nội dung yêu cầu thay đổi phải tính lại và trình lại phạm vi. Lệnh mới yêu cầu cờ live, start hoặc resume và xác nhận đúng mã đầy đủ trong [manifest](manifest.sha256). Khi có lượt cũ chỉ tiếp tục trên cùng mã và sổ, không xóa lịch sử. Cờ W3 cũ không kích hoạt pilot này. Phê duyệt chi phí không cấp quyền commit, push, deploy hay gửi dữ liệu khách.
+### Đối soát
+
+[Giá OpenAI](https://developers.openai.com/api/docs/models/gpt-5.4-mini) theo triệu token là 0,75 USD đầu vào, 0,075 USD cache và 4,50 USD đầu ra. Tổng 6.234 token vào, 0 cache, 2.130 ra gồm 1.359 suy luận. Sổ làm tròn lên từng lượt đến phần triệu USD, ghi 0,014266 USD trên trần 0,70 USD. Sổ chung đã quyết toán 0,547537 USD. Hai khoản lịch sử chưa rõ vẫn giữ 1,212150 USD. Còn 43,240313 USD trong trần chung 45 USD. Đây là đối chiếu usage với sổ, chưa đối chiếu hóa đơn.

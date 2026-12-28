@@ -1,4 +1,4 @@
-import { intakeTurn } from './trip-intake.js';
+import { previewTurn } from './trip-intake.js';
 import { eventSessionById, libraryReadFailed, placeById, libraryPlaces as places } from './data.js';
 import { eventLibraryHref } from './library-events.js';
 import { icon } from './icons.js';
@@ -111,14 +111,25 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     useIntake.hidden = !trip.intake?.ready;
   }
 
+  let intakeSequence=0, pendingText;
+  intakeMessage.addEventListener('input',()=>{
+    intakeSequence++;
+    pendingText=undefined;
+  });
   $('trip-intake-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const text = intakeMessage.value.trim();
-    if (!text || !trip || intake.hidden) return;
-    const id = trip.id;
-    const result = intakeTurn(trip.intake?.state,text,places);
-    const saved = await trips.saveIntake(id,trip.intake?.revision ?? 0,result);
-    if (trip?.id!==id) return;
+    if (!text || !trip || intake.hidden || pendingText===text) return;
+    pendingText=text;
+    useIntake.hidden=true;
+    const id=trip.id, revision=trip.intake?.revision ?? 0, sequence=++intakeSequence;
+    const current=()=>sequence===intakeSequence && trip?.id===id && !intake.hidden &&
+      (trip.intake?.revision ?? 0)===revision && intakeMessage.value.trim()===text;
+    const result=await previewTurn(trip,text,places,ai,current);
+    if (sequence===intakeSequence) pendingText=undefined;
+    if (!result || !current()) return;
+    const saved = await trips.saveIntake(id,revision,result);
+    if (trip?.id!==id || sequence!==intakeSequence) return;
     if (!handleUpdate(saved)) {
       intakeReply.textContent = 'Không lưu được hoặc chuyến đã đổi. Hãy tải lại trang.';
       useIntake.hidden = true;
@@ -986,6 +997,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
         if (dialog.open) dialog.close();
         if (wardDialog.open) wardDialog.close();
         setOverlay(false);
+        intakeSequence++;
+        pendingText=undefined;
         trip = undefined;
         panel = undefined;
         lastResume = undefined;
@@ -1002,6 +1015,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       $('calendar-session-status').hidden = true;
       if (!pendingPlace) lastResume = undefined;
       if (changed) {
+        intakeSequence++;
+        pendingText=undefined;
         intakeMessage.value='';
         intake.open=Boolean(value.intake);
         visibleDay = 0;

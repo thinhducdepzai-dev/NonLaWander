@@ -1,6 +1,7 @@
+import { intakeSchema, instructions as intakeInstructions } from './public/intake-parser.js';
 import * as semantic from './public/semantic-frame.js';
 import * as candidate from './intent-v2.mjs';
-import { intentSchema, instructions, safeContext, validIntent } from './public/intent.js';
+import { schemaError, intentSchema, instructions, safeContext, validIntent } from './public/intent.js';
 import { DatabaseSync } from 'node:sqlite';
 import { agentLimits } from './public/agent-limits.js';
 import { candidateLimit, optionLimits, validateOptions } from './public/ai-options.js';
@@ -125,6 +126,21 @@ function normalizedAgent(value) {
   return { tripId, requestId, turnId, level };
 }
 
+function intakeRequest(value) {
+  const agent=normalizedAgent(value.agent);
+  const {userMessage,days,pendingUnit}=value;
+  if (agent?.level!=='simple' || !Number.isInteger(days) || days<1 || days>31 ||
+      ![null,'person','group'].includes(pendingUnit)) return null;
+  // Rebuild only the minimum context. Never send the quoted amount or stored conversation.
+  const context={userMessage,tripContext:{tripId:'preview'},conversationContext:{order:[],comparison:[]},
+    referencedVisits:[],referencedPlaces:[],activeConstraints:[],pendingAction:null,
+    recentTurns:['Chuyến đi '+days+' ngày. '+(pendingUnit ?
+      'Khoản tiền '+(pendingUnit==='person'?'mỗi người':'cả nhóm')+' cho toàn chuyến hay từng ngày?' :
+      'Ngày nào bạn muốn đổi giờ khởi hành?')]};
+  if (!safeContext(context,'preview')) return null;
+  return {task:'intake',context,agent,days,reasoningEffort:'low'};
+}
+
 function normalizedRequest(value, validateContext = safeContext) {
   if (value?.task === 'intent') {
     const agent = normalizedAgent(value.agent);
@@ -173,6 +189,8 @@ function normalizedRequest(value, validateContext = safeContext) {
 }
 
 function mockProvider(input, version = 'v1') {
+  if (input.task==='intake') return {payload:{intent:'clarify',dayIndex:'none',evidence:[]},
+    usage:{cost:0,input:0,cached:0,output:0}};
   if (input.task === 'intent' && version === 'shadow1') return {
     payload:{version,act:'clarify',operations:[],missing:['intent']}, usage:{cost:0,input:0,cached:0,output:0}
   };
@@ -188,7 +206,7 @@ const retryableTransport = (error) => error instanceof TypeError || error?.name 
 
 function openAiProvider(key, fetcher, version) {
   const parser = version === 'shadow1' ? semantic : version === 'v2' ? candidate : { schema: intentSchema, instructions };
-  return async ({ request, context, candidates = [], task, reasoningEffort }) => {
+  return async ({ request, context, candidates = [], task, reasoningEffort, days }) => {
     const { minItems, maxItems } = optionLimits(candidates.length);
     const count = minItems === maxItems ? minItems : `${minItems}–${maxItems}`;
     const response = await fetcher('https://api.openai.com/v1/responses', {
@@ -197,7 +215,10 @@ function openAiProvider(key, fetcher, version) {
       body: JSON.stringify({
         model: model.id, max_output_tokens: maxOutputTokens, service_tier: 'default', store: false,
         ...(reasoningEffort !== undefined && { reasoning: { effort: reasoningEffort } }),
-        ...(task === 'intent' ? {
+        ...(task === 'intake' ? {
+          instructions:intakeInstructions, input:JSON.stringify(context),
+          text:{format:{type:'json_schema',name:'intake_read_only',strict:true,schema:intakeSchema(days)}},
+        } : task === 'intent' ? {
           instructions: parser.instructions, input: JSON.stringify(context),
           text: { format: { type: 'json_schema', name: 'wander_intent_' + version, strict: true, schema: parser.schema } },
         } : {
@@ -224,7 +245,9 @@ function openAiProvider(key, fetcher, version) {
     try { data = await response.json(); } catch (error) {
       return { reason: 'response-read', retryable: retryableTransport(error) };
     }
+    if (task==='intake' && data?.model!==model.id) return {reason:'unexpected-model'};
     const usage = usageCost(data?.usage, maxCallCost);
+    if (task==='intake' && !usage) return {reason:'missing-usage'};
     if (data?.status === 'incomplete') {
       return { reason: data.incomplete_details?.reason === 'max_output_tokens' ? 'output-token-limit' : 'response-incomplete', usage };
     }
@@ -237,7 +260,7 @@ function openAiProvider(key, fetcher, version) {
   };
 }
 
-export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis.fetch, provider, limit, retry = true, intentVersion = 'v1' } = {}) {
+export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis.fetch, provider, limit, retry = true, intake = false, intentVersion = 'v1' } = {}) {
   if (!['v1','v2','shadow1'].includes(intentVersion)) throw new TypeError('Invalid intent version');
   const active = mode === 'mock' || (mode === 'openai' && typeof key === 'string' && key.trim() && ledger);
   if (!active) return { mode: 'off', stats: () => [], suggest: async () => ({ code: 'off' }) };
@@ -245,16 +268,17 @@ export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis
   const call = provider ?? (mode === 'mock' ? input => mockProvider(input, intentVersion) : openAiProvider(key, fetcher, intentVersion));
   return {
     mode,
+    intake,
     previewOnly: intentVersion === 'shadow1',
     limits: account.limits,
     stats: account.stats,
     close: account.close,
     async suggest(input) {
-      const value = normalizedRequest(input, intentVersion === 'v2' ? candidate.safeV2 : safeContext);
+      const value = input?.task==='intake' ? intake && intakeRequest(input) : normalizedRequest(input, intentVersion === 'v2' ? candidate.safeV2 : safeContext);
       if (!value) return { code: 'input' };
       const withUsage = (result) => value.agent ? { ...result, usage: account.agentUsage(value.agent) } : result;
       let reason;
-      for (let attempt = 0; attempt < (retry ? 2 : 1); attempt++) {
+      for (let attempt = 0; attempt < (retry && value.task!=='intake' ? 2 : 1); attempt++) {
         const reservation = account.reserveAttempt(value.task, mode, maxCallCost, value.agent);
         if (reservation.code === 'agent-scope') return { code: reservation.code };
         if (reservation.code) return withUsage({ code: reservation.code });
@@ -264,6 +288,11 @@ export function createWanderAi({ mode = 'off', key, ledger, fetcher = globalThis
           result = { reason: 'transport', retryable: retryableTransport(error) };
         }
         account.settle(id, result.usage, maxCallCost, result);
+        if (value.task==='intake') {
+          if (result.reason || schemaError(intakeSchema(value.days),result.payload))
+            return withUsage({code:'provider',reason:result.reason ?? 'invalid-intent'});
+          return withUsage({intent:result.payload});
+        }
         if (value.task === 'intent' && !result.reason) {
           if (intentVersion === 'shadow1') {
             if (!semantic.grounded(result.payload,value.context.userMessage))
@@ -299,7 +328,7 @@ export function configuredWanderAi(env) {
     return createWanderAi();
   }
   try {
-    return createWanderAi({ mode, key, ledger: createWanderLedger(path) });
+    return createWanderAi({ mode, key, ledger: createWanderLedger(path), intake:env.NONLA_INTAKE_PARSER==='structured' });
   } catch {
     console.warn('Wander AI đã tắt. Chưa mở được sổ chi phí.');
     return createWanderAi();
@@ -315,7 +344,7 @@ export async function handleWanderAi(request, response, ai, path) {
     response.end(JSON.stringify(payload));
   };
   if (!allowed(request)) return send(403, {});
-  if (request.method === 'GET' && path === '/api/wander-ai/status') return send(200, { mode: ai.mode, ...(ai.previewOnly && { previewOnly:true }) });
+  if (request.method === 'GET' && path === '/api/wander-ai/status') return send(200, { mode: ai.mode, ...(ai.intake && {intake:true}), ...(ai.previewOnly && { previewOnly:true }) });
   if (request.method === 'GET' && path === '/api/wander-ai/usage') {
     return send(200, { ...(ai.limits ?? { limit: wanderLimit }), usage: ai.stats() });
   }
