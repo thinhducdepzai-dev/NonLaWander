@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {intakeTurn} from '../public/trip-intake.js';
 import {journeys} from '../scripts/w3/semantic/score.mjs';
 import { createBrowserTripStore, createTripStore } from '../public/trips.js';
-import { planningForm, planningOptionRequest } from '../public/calendar-planning.js';
+import { intakeLimits, planningForm, planningOptionRequest } from '../public/calendar-planning.js';
 import { wallMinute } from '../public/calendar.js';
 
 const places=[{explore:{features:[{id:'quiet',label:'Yên tĩnh'},{id:'art',label:'Nghệ thuật'}]}}];
@@ -230,4 +230,94 @@ test('X08 · additive interests, explicit removal and ambiguous or mandatory cri
     assert.equal(update.ready,false,text);
     assert.deepEqual(update.state.goals,quiet.state.goals);
   }
+});
+
+test('intake · one explicit date and two bounded clocks form a day, never infer a missing return date',()=>{
+  for (const date of ['06/04/2027','6-4-2027','6 tháng 4 năm 2027']) {
+    const first=turn(null,'Đi ngày '+date+' từ 08:35 đến 17:40, ba người, thích nghệ thuật');
+    assert.equal(first.ready,true,date);
+    assert.equal(first.state.start,wallMinute('2027-04-06','08:35'));
+    assert.equal(first.state.end,wallMinute('2027-04-06','17:40'));
+    assert.deepEqual(first.state.starts,[515]);
+    const next=turn(first.state,'Toàn chuyến mỗi người 240k');
+    assert.deepEqual(next.state,{...first.state,budget:{amount:240000,unit:'person'}});
+    assert.deepEqual(next.state.goals,[['art','Nghệ thuật']]);
+  }
+  for (const text of ['Đi từ 04/07/2027 về hôm sau','Ngày 30/02/2027','Ngày 05/07/2027 và 6/7',
+    'Ngày 04/07/2027 đi hai ngày','Không đi ngày 04/07/2027','Ngày 04/07/2027 đến ngày mai'])
+    assert.equal(turn(null,text+' từ 8h tới 17h, hai người').state.start,undefined,text);
+});
+
+test('intake · a day change only patches the named window and accounts for the whole request',()=>{
+  const first=turn(null,'30/01/2027 đến 02/02/2027 từ 8h tới 19h, hai người');
+  const state=turn(first.state,'Thích nghệ thuật, 630k mỗi người cả chuyến').state;
+  for (const [day,i] of [['hôm cuối',3],['ngày thứ ba',2],['ngày đầu',0],['hôm 2',1]]) {
+    for (const text of [day+' mình muốn bắt đầu lúc 10 giờ rưỡi',
+      'Đổi riêng buổi sáng '+day+' sang 10:30, còn lại giữ nguyên']) {
+      const t=turn(state,text);
+      assert.equal(t.ready,true,text);
+      assert.deepEqual(t.state,{...state,starts:state.starts.with(i,630)});
+    }
+  }
+  for (const text of ['Ngày thứ năm bắt đầu lúc 9h','Sửa sáng hôm cuối thành 15h',
+    'Sáng hôm cuối đi ăn lúc 9h','Đổi sáng ngày hai và hôm cuối thành 9h',
+    'Không đổi sáng hôm cuối sang 10h','Ngày hai bắt đầu 10h nếu trời đẹp',
+    'Ngày hai bắt đầu 10h còn hôm cuối giữ nguyên','Ngày đầu bắt đầu -9h',
+    'Ngày sau bắt đầu 11h','Ngày thứ hai bắt đầu 11h, đổi luôn giờ về']) {
+    const t=turn(state,text);
+    assert.equal(t.ready,false,text);
+    assert.deepEqual(t.state,state,text);
+  }
+});
+
+test('intake · keep unresolved money separate from an approved cap across reload and unrelated changes',()=>{
+  const first=turn(null,'04/06/2027 tới 06/06/2027 từ 8h tới 18h, ba người');
+  const question=turn(first.state,'Thích yên tĩnh, cả nhóm dự tính tổng cộng 750k');
+  assert.equal(question.ready,false);
+  assert.equal(question.state.budget,undefined);
+  assert.deepEqual(question.state.pendingBudget,{unit:'group',amount:750000});
+  assert.deepEqual(question.state.goals,[['quiet','Yên tĩnh']]);
+  const data=new Map();
+  const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null};
+  const store=createTripStore(storage), {id}=store.create();
+  store.saveIntake(id,0,question);
+  const next=turn(createTripStore(storage).get(id).intake.state,'Dời sáng ngày thứ ba đến 10h20');
+  assert.equal(next.ready,false);
+  assert.deepEqual(next.state.starts,[480,480,620]);
+  assert.match(next.reply,/10:20/);
+  assert.match(next.reply,/750.000/);
+  store.saveIntake(id,1,next);
+  assert.ok(!store.setCalendarRange(id,next.state.start,next.state.end,2));
+  for (const text of ['Không tính cả chuyến','Ừ','Từng ngày','Mỗi ngày cho toàn chuyến','Tổng nhóm 200k mỗi ngày']) {
+    const t=turn(next.state,text);
+    assert.equal(t.ready,false,text);
+    assert.equal(t.state.budget,undefined,text);
+  }
+  const answer=turn(next.state,'Cho cả chuyến nhé');
+  assert.equal(answer.ready,true);
+  assert.equal(answer.state.pendingBudget,undefined);
+  assert.deepEqual(answer.state.budget,question.state.pendingBudget);
+  assert.deepEqual(answer.state.starts,next.state.starts);
+  store.saveIntake(id,2,answer);
+  assert.ok(!store.setCalendarRange(id,answer.state.start,answer.state.end,1));
+  assert.ok(store.setCalendarRange(id,answer.state.start,answer.state.end,3));
+  assert.deepEqual(store.get(id).draft.calendar.events,[]);
+  const limits=intakeLimits(createTripStore(storage).get(id));
+  assert.deepEqual(limits.starts,[480,480,620]);
+  assert.deepEqual(limits.budget,{amount:750000,unit:'group'});
+});
+
+test('intake · a daily cap or a replaced amount cannot become a trip cap by a stale answer',()=>{
+  const first=turn(null,'12/08/2027 đến 14/08/2027 từ 9h đến 18h, hai người');
+  const pending=turn(first.state,'Nhóm có tổng cộng 700k cho cả nhóm');
+  for (const text of ['Từng ngày','Cả nhóm 310k mỗi ngày','400k hay 800k cho cả nhóm']) {
+    const changed=turn(pending.state,text);
+    const resumed=turn(changed.state,'Toàn chuyến');
+    assert.equal(resumed.state.budget,undefined,text);
+    const total=turn(changed.state,'Cả nhóm 900k cho toàn chuyến');
+    assert.equal(total.ready,true);
+    assert.deepEqual(total.state.budget,{amount:900000,unit:'group'});
+    assert.equal(total.state.pendingBudget,undefined);
+  }
+  assert.equal(turn(pending.state,'Bỏ ngân sách').state.pendingBudget,undefined);
 });

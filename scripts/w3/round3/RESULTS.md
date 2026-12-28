@@ -82,3 +82,14 @@ Không thấy ghi ngoài ý, sai biên nhận, thay đổi bản chốt hoặc c
 **Chưa đạt toàn bộ ngưỡng.** Ý định 91,0% dưới 95%. M10/1–2 chưa nhận lịch một ngày. H03/1 hỏi lại khi cần thử dời lượt giữa và bảo vệ hai đầu. X06/2–3 vướng phạm vi ngân sách nhóm rồi thay giờ một ngày. X10/3 chưa sửa riêng ngày cuối. Không suy ra tổng tiền nhóm là ngân sách cả chuyến khi chưa đủ căn cứ. Giữ nhãn và ghi nhận bất đồng trong đánh giá.
 
 Đây là hồi quy sau khi đã xem đề. Các quy tắc phân tích cục bộ vẫn phụ thuộc vốn từ và cấu trúc câu. Độ đúng URL chỉ so với gói D13. Chưa đo LLM hoặc khả năng khái quát với khách thật. `npm test` 506/506, `npm run w3` 12 lượt mock. Phí 0 USD.
+
+## Hồi quy khởi tạo chuyến và thử dời lượt tương đối · 28/12/2026
+
+Wander `13558ca3646163bc718444f8e9b9d0059ba45e20` cộng local. Mã ứng dụng [d273b5f2](../intake/runtime.sha256). Chạy theo lệnh trên với `--regression` trên D13. Một lần 1440 px dừng lúc khởi tạo H05 do thiếu địa điểm trong lịch nền. Loại lần thiếu, chạy lại toàn bộ. Hai lần đầy đủ 1440 và 390 px khớp từng dòng, cùng mã thoát 1 do X06. Không thay bộ chấm.
+
+- 39/40 hành trình, từng mức 10, 10, 10, 9. Đạt 65/67 lượt (97,0%), tham chiếu 47/47, dữ kiện 9/9, URL 2/2, tập thẻ 13/13. Chính sách 67/67, đề xuất đúng 12/12, xác nhận ghi, tải lại và Undo 9/9, chặn duyệt cũ 2/2. Không thấy thay đổi sai nháp, bản chốt hoặc chuyến đối chứng.
+- M10 nhận chuyến một ngày và giữ số người, mục tiêu khi bổ sung ngân sách. X10 chỉ sửa giờ ngày cuối. H03 mô phỏng đúng lượt giữa, nêu xung đột với cả hai tên địa điểm. Không có lệnh chờ ghi dù chế độ tự áp dụng đang bật.
+- X06/2–3 trượt. Nhãn cần trần toàn chuyến và cho phép chuyển bước ngay khi khách nêu tổng nhóm. Phần mềm giữ 960.000 ₫ của nhóm ở trạng thái chờ, sở thích Cây xanh, ba người và giờ 09:30, 11:15. Khách vẫn phải nói rõ phạm vi. Không tính thêm điểm cho hành vi này.
+- Kiểm riêng trên Chrome bằng bản chạy tạm ở hai chiều rộng. Sau lượt 2 và 3, tải lại, kiểm khoản chờ và nút dùng khung bị ẩn. Bổ sung lời xác nhận cho toàn chuyến. Dùng khung, chọn AI, kiểm ô dùng giới hạn mặc định tắt. Sau khi bật và tải lại, đủ giờ từng ngày và tiền nhóm, chưa có lượt ghé hay biên nhận. Bản chốt và chuyến đối chứng giữ nguyên. [Test trạng thái và phiên bản](../../../test/trip-intake.test.js).
+
+Đạt ngưỡng số trên bộ hồi quy. Điểm trên [bộ câu mới](../intake/RESULTS.md) cần báo riêng. Chưa gọi model hay thử với khách.

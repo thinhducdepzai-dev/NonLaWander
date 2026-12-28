@@ -38,7 +38,9 @@ Ba câu thử thêm chưa đạt ở lần đầu gồm “Mách mình vài ch�
 
 ### X08 từ Home
 
-Chọn tạo chuyến rồi mở **Trao đổi trước khi chọn ngày**. Lưu trạng thái và câu trả lời gần nhất theo chuyến ở `trip.intake`. Chỉ nhận hai ngày rõ ràng cùng giờ trong ngày, tối đa 31 ngày ở bước tham khảo. Khi chỉ biết cuối tuần, hỏi ngày đến và về. Đọc mục tiêu từ nhãn Explore, gợi ý có giờ tham khảo, chưa cam kết giá hoặc chỗ trống. Nút dùng khung chuyến kiểm lại phiên bản và chuyển khoảng thời gian chung cùng số người vào bước chọn chế độ. Không tự ghi lượt ghé.
+Chọn tạo chuyến rồi mở **Trao đổi trước khi chọn ngày**. Lưu trạng thái và câu trả lời gần nhất theo chuyến ở `trip.intake`. Nhận một ngày rõ ràng kèm khoảng giờ trong ngày hoặc một cặp ngày có giờ, tối đa 31 ngày ở bước tham khảo. Khi chỉ biết cuối tuần, hỏi ngày đến và về. Đọc mục tiêu từ nhãn Explore, gợi ý có giờ tham khảo, chưa cam kết giá hoặc chỗ trống. Nút dùng khung chuyến kiểm lại phiên bản và chuyển khoảng thời gian chung cùng số người vào bước chọn chế độ. Không tự ghi lượt ghé.
+
+**28/12/2026 · Sửa từng ngày và xác nhận tiền.** Thay giờ bắt đầu chỉ cập nhật đúng một phần tử trong `starts`. Giữ các ngày khác, số người và sở thích. Nếu chỉ biết số tiền và người trả, lưu `pendingBudget` và hỏi phạm vi, giữ `ready=false` cả sau khi sửa giờ. Xác nhận toàn chuyến mới chuyển sang `budget`. Nếu khách đã nói tính theo ngày thì yêu cầu nhập lại tổng, không nhân tự động. Một khoản mới thay thế câu hỏi về khoản cũ.
 
 **27/12/2026 · Lập lịch có giới hạn.** Ở bước số người, khách có thể chọn dùng giờ từng ngày và ngân sách toàn chuyến từ đúng phiên bản đã xem. Lượt mới, gắn nơi và suất cố định phải nằm trọn trong giờ từng ngày. Hẹn cũ giữ nguyên. Sở thích có bước duyệt riêng. Tiền nhóm giữ nguyên đơn vị. Khi lọc và thử lịch, chia lấy phần nguyên theo số người hiện tại, lấy mức thấp hơn nếu có thêm trần cá nhân. Chỉ trần cá nhân nhập trong biểu mẫu được lưu vào ngân sách nháp khi xác nhận. Không áp các điều kiện lập lịch này cho chỉnh tay hoặc chat khác.
 
@@ -73,6 +75,8 @@ Thứ tự trên thẻ, trong cặp so sánh và trong lịch có thể khác nh
 Với truy vấn đã gắn từ bổ nghĩa, kiểm các nhãn trên cùng chi nhánh trước khi tính điểm. Ưu tiên chỉ xếp lại các điểm đủ điều kiện. Tên trùng đặc điểm không chứng minh đặc điểm đó. Nhãn gợi ý chỉ dùng khi khám phá. [Kiểm thử](../test/w3-retrieval.test.js) đối chiếu hai đường tìm kiếm, đảo thứ tự, thay từ nối, rút dữ kiện và kiểm tra điều kiện chưa biết. Vẫn phụ thuộc vào từ vựng và các vai trò đã khai báo.
 
 ## 1. Semantic parsing theo hành động
+
+**P0 · 28/12/2026.** Trước khi khách dùng khung chuyến, [parser cục bộ](../public/intake-frame.js) lập cấu trúc `day_start` và `budget_scope`. Tách từ vựng ra khỏi thứ tự câu giúp tái sử dụng cùng một cách kiểm ngày và giờ. Phạm vi còn hẹp, đặc biệt với tham chiếu ngầm. [Bộ so sánh offline](../scripts/w3/intake/shadow.mjs) chỉ nhận vai trò và trích dẫn, từ chối cấu trúc thừa trường, tách riêng mâu thuẫn với luật và trường hợp luật chưa hiểu. Kết quả chỉ dành cho đánh giá. Chưa kết nối model vào bước tạo chuyến. Xem [điểm hồi quy và câu mới](../scripts/w3/intake/RESULTS.md).
 
 V1 đặt intents, targets, changes ở ba danh sách. V2 thêm at nhưng chưa ràng buộc mọi động từ với đúng đối tượng. Đổi đơn vị biểu diễn thành từng thao tác có vai trò và mệnh đề gốc. LLM trích phần khách muốn làm, không sinh ID nội bộ, URL, số tiền chuẩn hóa hay quyền. Ví dụ “Giữ điểm thứ hai, dời điểm đầu sang 10h15” có kết quả mong đợi sau. Đảo hai phần tử không đổi nghĩa.
 

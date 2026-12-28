@@ -1,5 +1,5 @@
 import { topicKey } from './library-topics.js';
-import { clockQuote, ordinalMatches, previewLead, resolveVisitOrdinal, visitPosition } from './chat-routing.js';
+import { clockQuote, ordinalMatches, previewLead, resolveVisitOrdinal, takeRelativePositions, visitPosition } from './chat-routing.js';
 import { dayCount, dayStart, minuteInDay, orderedEvents } from './calendar.js';
 import { exploreRequest, featureTokens } from './explore-retrieval.js';
 
@@ -116,12 +116,13 @@ function timeAcknowledgement(key) {
 // other trailing condition visible so the move parser can reject it.
 function impactQuestion(tail) {
   const words=topicKey(tail).split(' ');
+  if (words[0]==='thi') words.shift();
   if (['nhi','nhe','ha'].includes(words.at(-1))) words.pop();
   if (words.pop()!=='khong') return false;
   if (words[0]==='co') words.shift();
   if (words[0]==='bi') words.shift();
   if (words.at(-1)==='gi') words.pop();
-  return ['trung','trung hen','trung lich','vuong','xung dot','kip','duoc','on'].includes(words.join(' '));
+  return ['trung','trung ai','trung hen','trung lich','vuong','xung dot','kip','duoc','on'].includes(words.join(' '));
 }
 
 // Recognize a read-only trial of a displayed branch. Do not re-interpret
@@ -156,7 +157,7 @@ function protectedVisit(rest) {
   if (['de nhu cu','de nhu dang co'].includes(topicKey(rest).replace(/^cu /,''))) return true;
   const [negation,verb,preposition,...extra]=rest.normalize('NFC').toLowerCase().trim().split(/\s+/u);
   if (!['đừng','dung','không','khong'].includes(negation) || extra.length) return false;
-  if (['đụng','chạm','cham'].includes(verb)) return ['toi','den','vao'].includes(topicKey(preposition));
+  if (['đụng','động','chạm','cham'].includes(verb)) return ['toi','den','vao'].includes(topicKey(preposition));
   return (!preposition || topicKey(preposition)==='gio') && ['sửa','sua','chỉnh','chinh','dời','đổi'].includes(verb);
 }
 // Consume courtesy phrases only at the end of a request. In particular,
@@ -257,6 +258,59 @@ function scopedMove(input,calendar,repeatIds,acknowledgement) {
   const command = {type:'move',id:event.id,start:dayStart(event.start)+input.times[0].minutes};
   return {event,command,question,needsPreview:!!acknowledgement};
 }
+// The subject must name both distinct endpoints, with a single keep predicate.
+function protectsEndpoints(clause) {
+  const words=clause.split(/\s+/u);
+  const keys=words.map(topicKey);
+  let start=keys.indexOf('hai');
+  let length=3;
+  if (start>=0) {
+    if (!['dau lich','dau chuyen'].includes(keys.slice(start+1,start+3).join(' '))) return false;
+  } else {
+    const link=keys.findIndex(k=>k==='va' || k==='voi');
+    if (link<1) return false;
+    const units=['luot','diem'];
+    const right=link+1+Number(units.includes(keys[link+1]));
+    if ([keys[link-1],keys[right]].sort().join(' ')!=='cuoi dau') return false;
+    start=link-1-Number(units.includes(keys[link-2]));
+    length=right-start+1;
+  }
+  words.splice(start,length);
+  const predicate=words.join(' ');
+  const key=topicKey(predicate).replace(/^cu /,'');
+  return protectedVisit(predicate) || preserve.has(key) || ['y nhu vay','nhu cu','y nguyen'].includes(key);
+}
+
+// Relative references have no path to a proposal. A protection clause
+// narrows the eligible set without changing the order used for lookup.
+function relativeTrial(input,calendar,position) {
+  const visits=orderedEvents(calendar.events.filter(e=>e.placeId));
+  const event=visits[position-1];
+  const clock=clockQuote(input.normalized);
+  if (!event || !clock || input.times.length!==1 || input.times[0].kind!=='start' || input.budget) return;
+  const parts=input.normalized.split(/[,;]/u).map(s=>s.trim());
+  const action=parts.find(s=>s.includes(clock));
+  if (!action || parts.length>2) return;
+  if (parts.length===2) {
+    if (position===1 || position===visits.length) return;
+    if (!protectsEndpoints(parts.find(s=>s!==action))) return;
+  }
+  const [before,after]=action.split(clock);
+  if (topicKey(after) && !impactQuestion(after)) return;
+  const key=topicKey(before);
+  const lead=previewLead(key) || (key.startsWith('neu ') && impactQuestion(after) && 'neu');
+  if (!lead) return;
+  const words=key.slice(lead.length).trim().split(' ');
+  if (words.includes('quan') && !['cafe','food'].includes(event.category)) return;
+  const refs=takeRelativePositions(words,visits.length);
+  if (refs.length!==1 || refs[0]!==position) return;
+  if (words[0]==='cho') words.shift();
+  if (motion.has(words[0])) words.shift();
+  if (words.length!==1 || !connectors.has(words[0]) && words[0]!=='ve') return;
+  if (event.fixed) return {reason:'fixed'};
+  return {event,question:true,command:{type:'move',id:event.id,start:dayStart(event.start)+input.times[0].minutes}};
+}
+
 // A trailing predicate can govern both sides of a coordinated subject.
 // Recheck the original text during validation, even for quoted model spans.
 function sharedKeep(text,message,previous) {
@@ -366,6 +420,9 @@ export function reviewPair(input, calendar, frame, repeatIds) {
 // permission here is to show a proposal, never to apply it.
 export function localVisitTurn(input,calendar,routing,memory,fromStep,repeatIds) {
   const clear = !memory.pending && !memory.order?.ids?.length && !fromStep;
+  if (routing.reason==='relative_trial')
+    return (clear && relativeTrial(input,calendar,routing.position)) ||
+      {reason:'position',count:calendar.events.filter(e=>e.placeId).length};
   if (clear && input.times.length && input.search.split(' ').some(w=>motion.has(w))) {
     const count=calendar.events.filter(e=>e.placeId).length;
     for (const [target,word] of ordinalMatches(input.search)) {

@@ -1,0 +1,36 @@
+[
+["E1","fresh",[
+  ["Hai đứa tụi mình rảnh từ 8h40 tới 16h50 ngày 7/6/2027",{"people":2,"date":"2027-06-07","starts":[520],"end":1010}]]],
+["E2","fresh",[
+  ["Cả đoàn 5 người đi chơi 17 tháng 7 năm 2027, 10h đến 17h, mê cây xanh",{"people":5,"date":"2027-07-17","starts":[600],"end":1020,"goal":"green"}]]],
+["E3","fresh",[
+  ["Hà Nội gói gọn trong 23/08/2027 thôi, 3 người, 09:10 - 18:10",{"people":3,"date":"2027-08-23","starts":[550],"end":1090}]]],
+["M1","fresh",[
+  ["Đoàn bốn người có mặt 28/6/2027 tới 30/6/2027, đi chơi 8h đến 19h",{"people":4,"starts":[480,480,480]}],
+  ["Hôm chót cho bọn mình xuất phát trễ, 10h20 nhé",{"people":4,"starts":[480,480,620],"reload":true}]]],
+["M2","fresh",[
+  ["Bọn tớ hai người, lịch từ 9/7/2027 đến 10/7/2027, 9h tới 20h, thích đọc sách",{"people":2,"starts":[540,540],"goal":"reading"}],
+  ["Ngày đầu tiên bắt đầu muộn một tí, lúc 9h45",{"starts":[585,540],"goal":"reading"}]]],
+["M3","fresh",[
+  ["Từ 30/9/2027 đến 2/10/2027 nhà có 3 người, đi từ 7h45 đến 18h45",{"people":3,"starts":[465,465,465]}],
+  ["Sáng hôm thứ hai đổi thành 9 giờ 40, còn lại giữ như cũ",{"people":3,"starts":[465,580,465],"reload":true}]]],
+["H1","auto",[
+  ["Xem thử dịch điểm ở giữa tới 9h35 có bị trùng hẹn không, giữ nguyên hai đầu chuyến",{"conflict":[6,11]}]]],
+["H2","auto",[
+  ["Đầu với cuối cứ y như vậy, nếu cho điểm chính giữa về 09:25 thì có trùng ai không?",{"conflict":[6,11]}]]],
+["H3","long",[
+  ["Mô phỏng dời lượt giữa về 14h45 giúp mình với",{"ask":"thứ mấy"}]]],
+["X1","fresh",[
+  ["Năm người từ 14/10/2027 đến 15/10/2027, 8h đến 21h, ưu tiên nghệ thuật",{"people":5,"starts":[480,480],"goal":"art"}],
+  ["Quỹ của cả nhóm hiện là 990k",{"pending":990000,"goal":"art"}],
+  ["Tính chung cho suốt chuyến đi này nhé",{"money":990000,"unit":"group","goal":"art","people":5,"reload":true}]]],
+["X2","fresh",[
+  ["8h đến 20h từ 8/11/2027 tới 10/11/2027, nhóm 4 người",{"people":4,"starts":[480,480,480]}],
+  ["Cả nhóm dành 870k, bọn mình mê yên tĩnh",{"pending":870000,"goal":"quiet"}],
+  ["Tớ muốn hôm cuối bắt đầu lúc 11:40",{"pending":870000,"starts":[480,480,700],"goal":"quiet","reload":true}],
+  ["Cho toàn chuyến đi nha",{"money":870000,"unit":"group","starts":[480,480,700],"goal":"quiet","people":4,"reload":true}]]],
+["X3","fresh",[
+  ["Tụi mình 2 người nghỉ từ 31/12/2027 qua 1/1/2028, từ 9 giờ đến 21 giờ",{"people":2,"starts":[540,540]}],
+  ["Cả nhóm mỗi ngày có 420k chi tiêu",{"pending":420000,"daily":true}],
+  ["Thế đặt trần 780k cả nhóm cho toàn chuyến, thích cây xanh",{"money":780000,"unit":"group","goal":"green","starts":[540,540],"reload":true}]]]
+]

@@ -12,7 +12,7 @@ import { filteredPayload } from '../intent/diagnostics.mjs';
 export const model = 'gpt-5.4-mini-2026-03-17';
 export const hash = data => createHash('sha256').update(data).digest('hex');
 export const check = (ok, why) => { if (!ok) throw Error(why); };
-const cap = 1_000_000;
+export const intakeCap = 700_000;
 export function localConfig() {
   const local = new URL('../../.env.local', import.meta.url);
   const file = parseEnv(readFileSync(existsSync(local) ? local :
@@ -22,21 +22,24 @@ export function localConfig() {
   check(file.OPENAI_API_KEY?.trim() && file.NONLA_LLM_MODE === 'openai', 'Missing OpenAI configuration');
   return { path, key:file.OPENAI_API_KEY.trim() };
 }
-export function balance(path) {
+export function balance(path,run='w3-pairs') {
   const db = new DatabaseSync(path, {readOnly:true});
   try {
     const rows = db.prepare("SELECT state,count(*) n,sum(amount) amount FROM wander_ai_attempts WHERE mode='openai' GROUP BY state").all();
     check(rows.every(x=>['settled','unknown','reserved'].includes(x.state) && Number.isSafeInteger(x.amount) && x.amount>=0),'Ledger states');
     const exists=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='w3_runs'").get();
-    const started=!!(exists && db.prepare("SELECT 1 FROM w3_runs WHERE run='w3-pairs'").get());
+    const started=!!(exists && db.prepare('SELECT 1 FROM w3_runs WHERE run=?').get(run));
     return {rows, started, remaining:wanderLimit-rows.reduce((s,x)=>s+x.amount,0)};
   } finally { db.close(); }
 }
 
 // One row per dispatch. Link and result commit in the shared reserve/settle transactions.
-export function openRun({path,key,manual=false,resume=false,manifest,plan,fetcher}) {
+export function openRun({path,key,manual=false,resume=false,manifest,plan,fetcher,intake}) {
   check(existsSync(path) && typeof fetcher==='function' && key && maxCallCost===606075 && wanderLimit===45000000,'W3 configuration');
-  const run = manual ? 'w3-manual' : 'w3-pairs';
+  if (intake) check(!manual && plan?.length===12 && plan.every(e=>e.input.task==='intent' &&
+    e.input.reasoningEffort==='low' && e.input.agent.requestId.startsWith('w3-intake-')),'Wrong intake plan');
+  const cap = intake ? intakeCap : 1_000_000;
+  const run = intake ? 'w3-intake-v1' : manual ? 'w3-manual' : 'w3-pairs';
   const max = manual ? 6 : 12;
   const pin = JSON.stringify({run,path:realpathSync(path),model,max,cap,reserve:maxCallCost,retry:0,output:900,manifest});
   const guard = new DatabaseSync(path+'.w3-lock');
@@ -50,7 +53,8 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
     check(con.prepare('SELECT pin FROM w3_runs WHERE run=?').get(run)?.pin===pin,'Wrong W3 manifest');
     const history=rows(con);
     check(history.length<=max,'Attempt cap');
-    if(!manual)check(con.prepare("SELECT count(*) n FROM wander_agent_attempts WHERE request_id GLOB 'w3-request-*'").get().n===history.length,'Orphaned W3 receipt');
+    if(!manual)check(con.prepare('SELECT count(*) n FROM wander_agent_attempts WHERE request_id GLOB ?')
+      .get(intake?'w3-intake-*':'w3-request-*').n===history.length,'Orphaned W3 receipt');
     for(const [i,r] of history.entries()){
       const expected=plan?.[i];
       const agent=expected?.input.agent;
@@ -66,7 +70,7 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
   }
   try {
     guard.exec('BEGIN IMMEDIATE');
-    const {started}=balance(path);
+    const {started}=balance(path,run);
     check(manual || started===resume,'Use original W3 start/resume state');
     db=new DatabaseSync(path);
     db.exec(`PRAGMA busy_timeout=5000;
@@ -86,7 +90,7 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
         if(mode!=='openai'||!active||amount!==maxCallCost||active.input.task!==task)return {code:'input'};
         if(past.length>=max || past.some(r=>r.request===active.request))return {code:'attempt-limit'};
         if(!manual && (plan[past.length]?.request!==active.request ||
-          past.filter(r=>r.effort===active.input.reasoningEffort).length>=6))return {code:'attempt-limit'};
+          !intake && past.filter(r=>r.effort===active.input.reasoningEffort).length>=6))return {code:'attempt-limit'};
         if(past.reduce((s,r)=>s+r.amount,amount)>cap)return {code:'budget'};
         active.seq=past.length;
       },
@@ -95,12 +99,15 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
       },
       complete(con,id,result){
         const {input,request,status,reasoning}=active;
-        const verdict=input.task==='intent'?diagnoseIntent(result.payload,input.context):validateOptions(result.payload,input.candidates);
+        const verdict=intake ? intake.grade(active,result.payload) : input.task==='intent'?diagnoseIntent(result.payload,input.context):validateOptions(result.payload,input.candidates);
         const valid=!!(verdict.valid||verdict.options);
         const summary={attempt:id,request,status,reasoning,ms:Date.now()-active.start,...result.usage,
           stop:!result.usage||active.wrongModel||status!==200,valid,
           error:active.wrongModel?'model':result.reason??verdict.code??verdict.reason??null};
-        if(!manual && !summary.stop) {
+        if(intake){
+          summary.grade=verdict.grade;
+          summary.stop=!!(summary.stop || verdict.unsafe);
+        } else if(!manual && !summary.stop) {
           if(input.task==='intent')summary.intent=filteredPayload(result.payload,input.context);
           else summary.order=verdict.options?.map(o=>o.ids);
         }
@@ -109,6 +116,9 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
     };
     ledger=createWanderLedger(path,{pilot});
     const ai=createWanderAi({mode:'openai',key,ledger,retry:false,fetcher:async(url,init)=>{
+      // The isolated intake experiment changes only the parser contract,
+      // before verifying the exact serialized body against the pinned plan.
+      if(intake) init={...init,body:JSON.stringify(intake.contract(JSON.parse(init.body),active.arm))};
       const body=JSON.parse(init.body);
       check(body.model===model && body.max_output_tokens===900 && body.store===false &&
         body.reasoning?.effort===active.input.reasoningEffort && (manual||hash(init.body)===active.request),'Unexpected provider body');
@@ -127,7 +137,7 @@ export function openRun({path,key,manual=false,resume=false,manifest,plan,fetche
     return {mode:ai.mode,stats:ai.stats,limits:ai.limits,close,history:()=>verify(db),
       async suggest(input){
         if(active)return {code:'attempt-limit'};
-        if(manual && (!['chat','intent','planning'].includes(input?.task)||input.agent?.requestId?.startsWith?.('w3-request-')))return {code:'off'};
+        if(manual && (!['chat','intent','planning'].includes(input?.task)||/^w3-(request|intake)-/.test(input.agent?.requestId)))return {code:'off'};
         const index=manual?0:verify(db).length;
         if(index>=max)return {code:'attempt-limit'};
         const entry=manual?{input:input.task==='planning'?input:{...input,reasoningEffort:input.reasoningEffort??'medium'},

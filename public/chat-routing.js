@@ -258,6 +258,25 @@ function refusedVisitEdit(input) {
 // by the direct editor. A stated group size is a check, not a new ordering.
 const visitUnits = new Set(['diem','luot','cho','quan']);
 const timeWords = new Set('toi minh to ban ghe den di luc vao la thi nao may gio cho hoi xem tra cua khung nhe nha vay nhi trong tren lich nhap nay muon biet khi'.split(' '));
+// Shared by read-only lookups and trials. The caller must account for
+// every remaining token and reject a fractional or ambiguous position.
+export function takeRelativePositions(words,count) {
+  const positions=[];
+  for (let i=0;i<words.length;i++) {
+    if (!visitUnits.has(words[i]) && words[i]!=='ghe') continue;
+    let index=i+1+(words[i]==='luot' && words[i+1]==='ghe' ? 1 : 0);
+    if (words[index]==='nao') index++;
+    if (words[index]==='o') index++;
+    if (words[index]==='chinh' && words[index+1]==='giua') index++;
+    const middle=words[index]==='giua';
+    if (!middle && !['ap chot','ke cuoi'].includes(words.slice(index,index+2).join(' '))) continue;
+    positions.push(middle ? (count+1)/2 : count-1);
+    words.splice(i,index-i+(middle ? 1 : 2));
+    i--;
+  }
+  return positions;
+}
+
 function relativeVisitRequest(input, visits) {
   const count=visits.length;
   const words=input.search.split(' ');
@@ -277,21 +296,16 @@ function relativeVisitRequest(input, visits) {
     stated=visitPosition(words[scope+1],0);
     words.splice(scope,3);
   }
-  const positions=[];
-  for (let i=0;i<words.length;i++) {
-    if (!visitUnits.has(words[i]) && words[i]!=='ghe') continue;
-    let index=i+1+(words[i]==='luot' && words[i+1]==='ghe' ? 1 : 0);
-    if (words[index]==='nao') index++;
-    if (words[index]==='o') index++;
-    const middle=words[index]==='giua';
-    if (!middle && !['ap chot','ke cuoi'].includes(words.slice(index,index+2).join(' '))) continue;
-    positions.push(middle ? (count+1)/2 : count-1);
-    words.splice(i,index-i+(middle ? 1 : 2));
-    i--;
-  }
+  const positions=takeRelativePositions(words,count);
   if (!positions.length) return;
   const asksTime=['may gio','gio nao','luc nao','khi nao'].some(q=>(' '+input.search+' ').includes(' '+q+' '));
-  if (!asksTime || input.times.length || input.budget) {
+  if (input.times.length) {
+    if (positions.length!==1 || !Number.isInteger(positions[0]) || positions[0]<1 ||
+        input.times.length!==1 || input.budget || stated!==undefined && stated!==count)
+      return {reason:'visit_position',ambiguous:true};
+    return {reason:'relative_trial',position:positions[0]};
+  }
+  if (!asksTime || input.budget) {
     if (words.some(w=>visitChanges.has(w) || w==='giu'))
       return {reason:'visit_position',ambiguous:true};
     return;

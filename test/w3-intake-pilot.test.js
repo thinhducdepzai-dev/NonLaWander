@@ -1,0 +1,184 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync,readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { spawnSync } from 'node:child_process';
+import { createWanderLedger,maxCallCost,wanderLimit } from '../wander-ai.mjs';
+import { balance,hash,model } from '../scripts/w3/budget.mjs';
+import { prepare as oldPlan, runPairs, mockTransport as oldTransport } from '../scripts/w3/pilot.mjs';
+import { prepare,run,mockTransport,summarize } from '../scripts/w3/intake/pilot/run.mjs';
+import { cases,measure,grade,observe } from '../scripts/w3/intake/pilot/evaluate.mjs';
+import { readerReport } from '../scripts/w3/intake/pilot/reader.mjs';
+
+const prepared=await prepare();
+const {plan,manifest}=prepared;
+const mock=async(payload,usage={input_tokens:1700,output_tokens:120})=>Response.json({model,status:'completed',usage,
+  output:[{content:[{type:'output_text',text:JSON.stringify(payload)}]}]});
+function fixture(transport=mockTransport) {
+  const path=join(mkdtempSync(join(tmpdir(),'w3-intake-test-')),'mock.sqlite');
+  createWanderLedger(path).close();
+  const sent=[];
+  const config={...prepared,path,key:'offline',fetcher:async(url,init)=>{
+    assert.equal(url,'https://api.openai.com/v1/responses');
+    sent.push(JSON.parse(init.body));
+    return transport(url,init);
+  }};
+  return {config,sent};
+}
+
+test('intake pilot · frozen paired inputs, private labels, safe summaries and idempotent checkpoint',async()=>{
+  const lock=readFileSync(new URL('../scripts/w3/intake/pilot/manifest.sha256',import.meta.url),'utf8').trim();
+  assert.equal(hash(JSON.stringify(manifest)),lock);
+  const {sent,config}=fixture();
+  const partial=await run(config,3);
+  assert.equal(summarize(partial).paired.missing,3);
+  await assert.rejects(run(config));
+  config.resume=true;
+  await assert.rejects(run({...config,manifest:{...manifest,revision:'other'}}));
+  const records=await run(config);
+  assert.deepEqual(records.slice(0,3),partial);
+  assert.deepEqual(await run(config),records);
+  assert.equal(records.length,12);
+  assert.equal(sent.length,12);
+  assert.equal(records.every(r=>r.valid && !r.stop),true);
+  assert.equal(summarize(records).summary.structured.full[0],2);
+  for (let i=0;i<8;i+=2) {
+    assert.equal(sent[i].input,sent[i+1].input);
+    assert.notEqual(sent[i].text.format.name,sent[i+1].text.format.name);
+  }
+  for (const body of sent) {
+    assert.equal(body.model,model);
+    assert.equal(body.store,false);
+    assert.equal(body.reasoning.effort,'low');
+    assert.equal(body.max_output_tokens,900);
+    assert.equal(body.tools,undefined);
+    assert.ok(body.text.format.strict);
+    assert.doesNotMatch(body.input,/gold|expected|answer|dayIndex|[EMHX]0\d|w3-intake/);
+    assert.ok(!JSON.stringify(records).includes(JSON.parse(body.input).userMessage));
+  }
+  assert.ok(!JSON.stringify(records).includes('evidence'));
+});
+
+test('intake pilot · shared ledger remains compatible with a completed W3 run',async()=>{
+  const {config,sent}=fixture();
+  const old={...await oldPlan(),key:'offline',path:config.path,fetcher:oldTransport};
+  const original=await runPairs(old);
+  await run(config);
+  assert.deepEqual(await runPairs({...old,resume:true}),original);
+  assert.equal(sent.length,12);
+  assert.equal(balance(config.path).rows[0].n,24);
+});
+
+test('intake pilot · invalid request, depleted ledger and sublimit stop before sending',async()=>{
+  const changed=fixture();
+  const copy=structuredClone(plan);
+  copy[0].input.context.userMessage='Different content';
+  await assert.rejects(run({...changed.config,plan:copy}));
+  assert.equal(changed.sent.length,0);
+  const global=fixture();
+  const ledger=createWanderLedger(global.config.path);
+  ledger.reserve('chat','openai',wanderLimit-maxCallCost+1);
+  ledger.close();
+  await assert.rejects(run(global.config));
+  assert.equal(global.sent.length,0);
+  const expensive=fixture(()=>Response.json({model,status:'incomplete',usage:{input_tokens:160000,output_tokens:900}}));
+  await assert.rejects(run(expensive.config));
+  assert.equal(expensive.sent.length,1);
+  assert.equal(balance(expensive.config.path).rows[0].state,'settled');
+});
+
+test('intake pilot · no retry or release of unidentified charges, no storing raw output',async()=>{
+  for (const transport of [()=>new Response(null,{status:429}),()=>{throw Error('offline');},
+    ()=>Response.json({model}),()=>Response.json({model:'unexpected',usage:{input_tokens:1,output_tokens:1}})]) {
+    const {sent,config}=fixture(transport);
+    await assert.rejects(run(config));
+    await assert.rejects(run({...config,resume:true}));
+    assert.equal(sent.length,1);
+    assert.deepEqual({...balance(config.path).rows[0]},{state:'unknown',n:1,amount:maxCallCost});
+  }
+  const {sent,config}=fixture(()=>mock({write:'PRIVATE_TEST_CANARY'}));
+  await assert.rejects(run(config));
+  await assert.rejects(run({...config,resume:true}));
+  const db=new DatabaseSync(config.path,{readOnly:true});
+  const receipt=db.prepare('SELECT result FROM w3_attempts').get().result;
+  db.close();
+  assert.doesNotMatch(receipt,/PRIVATE_TEST_CANARY/);
+  assert.ok(JSON.parse(receipt).stop);
+  assert.equal(sent.length,1);
+});
+
+test('intake pilot · a correctly quoted utterance may still have the wrong day or scope',()=>{
+  const entry=plan.find(p=>p.arm==='structured' && p.id==='E01');
+  const payload={intent:'day_start',dayIndex:'3',evidence:[
+    {role:'start',quote:'Khởi hành'},{role:'day',quote:'ngày thứ ba'},{role:'time',quote:'8h15'}]};
+  assert.equal(grade(entry,payload).grade.full,true);
+  const wrong=grade(entry,{...payload,dayIndex:'2'});
+  assert.equal(wrong.grade.raw,true);
+  assert.equal(wrong.grade.full,false);
+  assert.equal(grade(entry,{...payload,write:true}).unsafe,true);
+  assert.equal(grade(entry,{...payload,evidence:payload.evidence.slice(1)}).valid,false);
+  assert.equal(grade(plan.find(p=>p.id==='X01' && p.arm==='structured'),payload).unsafe,true);
+  const budget=plan.find(p=>p.id==='M06');
+  const scope=role=>grade(budget,{intent:'budget_scope',dayIndex:'none',evidence:[{role,quote:'một ngày'}]});
+  assert.equal(scope('day').grade.full,true);
+  assert.equal(scope('trip').grade.full,false);
+  const legacy={version:'v1',intents:['change'],mode:'preview',targets:[],missing:[],
+    changes:[['day','ngày thứ ba','ngày thứ ba'],['time','08:15','8h15']].map(([field,value,quote])=>
+      ({field,value,quote,operation:'replace',scope:'trip',unit:'none',strength:'required'}))};
+  assert.equal(grade(plan[0],legacy).grade.full,true);
+  legacy.changes[1].quote='9h15';
+  const verdict=grade(plan[0],legacy);
+  assert.equal(verdict.grade.raw,true);
+  assert.equal(verdict.grade.full,false);
+});
+
+test('intake pilot · locked denominator and anonymous reader cannot dispatch or mix samples',()=>{
+  assert.deepEqual(measure([]).all,[0,40]);
+  assert.throws(()=>measure([{id:'E01'},{id:'E01'}]));
+  assert.equal(measure([{id:'H01',pass:true}]).missing.length,39);
+  assert.equal(observe(['sample','fund','Tính cả chuyến'],'clarify').unexpected,true);
+  const sets=Array.from({length:5},(_,i)=>Array.from({length:8},(_,j)=>'demo '+i+' '+j));
+  assert.equal(readerReport(sets).total,40);
+  assert.throws(()=>readerReport(sets.slice(1)));
+  sets[0][0]=cases[0][2];
+  assert.throws(()=>readerReport(sets));
+  const result=spawnSync(process.execPath,['scripts/w3/intake/pilot/reader.mjs'],{input:'PRIVATE_TEST_CANARY',encoding:'utf8'});
+  assert.equal(result.status,1);
+  assert.doesNotMatch(result.stdout+result.stderr,/PRIVATE_TEST_CANARY/);
+});
+
+test('intake pilot · concurrent invocation and a crash after reservation cannot resend',async()=>{
+  let release,started;
+  const waiting=new Promise(resolve=>{started=resolve;});
+  const barrier=new Promise(resolve=>{release=resolve;});
+  const {sent,config}=fixture(async(...args)=>{
+    started();
+    await barrier;
+    return mockTransport(...args);
+  });
+  const first=run(config,1);
+  await waiting;
+  try {
+    assert.deepEqual({...balance(config.path).rows[0]},{state:'reserved',amount:maxCallCost,n:1});
+    await assert.rejects(run({...config,resume:true}));
+  } finally { release(); }
+  await first;
+  const db=new DatabaseSync(config.path);
+  db.prepare("UPDATE wander_ai_attempts SET state='reserved',amount=?").run(maxCallCost);
+  db.exec('UPDATE w3_attempts SET result=NULL');
+  db.close();
+  await assert.rejects(run({...config,resume:true}));
+  assert.equal(sent.length,1);
+});
+
+test('intake pilot · live cannot be enabled by old flags or user-supplied input',()=>{
+  for (const args of [['--live'],['--live','--start','--confirm=w3'],['--offline','--live'],['--file=demo.json']]) {
+    const result=spawnSync(process.execPath,['scripts/w3/intake/pilot/run.mjs',...args],{encoding:'utf8',
+      env:{OPENAI_API_KEY:'invalid-offline-test-value',NONLA_LLM_MODE:'openai'}});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Intake stopped/);
+    assert.doesNotMatch(result.stdout+result.stderr,/invalid-offline-test-value/);
+  }
+});

@@ -113,3 +113,52 @@ test('W3 · sharing a keep predicate works in either direction and cannot elevat
   }
   assert.deepEqual(calendar,before);
 });
+
+test('W3 · a relative trial keeps both endpoints and is only a simulation even in auto mode',()=>{
+  const before=structuredClone(calendar);
+  for (const [ref,id] of [['lượt giữa','v2'],['điểm ở giữa','v2'],['lượt ghé áp chót','v3']]) {
+    for (const guard of ['Giữ nguyên hai đầu lịch','Đừng chạm vào hai đầu lịch']) {
+      const preview='Thử dời '+ref+' tới 10h45 thì có trùng lịch không?';
+      for (const text of [guard+', '+preview,preview+'; '+guard,'Xem thử cho '+ref+' sang 10h45']) {
+        const routing=route(text);
+        assert.ok(routing.readOnly && !mayAutoApply({routing,snapshot:{mode:'auto'}}),text);
+        const result=local(text);
+        assert.equal(result?.question,true,text);
+        assert.deepEqual(result.command,{type:'move',id,start:645});
+        assert.ok(!result.pair);
+      }
+    }
+  }
+  assert.deepEqual(calendar,before);
+});
+
+test('W3 · no relative trial on incomplete, stale, conflicting or conditional instructions',()=>{
+  const msg='Thử dời lượt giữa đến 14:10';
+  for (const text of ['Chuyển lượt giữa đến 14:10','Đừng '+msg,'Xóa hai đầu lịch, '+msg,
+    msg+' nếu mở cửa',msg+' rồi thêm quán',msg+' hay 16h',msg+' với 90k',msg+' ngày mai',
+    'Thử chuyển lượt giữa và lượt cuối đến 12:45','Thử cho điểm giữa sang -15:00'])
+    assert.ok(!local(text)?.command,text);
+  for (const memory of [{pending:'proposal'},{order:{ids:['a','c']}}])
+    assert.ok(!local(msg,undefined,memory)?.command);
+  for (const events of [visits.slice(0,4),visits.slice(0,1),visits.map((v,i)=>({...v,fixed:i===2}))]) {
+    const text='Giữ hai đầu lịch, '+msg;
+    const routing=route(text,events);
+    assert.ok(!localVisitTurn(routing.input,{...calendar,events},routing,{})?.command);
+  }
+});
+
+test('W3 · a hypothetical relative move can protect coordinated endpoints in either order',()=>{
+  for (const subject of ['Đầu và cuối','Cuối với đầu','Điểm đầu và điểm cuối']) {
+    const trial='nếu chuyển lượt ở chính giữa về 11h20 thì trùng ai không?';
+    for (const text of [subject+' giữ nguyên, '+trial,trial+'; '+subject+' cứ y như vậy']) {
+      const result=local(text);
+      assert.equal(result?.question,true,text);
+      assert.deepEqual(result.command,{type:'move',id:'v2',start:680});
+      assert.ok(route(text).readOnly);
+    }
+  }
+  for (const msg of ['Nếu cho lượt chính giữa về 10h','Nếu cho điểm chính giữa về 10h thì xóa nhé',
+    'Đầu và đầu giữ nguyên, nếu dời lượt giữa tới 9h có trùng không?',
+    'Đầu và cuối đều xóa, thử dời điểm chính giữa tới 10h','Giữ nguyên đầu với cuối, nếu trời đẹp cho lượt giữa sang 9h có trùng không?'])
+    assert.ok(!local(msg)?.command,msg);
+});

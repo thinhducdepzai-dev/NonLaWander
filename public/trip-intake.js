@@ -1,5 +1,6 @@
 import { dateOf, dayCount, dayMinutes, timeOf, validCalendarRange, wallMinute } from './calendar.js';
-import { visitPosition, vietnamese } from './chat-routing.js';
+import { vietnamese } from './chat-routing.js';
+import { budgetFrame, dayFrame, hasStartRequest, resolveStart } from './intake-frame.js';
 import { featureSlots } from './semantic-slots.js';
 import { openingHours } from './planner.js';
 import { matchesTopic, topicKey } from './library-topics.js';
@@ -9,63 +10,60 @@ const date = (d,m,y)=>y+'-'+pad(m)+'-'+pad(d);
 const personWords = ['mot','hai','ba','bon','nam','sau','bay','tam','chin','muoi'];
 const count = word=>Number(word) || personWords.indexOf(word)+1;
 
-// Intake can only update a preview. A separate veto on saving the calendar
-// does not negate a requested start time. Keep any unknown clause intact.
-const veto = new Set(['dung','khong','chua','khoan']);
-const writes = new Set(['ghi','luu','chot','ap dung']);
-const destinations = new Set(['lich','lich nhap','ban nhap','chuyen di']);
-function calendarVeto(clause) {
-  const words=topicKey(clause).split(' ');
-  if (!veto.has(words.shift())) return false;
-  const action=words.splice(0,words[0]==='ap'?2:1).join(' ');
-  if (!writes.has(action)) return false;
-  while (['voi','da','nhe','nha'].includes(words.at(-1))) words.pop();
-  return destinations.has(words.join(' '));
-}
-
-function timeScope(input) {
-  const clauses=input.normalized.split(/[,;.!]+/u).filter(s=>s.trim());
-  const remaining=clauses.filter(s=>!calendarVeto(s));
-  return remaining.length===1 && remaining.length<clauses.length ? topicKey(remaining[0]) : input.search;
-}
-
 // Explicit dates only. Never silently choose which weekend or year was intended.
 function dates(input) {
+  // Bind punctuation before topicKey drops signs and range separators.
+  const interval=input.parsed.replace(/(\b\d+h\d*)\s*[-–—]\s*(?=\d+h)/gu,'$1 den ');
+  if (/[+−–—-]\s*\d+h/u.test(interval)) return;
   const shared = /\b(\d{1,2}) (?:va|den|toi) (\d{1,2}) thang (\d{1,2}) nam (\d{4})\b/.exec(input.search);
   if (shared) return shared.slice(1,3).map(d=>date(d,shared[3],shared[4]));
   const full = [...input.normalized.matchAll(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/g)];
   if (full.length===2) return full.map(([,d,m,y])=>date(d,m,y));
+  const single=full[0] ?? /\b(\d{1,2}) thang (\d{1,2}) nam (\d{4})\b/.exec(input.search);
+  if (full.length>1 || !single || input.times.length!==2) return;
+  const [,d,m,y]=single;
+  // A partial range, an overnight stay or an arrival date alone is not
+  // evidence of a same-day return. Require a bounded daily interval.
+  const [before,after,extra]=topicKey(interval).split(topicKey(single[0]));
+  if (after===undefined || extra!==undefined || /\btu(?: ngay)? $/.test(before) ||
+      /\d[/-]\d/.test(interval.replace(single[0],''))) return;
+  const context=(before+' '+after).replace(/\bkhong gian\b/g,' ');
+  if (!/\b\d+h\d* (?:den|toi) \d+h\d*\b/.test(context) ||
+      /\b(?:hom sau|dem|khong|chua|dung|mai|den ngay|toi ngay|tuan|thang|moi ngay)\b/.test(context) ||
+      /\b(?:\d+|hai|ba|bon|nam|sau|bay|tam|chin|muoi) (?:ngay|hom)\b/.test(context)) return;
+  return [date(d,m,y),date(d,m,y)];
 }
 
 export function intakeTurn(previous, message, places) {
   const input = vietnamese(message);
   const {search,times,budget} = input;
   let state = structuredClone(previous ?? {});
-  const say = (reply,ready=false)=>({state,reply,ready});
+  let suggestion='';
+  const say = (reply,ready=false)=>({state,reply:suggestion+reply,ready});
   if (search==='huy' || search==='bat dau lai') return {state:{},reply:'Đã bỏ phương án. Bạn muốn đi ngày nào?'};
 
+  // A replacement invalidates the old quote even on an early return for
+  // conflicting party size or an unsupported compound change.
+  if (budget) delete state.pendingBudget;
   const pair = dates(input);
   const party = /\b(\w+) (?:nguoi|dua)\b/.exec(search);
   if (pair) {
     if (times.length!==2 || times.some(t=>t.kind!=='start') || times[0].minutes>=times[1].minutes)
-      return say('Bạn nhập lại hai ngày với giờ bắt đầu và kết thúc trong ngày nhé.');
+      return say('Bạn nhập lại ngày đi và giờ bắt đầu, kết thúc trong ngày nhé.');
     const start = wallMinute(pair[0],timeOf(times[0].minutes));
     const end = wallMinute(pair[1],timeOf(times[1].minutes));
     if (!validCalendarRange(start,end) || dayCount({start,end})>31)
       return say('Kiểm tra lại ngày và thứ tự. Mình có thể xem thử tối đa 31 ngày.');
     state = {start,end,starts:Array(dayCount({start,end})).fill(times[0].minutes)};
   } else if (!state.starts) {
-    return say('Bạn đến và rời Hà Nội ngày nào, lúc mấy giờ? Ví dụ 12/03/2027 đến 13/03/2027 từ 9h đến 18h.');
-  } else if (times.length) {
-    const scope=timeScope(input);
-    const days = [...scope.matchAll(/\bngay (?:thu )?(\w+)/g)];
-    const index = visitPosition(days[0]?.[1] ?? '',state.starts.length)-1;
-    const lower = times[0].kind==='before' && /\b(?:dung|khong) (?:bat dau )?truoc\b/.test(scope);
-    if (days.length!==1 || times.length!==1 || !Number.isInteger(index) || index<0 || index>=state.starts.length ||
-        !lower && (times[0].kind!=='start' || !scope.includes('bat dau') || scope.split(' ').some(w=>veto.has(w))) ||
-        times[0].minutes>=state.end%dayMinutes || (index===0 && times[0].minutes<state.start%dayMinutes))
-      return say('Bạn muốn bắt đầu ngày thứ mấy, lúc mấy giờ trong khung chuyến?');
-    state.starts[index] = lower ? Math.max(state.starts[index],times[0].minutes) : times[0].minutes;
+    return say('Bạn đi ngày nào, từ mấy giờ đến mấy giờ? Nếu đi nhiều ngày, cho mình cả ngày đến và ngày về nhé.');
+  } else if (hasStartRequest(input)) {
+    const frame=dayFrame(input);
+    const change=resolveStart(frame,state);
+    if (!change) return say('Bạn muốn bắt đầu ngày thứ mấy, lúc mấy giờ trong khung chuyến?');
+    state.starts[change.index]=change.minute;
+    if (frame.relation==='approximate')
+      suggestion='Mình đề xuất '+timeOf(change.minute)+' cho ngày '+(change.index+1)+'. Bạn kiểm tra giờ trước khi dùng khung nhé.\n';
   }
   if (party && !['moi','tung'].includes(party[1])) {
     const n=count(party[1]);
@@ -73,14 +71,29 @@ export function intakeTurn(previous, message, places) {
       return say('Bạn xác nhận lại số người trong nhóm nhé.');
     state.people=n;
   }
-  if (!state.people) return say('Có bao nhiêu người đi cùng nhau?');
+  // Who pays and how long the amount covers are independent slots. Only
+  // a confirmed trip total is consumable by the planning form.
+  const scope=budgetFrame(input)?.scope;
   if (budget) {
     if (budget.amounts.length!==1 || budget.minimum!=null || !['person','group'].includes(budget.unit))
       return say('Ngân sách này cho mỗi người hay cả nhóm? Bạn ghi lại số tiền và phạm vi nhé.');
-    const whole = budget.scope==='trip' || matchesTopic(search,'ca '+personWords[state.starts.length-1]+' ngay') ||
+    const daily=scope==='day';
+    const whole = scope==='trip' || matchesTopic(search,'ca '+personWords[state.starts.length-1]+' ngay') ||
       matchesTopic(search,'ca '+state.starts.length+' ngay');
-    if (!whole) return say('Bạn ghi lại ngân sách cho toàn chuyến hay từng ngày nhé.');
-    state.budget={amount:budget.amounts[0],unit:budget.unit};
+    if (scope==='ambiguous' || budget.scope==='item' ||
+        daily && whole) return say('Bạn ghi lại mức chi cho toàn chuyến nhé.');
+    const money={amount:budget.amounts[0],unit:budget.unit};
+    if (whole) state.budget=money;
+    else state.pendingBudget=daily ? {...money,daily:true} : money;
+  } else if (state.pendingBudget) {
+    if (scope==='day') state.pendingBudget.daily=true;
+    else if (!state.pendingBudget.daily && scope==='trip') {
+      state.budget=state.pendingBudget;
+      delete state.pendingBudget;
+    } else if (['bo ngan sach','khong dat ngan sach'].includes(search)) {
+      delete state.pendingBudget;
+      delete state.budget;
+    }
   }
   const {features,rest} = featureSlots(search,places);
   if (features.length) {
@@ -100,10 +113,20 @@ export function intakeTurn(previous, message, places) {
     }
     state.goals=[...goals];
   }
-  const summary = dateOf(state.start)+' đến '+dateOf(state.end)+' · '+timeOf(state.start)+'–'+timeOf(state.end)+' · '+state.people+' người.';
-  if (!state.goals?.length) return say(summary+' Bạn muốn trải nghiệm gì ở Hà Nội?',true);
-  const cost = state.budget ? state.budget.amount.toLocaleString('vi-VN')+' ₫ '+(state.budget.unit==='group'?'cả nhóm':'mỗi người')+
+  if (!state.people) return say('Có bao nhiêu người đi cùng nhau?');
+  const datesLabel=state.starts.length===1 ? dateOf(state.start) : dateOf(state.start)+' đến '+dateOf(state.end);
+  const summary = datesLabel+' · '+timeOf(state.start)+'–'+timeOf(state.end)+' · '+state.people+' người.';
+  const moneyLabel=money=>money.amount.toLocaleString('vi-VN')+' ₫ '+(money.unit==='group'?'cả nhóm':'mỗi người');
+  const exceptions=state.starts.flatMap((m,i)=>m===state.start%dayMinutes ? [] : ['Ngày '+(i+1)+' bắt đầu lúc '+timeOf(m)+'.']);
+  if (state.pendingBudget) {
+    const amount=moneyLabel(state.pendingBudget);
+    const ask=state.pendingBudget.daily ? amount+' mỗi ngày. Mình chỉ hỗ trợ trần toàn chuyến. Tổng ngân sách cho cả chuyến là bao nhiêu? Bạn ghi rõ mức đó cho cả nhóm hay mỗi người nhé.' :
+      amount+' tính cho toàn chuyến hay từng ngày?';
+    return say([summary,...exceptions,...(state.goals ?? []).map(([,label])=>'Ưu tiên '+label+'.'),ask].join('\n'));
+  }
+  const cost = state.budget ? moneyLabel(state.budget)+
     ' cho toàn chuyến. Chưa kiểm tra giá trọn lượt, chưa xác nhận đủ ngân sách.' : 'Chưa đặt ngân sách.';
+  if (!state.goals?.length) return say([summary,...exceptions,cost,'Bạn muốn trải nghiệm gì ở Hà Nội?'].join('\n'),true);
   const days=state.starts.map((minute,i)=>{
     const [id,label]=state.goals[i%state.goals.length];
     const day=dateOf(state.start+i*dayMinutes);

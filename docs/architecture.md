@@ -44,6 +44,12 @@ Nếu khách nêu ngày cụ thể, chat khớp theo ngày bắt đầu của su
 
 ## Lập lịch theo câu hỏi
 
+Trước bước chọn ngày, `trip-intake.js` lưu bản xem trước theo phiên bản. Khoản tiền chưa rõ phạm vi chỉ tồn tại dưới dạng `pendingBudget` và chưa cho dùng khung chuyến. Giữ giờ từng ngày và sở thích qua lượt hỏi lại. Khi đủ dữ kiện, khách vẫn phải chọn dùng khung rồi chọn có áp dụng các giới hạn này ở bước số người hay không.
+
+Khi sửa giờ một ngày, [intake-frame.js](../public/intake-frame.js) tách đích, buổi, hành động, giờ, giới hạn dưới hoặc độ xấp xỉ và hướng thay đổi. `dayFrame` giữ trích dẫn. `resolveStart` đối chiếu ngày và khung giờ với bản xem trước hiện tại rồi trả vị trí và phút. Chỉ thay một phần tử trong `starts`. Giờ xấp xỉ được nêu rõ là gợi ý. Hỏi lại khi còn điều kiện chưa hiểu hoặc hướng thay đổi mâu thuẫn. Phạm vi tiền được xử lý riêng, không tự nhân mức theo ngày. Khoản mới hủy câu hỏi về khoản cũ kể cả khi chưa hiểu hết yêu cầu mới.
+
+Trong lịch đã có lượt ghé, mô phỏng theo vị trí tương đối đi qua `relativeTrial` và kiểm tra lịch hiện hành. Khi khách muốn giữ hai đầu, lượt được mô phỏng phải nằm giữa chúng. Không đưa kết quả sang đề xuất ghi.
+
 Dùng thời gian chuyến đã chọn. Mỗi bước hiển thị một câu hỏi, tiến độ và giá trị đã có để sửa. Vibe có thể chọn nhiều mục. Câu hỏi phường dùng chung bộ chọn với mục Phường ưu tiên trong lịch nháp. Với câu mở, nhập qua + Khác và giữ các lựa chọn đã chọn. Bấm Xác nhận để đi tiếp, Quay lại để sửa, hoặc Bỏ qua ở bước tùy chọn. Tiến độ và câu trả lời lưu riêng theo chuyến, kể cả khi chuyển công cụ hoặc tải lại.
 
 Trong bộ chọn, mở tên hoặc vùng trên bản đồ để xem chi tiết. Nút Ưu tiên phường này thêm phường, mỗi pill có thể bỏ riêng. Không ưu tiên khu vực xóa lựa chọn hiện tại. Trong câu hỏi AI, lựa chọn tự lưu như câu trả lời và chỉ Xác nhận mới sang bước kế. Trong tùy chỉnh chuyến, Xác nhận lưu lựa chọn. Lưu sở thích chỉ cập nhật chuyến đang mở, giữ nguyên cả lịch nháp lẫn bản chốt. Lựa chọn mới thay quyền ưu tiên của nhãn du lịch cũ mà vẫn giữ khả năng đọc dữ liệu cũ.
@@ -92,6 +98,8 @@ Trong Explore, `exploreIntent` phân biệt tìm thẻ với yêu cầu thử l�
 Khi tìm theo nhiều đặc điểm, `explore-retrieval.js` kiểm từng điều kiện bắt buộc trên cùng chi nhánh. Tên quán không thay cho bằng chứng về đặc điểm. Thứ tự thẻ đã hiển thị chỉ dùng để phân giải câu hỏi tiếp theo. Khi khách hỏi thử một giờ cụ thể, `trip-agent.js` cần một thẻ duy nhất hoặc thẻ đã chọn, kiểm lại dữ kiện và mô phỏng đúng giờ. Kết quả `trialOnly` không sinh đề xuất ghi, kể cả khi còn chỗ. Muốn thêm vào nháp sau đó, khách cần nêu rõ địa điểm và giờ.
 
 Khi hỏi giờ trên nháp, “giữa” cần một lượt chính giữa duy nhất, “áp chót” cần ít nhất hai lượt. Tính trên các lượt gắn địa điểm theo giờ, kể cả khi trùng chi nhánh. Hỏi lại nếu số lượt khách nêu không khớp hoặc chưa rõ danh sách. Các vị trí tương đối này chỉ dùng để đọc. Đếm lượt thiếu giá trọn lượt bằng `calendarCosts` sau khi đọc lại danh mục.
+
+Yêu cầu thử dời theo vị trí tương đối dùng cùng thứ tự để mô phỏng trên bản sao. Chỉ nhận một giờ chính xác và một đích duy nhất. Nếu khách bảo vệ hai đầu lịch, hai lượt đó vẫn được tính khi xác định vị trí nhưng không thể là đích dời. Dừng khi có nhiều danh sách, còn yêu cầu chờ, đích cố định hoặc mệnh đề chưa hiểu. Kết quả chỉ để xem, kể cả trong chế độ tự áp dụng.
 
 Khi mô phỏng, hai đích nối trực tiếp bằng “và” có thể dùng chung động từ giữ. Kiểm lại từng đoạn trong câu gốc và từng Visit ID. Không suy ra lệnh dời hay xóa từ đích đứng riêng. Lời đổi ý đi kèm một yêu cầu phủ định rõ ràng dừng yêu cầu đang chờ và giữ nguyên nháp.
 
