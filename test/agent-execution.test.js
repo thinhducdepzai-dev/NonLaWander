@@ -179,3 +179,25 @@ test('P0 · auto-save cannot override a question, unresolved reference or model 
     {routing:routeChat('Áp dụng phương án đó')}])
     assert.equal(mayAutoApply({...turn,...patch},true),false);
 });
+
+test('reload keeps an event in the confirmed copy across approved edit, stale replay and Undo',()=>{
+  const {store,adapter,id,capture,options,command,before}=setup();
+  const other=store.create();
+  const reload=()=>createTripStore(adapter);
+  assert.equal(before.confirmed.calendar.events.length,1);
+  const snapshot=capture();
+  store.saveConversation(id,{proposal:{snapshot,operation:{command}}});
+  const result=reload().changeCalendar(id,command,options(snapshot,true));
+  assert.equal(result.event.start,command.start);
+  assert.deepEqual(reload().get(id).confirmed,before.confirmed);
+  assert.ok(reload().changeCalendar(id,command,options(snapshot,true)).error);
+  const undo=capture(),permission=options(undo,true).permission;
+  store.saveConversation(id,chat=>({...chat,proposal:{snapshot:undo,operation:{undoId:result.undoId}}}));
+  assert.equal(reload().undoCalendar(other.id,result.undoId,permission),null);
+  assert.ok(reload().undoCalendar(id,result.undoId,permission));
+  assert.equal(reload().undoCalendar(id,result.undoId,permission),null);
+  const restored=reload().get(id);
+  assert.deepEqual(restored.draft.calendar,before.draft.calendar);
+  assert.deepEqual(restored.confirmed,before.confirmed);
+  assert.deepEqual(reload().get(other.id),other);
+});

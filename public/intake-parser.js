@@ -46,7 +46,11 @@ function spans(text,{intent,evidence}) {
     ranges.push([a,b]);
   }
   for (const [a,b] of ranges.sort((x,y)=>y[0]-x[0])) text=text.slice(0,a)+' | '+text.slice(b);
-  if (intent==='budget_scope') text=scopeText(text);
+  if (intent==='budget_scope') {
+    text=scopeText(text);
+    // Accent folding must not turn a prohibition (đừng) into consent (dùng).
+    if (text.toLowerCase().split(/[^\p{L}]+/u).some(w=>['đừng','dừng','dung'].includes(w))) return;
+  }
   return {quotes,rest:text.split('|').map(topicKey)};
 }
 
@@ -67,7 +71,7 @@ function neutral(parts,phrases) {
 // slots. Never discard arbitrary unknown words or an entire negated clause.
 const social=['a','da','vang','nha','nhe','ban','oi','giup','gium','dum','voi','thoi','day','ay'];
 const subjects=['minh','to','toi','tui minh','bon minh','bon to','chung toi','chung minh'];
-const discourse=['vay','thi','cho','la','do','nay','van','noi','y','rieng','thong nhat','quyet roi','chac chan'];
+const discourse=['cu','the','cung','vay','thi','cho','la','do','nay','van','noi','y','rieng','thong nhat','quyet roi','chac chan'];
 const common=[...social,...subjects,...discourse];
 const group=['nhom','doan','doi','ca nha','ca doan','ca nhom','ca doi'];
 const keepOthers=['hom','ngay'].flatMap(unit=>
@@ -78,7 +82,7 @@ const keepOthers=['hom','ngay'].flatMap(unit=>
   })));
 const corrections=['doi','sua','chinh','doi lai','sua lai','nham gio','nham ngay'];
 const origins=['khach san','nha','cho o','noi o','homestay','nha nghi'];
-const departures=['khoi hanh','xuat phat','len duong','bat dau','roi','ra khoi','di'];
+const departures=['khoi hanh','xuat phat','len duong','bat dau','roi','ra khoi','di khoi','di'];
 function departure(quote) {
   const verb=topicKey(quote);
   return departures.some(v=>verb===v || origins.some(o=>verb===v+' '+o));
@@ -90,6 +94,12 @@ function scopeOf(quote,days) {
   const words=topicKey(quote).split(' ');
   if (words.length===3 && ['ca','tron','suot'].includes(words[0]) &&
       ['ngay','hom'].includes(words[2])) return visitPosition(words[1],0)===days?'trip':undefined;
+  if (words.length>3 && ['ngay','hom'].includes(words.at(-1))) {
+    if (visitPosition(words.at(-2),0)!==days) return;
+    words.splice(-2);
+    if (budgetFrame(vietnamese(words.join(' ')))?.scope==='trip') return 'trip';
+    return;
+  }
   if (words[0]==='tu') {
     const boundary=words.findIndex(w=>w==='den'||w==='toi');
     if (boundary<2) return;
@@ -126,10 +136,17 @@ export function resolveIntake(input,state,candidate,prior) {
     const owners=party.flatMap(noun=>[noun,'cua '+noun,'theo '+noun]);
     if (pending.unit==='group') owners.push('quy chung');
     if (scopeOf(quote,days)!==role || !neutral(rest,[...common,'tinh','so','quy','khoan','tien','di',
-        'hanh trinh','muc','lam tran','lay','cu lay','hay tinh','o day','dung chung','chia',...owners])) return;
+        'hanh trinh','muc','lam tran','vua nay','vua noi','vua bao','lan nay','dung',
+        'lay','cu lay','hay tinh','o day','dung chung','chia',...owners])) return;
     return {intent:'budget_scope',scope:role};
   }
   const day=departureDay(quotes.get('day'),days);
+  // A fully specified new command may explicitly remove all prerequisites.
+  // This does not authorize dropping an arbitrary clause or a named condition.
+  const unconditional=['khong kem','khong con','khong co'].flatMap(prefix=>
+    ['dieu kien nao','dieu kien gi'].map(noun=>prefix+' '+noun));
+  const absolute=rest.some(part=>unconditional.includes(part));
+
   if (command && day!==prior.day) return;
   const [time]=input.times;
   if (input.normalized.toLowerCase().split(/[^\p{L}]+/u).includes('tối')) return;
@@ -139,7 +156,7 @@ export function resolveIntake(input,state,candidate,prior) {
       !quotes.has('start') || !departure(quotes.get('start')) ||
       input.times.length!==1 || time.kind!=='start' || quotes.get('time')!==clockQuote(input.normalized) ||
       !neutral(rest,[...common,...group,...origins,...corrections,'se','luc','vao','gio','gio co dinh','trong','hom','ngay',
-        'doi gio','thanh',...(command?['chot gio co dinh']:[]),
+        'doi gio','thanh',...(absolute?[...unconditional,'chot gio']:[]),...(command?['chot gio co dinh']:[]),
         'lich','den','tu','moi','nhung','con lai giu nguyen',...keepOthers])) return;
   return {intent:'day_start',day,minutes:time.minutes,relation:'exact'};
 }

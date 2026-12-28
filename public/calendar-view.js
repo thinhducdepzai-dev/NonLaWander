@@ -1,3 +1,4 @@
+import { usableIntake } from './intake-policy.js';
 import { previewTurn } from './trip-intake.js';
 import { eventSessionById, libraryReadFailed, placeById, libraryPlaces as places } from './data.js';
 import { eventLibraryHref } from './library-events.js';
@@ -108,7 +109,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       row.textContent = line;
       return row;
     }));
-    useIntake.hidden = !trip.intake?.ready;
+    useIntake.hidden = !usableIntake(trip.intake);
   }
 
   let intakeSequence=0, pendingText;
@@ -140,7 +141,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     intakeMessage.focus();
   });
   useIntake.addEventListener('click',async ()=>{
-    if (!trip?.intake || intake.hidden || useIntake.hidden) return;
+    if (!usableIntake(trip?.intake) || intake.hidden || useIntake.hidden) return;
     const {id,intake:{state,revision}}=trip;
     const saved=await trips.setCalendarRange(id,state.start,state.end,revision);
     if (trip?.id!==id) return;

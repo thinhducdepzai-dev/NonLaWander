@@ -30,14 +30,15 @@ const terms = {
   earlier:['som hon','som'],
   approximate:['tam','khoang'],
   lower:['dung bat dau truoc','khong bat dau truoc','dung truoc','khong truoc'],
-  particle:['rieng','minh','toi','to','bon minh','tui minh','cho','giup','nhe','nha','luc','vao',
+  particle:['rieng','minh','toi','to','bon minh','tui minh','ca nha','ca nhom','ca doan','ca doi','cho','giup','nhe','nha','luc','vao',
     'cu','moi','mot ti','mot chut','chut','muon','chac chan'],
 };
 const moneyTerms = {
-  trip:['ca chuyen','toan chuyen','suot chuyen','toan bo chuyen','tong chuyen','tron chuyen'],
+  trip:['ca','toan','suot','toan bo','tron','het','xuyen suot'].flatMap(span=>
+    ['chuyen','hanh trinh','ky nghi'].map(noun=>span+' '+noun)).concat('tong chuyen'),
   day:['moi ngay','tung ngay','mot ngay','theo ngay'],
   veto:['khong','dung','tru','chua','neu','hay','hoac','bua','an trua','an toi','khoan','doi da','co le','can nhac',
-    'chi khi','mien la','gia su','trong truong hop','tam dung','hoan','huy','doi y','de sau','thoi khoi',
+    'phai','phu thuoc','voi dieu kien','tuy','gia du','chi khi','mien la','gia su','trong truong hop','tam dung','hoan','huy','doi y','de sau','thoi khoi',
     'a thoi','thoi bo','thoi de','tam thoi','de xem','de mai','suy nghi','ban lai'],
   particle:['khong gian','tinh','tinh chung','cho','minh','toi','to','nhe','nha','nay','di','do','la'],
 };
@@ -59,9 +60,41 @@ const payers=Object.fromEntries(Object.entries({
   trip:[...moneyTerms.trip,'xuyen suot chuyen','tu dau den cuoi chuyen'],
   particle:[...moneyTerms.particle,'hay tinh',...(unit==='person'?['rieng']:[])],
 })]));
+// A complete amount is not the end of a claim. Consume the payer, period
+// and known modifiers even without a comma. Unknown suffixes must not be
+// interpreted as consent. Counted days must cover the actual trip.
+const quoteSuffix=lexicon({
+  ...moneyTerms,
+  particle:[...moneyTerms.particle,'ca nhom','ca nha','tong nhom','moi nguoi','tung nguoi','mot nguoi',
+    'ca','nhom','nguoi','dua','ban','oi','a','voi','giup','tinh gop','lam tran','moi dung',
+    'la duoc','roi','choi','tham quan','nhu ban dau','thoi','muc','chung','lam','chuyen nay','lan nay'],
+});
+export function validQuote(input,days,deferred) {
+  const words=topicKey(input.parsed).split(' ');
+  for (let i=1;i<words.length;i++) {
+    if (!['ngay','hom'].includes(words[i]) || words[i-1]==='mot') continue;
+    const n=visitPosition(words[i-1],0);
+    if (Number.isInteger(n) && n!==days) return false;
+  }
+  const amount=input.budget.amounts[0]/1000+'k';
+  const at=input.parsed.toLowerCase().indexOf(amount);
+  if (at<0) return false;
+  const tail=input.parsed.slice(at+amount.length);
+  const [suffix]=tail.split(deferred ? /[,;.!]+|\s+(?:nhưng|nhung|còn)\s+/iu : /[,;.!]+/u);
+  const tokens=topicKey(suffix).split(' ');
+  const rest=tokens.filter((word,i)=>{
+    const n=visitPosition(word,0);
+    if (!Number.isInteger(n)) return true;
+    if (n===days && ['ngay','hom'].includes(tokens[i+1])) return false;
+    return n!==input.budget.people || !['nguoi','dua'].includes(tokens[i+1]);
+  });
+  return scan(rest.join(' '),quoteSuffix).every(slot=>
+    slot.role==='trip' || slot.role==='day' || ['ngay','hom'].includes(topicKey(slot.quote)));
+}
+
 function relativeDay(tokens,i) {
   if (!['ngay','hom'].includes(tokens[i])) return;
-  const ordinal=tokens[i+1]==='thu';
+  const ordinal=['thu','so'].includes(tokens[i+1]);
   const start=i+(ordinal?2:1);
   const word=tokens[start];
   if (!word || !ordinal && word==='sau') return;
@@ -134,6 +167,9 @@ export function dayFrame(input) {
   const [before,after]=body.split(clock);
   const lead=scan(before,schedule);
   const tail=scan(after,schedule);
+  if (time.kind==='start' && lead.some(s=>s.role==='start') &&
+      tail.length===1 && tail[0].quote.toLowerCase()==='trước' && !lead.some(s=>s.role==='lower'))
+    tail.pop();
   // Unaccented "sang" immediately before a target clock is a connector.
   if (lead.at(-1)?.quote.toLowerCase()==='sang') lead.at(-1).role='connector';
   if (lead.at(-1)?.role==='connector' && lead.some(s=>['start','edit'].includes(s.role))) lead.pop();
@@ -173,17 +209,26 @@ export function resolveStart(frame,state) {
 
 // A separate, undecided duration does not invalidate an affirmative
 // amount and payer. Never infer a number from a conditional or alternative.
+const duration=lexicon({
+  trip:moneyTerms.trip,day:moneyTerms.day,
+  particle:[...moneyTerms.particle,'thoi gian','thoi han','pham vi','khoang','noi','chua','chot','quyet','biet','ro',
+    'the nao','hay','hoac','thi','doi','cho','chut','se','bao','sau','chon','con','ca','ngay','chuyen'],
+});
 function deferredScope(input) {
   const [claim,...tail]=input.normalized.split(/[,;!]+|\s+(?:nhưng|còn|nhung)\s+/iu).filter(s=>s.trim());
   if (!tail.length || input.budget?.amounts.length!==1) return false;
   const prefix=vietnamese(claim);
+  if (claim.toLowerCase().split(/[^\p{L}]+/u).some(w=>['đợi','chờ','khi','thôi'].includes(w))) return false;
   if (!prefix.budget || prefix.budget.unit!==input.budget.unit ||
       prefix.budget.amounts[0]!==input.budget.amounts[0] ||
       scan(claim,scopes).some(s=>s.role!=='unknown')) return false;
+  // Only the duration may be undecided. Unknown qualifications (including
+  // changes to the payer, price or conditions) invalidate the proposal.
   const rest=topicKey(tail.join(' '));
-  return /\b(chua|hay|hoac)\b/.test(rest) &&
+  const deferred=rest.split(' ').includes('sau') && rest.split(' ').some(w=>['bao','quyet','chon'].includes(w));
+  return (deferred || /\b(chua|hay|hoac)\b/.test(rest)) &&
     /\b(thoi gian|thoi han|pham vi|ngay|chuyen|hom)\b/.test(rest) &&
-    !/\b(neu|tien|so luong|muc|gia|phi|ve|bua|nguoi|nhom|tru|khong|dung)\b/.test(rest);
+    scan(rest,duration).every(slot=>slot.role==='trip' || slot.role==='day');
 }
 
 // A veto on arithmetic is not a veto on the period. Only omit an entire
@@ -199,28 +244,50 @@ export function scopeText(text) {
   }).join(' ');
 }
 
+// Require an explicit exclusion and exactly the opposite affirmative period.
+// A qualifier on either clause blocks this interpretation.
+function periodCorrection(text) {
+  const clauses=text.toLowerCase().split(/[,;]+/u).map(s=>s.trim());
+  if (clauses.length!==2) return;
+  const [subject,excluded,...more]=clauses[0].split('không phải ');
+  if (!excluded || more.length) return;
+  const known=['','quy','tien','khoan','ngan sach'].some(noun=>
+    ['','nay','do','minh vua noi','vua bao'].some(ref=>topicKey(subject)===[noun,ref].join(' ').trim()));
+  if (!known) return;
+  const negative=scan(excluded,scopes);
+  const positive=scan(clauses[1].replace(/^dùng\s+/u,''),scopes);
+  if (negative.length===1 && positive.length===1 &&
+      [negative[0].role,positive[0].role].sort().join(' ')==='day trip')
+    return {intent:'budget_scope',scope:positive[0].role,evidence:positive};
+}
+
 // Standalone scope answers require complete coverage. When an amount is
 // supplied the caller independently validates party size, payer and unit.
 export function budgetFrame(input,unit) {
   const text=scopeText(input.normalized);
   const slots=scan(text,scopes);
   const found=slots.filter(s=>s.role!=='unknown');
+  if (!input.budget && payers[unit] && !/[?？]/u.test(text)) {
+    const correction=periodCorrection(input.normalized);
+    if (correction) return correction;
+  }
   // A later decision can cancel the entire amount, even after a complete
   // affirmative clause. Keep "thôi" as a particle when it only limits scope.
   if (input.budget) {
     const words=input.normalized.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    if (!/[?？]/u.test(input.normalized) && deferredScope(input))
+      return {intent:'clarify',scope:'pending'};
     const postpone=words.some((word,i)=>
-      ['đợi','chờ','hoãn','khoan'].includes(word) ||
+      ['đợi','chờ','hoãn','khoan','khi'].includes(word) ||
       ['bàn','quyết','tính','chốt','xem','nói','nhận'].includes(word) && words[i+1]==='sau');
     const reversal=input.normalized.split(/[,;.!]+/u).some(clause=>{
-      const tokens=topicKey(clause).split(' ');
-      if (['a','ma','nhung'].includes(tokens[0])) tokens.shift();
-      return tokens[0]==='thoi';
+      const tokens=clause.trim().toLowerCase().split(/\s+/u);
+      if (['à','a','mà','ma','nhưng','nhung'].includes(tokens[0])) tokens.shift();
+      return ['thôi','thoi'].includes(tokens[0]);
     });
     if (postpone || reversal) return {intent:'clarify',scope:'ambiguous'};
   }
   if (/[?？]/u.test(input.normalized) || found.length>1 || found[0]?.role==='veto') {
-    if (input.budget && deferredScope(input)) return {intent:'clarify',scope:'pending'};
     return {intent:'clarify',scope:'ambiguous'};
   }
   if (!input.budget && slots.length!==found.length) {
@@ -243,7 +310,11 @@ export function departureDay(quote,days) {
   if (direct?.size===words.length) return direct.value==='last'?days:direct.value;
   if (['hom','ngay','bua'].includes(words[0])) words.shift();
   if (words[0]==='ngay') words.shift();
-  if (words.slice(0,2).join(' ')==='lien ke') words.splice(0,2);
+  if (words.join(' ')==='ke cuoi') return days-1;
+  if (words[0]==='lien') {
+    words.shift();
+    if (words[0]==='ke') words.shift();
+  }
   const offset={truoc:-1,sau:1}[words.shift()];
   if (!Number.isInteger(offset)) return;
   const anchor=relativeDay(words,0);

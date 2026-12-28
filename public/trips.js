@@ -1,3 +1,4 @@
+import { usableIntake } from './intake-policy.js';
 import { canExecute, executionIssue, executionMode, sourceSnapshot } from './agent-execution.js';
 import { remember } from './conversation-memory.js';
 import { areas, experienceById, exploreVersion, loadLibrary, periodById, placeById, refreshAgentLibrary, transports, vibes } from './data.js';
@@ -403,8 +404,8 @@ export function createTripStore(storage) {
     const form = { ...trip.draft.form, startDate: dateOf(start), endDate: dateOf(end - 1) };
     const draft = { ...trip.draft, form, plan: null, calendar: { start, end, mode: null, events: [] } };
     if (intakeRevision !== undefined) {
-      const state = trip.intake?.state;
-      if (!trip.intake?.ready || trip.intake.revision !== intakeRevision || state?.start !== start || state?.end !== end ||
+      const state = usableIntake(trip.intake);
+      if (!state || trip.intake.revision !== intakeRevision || state?.start !== start || state?.end !== end ||
           !isParticipantCount(state.people) || current) return null;
       draft.participants = state.people;
     }

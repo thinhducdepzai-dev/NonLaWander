@@ -1,3 +1,4 @@
+import { usableIntake } from './intake-policy.js';
 import { areas, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, transports, vibes } from './data.js';
 import { calendarBudget, calendarCommand, calendarCosts, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, openingNote, placeCategory, sessionTiming, timeOf } from './calendar.js';
 import { sessionsInRange } from './library-events.js';
@@ -77,9 +78,10 @@ export function planningForm(trip) {
 export function intakeLimits(trip) {
   const { intake, calendarSetup, draft } = trip;
   const calendar = draft.calendar;
-  if (!calendar || !intake?.ready || !Number.isSafeInteger(intake.revision) ||
-      calendarSetup?.intakeRevision !== intake.revision || !intake.state) return;
-  const { start, end, starts, budget } = intake.state;
+  const frame = usableIntake(intake);
+  if (!calendar || !frame || !Number.isSafeInteger(intake.revision) ||
+      calendarSetup?.intakeRevision !== intake.revision) return;
+  const { start, end, starts, budget } = frame;
   if (start !== calendar.start || end !== calendar.end || !Array.isArray(starts) ||
       starts.length !== dayCount(calendar) || starts.length > 31 ||
       starts.some((t, i) => !Number.isInteger(t) || t < (i ? 0 : minuteInDay(start)) || t >= minuteInDay(end))) return;

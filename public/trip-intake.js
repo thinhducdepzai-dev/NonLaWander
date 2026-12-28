@@ -1,6 +1,6 @@
 import { dateOf, dayCount, dayMinutes, timeOf, validCalendarRange, wallMinute } from './calendar.js';
 import { vietnamese } from './chat-routing.js';
-import { budgetFrame, dayFrame, departureContext, hasStartRequest, resolveStart, unconditionalDeparture } from './intake-frame.js';
+import { budgetFrame, dayFrame, departureContext, hasStartRequest, resolveStart, unconditionalDeparture, validQuote } from './intake-frame.js';
 import { resolveIntake } from './intake-parser.js';
 import { featureSlots } from './semantic-slots.js';
 import { openingHours } from './planner.js';
@@ -15,7 +15,7 @@ const count = word=>Number(word) || personWords.indexOf(word)+1;
 // contribute a supported scope, preference or courtesy. Unknown qualifications
 // must not disappear just because the first clause contains a complete price.
 function supportedTail(input,places) {
-  const clauses=input.normalized.split(/[,;!]+|\.(?!\d)/u).map(s=>s.trim()).filter(Boolean);
+  const clauses=input.normalized.split(/[,;!]+|\.(?!\d)|\s+(?:nhưng|nhung)\s+/iu).map(s=>s.trim()).filter(Boolean);
   const at=clauses.findIndex(s=>vietnamese(s).budget);
   if (at<0) return false;
   return clauses.slice(at+1).every(text=>{
@@ -65,7 +65,7 @@ export function intakeTurn(previous, message, places) {
   return result;
 }
 
-function localPreview(previous,input,places,dialogue) {
+function localPreview(previous,input,places,dialogue,resolved={}) {
   const {search,times,budget} = input;
   let state = structuredClone(previous ?? {});
   let suggestion='';
@@ -76,7 +76,9 @@ function localPreview(previous,input,places,dialogue) {
 
   const pair = dates(input);
   const scope=budgetFrame(input,state.pendingBudget?.unit)?.scope;
-  const removeBudget=['bo ngan sach','khong dat ngan sach'].includes(search);
+  const removeBudget=clearsBudget(search);
+  if (!pair && !budget && !times.length && pausesDeparture(input))
+    return {...say('Mình tạm dừng. Khi sẵn sàng, bạn muốn khởi hành ngày nào, lúc mấy giờ?'),departurePaused:true};
   if (!pair && !budget && !times.length && state.budget && !state.pendingBudget && !removeBudget &&
       scope==='ambiguous' && /\b(quy|tien|ngan sach|chuyen|moi ngay|tung ngay|khoan|chua|tam dung)\b/.test(search)) {
     return {...say('Mình giữ mức cũ và tạm dừng. Bạn muốn tính cho toàn chuyến hay nhập lại ngân sách?'),budgetPaused:true};
@@ -89,6 +91,7 @@ function localPreview(previous,input,places,dialogue) {
     const end = wallMinute(pair[1],timeOf(times[1].minutes));
     if (!validCalendarRange(start,end) || dayCount({start,end})>31)
       return say('Kiểm tra lại ngày và thứ tự. Mình có thể xem thử tối đa 31 ngày.');
+    resolved.range=true;
     state = {start,end,starts:Array(dayCount({start,end})).fill(times[0].minutes)};
   } else if (!state.starts) {
     return say('Bạn đi ngày nào, từ mấy giờ đến mấy giờ? Nếu đi nhiều ngày, cho mình cả ngày đến và ngày về nhé.');
@@ -99,6 +102,7 @@ function localPreview(previous,input,places,dialogue) {
     if (!change || command && (change.index+1!==dialogue.pendingDeparture.day ||
         change.minute!==dialogue.pendingDeparture.minutes || frame.relation!=='exact'))
       return say('Bạn muốn bắt đầu ngày thứ mấy, lúc mấy giờ trong khung chuyến?');
+    resolved.departure=true;
     state.starts[change.index]=change.minute;
     if (command) return describe(state,places);
     if (frame.relation==='approximate')
@@ -119,7 +123,7 @@ function localPreview(previous,input,places,dialogue) {
     const whole = scope==='trip' || matchesTopic(search,'ca '+personWords[state.starts.length-1]+' ngay') ||
       matchesTopic(search,'ca '+state.starts.length+' ngay');
     if (scope==='ambiguous' || budget.scope==='item' || daily && whole ||
-        scope!=='pending' && !pair && !supportedTail(input,places))
+        !pair && (!validQuote(input,state.starts.length,scope==='pending') || scope!=='pending' && !supportedTail(input,places)))
       return say('Mình chưa thay ngân sách. Khi sẵn sàng, bạn muốn đặt tổng bao nhiêu cho cả nhóm hay mỗi người?');
     const money={amount:budget.amounts[0],unit:budget.unit};
     delete state.pendingBudget;
@@ -148,6 +152,9 @@ function localPreview(previous,input,places,dialogue) {
     }
     state.goals=[...goals];
   }
+  if (!pair && !resolved.departure && !party && !budget && !removeBudget && !features.length &&
+      !previous?.pendingBudget && !(dialogue?.budgetPaused && ['day','trip'].includes(scope)))
+    return say('Mình chưa rõ yêu cầu. Bạn muốn thay đổi giờ khởi hành, số người hay ngân sách?');
   return describe(state,places,suggestion);
 }
 
@@ -197,33 +204,56 @@ function applyScope(state,scope) {
 export async function previewTurn(trip,message,places,ai,isCurrent) {
   const before=trip.intake?.state;
   const input=vietnamese(message);
-  const local=localPreview(before,input,places,trip.intake);
-  if (local.budgetPaused) return local;
-  // After a rejected replacement, a bare scope cannot decide which amount
-  // was meant. Keep the pending quote but require a fresh amount and unit.
-  if (trip.intake?.budgetPaused && local.state.pendingBudget && !input.budget) {
-    return {...local,ready:false,budgetPaused:true,
-      reply:'Mình vẫn giữ khoản đang chờ. Bạn muốn đặt tổng bao nhiêu cho cả nhóm hay mỗi người?'};
-  }
-  // A pause belongs to the dialogue, not the saved spending limit.
-  // Keep the previous amount visible without re-enabling transfer on a side turn.
-  if (trip.intake?.budgetPaused && local.state.budget && !local.state.pendingBudget) {
+  const resolved={};
+  const local=localPreview(before,input,places,trip.intake,resolved);
+  const proposal=await propose(trip,input,places,ai,isCurrent,local,resolved);
+  if (!proposal || !before?.starts || !proposal.state.starts || resolved.range && !proposal.budgetPaused) return proposal;
+  return dialoguePolicy(trip.intake,input,proposal,places,resolved);
+}
+
+const clearsBudget=search=>['bo ngan sach','khong dat ngan sach'].includes(search);
+function pausesDeparture(input) {
+  const words=input.search.split(' ');
+  const time=words.includes('gio') || hasStartRequest(input);
+  return time && (words.some(w=>['khoan','chua','hoan'].includes(w)) ||
+    ['suy nghi','tam dung','tam gac'].some(p=>matchesTopic(input.search,p)) ||
+    input.normalized.split(/[^\p{L}]+/u).some(w=>['đợi','chờ'].includes(w)));
+}
+
+// Resolve independent slots first, then decide whether transfer is safe.
+// A successful clock proposal cannot acknowledge a suspended quote or vice versa.
+function dialoguePolicy(previous,input,proposal,places,resolved) {
+  const {state}=proposal;
+  if (proposal.budgetPaused && input.budget) proposal.needsQuote=true;
+  if (previous.budgetPaused && !input.budget && !clearsBudget(input.search)) {
     const scope=budgetFrame(input)?.scope;
-    if (scope==='day' && local.ready) {
-      const {budget,...state}=local.state;
-      return describe({...state,pendingBudget:{...budget,daily:true}},places);
+    const explicit=!previous.needsQuote && state.budget && !state.pendingBudget && proposal.ready && !input.times.length;
+    if (explicit && scope==='day') {
+      const {budget,...rest}=state;
+      proposal=describe({...rest,pendingBudget:{...budget,daily:true}},places);
+    } else if (!explicit || scope!=='trip') {
+      proposal={...proposal,budgetPaused:true,needsQuote:previous.needsQuote,ready:false,
+        reply:'Ngân sách đang tạm dừng. Bạn nhập lại số tiền và phạm vi cho cả nhóm hay mỗi người nhé?'};
     }
-    if (scope!=='trip' || !local.ready) return {...local,budgetPaused:true,ready:false,
-      reply:'Ngân sách đang tạm dừng. Bạn muốn tính cho toàn chuyến hay nhập lại mức chi?'};
   }
-  if (!before?.starts || local.ready || message.length>600 ||
+  if (previous.departurePaused && !resolved.departure) {
+    proposal={...proposal,departurePaused:true,ready:false,
+      reply:'Giờ khởi hành đang tạm dừng. Bạn muốn bắt đầu ngày nào, lúc mấy giờ?'};
+  }
+  return proposal;
+}
+
+async function propose(trip,input,places,ai,isCurrent,local,resolved) {
+  const before=trip.intake?.state;
+  if (local.budgetPaused || local.departurePaused) return local;
+  if (!before?.starts || local.ready || input.normalized.length>600 ||
       JSON.stringify(local.state)!==JSON.stringify(before)) return local;
   const hours=input.times.length===1 && input.times[0].kind==='start' && !dayFrame(input);
   if (hours) {
     const context=departureContext(input,before.starts.length);
     if (context) local.pendingDeparture=context;
   }
-  const scope=!input.times.length && before.pendingBudget && !before.pendingBudget.daily &&
+  const scope=!trip.intake?.budgetPaused && !input.times.length && before.pendingBudget && !before.pendingBudget.daily &&
     !budgetFrame(input);
   if (input.budget || (!hours && !scope) || !ai || !await ai.available() || !ai.intake || !isCurrent()) return local;
   const requestId=crypto.randomUUID();
@@ -236,6 +266,7 @@ export async function previewTurn(trip,message,places,ai,isCurrent) {
   if (frame.intent==='day_start' && hours) {
     const change=resolveStart(frame,state);
     if (!change) return local;
+    resolved.departure=true;
     state.starts[change.index]=change.minute;
   } else if (frame.intent==='budget_scope' && scope) applyScope(state,frame.scope);
   else return local;
