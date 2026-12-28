@@ -31,6 +31,7 @@ Thử bộ đọc bằng `npm run library:review -- examples/library-handoff-v1.
 ## W3
 
 - [Pilot chỉ đọc](../scripts/w3/intake/pilot/RESULTS.md) đã kết thúc ở `70fb83a`. Giữ nguyên khóa. CLI cũ sẽ từ chối runtime mới, kể cả `--offline`. Test dùng 12 hash yêu cầu chụp trước thay đổi, kiểm lại từng nội dung khi chạy transport giả. Không cấp lại lượt hay sửa khóa để chạy tiếp.
+- [P0.6](../scripts/w3/intake/safety/README.md) chạy lại ba đề khóa 24/40/40 theo hai kích thước. Đối chiếu 34 lần trượt đầu tiên và kiểm riêng Undo trên bản chốt có sự kiện bằng `node --test test/intake-safety.test.js test/agent-execution.test.js`. Các lần đo lại đều là hồi quy.
 - [Đánh giá nhiều lượt P0.5](../scripts/w3/intake/multiturn/README.md) khóa runtime P0.4 trước khi soạn 40 hành trình mới, 160 lượt, 10 ca đổi tab. Chạy `node --test test/w3-intake-multiturn.test.js` để kiểm bộ chấm. Không gộp với bộ 40 đối chứng P0.3.
 - [Hồi quy P0.4](../scripts/w3/intake/recovery/README.md) kiểm hai khóa P0.1 và P0.3 trên runtime mới. Dùng `node --test test/intake-recovery.test.js` cho hoãn, đổi chủ thể, điều kiện và tải lại. Không sửa tệp trong hai bộ đã khóa.
 - [Đối chứng P0.3](../scripts/w3/intake/contrast/README.md) khóa runtime P0.2, kiểm 20 cặp đổi và giữ, chạy riêng 40 hành trình với local và mock. Xem điểm cặp, lỗi mở nút và sai lệch trạng thái, tách chẩn đoán khỏi Chrome. Kiểm khóa và bộ chấm bằng `node --test test/w3-intake-contrast.test.js`.
