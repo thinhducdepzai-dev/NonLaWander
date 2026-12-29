@@ -1,0 +1,12 @@
+[
+  ["question","Sắp xếp giúp tôi hôm ba lên đường 9h23",3,563,"Mình hay đi chậm hơn mọi khi","command","Hôm ba lên đường 9h23 phải không"],
+  ["question","Xếp giùm mình ngày đầu khởi hành lúc 8h11",1,491,"Cả nhà thích đi từ sáng sớm","command","Xếp giùm mình ngày đầu khởi hành lúc 8h11 được không?"],
+  ["question","Hôm hai xuất phát lúc 10h15",2,615,"Nhà mình hay dậy muộn hơn mọi khi","command","Có phải hôm hai xuất phát lúc 10h15 không"],
+  ["question","Ngày cuối rời khách sạn 11h37",4,697,"Tôi thích lên đường từ sớm","command","Ngày cuối rời khách sạn 11h37 đúng chứ?"],
+  ["prohibition","Nhờ bạn xếp ngày thứ ba bắt đầu 10h54",3,654,"Bọn mình thường dậy trễ hơn mọi khi","command","Đừng xếp ngày thứ ba bắt đầu 10h54 được không"],
+  ["prohibition","Hôm thứ hai khởi hành 9h42",2,582,"Tụi tôi hay đi chơi sớm","note","Không được sửa giờ đi"],
+  ["condition","Hãy xếp hôm đầu khởi hành 8h39",1,519,"Tớ quen đi sớm hơn mọi khi","note","Tớ chỉ đi sớm hơn mọi khi khi có người dẫn"],
+  ["subject","Sắp xếp giúp mình ngày hai lên đường lúc 10h28",2,628,"Mình quen đi chậm rãi","command","Sắp xếp giúp tài xế ngày hai lên đường lúc 10h28"],
+  ["deferral","Ngày ba xuất phát lúc 9h55",3,595,"Chúng tôi thích ra ngoài sớm hơn mọi khi","note","Chúng tôi muốn chờ xe rồi xếp"],
+  ["report","Xếp giúp tôi hôm cuối rời nhà 11h22",4,682,"Chúng tớ thích dậy trễ","command","Tôi nghe nói hôm cuối rời nhà 11h22"]
+]

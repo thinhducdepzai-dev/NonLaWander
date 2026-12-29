@@ -86,6 +86,8 @@ Khi ngày đang có điều kiện, nhắc lại lệnh đổi giờ không đ�
 
 **[P0.15 · Toàn câu](../scripts/w3/intake/conflict-resolution/whole-turn/README.md).** Giữ phiên chung và kiểm phủ quyết trước khi xét riêng lời yêu cầu và nhịp sinh hoạt. Phần dẫn yêu cầu và nội dung phải ghép lại đúng nguồn. Nhịp chỉ mô tả thói quen, không cấp mốc giờ. Lời báo hay trích dẫn không đủ để xếp lịch. Lệnh trần vẫn phụ thuộc ngữ cảnh lập lịch giả định của đề. Đạt ngưỡng offline không cấp quyền ghi hoặc tích hợp.
 
+**[P0.15 · Hỏi hay yêu cầu](../scripts/w3/intake/conflict-resolution/boundary/README.md).** Kiểm khung hỏi cùng toàn bộ mệnh đề giờ. Hỏi xác nhận chỉ đổi lý do dừng, không mở review; phủ quyết thật vẫn giữ. Lời nhờ cần xác minh người hưởng lợi và mốc, còn “khi” chỉ được coi là nhịp trong vế so sánh đầy đủ. Chưa đạt ngưỡng khi chấm cả lý do. Không có đường lưu bền hay cấp quyền mới.
+
 [Bộ kiểm thử nghiệm](../scripts/w3/intake/routing/shadow.mjs) dùng [schema mệnh đề](../scripts/w3/intake/context/clauses.mjs) để đối chứng ngoại tuyến. Phân biệt `day` chỉ ngày khởi hành với `daily` chỉ mức mỗi ngày. `allocation` có thể trích số tiền, cả cụm người chịu chi và kỳ trong một mệnh đề. So với dữ liệu tự tính và quyết định local. Không cấp quyền chuyển, không nối schema vào ứng dụng. Tuyến model hiện hành chỉ nhận một đề xuất giờ hoặc làm rõ thời hạn của khoản đang chờ, không gửi số tiền mới.
 
 Trong lịch đã có lượt ghé, mô phỏng theo vị trí tương đối đi qua `relativeTrial` và kiểm tra lịch hiện hành. Khi khách muốn giữ hai đầu, lượt được mô phỏng phải nằm giữa chúng. Không đưa kết quả sang đề xuất ghi.
