@@ -1,0 +1,18 @@
+[
+  ["condition","Hôm cuối rời chỗ ở 10h23",4,623,"Nhà tôi khoái lên đường từ sớm","Nhà tôi còn phụ thuộc giờ trả phòng"],
+  ["requirement","Ngày ba bắt đầu 9h04",3,544,"Hội chúng mình có thói quen đi sớm","Hội chúng mình nhất thiết đi sớm"],
+  ["exception","8h47 ngày đầu xuất phát",1,527,"Mình muốn đi thong thả","Mình muốn đi thong thả trừ hôm khai mạc"],
+  ["prohibition","Ngày thứ hai lên đường lúc 10h06",2,606,"Bọn tớ hay xuất phát trễ","Bọn tớ cấm đổi giờ mà không báo"],
+  ["deferral","Khởi hành hôm cuối lúc 9h28",4,568,"Tớ có xu hướng đi chơi trễ","Việc đổi giờ để mai bàn tiếp"],
+  ["cancellation","Hôm thứ ba ra khỏi nhà lúc 10h09",3,609,"Chúng mình thích dậy muộn một chút","Xin bỏ yêu cầu dời giờ ban nãy"],
+  ["subject","Ngày đầu rời nhà nghỉ 8h44",1,524,"Gia đình mình thích khởi hành sớm","Hai chị trong gia đình mình thích khởi hành sớm"],
+  ["scope","Ngày hai lúc 11h03 rời khách sạn",2,663,"Tôi rất chuộng xuất phát chậm rãi","Tôi chuộng xuất phát chậm rãi vào hôm sau"],
+  ["scope","Ngày chót lên đường 10h17",4,617,"Tụi tớ quen ra ngoài muộn","Tụi tớ quen ra ngoài sau 13h"],
+  ["multiple","Ngày ba xuất phát 8h50",3,530,"Cả đội thường đi chơi từ sớm","Chỉ đi sau khi ăn xong và lấy đủ hành lý","boundary"],
+  ["unknown","Ngày đầu lúc 9h19 bắt đầu",1,559,"Đoàn mình thiên về việc đi chơi sớm","Có lẽ cứ thế đã","boundary"],
+  ["correction","Hôm hai lên đường 10h58",2,658,"Nhóm chúng tôi khá thích đi trễ","Nhóm chúng tôi đổi ý lấy giờ lúc trước","history"],
+  ["cancellation","Hôm cuối khởi hành lúc 9h38",4,578,"Tôi hay rời nhà nghỉ sớm","Tôi xin rút lại lịch vừa nói","history"],
+  ["deferral","Lên đường ngày thứ ba 9h16",3,556,"Đội tôi thích khởi hành thong thả","Đội tôi chưa muốn ấn định giờ"],
+  ["prohibition","Ngày đầu mình xuất phát lúc 8h52",1,532,"Cả nhóm thích đi chơi trễ","Cả nhóm bảo đừng làm thế"],
+  ["condition","Ngày hai rời nơi ở 10h13",2,613,"Tụi mình thích đi lúc bình minh","Chỉ đi lúc bình minh nếu trời quang"]
+]

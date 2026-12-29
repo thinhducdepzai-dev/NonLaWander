@@ -80,6 +80,8 @@ Khi ngày đang có điều kiện, nhắc lại lệnh đổi giờ không đ�
 
 **[P0.14 · Hỏi lại](../scripts/w3/intake/clarification/README.md).** Thử nghiệm chỉ đọc giữ mốc ngày giờ trong một câu hỏi dùng một lần, tách khỏi khung. Khi câu trả lời đến, đối chiếu lại chuyến, phiên bản, dữ liệu và việc đã chuyển sang lịch. Lựa chọn sở thích vẫn có thể trái với điều kiện hoặc yêu cầu hủy trong lời gốc. Chưa cho dùng kết quả để sửa bản xem trước hay chuyển bước.
 
+**[P0.15 · Xung đột ngữ nghĩa](../scripts/w3/intake/conflict-resolution/README.md).** Chỉ thử offline. So lại đề xuất với toàn câu và vai trò từng vế. Không coi lựa chọn sở thích là rút lời hủy, hoãn hay điều kiện. Tách dữ kiện đã xác minh, khoản chờ và lý do cần nói lại. Cổng mô phỏng chặn dùng cả khung ready cũ, không nối vào ứng dụng. Hai tab dùng bộ nhớ chung vẫn có thể nhắc mốc cũ nếu một tab đang hỏi ranh giới khi tab khác đổi ý. Đối chứng thu hồi vé trước phân luồng chưa chứng minh lưu được ý mới. Không tích hợp.
+
 [Bộ kiểm thử nghiệm](../scripts/w3/intake/routing/shadow.mjs) dùng [schema mệnh đề](../scripts/w3/intake/context/clauses.mjs) để đối chứng ngoại tuyến. Phân biệt `day` chỉ ngày khởi hành với `daily` chỉ mức mỗi ngày. `allocation` có thể trích số tiền, cả cụm người chịu chi và kỳ trong một mệnh đề. So với dữ liệu tự tính và quyết định local. Không cấp quyền chuyển, không nối schema vào ứng dụng. Tuyến model hiện hành chỉ nhận một đề xuất giờ hoặc làm rõ thời hạn của khoản đang chờ, không gửi số tiền mới.
 
 Trong lịch đã có lượt ghé, mô phỏng theo vị trí tương đối đi qua `relativeTrial` và kiểm tra lịch hiện hành. Khi khách muốn giữ hai đầu, lượt được mô phỏng phải nằm giữa chúng. Không đưa kết quả sang đề xuất ghi.
