@@ -1,13 +1,13 @@
 # NonLa · Bàn giao hiện tại
 
 <a id="start"></a>
-**30/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. **P0.15 chỉ đọc · BLOCKED FOR INTEGRATION.** Phiên chung chặn vé cũ trong mô phỏng nhưng transfer mới đạt 19/22, cần 20. Ứng dụng giữ P0.12, parser mặc định tắt. Chưa có câu khách hay live mới; chưa nghiệm thu W3.
+**30/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. **P0.15 đạt ngưỡng toàn câu offline, không tích hợp.** Transfer tự soạn đạt 20/22 cặp. Chưa kiểm chứng trên câu khách hoặc đồng bộ trình duyệt thật. Ứng dụng giữ P0.12, parser mặc định tắt. Chưa nghiệm thu W3.
 
 ## Bắt đầu tại đây
 
 1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), [kiến trúc](docs/architecture.md), [checklist](https://app.notion.com/p/426acf4c099e804c820de05dc996d7d1) và [kế hoạch W3](https://app.notion.com/p/442acf4c099e81059dd3eb201ffef8ed). Chỉ mở báo cáo chuyên đề khi cần.
 2. Xác minh repo, nhánh, HEAD, diff, staged và tệp mới. Sao lưu trước khi sửa. Nếu thiếu thay đổi local, tìm đúng bản làm việc trước khi chạy. Không tạo lại khóa để bỏ qua sai lệch.
-3. Dùng Node 22.17.1, npm 10.9.2. Đọc [P0.15 phiên chung](scripts/w3/intake/conflict-resolution/revision/README.md) và [kiểm thử](docs/testing.md). Chạy báo cáo cũ trên đúng runtime. Không đổi khóa.
+3. Dùng Node 22.17.1, npm 10.9.2. Đọc [P0.15 toàn câu](scripts/w3/intake/conflict-resolution/whole-turn/README.md) và [kiểm thử](docs/testing.md). Chạy báo cáo cũ trên đúng runtime. Không đổi khóa.
 
 | Repo | Nhánh và SHA mã đã kiểm | Trạng thái |
 |---|---|---|
@@ -21,7 +21,8 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 
 | Phép đo | Kết quả gần nhất |
 |---|---|
-| Kiểm thử kỹ thuật | 210/210 tập trung, `npm test` 694/694 offline có loopback. Gồm Undo với sự kiện đã chốt, chặn duyệt cũ, sai chuyến và phát lại. |
+| Kiểm thử kỹ thuật | 214/214 tập trung, `npm test` 698/698 offline có loopback. Gồm Undo với sự kiện đã chốt, chặn duyệt cũ, sai chuyến và phát lại. |
+| [P0.15 toàn câu](scripts/w3/intake/conflict-resolution/whole-turn/README.md) | Thiết kế `80d2b618`, candidate `7a75fcd4`, transfer `ea23d3f2`, báo cáo `116643ed`, hồi quy `4fe19daf`. 20/22 cặp, FA 0/44, FR 4/44. Bỏ sót lời nhờ có “giúp tôi” và nhịp có “mọi khi”. 20/44 câu âm dừng vì chưa xác minh đủ. Không lọt vé cũ hay mất ý mới trong mô phỏng. |
 | [P0.15 phiên chung](scripts/w3/intake/conflict-resolution/revision/README.md) | Thiết kế `81f91456`, candidate `376f27f0`, transfer `d5df8fea`, báo cáo `9d2c35e9`. 19/22 cặp, FA 0/44, FR 6/44, không lọt vé cũ hay mất ý mới trên 88 biến thể xen ngang mỗi cấu hình tiền. Không đạt ngưỡng 20/22. |
 | [P0.15 gốc](scripts/w3/intake/conflict-resolution/README.md) | 22/22 cặp đầu, transfer 9/16, FA 0/32, FR 14/32. Vé cũ lọt 16/16 biến thể dù cổng đóng. Giữ nguyên kết quả này; không thay bằng điểm phiên chung. |
 | [P0.14 chỉ đọc](scripts/w3/intake/clarification/README.md) | Đề đầu hỏi đúng 24/24, dừng 24/24, cần 32 câu hỏi cho 24 câu dương. Có khoản chờ cho cùng kết quả. Sau khóa hỏi đúng 16/24, dừng ngay 12/24. Chọn sai vẫn nhắc mốc ở 4 câu điều kiện và 8 câu hủy hoặc hoãn. Nới thứ tự từ tăng hỏi đúng lên 22 và nhắc trái lời gốc lên 16. Bộ sau khóa trả mã 1 đúng theo báo cáo. Không có quyền ghi. |
@@ -37,12 +38,13 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 
 - Kiểm toàn bộ khóa và so byte 7 báo cáo P0.13–14, 5 báo cáo P0.15 theo [cách chạy](scripts/w3/intake/conflict-resolution/README.md). Transfer P0.14, transfer và race P0.15 phải trả mã 1 đúng nội dung. Không sửa khóa hay bỏ qua lỗi khác.
 - Tái lập thêm ba báo cáo [phiên chung](scripts/w3/intake/conflict-resolution/revision/README.md); transfer cũng trả 1. Kết quả đối chứng cụm chỉ nhịp không thay điểm transfer.
+- Kiểm năm khóa và so byte ba báo cáo [toàn câu](scripts/w3/intake/conflict-resolution/whole-turn/README.md), đều trả 0. Không cộng kết quả ở hai cấu hình tiền hoặc hai thứ tự thành mẫu độc lập.
 - Dùng `npm ci` khi cần. Chạy test tập trung rồi toàn repo với localhost. Kiểm báo cáo Chrome P0.12 đã lưu bằng verify.mjs, không coi là chạy lại Chrome. Không đổi runtime, UI, Discovery, quyền ghi hoặc gọi live. CI xanh chỉ xác nhận kiểm thử kỹ thuật.
 
 ## Thứ tự tiếp tục
 
 1. Giữ [P0.12](scripts/w3/intake/contribution/README.md). Thu 5 bộ [phiếu](scripts/w3/intake/routing/PARTICIPANT.md) tự nguyện theo [quy trình](scripts/w3/intake/routing/README.md#quy-trình-thử-độc-lập), hiện 0/40 câu. Chấm offline trước khi phát triển theo lỗi, không đưa phản hồi vào Git hoặc API.
-2. Trước khi xét tích hợp, kiểm độc lập quan hệ của cụm chỉ nhịp và phân biệt câu báo giờ với yêu cầu. Kiểm lại giữ ý xen ngang, phiên và khoản chờ qua ngữ cảnh thay đổi; bộ nhớ chung chỉ chứng minh mô phỏng, chưa chứng minh đồng bộ trình duyệt. Chưa mở P0.16.
+2. Dừng ở kiểm chứng toàn câu offline. Trước khi xét tích hợp cần đánh giá độc lập câu trần có thể là lời báo hoặc yêu cầu, lời trích dẫn và điều kiện. Còn thiếu bằng chứng giữ ý xen ngang, phiên và khoản chờ qua tải lại và đồng bộ trình duyệt thật. Chưa mở P0.16.
 3. Hủy phương án live trên D2 và P1. Chỉ lập pilot mới trên đầu vào tổng hợp còn cần định tuyến. Khóa hợp đồng, SHA sạch, CI và lượt thử. Kiểm giá, sổ chung 45 USD và dự phòng 1,212150 USD trước khi xin duyệt. Mọi quyền cũ đã hết. P0.13–15 tốn 0 USD.
 4. Chỉ đóng W3 khi có bằng chứng độc lập và live theo checklist. Ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hay bịa nguồn. Pilot nhỏ chưa đủ nghiệm thu.
 
