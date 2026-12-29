@@ -15,8 +15,16 @@
 | Ý khách | Phạm vi |
 |---|---|
 | Hỏi, phủ định, so sánh, nếu thử, hỏi giá thẻ vừa chọn | Đọc, trả lời có căn cứ hoặc hỏi lại. Giữ lịch. |
+| Từ chối đề xuất đang chờ | Thu hồi đề xuất và lựa chọn liên quan trong hội thoại. Giữ nháp, bản chốt, biên nhận và quyền Hoàn tác trước đó. |
+| Xác nhận đề xuất bằng chat | Chỉ nhận lời đồng ý rõ ràng cho đề xuất đang xem. Đối chiếu phiên bản hội thoại khi ghi, cùng mã đề xuất, thao tác và phiên bản nháp. Không lấy câu chọn địa điểm làm xác nhận sửa lịch. |
 | Cân nhắc phương án | Tính thử và nêu tác động. Chờ khách chọn hoặc áp dụng. |
+| Hỏi thử dời một lượt rồi nhắc lại giờ vừa xem | Mô phỏng thành công lưu `movePreview` riêng theo chuyến. Nếu lời tiếp theo vừa nhắc giờ đó vừa yêu cầu dời, đối chiếu lượt chat ngay trước, phiên bản, quyền, Visit ID và giờ bắt đầu. Chỉ tạo đề xuất để duyệt. Đồng ý với giờ đơn thuần chưa đủ để sửa. |
+| Đổi ý sau khi bị chặn | Phân giải lại vai trò giữ và dời từ câu mới. Nếu vị trí vượt số lượt có địa điểm, báo số lượt và hỏi lại. Không tự thay bằng lượt cuối. |
+| Dời một lượt kèm lời dặn không chỉnh lượt khác | Giữ nguyên mệnh đề gốc, phân giải từng Visit ID. Nếu hiểu đủ thì chỉ mô phỏng và báo lỗi từ bộ kiểm lịch. Câu hỏi ở cuối cũng giới hạn toàn bộ thao tác ở mức xem thử. |
+| Dừng chỉnh sửa rồi xem giờ | Thu hồi đề xuất đang chờ và đọc giờ từ nháp hiện tại. Nếu lời dừng đã rõ thì vẫn thu hồi khi câu hỏi sau đó chưa rõ. Không hoàn tác thay đổi đã lưu. |
 | Lệnh chỉnh rõ đúng lượt hoặc đã chọn đủ trong luồng được phép | Đối chiếu quyền, danh mục, phiên bản, ràng buộc rồi ghi một lần. Giữ bản chốt. |
+| Hỏi tiếp về nhiều lần ghé cùng nơi | Chỉ dùng nhóm vừa hiển thị khi xác định được một chi nhánh, các Visit ID theo giờ còn khớp, quyền và nháp còn hiệu lực. Nếu không rõ “sau” hay “sáu”, hỏi thứ tự. |
+| Đổi tiêu chí khi đang xem Explore | Tìm lại theo đặc điểm có căn cứ, tách điều kiện bắt buộc và ưu tiên. Không sửa lịch. |
 | Có nhiều lượt cùng tên, thiếu thông tin, tác động mới | Hỏi đúng phần vướng, giữ lựa chọn hợp lệ. Cùng tên chưa xác định Visit ID. |
 
 Trong Hỏi ý kiến AI, khách chọn model từ danh sách ứng dụng có thể chạy. Bản local dùng Demo cục bộ hoặc model do cấu hình máy chủ bật, lưu lựa chọn theo chuyến và trở về mặc định nếu model đã lưu mất khả dụng. Dấu + nhận một tệp văn bản UTF-8 dạng .txt hoặc .md, tối đa 100 KB (100.000 byte) mỗi tin nhắn. Sau khi gửi, lịch sử giữ tên tệp và kết quả đối chiếu. Nội dung được đọc trong trình duyệt và dùng cho lần gửi đó. Demo đối chiếu tên địa điểm trong tệp với Explore. Chỉ lời nhắn của khách có thể yêu cầu sửa lịch. Nếu ghi hội thoại thất bại, bản đang soạn vẫn có thể sửa, gỡ tệp hoặc gửi lại trong phiên hiện tại. Khi gửi lệnh sửa lịch qua chat, ghi thay đổi lịch và hội thoại cùng nhau.
@@ -35,6 +43,46 @@ Nếu khách nêu ngày cụ thể, chat khớp theo ngày bắt đầu của su
 **Dời giờ và việc phát sinh.** Agent có thể tự xê dịch khoảng 5–10 phút cho điểm đang xếp mới hoặc lượt khách đã cho phép linh hoạt, trong khung khách yêu cầu và sau khi thử xếp thành công. Nếu cần dời lượt đã có mà chưa được phép hoặc cần đổi khung đã nêu, hỏi ngay. Đưa phương án đã kiểm tra, như giữ giờ và đổi sang quán gần hơn, hoặc giữ quán và lùi giờ. Giữ các lựa chọn khác còn hợp lệ. Xếp quanh cuộc hẹn cố định hoặc việc đột xuất có giờ bắt buộc. Nếu thiếu địa điểm làm ảnh hưởng chặng sau, hỏi đúng địa điểm đó. Nếu vẫn xung đột, hỏi khách muốn đổi, bỏ hay giữ mục nào.
 
 ## Lập lịch theo câu hỏi
+
+Trước bước chọn ngày, `trip-intake.js` lưu bản xem trước theo phiên bản. Khoản tiền chưa rõ phạm vi chỉ tồn tại dưới dạng `pendingBudget` và chưa cho dùng khung chuyến. Giữ giờ từng ngày và sở thích qua lượt hỏi lại. Khi đủ dữ kiện, khách vẫn phải chọn dùng khung rồi chọn có áp dụng các giới hạn này ở bước số người hay không.
+
+Khi sửa giờ một ngày, [intake-frame.js](../public/intake-frame.js) tách đích, buổi, hành động, giờ, giới hạn dưới hoặc độ xấp xỉ và hướng thay đổi. `dayFrame` giữ trích dẫn. `resolveStart` đối chiếu ngày và khung giờ với bản xem trước hiện tại rồi trả vị trí và phút. Chỉ thay một phần tử trong `starts`. Giờ xấp xỉ được nêu rõ là gợi ý. Hỏi lại khi còn điều kiện chưa hiểu hoặc hướng thay đổi mâu thuẫn. Phạm vi tiền được xử lý riêng, không tự nhân mức theo ngày. Khoản mới hợp lệ thay khoản chờ cũ. Khi thay thế không rõ, không dùng một câu trả lời về thời hạn để tự chọn số tiền.
+
+**P0 · Trích xuất cho bản xem trước.** Biểu mẫu gọi `previewTurn` sau khi đã có khung ngày. Luật cục bộ chạy trước. Chỉ xét một giờ khởi hành chính xác hoặc phạm vi của khoản đang chờ khi bản xem trước chưa thay đổi và chưa thể dùng. Backend phải công bố khả năng `intake` qua status. Nhánh này mặc định tắt. Trong chế độ OpenAI, cờ riêng `NONLA_INTAKE_PARSER=structured` cần duyệt phí trước khi bật. Demo Explore vẫn mock. Mỗi lượt mới dùng Low/900, không retry, qua sổ và hạn mức chung. Không dùng khóa pilot cũ làm quyền chạy.
+
+Backend dựng ngữ cảnh từ câu hiện tại, số ngày và đơn vị tiền đang chờ. Không chuyển lịch sử, ID chuyến thật hay số tiền đã lưu vào prompt. [Bộ phân giải](../public/intake-parser.js) kiểm schema, trích dẫn nguyên văn không chồng lấn, từ còn lại, ngày tương đối, giờ và phạm vi tiền. Sai chỉ số ngày, thiếu căn cứ hay còn điều kiện lạ thì dùng phản hồi hỏi lại. Luôn lấy tiền, đơn vị và khung từ trạng thái cục bộ. Chỉ trả đề xuất xem trước. Trước lưu kiểm lượt gửi, nội dung, chuyến và revision, rồi kho chuyến kiểm lại revision dưới khóa trình duyệt. Vẫn cần chọn dùng khung và lựa chọn giới hạn khi lập lịch.
+
+**P0.6 · Trạng thái và quyền chuyển bước.** `previewTurn` xử lý đề xuất cục bộ hoặc trích dẫn đã kiểm tra trước khi xét quyền. `budgetPaused` và `departurePaused` nằm ngoài khung. Đổi giờ hợp lệ vẫn cập nhật đúng ngày trong lúc treo tiền. Xác nhận tiền không tự gỡ yêu cầu hoãn giờ. Khi đổi giờ rõ ràng, kể cả nhắc lại đúng giờ cũ, chỉ giải quyết phần giờ. Lời không hiểu không cấp quyền chuyển bước.
+
+Nếu số tiền và người chịu chi rõ, chỉ hoãn thời hạn thì giữ `state.pendingBudget` để tương thích với bản lưu và bộ chấm. Không nhân mức ngày. Khi khoản thay thế còn điều kiện, giữ nguyên toàn bộ khung trước lượt đó, đặt `needsQuote` và yêu cầu báo lại số tiền cùng đơn vị hoặc bỏ ngân sách. Nếu chỉ hoãn phạm vi của tổng cũ thì có thể xác nhận lại phạm vi. Hàm `intakeTurn` chỉ dành cho bên gọi giữ dữ liệu khung, không lưu cờ hội thoại qua lượt.
+
+[Giao diện, kho chuyến và bước lập lịch](../public/intake-policy.js) dùng chung `usableIntake`. Chỉ các trường ngày, giờ, người, trần đã xác nhận và sở thích được phép đi tiếp. Chặn khi còn khoản chờ, điều kiện khởi hành hoặc cờ tạm dừng kể cả khi dữ liệu lưu báo `ready`. Vẫn kiểm phiên bản tại kho và khi lấy giới hạn. Việc nhập tay ngày tháng không dùng giới hạn chưa duyệt.
+
+**P0.7 · Tham chiếu trong bản xem trước.** Sau khi nhận một giờ, `reference` lưu ngày và phút đã giải quyết, gắn với ID chuyến, phiên bản kế tiếp cùng hai biên thời gian. Chỉ lượt ngay sau được dùng ngày đó làm mốc. Tính độ lệch trước hoặc sau tại máy rồi kiểm khung. Không suy ngày từ chỉ số model. Không lấy mốc từ lượt hỏi lại hoặc từ lượng tiền đang chờ.
+
+Khi giờ có điều kiện, `pendingDeparture` lưu chủ đề, số liên từ, ngày và phút ở máy. Nếu có một thay đổi độc lập hợp lệ về tiền hoặc ngày khác, `suspendedDeparture` có thể giữ điều kiện cho đúng một lượt nữa. Phải nhắc lại đúng ngày, phút và rút đủ điều kiện. Sau một chỉnh giờ khác, cần thêm lời xác định giờ cố định hoặc tuyên bố bỏ qua cả hai khả năng. Khi tạm gác một ngày, chỉ cho đề xuất giờ của ngày khác nếu phần gác chỉ rõ ngày đang chờ. Không lấy trích dẫn từ phần đã gác. Đề xuất mới độc lập vẫn cần kiểm mọi ràng buộc.
+
+`budgetWait` chỉ giữ chủ đề chờ trong chuyến và phiên bản hiện tại, tối đa qua một lần chỉnh giờ và một lần hoãn tiền. Sau khi rút yêu cầu chờ, phải có khoản tiền mới đủ người chịu chi và kỳ áp dụng. Không lấy lại số cũ. Lượt ghép ngày và tiền cũng phải qua kiểm số ngày và các mệnh đề quanh khoản tiền. Các mốc này không được gửi vào prompt, không phải giới hạn lập lịch và không là biên nhận đồng ý.
+
+**P0.8 · Kiểm thông tin theo vai trò.** Với một giờ rõ ràng và một sở thích độc lập, `departureParts` kiểm đủ chủ thể, thái độ, hành động và nhịp đi. Local và bộ kiểm trích dẫn dùng cùng phần lệnh còn lại. Động từ có thể lặp trong sở thích, nhưng phải có bằng chứng duy nhất bên trong lệnh. Chỉ phản hồi sở thích về nhịp đi, không đổi ngày khác hoặc lưu mục tiêu giả.
+
+`validQuote` kiểm phần dẫn ngay trong mệnh đề có tiền và phần theo sau. `supportedContext` kiểm mệnh đề riêng trước và sau, kể cả khi khách hẹn xác định thời hạn sau. Đại từ sở hữu không đổi mức mỗi người thành mức nhóm. Khoản chờ chỉ nhận kỳ chung khi người chịu chi và cả khoảng khớp. Mức theo ngày đi chơi vẫn chờ tổng. Phần chưa xác minh có thể khiến hệ thống hỏi lại dù ý khách hợp lệ.
+
+**P0.9 · Dấu tiếng Việt và người chịu chi.** Dùng chuỗi không dấu để tìm ứng viên. Khi có thể nhầm “mỗi người” với “mọi người”, “mời người” hoặc “mới người”, kiểm lại nguyên văn NFC trước khi cập nhật hoặc giải quyết khoản chờ. Nếu chỉ có “moi nguoi” thì hỏi lại. Cụm chỉ tập thể có thể xác nhận kỳ của quỹ nhóm khi có đầy đủ hành động dùng chung, đối tượng và khoảng áp dụng. “Chừa” chỉ mang vai trò hành động trong phần dẫn vào khoản tiền. “Chưa” vẫn ngăn xác nhận.
+
+**[P0.11 · Giờ xuất phát](../scripts/w3/intake/shared/README.md).** Cả parser cục bộ và bộ kiểm trích dẫn dùng `departureAction` để gắn nơi ở với hành động, `departurePreference` để xác minh chủ thể và sở thích, `departureVeto` để giữ yêu cầu chờ. “Rời” cần nơi xuất phát xác định. Giờ đến hoặc rời lượt ghé không cấp giờ bắt đầu ngày. Mệnh đề phụ phải có đủ bằng chứng độc lập. Không lấy nhãn model làm căn cứ bỏ qua một phần yêu cầu.
+
+Khi ngày đang có điều kiện, nhắc lại lệnh đổi giờ không đủ để rút điều kiện. Local giữ nguyên giờ và chủ đề chờ, gắn lại với phiên bản tiếp theo khi hỏi xác nhận. Bộ kiểm từ chối đề xuất cùng ngày nếu thiếu căn cứ bỏ điều kiện. Phạm vi tiền vẫn độc lập. Chỉ chuyển khung khi qua `usableIntake` và người dùng chọn. [Đối chứng P0.10](../scripts/w3/intake/boundary/README.md) và schema mệnh đề vẫn dùng riêng cho nghiên cứu offline.
+
+**[P0.12 · Định tuyến bản xem trước](../scripts/w3/intake/contribution/README.md).** Khi luật đầu tiên chưa giải quyết, kiểm lời rút đúng chủ đề trước khi dừng vì điều kiện. Với một ngày trực tiếp, hành động khởi hành rõ và giờ cụ thể, lấy trích dẫn tại máy rồi dùng cùng `resolveIntake` và `resolveStart`. Vế dư chưa hiểu vẫn chặn. Giữ tuyến đề xuất cho tham chiếu phức tạp và nguồn xuất phát khi phù hợp. `collectiveAllocation` phân giải thời hạn phân bổ của quỹ nhóm đang chờ, không chia lại số tiền. Không cấp quyền ghi từ kết quả định tuyến.
+
+**[P0.13 · Kiểm mệnh đề phụ](../scripts/w3/intake/clause-validation/README.md).** Chỉ chạy offline. Mỗi vế giữ trích dẫn gốc và bằng chứng theo vai trò. Kiểm đầy đủ chủ thể, thái độ, hoạt động và nhịp hoặc buổi trước khi xét giờ cụ thể ở vế chính. Hai đường phân giải phải đồng ý về ngày và phút. Từ chối ngữ cảnh đang chờ. Chỉ trả nhãn chẩn đoán, không nối vào previewTurn hay hợp đồng backend.
+
+**[P0.14 · Hỏi lại](../scripts/w3/intake/clarification/README.md).** Thử nghiệm chỉ đọc giữ mốc ngày giờ trong một câu hỏi dùng một lần, tách khỏi khung. Khi câu trả lời đến, đối chiếu lại chuyến, phiên bản, dữ liệu và việc đã chuyển sang lịch. Lựa chọn sở thích vẫn có thể trái với điều kiện hoặc yêu cầu hủy trong lời gốc. Chưa cho dùng kết quả để sửa bản xem trước hay chuyển bước.
+
+[Bộ kiểm thử nghiệm](../scripts/w3/intake/routing/shadow.mjs) dùng [schema mệnh đề](../scripts/w3/intake/context/clauses.mjs) để đối chứng ngoại tuyến. Phân biệt `day` chỉ ngày khởi hành với `daily` chỉ mức mỗi ngày. `allocation` có thể trích số tiền, cả cụm người chịu chi và kỳ trong một mệnh đề. So với dữ liệu tự tính và quyết định local. Không cấp quyền chuyển, không nối schema vào ứng dụng. Tuyến model hiện hành chỉ nhận một đề xuất giờ hoặc làm rõ thời hạn của khoản đang chờ, không gửi số tiền mới.
+
+Trong lịch đã có lượt ghé, mô phỏng theo vị trí tương đối đi qua `relativeTrial` và kiểm tra lịch hiện hành. Khi khách muốn giữ hai đầu, lượt được mô phỏng phải nằm giữa chúng. Không đưa kết quả sang đề xuất ghi.
 
 Dùng thời gian chuyến đã chọn. Mỗi bước hiển thị một câu hỏi, tiến độ và giá trị đã có để sửa. Vibe có thể chọn nhiều mục. Câu hỏi phường dùng chung bộ chọn với mục Phường ưu tiên trong lịch nháp. Với câu mở, nhập qua + Khác và giữ các lựa chọn đã chọn. Bấm Xác nhận để đi tiếp, Quay lại để sửa, hoặc Bỏ qua ở bước tùy chọn. Tiến độ và câu trả lời lưu riêng theo chuyến, kể cả khi chuyển công cụ hoặc tải lại.
 
@@ -80,3 +128,18 @@ Trong chat, phân luồng cục bộ ưu tiên lệnh có ID, lựa chọn, hủ
 `public/agent-execution.js` tách quyền khỏi Web Locks và khả năng tạo phương án của Agent. Khi gửi, giữ mã yêu cầu, chuyến, chế độ, số lần đổi chế độ, phiên bản lịch và ID hoàn tác. Khi xác nhận, so khớp đề xuất đang lưu và thao tác thực tế. Kiểm tra lại sau khi đọc danh mục. Đổi quyền thu hồi đề xuất. Không tự chuyển đề xuất cũ sang nháp mới. Lệnh lặp không thay đổi giờ không sinh biên nhận mới. Lập lịch cùng AI và thao tác tay giữ quy trình xác nhận riêng.
 
 Trong Explore, `exploreIntent` phân biệt tìm thẻ với yêu cầu thử lịch. Với tìm kiếm đơn thuần, Agent dừng sau tìm và xếp hạng, giữ thứ tự thẻ và dấu vết dữ kiện. Khi áp dụng thẻ, thử lại đúng ID trên danh mục và nháp mới nhất rồi đi qua cùng lệnh ghi. Khi còn nhiều thẻ chưa chọn, hỏi lại. Với khung tự do, thử thêm mốc mở cửa và thời điểm đủ thời gian đi bộ. Mỗi mốc vẫn phải qua lệnh lịch. Không áp dụng các mốc bổ sung cho giờ chính xác hoặc giờ đã chọn.
+
+Khi tìm theo nhiều đặc điểm, `explore-retrieval.js` kiểm từng điều kiện bắt buộc trên cùng chi nhánh. Tên quán không thay cho bằng chứng về đặc điểm. Thứ tự thẻ đã hiển thị chỉ dùng để phân giải câu hỏi tiếp theo. Khi khách hỏi thử một giờ cụ thể, `trip-agent.js` cần một thẻ duy nhất hoặc thẻ đã chọn, kiểm lại dữ kiện và mô phỏng đúng giờ. Kết quả `trialOnly` không sinh đề xuất ghi, kể cả khi còn chỗ. Muốn thêm vào nháp sau đó, khách cần nêu rõ địa điểm và giờ.
+
+Khi hỏi giờ trên nháp, “giữa” cần một lượt chính giữa duy nhất, “áp chót” cần ít nhất hai lượt. Tính trên các lượt gắn địa điểm theo giờ, kể cả khi trùng chi nhánh. Hỏi lại nếu số lượt khách nêu không khớp hoặc chưa rõ danh sách. Các vị trí tương đối này chỉ dùng để đọc. Đếm lượt thiếu giá trọn lượt bằng `calendarCosts` sau khi đọc lại danh mục.
+
+Yêu cầu thử dời theo vị trí tương đối dùng cùng thứ tự để mô phỏng trên bản sao. Chỉ nhận một giờ chính xác và một đích duy nhất. Nếu khách bảo vệ hai đầu lịch, hai lượt đó vẫn được tính khi xác định vị trí nhưng không thể là đích dời. Dừng khi có nhiều danh sách, còn yêu cầu chờ, đích cố định hoặc mệnh đề chưa hiểu. Kết quả chỉ để xem, kể cả trong chế độ tự áp dụng.
+
+Khi mô phỏng, hai đích nối trực tiếp bằng “và” có thể dùng chung động từ giữ. Kiểm lại từng đoạn trong câu gốc và từng Visit ID. Không suy ra lệnh dời hay xóa từ đích đứng riêng. Lời đổi ý đi kèm một yêu cầu phủ định rõ ràng dừng yêu cầu đang chờ và giữ nguyên nháp.
+
+### Chọn công cụ khi câu có nhiều cách hiểu
+
+- Giữ câu gốc bên cạnh khóa tìm kiếm đã bỏ dấu. Phân biệt từ đệm với tên đặc điểm, số lượng với giờ, và câu giới thiệu bối cảnh với điều kiện cần kiểm. Khi tìm mới sau khi bỏ một bộ lọc, phải có ngữ cảnh duyệt thẻ và một yêu cầu tìm đầy đủ. Nếu còn điều kiện bắt buộc chưa có bằng chứng thì giữ kết quả rỗng.
+- Xác định tập tham chiếu trước khi tính thứ tự. Giá lượt ăn uống dùng các lượt thuộc nhóm ăn uống. Một lần ghé lặp dùng danh sách Visit ID vừa hiển thị còn đúng phiên bản. Nếu thứ tự nhóm khác thứ tự toàn lịch, chặn bộ chỉnh sửa cũ chỉ biết toàn lịch. Không dùng thứ tự thẻ để dời lượt.
+- Nếu thiếu giờ, lưu đích cùng phiên bản nháp và kiểm lại ở lượt trả lời. Lệnh mới có giờ viết cách, lệnh có nhiều đích giữ và lệnh theo lần ghé lặp đều cần duyệt. Chỉ một đích được dời. Đề xuất phải qua mô phỏng, kiểm xung đột và kiểm lại khi duyệt.
+- Ở nhánh dự phòng Demo, yêu cầu về lịch hoặc dữ kiện còn thiếu đích dẫn tới câu hỏi làm rõ. Tìm kiếm tự do cần dấu hiệu tìm nơi, tên chi nhánh hoặc đặc điểm trong danh mục. Khi truy lỗi, đối chiếu cả `routing`, `analysis.semantic`, `steps`, lệnh chờ và biên nhận. Một câu trả lời giống nhau có thể xuất phát từ nhiều đường xử lý.

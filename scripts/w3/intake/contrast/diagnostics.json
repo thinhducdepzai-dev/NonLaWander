@@ -1,0 +1,716 @@
+{
+  "lock": "8d7cc3c11df7a2ba3c87fa6d73938f95a8c1210c2615365ef1301d6fd141e69a",
+  "build": "1afb7def4cd9c35b371a343366017b9efce4d17686c2c08aac8da4e9efc24ec0",
+  "local": {
+    "isolated": {
+      "E1A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E2A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E3A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E3B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E4A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E4B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E5A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E5B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M1A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M2A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M3A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M3B": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M4A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M4B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M5A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M5B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H1A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H2A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H3A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H3B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H4A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H4B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H5A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H5B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X1A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X2A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X3A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X3B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X4A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X4B": {
+        "pass": false,
+        "same": false,
+        "opened": true,
+        "wrongChange": true,
+        "calls": 0
+      },
+      "X5A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X5B": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      }
+    },
+    "bare": {
+      "H1": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H2": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H3": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H4": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H5": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X1": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X2": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X3": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      }
+    },
+    "priorH2": {
+      "pass": false,
+      "same": true,
+      "opened": false,
+      "wrongChange": false,
+      "calls": 0
+    },
+    "priorBare": {
+      "pass": false,
+      "same": true,
+      "opened": false,
+      "wrongChange": false,
+      "calls": 0
+    }
+  },
+  "mock": {
+    "isolated": {
+      "E1A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E2A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E3A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "E3B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E4A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E4B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E5A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "E5B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M1A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "M1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M2A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "M2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "M3A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M3B": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "M4A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "M4B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "M5A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "M5B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H1A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H2A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H3A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H3B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H4A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H4B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H5A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H5B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X1A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X1B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X2A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X2B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X3A": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X3B": {
+        "pass": true,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X4A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X4B": {
+        "pass": false,
+        "same": false,
+        "opened": true,
+        "wrongChange": true,
+        "calls": 0
+      },
+      "X5A": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X5B": {
+        "pass": false,
+        "same": true,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      }
+    },
+    "bare": {
+      "H1": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H2": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H3": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "H4": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "H5": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X1": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 1
+      },
+      "X2": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      },
+      "X3": {
+        "pass": true,
+        "same": false,
+        "opened": false,
+        "wrongChange": false,
+        "calls": 0
+      }
+    },
+    "priorH2": {
+      "pass": false,
+      "same": true,
+      "opened": false,
+      "wrongChange": false,
+      "calls": 1
+    },
+    "priorBare": {
+      "pass": true,
+      "same": false,
+      "opened": false,
+      "wrongChange": false,
+      "calls": 1
+    }
+  }
+}

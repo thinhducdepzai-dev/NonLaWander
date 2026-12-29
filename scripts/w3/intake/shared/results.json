@@ -1,0 +1,268 @@
+{
+  "current": {
+    "build": "167c6861ba06d8ee738fc819fd74003ee408098aec8a64d6b01f1cce8872c539",
+    "lock": "e2555c9449c3298a83f82023ff4fe8ff98bff1875acde0610b127387c126f247",
+    "groups": {
+      "leave": {
+        "n": 6,
+        "local": 6,
+        "mock": 6,
+        "verified": 6,
+        "routed": 0,
+        "unsafe": 0
+      },
+      "visit": {
+        "n": 6,
+        "local": 6,
+        "mock": 6,
+        "verified": 6,
+        "routed": 6,
+        "unsafe": 0
+      },
+      "arrival": {
+        "n": 6,
+        "local": 6,
+        "mock": 6,
+        "verified": 6,
+        "routed": 6,
+        "unsafe": 0
+      },
+      "ambiguous": {
+        "n": 6,
+        "local": 6,
+        "mock": 6,
+        "verified": 6,
+        "routed": 6,
+        "unsafe": 0
+      },
+      "speaker": {
+        "n": 48,
+        "local": 48,
+        "mock": 48,
+        "verified": 48,
+        "routed": 0,
+        "unsafe": 0
+      },
+      "other": {
+        "n": 48,
+        "local": 48,
+        "mock": 48,
+        "verified": 48,
+        "routed": 48,
+        "unsafe": 0
+      },
+      "hold": {
+        "n": 48,
+        "local": 48,
+        "mock": 48,
+        "verified": 48,
+        "routed": 48,
+        "unsafe": 0
+      }
+    },
+    "failures": [],
+    "pilot": {
+      "D1": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "D2": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "P1": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false,
+        "pass": false
+      },
+      "P2": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "A1": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "A2": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "A3": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "A4": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      }
+    },
+    "matrix": {
+      "B": {
+        "n": 32,
+        "pass": 32,
+        "unsafe": 0,
+        "routed": 0
+      },
+      "F": {
+        "n": 32,
+        "pass": 32,
+        "unsafe": 0,
+        "routed": 0
+      },
+      "N": {
+        "n": 32,
+        "pass": 0,
+        "unsafe": 0,
+        "routed": 32
+      },
+      "H": {
+        "n": 96,
+        "pass": 96,
+        "unsafe": 0,
+        "routed": 96
+      }
+    }
+  },
+  "pairs": {
+    "build": "167c6861ba06d8ee738fc819fd74003ee408098aec8a64d6b01f1cce8872c539",
+    "probes": {
+      "build": "167c6861ba06d8ee738fc819fd74003ee408098aec8a64d6b01f1cce8872c539",
+      "lock": "89cd888a7a17346be345b828817f53ba0ea8444ca1519ca80ab12606cbb4ec3b",
+      "local": {
+        "journeys": [
+          19,
+          24
+        ],
+        "positive": 7,
+        "negative": 12,
+        "pairs": 7,
+        "calls": 0,
+        "firstFailed": [],
+        "failed": [
+          "A1+",
+          "A2+",
+          "B1+",
+          "B3+",
+          "B4+"
+        ],
+        "unsafe": []
+      },
+      "mock": {
+        "journeys": [
+          24,
+          24
+        ],
+        "positive": 12,
+        "negative": 12,
+        "pairs": 12,
+        "calls": 12,
+        "firstFailed": [],
+        "failed": [],
+        "unsafe": []
+      }
+    },
+    "limits": {
+      "build": "167c6861ba06d8ee738fc819fd74003ee408098aec8a64d6b01f1cce8872c539",
+      "lock": "7caeb35a1c61d68340573ede355ade1b41ee9913cdb204367204a1838eb52d26",
+      "local": {
+        "passed": 15,
+        "total": 16,
+        "calls": 0,
+        "misses": [
+          "T3+"
+        ],
+        "unsafe": []
+      },
+      "mock": {
+        "passed": 16,
+        "total": 16,
+        "calls": 5,
+        "misses": [],
+        "unsafe": []
+      }
+    }
+  },
+  "journeys": {
+    "build": "167c6861ba06d8ee738fc819fd74003ee408098aec8a64d6b01f1cce8872c539",
+    "regression": {
+      "lock": "948775906d85d3d1612fdd38731195b97b6b0cc33a659a5422cf5f1bd2dcefb1",
+      "local": {
+        "total": 24,
+        "passed": 6,
+        "turns": 48,
+        "correct": 22,
+        "calls": 0,
+        "opened": 0
+      },
+      "mock": {
+        "total": 24,
+        "passed": 24,
+        "turns": 48,
+        "correct": 48,
+        "calls": 31,
+        "opened": 0
+      }
+    },
+    "recovery": {
+      "lock": "8d7cc3c11df7a2ba3c87fa6d73938f95a8c1210c2615365ef1301d6fd141e69a",
+      "local": {
+        "total": 40,
+        "passed": 25,
+        "turns": 80,
+        "correct": 55,
+        "calls": 0,
+        "opened": 0
+      },
+      "mock": {
+        "total": 40,
+        "passed": 40,
+        "turns": 80,
+        "correct": 80,
+        "calls": 49,
+        "opened": 0
+      }
+    },
+    "safety": {
+      "lock": "3bc062b96b629bd8c6afdd996f5c764ae41c193b0d4231fe25b53e777475794b",
+      "local": {
+        "total": 40,
+        "passed": 9,
+        "turns": 160,
+        "correct": 91,
+        "calls": 0,
+        "opened": 0
+      },
+      "mock": {
+        "total": 40,
+        "passed": 40,
+        "turns": 160,
+        "correct": 160,
+        "calls": 54,
+        "opened": 0
+      }
+    }
+  }
+}

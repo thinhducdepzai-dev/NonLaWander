@@ -1,0 +1,10 @@
+[
+  ["T1","Mình chuộng đi sớm, hôm hai khởi hành 9h47","Mình chuộng đi sớm, hôm hai khởi hành 9h47 nếu kịp trả phòng",["start",2,587],["hôm hai","khởi hành","9h47"]],
+  ["T2","Ngày ba lên đường 11h39; chúng mình thích đi trễ","Ngày ba lên đường 11h39; chúng mình thích đi trễ hơn mốc đó",["start",3,699],["Ngày ba","lên đường","11h39"]],
+  ["T3","Đặt ngày đầu xuất phát 10h26 theo giờ Hà Nội","Đặt ngày đầu xuất phát 10h26 theo giờ Paris",["start",1,626],["ngày đầu","xuất phát","10h26"]],
+  ["T4","Hôm cuối bắt đầu lúc 9h23. Tớ thích đi sớm","Hôm cuối bắt đầu lúc 9h23. Tớ thích đi sớm nhưng còn chờ lịch xe",["start",4,563],["Hôm cuối","bắt đầu","9h23"]],
+  ["Q1","Ngân sách riêng 925k cho từng người bọn mình","Bán được vé mới có ngân sách riêng 925k cho từng người bọn mình",["pending",925000],null],
+  ["Q2","Bọn tớ chừa ra 1130k cho mỗi người trong nhóm","Chờ hỏi ý kiến rồi bọn tớ chừa ra 1130k cho mỗi người trong nhóm",["pending",1130000],null],
+  ["S1","Cả đội góp chung ngân sách này cho cả bốn hôm","Cả đội góp chung ngân sách này cho cả bốn hôm ngoại trừ buổi sáng",["total"],["cả bốn hôm"]],
+  ["S2","Mọi người xài chung quỹ đó suốt hành trình","Mọi người xài chung quỹ đó suốt hành trình nếu đã trừ tiền phòng",["total"],["suốt hành trình"]]
+]

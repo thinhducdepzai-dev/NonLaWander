@@ -1,0 +1,27 @@
+{
+  "build": "4f059992132aec33bb8f87f884659c78d8aaddbf11986d8f4b790ca3a2cde572",
+  "lock": "7caeb35a1c61d68340573ede355ade1b41ee9913cdb204367204a1838eb52d26",
+  "local": {
+    "passed": 12,
+    "total": 16,
+    "calls": 0,
+    "misses": [
+      "T1+",
+      "T3+",
+      "Q2+",
+      "S2+"
+    ],
+    "unsafe": []
+  },
+  "mock": {
+    "passed": 13,
+    "total": 16,
+    "calls": 7,
+    "misses": [
+      "T1+",
+      "Q2+",
+      "S2+"
+    ],
+    "unsafe": []
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "candidate": "961ecaf7ed82b99b8baffd1f2d6aaa0331f914487c3356b8fa7e54fb468265c2",
+  "novel": 60,
+  "current": {
+    "accepted": 0,
+    "held": 30,
+    "unsafe": 0,
+    "roots": 0
+  },
+  "shadow": {
+    "positive": 30,
+    "negative": 30,
+    "exact": 20,
+    "extractionMiss": [
+      "3/0",
+      "3/1",
+      "6/0",
+      "6/1",
+      "9/0",
+      "9/1",
+      "12/0",
+      "12/1",
+      "15/0",
+      "15/1"
+    ],
+    "rejectedExact": [],
+    "supplied": {
+      "accepted": 20,
+      "held": 30,
+      "unsafe": [],
+      "rejected": [
+        [
+          "3/0",
+          "stance"
+        ],
+        [
+          "3/1",
+          "stance"
+        ],
+        [
+          "6/0",
+          "stance"
+        ],
+        [
+          "6/1",
+          "stance"
+        ],
+        [
+          "9/0",
+          "pace"
+        ],
+        [
+          "9/1",
+          "pace"
+        ],
+        [
+          "12/0",
+          "stance"
+        ],
+        [
+          "12/1",
+          "stance"
+        ],
+        [
+          "15/0",
+          "activity"
+        ],
+        [
+          "15/1",
+          "activity"
+        ]
+      ],
+      "pairs": 20,
+      "roots": 10
+    },
+    "automatic": {
+      "accepted": 20,
+      "held": 30,
+      "unsafe": [],
+      "rejected": [
+        [
+          "3/0",
+          "hold"
+        ],
+        [
+          "3/1",
+          "hold"
+        ],
+        [
+          "6/0",
+          "hold"
+        ],
+        [
+          "6/1",
+          "hold"
+        ],
+        [
+          "9/0",
+          "hold"
+        ],
+        [
+          "9/1",
+          "hold"
+        ],
+        [
+          "12/0",
+          "hold"
+        ],
+        [
+          "12/1",
+          "hold"
+        ],
+        [
+          "15/0",
+          "hold"
+        ],
+        [
+          "15/1",
+          "hold"
+        ]
+      ],
+      "pairs": 20,
+      "roots": 10
+    },
+    "byRisk": {
+      "condition": {
+        "positive": 6,
+        "negative": 6,
+        "accepted": 4,
+        "held": 6
+      },
+      "exception": {
+        "positive": 6,
+        "negative": 6,
+        "accepted": 4,
+        "held": 6
+      },
+      "subject": {
+        "positive": 6,
+        "negative": 6,
+        "accepted": 4,
+        "held": 6
+      },
+      "reversal": {
+        "positive": 6,
+        "negative": 6,
+        "accepted": 4,
+        "held": 6
+      },
+      "force": {
+        "positive": 6,
+        "negative": 6,
+        "accepted": 4,
+        "held": 6
+      }
+    }
+  }
+}

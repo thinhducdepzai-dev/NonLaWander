@@ -1,3 +1,5 @@
+import { usableIntake } from './intake-policy.js';
+import { previewTurn } from './trip-intake.js';
 import { eventSessionById, libraryReadFailed, placeById, libraryPlaces as places } from './data.js';
 import { eventLibraryHref } from './library-events.js';
 import { icon } from './icons.js';
@@ -96,6 +98,57 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       ...(calendar ? rangeInput(calendar) : {}), ...trip.calendarSetup };
   }
 
+  const intake = $('trip-intake');
+  const intakeMessage = $('trip-intake-message');
+  const intakeReply = $('trip-intake-reply');
+  const useIntake = $('trip-intake-use');
+  function renderIntake() {
+    intake.hidden = Boolean(calendar || pendingSession || confirmed);
+    intakeReply.replaceChildren(...(trip.intake?.reply ?? '').split('\n').map(line=>{
+      const row = document.createElement('div');
+      row.textContent = line;
+      return row;
+    }));
+    useIntake.hidden = !usableIntake(trip.intake);
+  }
+
+  let intakeSequence=0, pendingText;
+  intakeMessage.addEventListener('input',()=>{
+    intakeSequence++;
+    pendingText=undefined;
+  });
+  $('trip-intake-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const text = intakeMessage.value.trim();
+    if (!text || !trip || intake.hidden || pendingText===text) return;
+    pendingText=text;
+    useIntake.hidden=true;
+    const id=trip.id, revision=trip.intake?.revision ?? 0, sequence=++intakeSequence;
+    const current=()=>sequence===intakeSequence && trip?.id===id && !intake.hidden &&
+      (trip.intake?.revision ?? 0)===revision && intakeMessage.value.trim()===text;
+    const result=await previewTurn(trip,text,places,ai,current);
+    if (sequence===intakeSequence) pendingText=undefined;
+    if (!result || !current()) return;
+    const saved = await trips.saveIntake(id,revision,result);
+    if (trip?.id!==id || sequence!==intakeSequence) return;
+    if (!handleUpdate(saved)) {
+      intakeReply.textContent = 'Không lưu được hoặc chuyến đã đổi. Hãy tải lại trang.';
+      useIntake.hidden = true;
+      return;
+    }
+    if (intakeMessage.value.trim()===text) intakeMessage.value='';
+    renderIntake();
+    intakeMessage.focus();
+  });
+  useIntake.addEventListener('click',async ()=>{
+    if (!usableIntake(trip?.intake) || intake.hidden || useIntake.hidden) return;
+    const {id,intake:{state,revision}}=trip;
+    const saved=await trips.setCalendarRange(id,state.start,state.end,revision);
+    if (trip?.id!==id) return;
+    if (handleUpdate(saved)) return mountStage(true);
+    intakeReply.textContent='Chuyến đã đổi. Hãy kiểm tra lại trước khi dùng khung giờ.';
+  });
+
   async function mountStage(focus) {
     const setup = !calendar || (!calendar.mode && trip.calendarSetup?.editingRange);
     const mode = !setup && !calendar.mode;
@@ -106,6 +159,7 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
     pending.hidden = !pendingSession;
     if (pendingSession) pending.textContent = `Suất đang thêm: ${pendingSession.session.name} · ${sessionTimeLabel(pendingSession.session)}.`;
     if (setup) {
+      renderIntake();
       const values = setupInput();
       for (const key of rangeFields) rangeForm.elements[key].value = values[key] ?? '';
       fieldError('', '');
@@ -944,6 +998,8 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
         if (dialog.open) dialog.close();
         if (wardDialog.open) wardDialog.close();
         setOverlay(false);
+        intakeSequence++;
+        pendingText=undefined;
         trip = undefined;
         panel = undefined;
         lastResume = undefined;
@@ -960,6 +1016,10 @@ export function setupCalendarView({ trips, updated, tripHash, savedHref, announc
       $('calendar-session-status').hidden = true;
       if (!pendingPlace) lastResume = undefined;
       if (changed) {
+        intakeSequence++;
+        pendingText=undefined;
+        intakeMessage.value='';
+        intake.open=Boolean(value.intake);
         visibleDay = 0;
         costSettings.open = false;
         $('calendar-library-query').value = '';

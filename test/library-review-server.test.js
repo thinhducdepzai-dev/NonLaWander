@@ -264,6 +264,15 @@ test('2.5 · old v1 and a copy of browser Library retain the placeId on reopen',
   const fallback = cachedSharedPlaces(second);
   assert.ok(fallback.some(({ id }) => id === libraryId));
   assert.ok(second.getItem(sharedLibraryCacheKey));
+  const readUnavailable = async () => new Response(null, { status: 503 });
+  await assert.rejects(readSharedLibrary(readUnavailable), /Library dùng chung/u);
+  const blocked = await reopenedCatalog.refreshAgentLibrary([libraryId], readUnavailable);
+  assert.match(blocked.reason, /Chưa đọc được Library/u);
+  const missing = await reopenedCatalog.refreshAgentLibrary([libraryId],
+    async () => Response.json({ version: 1, places: [] }));
+  assert.match(missing.reason, /Chưa xác minh được/u);
+  const local = await reopenedCatalog.refreshAgentLibrary(['ho-guom'], async () => assert.fail('Demo must not fetch shared data'));
+  assert.ok(!local.library.some(({ id }) => id === 'ho-guom'));
   browser(copied);
   const reopened = createTripStore(copied).get(id);
   assert.deepEqual(reopened.confirmed, confirmed);

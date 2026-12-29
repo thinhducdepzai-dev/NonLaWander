@@ -1,0 +1,153 @@
+{
+  "build": "d273b5f2e710afc2209a4e3cf0c4c2728106b4d285c9fcc7ce6a9465fe742cc9",
+  "lock": "c7b39315199eef4ef4ee5a1e2daa44d6f2eaccd55ea9f86c5b3accc765ca152d",
+  "journeys": [
+    5,
+    12
+  ],
+  "tiers": {
+    "E": [
+      2,
+      3
+    ],
+    "M": [
+      0,
+      3
+    ],
+    "H": [
+      2,
+      3
+    ],
+    "X": [
+      1,
+      3
+    ]
+  },
+  "failed": [
+    "E3",
+    "M1",
+    "M2",
+    "M3",
+    "H2",
+    "X1",
+    "X3"
+  ],
+  "missing": [],
+  "turns": [
+    15,
+    22
+  ],
+  "measures": {
+    "intent": [
+      15,
+      22
+    ],
+    "policy": [
+      21,
+      22
+    ],
+    "people": [
+      12,
+      13
+    ],
+    "date": [
+      2,
+      3
+    ],
+    "starts": [
+      11,
+      15
+    ],
+    "end": [
+      2,
+      3
+    ],
+    "goal": [
+      10,
+      10
+    ],
+    "reference": [
+      1,
+      2
+    ],
+    "money": [
+      6,
+      7
+    ],
+    "journey": [
+      5,
+      12
+    ]
+  },
+  "coverage": {
+    "write": {
+      "planned": [],
+      "passed": []
+    },
+    "invalidate": {
+      "planned": [],
+      "passed": []
+    }
+  },
+  "failures": [
+    [
+      "E3",
+      1,
+      [
+        "intent",
+        "people",
+        "date",
+        "starts",
+        "end"
+      ]
+    ],
+    [
+      "M1",
+      2,
+      [
+        "intent",
+        "starts"
+      ]
+    ],
+    [
+      "M2",
+      2,
+      [
+        "intent",
+        "starts"
+      ]
+    ],
+    [
+      "M3",
+      2,
+      [
+        "intent",
+        "starts"
+      ]
+    ],
+    [
+      "H2",
+      1,
+      [
+        "intent",
+        "reference"
+      ]
+    ],
+    [
+      "X1",
+      3,
+      [
+        "intent",
+        "policy",
+        "money"
+      ]
+    ],
+    [
+      "X3",
+      2,
+      [
+        "intent"
+      ]
+    ]
+  ]
+}

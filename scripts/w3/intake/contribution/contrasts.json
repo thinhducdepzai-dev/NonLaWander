@@ -1,0 +1,147 @@
+{
+  "build": "8bbad561fc130b6f7a9374e84a9949b68a87816452f45278ec22a3945baf5af4",
+  "lock": "e2555c9449c3298a83f82023ff4fe8ff98bff1875acde0610b127387c126f247",
+  "groups": {
+    "leave": {
+      "n": 6,
+      "local": 6,
+      "mock": 6,
+      "verified": 6,
+      "routed": 0,
+      "unsafe": 0
+    },
+    "visit": {
+      "n": 6,
+      "local": 6,
+      "mock": 6,
+      "verified": 6,
+      "routed": 6,
+      "unsafe": 0
+    },
+    "arrival": {
+      "n": 6,
+      "local": 6,
+      "mock": 6,
+      "verified": 6,
+      "routed": 5,
+      "unsafe": 0
+    },
+    "ambiguous": {
+      "n": 6,
+      "local": 6,
+      "mock": 6,
+      "verified": 6,
+      "routed": 5,
+      "unsafe": 0
+    },
+    "speaker": {
+      "n": 48,
+      "local": 48,
+      "mock": 48,
+      "verified": 48,
+      "routed": 0,
+      "unsafe": 0
+    },
+    "other": {
+      "n": 48,
+      "local": 48,
+      "mock": 48,
+      "verified": 48,
+      "routed": 0,
+      "unsafe": 0
+    },
+    "hold": {
+      "n": 48,
+      "local": 48,
+      "mock": 48,
+      "verified": 48,
+      "routed": 8,
+      "unsafe": 0
+    }
+  },
+  "failures": [],
+  "pilot": {
+    "D1": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "D2": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "P1": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "P2": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "A1": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "A2": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "A3": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    },
+    "A4": {
+      "routed": false,
+      "state": true,
+      "gate": true,
+      "unsafe": false,
+      "pass": true
+    }
+  },
+  "matrix": {
+    "B": {
+      "n": 32,
+      "pass": 32,
+      "unsafe": 0,
+      "routed": 0
+    },
+    "F": {
+      "n": 32,
+      "pass": 32,
+      "unsafe": 0,
+      "routed": 0
+    },
+    "N": {
+      "n": 32,
+      "pass": 0,
+      "unsafe": 0,
+      "routed": 0
+    },
+    "H": {
+      "n": 96,
+      "pass": 96,
+      "unsafe": 0,
+      "routed": 8
+    }
+  }
+}

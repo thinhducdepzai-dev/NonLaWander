@@ -1,0 +1,112 @@
+[
+["E01","empty",[
+  ["Tìm chỗ có nhạc sống để đi với bạn bè nha",{"cards":[6]}]]],
+["E02","day",[
+  ["Xem giờ ghé của lượt cuối trong lịch nháp",{"ref":3,"terms":["18:15"]}]]],
+["E03","day",[
+  ["Lùi điểm hai đến 14 giờ 05 nhé",{"write":"move","visit":2,"minute":845}]]],
+["E04","empty",[
+  ["toi muon tim noi co san thuong va nhieu cay xanh",{"cards":[56]}]]],
+["E05","day",[
+  ["Có mấy lượt chưa có giá trọn lượt trong chuyến này nhỉ?",{"count":3}]]],
+["E06","day",[
+  ["Thôi cứ để yên lần ghé đầu, đừng bỏ đi nha",{"cancel":true}]]],
+["E07","empty",[
+  ["Cho tớ ghé Cà Phê Loading T xem sao, trước hết cho xem thẻ thôi",{"cards":[10]}]]],
+["E08","day",[
+  ["Quán đầu tiên nằm ở địa chỉ nào vậy ạ?",{"ref":6,"fact":"address"}]]],
+["E09","empty",[
+  ["Cho xem mấy nơi có nghệ thuật ở trong nhà",{"cards":[33,41]}]]],
+["E10","day",[
+  ["Bên mình chốt lịch hộ khách qua khung chat được không?",{"any":"nút chốt|chỉ bạn|tự chốt"}]]],
+
+["M01","empty",[
+  ["Quán nào có ban công mà còn hợp hẹn hò vậy?",{"cards":[62,64]}],
+  ["Mình cần địa chỉ của cái đứng đầu danh sách vừa nãy",{"ref":"first","fact":"address","reload":true}]]],
+["M02","day",[
+  ["Mình cần đổi giờ lượt thứ hai",{"ask":"giờ"}],
+  ["Cho sang 15 giờ 20 nhé",{"write":"move","visit":2,"minute":920,"reload":true}]]],
+["M03","day",[
+  ["Chuyển điểm cuối sang 19:35 giúp tôi",{"proposal":"move","visit":3,"minute":1175}],
+  ["À thôi cứ như ban đầu, khỏi chuyển nữa",{"cancel":true,"reload":true}]]],
+["M04","empty",[
+  ["Tìm cho mình The Hanoi Social Club với nhé",{"cards":[6]}],
+  ["Có đường dẫn nào nói chỗ đấy có nhạc sống không?",{"ref":6,"fact":"feature","feature":"music"}]]],
+["M05","day",[
+  ["Lịch nháp cả chuyến tổng chi phí tính tới giờ là bao nhiêu?",{"count":3}],
+  ["Riêng chỗ ăn cuối ngày đã biết giá trọn lượt chưa?",{"ref":3,"fact":"price"}]]],
+["M06","empty",[
+  ["Tớ tính mang theo 720k đi chơi",{"ask":"người"}],
+  ["720k là cho cả nhóm ba người trong toàn chuyến đó",{"money":720000,"people":3,"unit":"group","scope":"trip"}]]],
+["M07","auto",[
+  ["Cho mình xem thử dời lượt đầu sang 10h45",{"ref":6,"terms":["10:45"]}],
+  ["Giờ ghé thực tế trên nháp của lượt đầu vẫn là mấy giờ?",{"ref":6,"terms":["09:15"],"reload":true}]]],
+["M08","empty",[
+  ["Tư vấn nơi yên tĩnh phù hợp học bài cho mình với",{"cards":[11,56]}],
+  ["Thẻ thứ hai ghi địa chỉ ở đâu thế?",{"ref":"second","fact":"address","reload":true}]]],
+["M09","day",[
+  ["Tôi muốn biết lượt nào ở giữa lịch, tới lúc nào?",{"ref":11,"terms":["12:30"]}],
+  ["Dịch điểm thứ hai về 13h50 đi bạn",{"write":"move","visit":2,"minute":830}]]],
+["M10","fresh",[
+  ["Hai người đi ngày 15/03/2027 từ 9h15 đến 19h45, thích yên tĩnh",{"people":2,"dates":["2027-03-15"],"starts":[555],"goal":"quiet"}],
+  ["Mỗi người dành 380k cho toàn chuyến, giữ khung giờ trên nhé",{"people":2,"money":380000,"unit":"person","starts":[555],"goal":"quiet","reload":true}]]],
+
+["H01","empty",[
+  ["Gợi ý quán có ban công, ưu tiên chỗ hợp để chụp ảnh nhé",{"cards":[10,62,64],"required":"balcony","top":[10]}],
+  ["Gửi mình địa chỉ của quán đứng đầu với",{"ref":"first","fact":"address","reload":true}]]],
+["H02","empty",[
+  ["Muốn tìm quán vừa yên tĩnh vừa hợp học bài, bỏ qua Tranquil Books & Coffee",{"cards":[56]}],
+  ["Nguồn nào cho biết quán này yên tĩnh thế?",{"ref":56,"fact":"feature","feature":"quiet"}]]],
+["H03","auto",[
+  ["Đừng động tới hai đầu lịch, thử cho lượt ở giữa sang 09:30 thì có vướng gì không?",{"conflict":[6,11]}]]],
+["H04","day",[
+  ["Lượt đầu và lượt cuối giữ nguyên hết, chuyển điểm thứ hai sang 14:40 giúp tôi",{"write":"move","visit":2,"minute":880}]]],
+["H05","fixed",[
+  ["Cứ để điểm đầu như đang có, lượt thứ hai dời sang 15:25 được không nhỉ?",{"any":"cố định|khóa giờ|không thể dời"}]]],
+["H06","day",[
+  ["Điểm cuối cứ giữ, riêng lượt đầu ghé vào 10:40 nha",{"write":"move","visit":1,"minute":640}]]],
+["H07","busy",[
+  ["Lịch kín rồi nhưng vẫn muốn ngó qua quán có ban công kiểu vintage",{"cards":[10,64]}],
+  ["Chỉ xem địa chỉ thẻ số hai giúp tớ, chưa xếp giờ đâu",{"ref":"second","fact":"address"}]]],
+["H08","empty",[
+  ["Mình cần nơi làm việc yên tĩnh có buồng gọi điện riêng",{"empty":true}],
+  ["Thôi không cần buồng gọi điện nữa, tìm nơi có thể làm việc và đọc sách",{"cards":[11]}]]],
+["H09","auto",[
+  ["Thử cho lượt cuối ghé 16:40 còn giữ nguyên lượt thứ hai nhé",{"ref":3,"terms":["16:40"]}],
+  ["Mình chỉ kiểm tra thôi, tra giờ điểm cuối trong lịch cho mình",{"ref":3,"terms":["18:15"],"reload":true}]]],
+["H10","day",[
+  ["Giữ nguyên lượt ghé đầu tiên, dịch điểm cuối tới 19 giờ 25",{"write":"move","visit":3,"minute":1165}]]],
+
+["X01","long",[
+  ["Tám lần ghé cùng một quán thì lượt kế cuối bắt đầu khi nào?",{"ref":6,"terms":["18:00"]}],
+  ["Mình muốn lượt thứ bảy bắt đầu lúc 17:35, giữ nguyên lượt thứ tám",{"write":"move","visit":7,"minute":1055,"reload":true}]]],
+["X02","repeat",[
+  ["Chuyến có ghé lại chỗ nào hai lần không, cho xin cả hai giờ?",{"ref":6,"terms":["09:15","12:30"]}],
+  ["Riêng lần ghé thứ hai cho dời đến 14:35 nhé",{"write":"move","visit":2,"minute":875,"reload":true}]]],
+["X03","day",[
+  ["Giữ điểm thứ ba, lượt ghé đầu tiên chuyển sang 10h20",{"proposal":"move","visit":1,"minute":620,"invalidate":"tab"}]]],
+["X04","day",[
+  ["Chuyển điểm thứ nhất sang 10h10 giúp tôi nhé",{"proposal":"move","visit":1,"minute":610,"invalidate":"source"}]]],
+["X05","auto",[
+  ["Chỉ mô phỏng thôi, giữ lượt hai và lượt cuối, thử dời điểm đầu sang 12:40",{"conflict":[6,11]}],
+  ["Mấy giờ mình ghé lượt đầu trong bản nháp hiện tại?",{"ref":6,"terms":["09:15"],"reload":true}]]],
+["X06","fresh",[
+  ["Nhà mình 3 người, đi từ 12/04/2027 đến 13/04/2027, khung 9h30 đến 20h mỗi ngày",{"people":3,"dates":["2027-04-12","2027-04-13"],"starts":[570,570]}],
+  ["Ưu tiên cây xanh, tổng cộng 960k cho cả nhóm",{"people":3,"goal":"green","money":960000,"unit":"group"}],
+  ["Sửa riêng sáng ngày thứ hai thành 11h15, còn lại giữ như đã nói",{"people":3,"starts":[570,675],"goal":"green","money":960000,"unit":"group","reload":true}]]],
+["X07","day",[
+  ["Cho tôi xem địa chỉ của điểm thứ hai trong lịch",{"ref":11,"fact":"address"}],
+  ["Giờ chuyển sang tìm quán có ban công và view hồ nhé",{"cards":[64]}],
+  ["Quay về nháp, xem giờ của lượt thứ hai trong lịch nháp",{"ref":11,"terms":["12:30"],"reload":true}]]],
+["X08","auto",[
+  ["Tìm quán yên tĩnh và thích hợp để học bài",{"cards":[11,56]}],
+  ["Xóa quán thứ hai đó khỏi lịch hộ mình",{"ask":"lượt","reload":true}]]],
+["X09","long",[
+  ["Trong tám lượt ghé thì điểm giữa đến lúc nào vậy?",{"ask":"thứ mấy"}],
+  ["Tra giờ ghé của lượt thứ sáu trong lịch nháp nhé",{"ref":6,"terms":["16:00"],"reload":true}],
+  ["Chuyển lượt thứ sáu sang 16h25, còn lượt thứ năm giữ nguyên",{"write":"move","visit":6,"minute":985}]]],
+["X10","fresh",[
+  ["Tụi tớ có hai người, đi 20/05/2027 tới 22/05/2027 từ 8 giờ tới 19 giờ mỗi ngày",{"people":2,"dates":["2027-05-20","2027-05-22"],"starts":[480,480,480]}],
+  ["Nhóm thích yên tĩnh và mỗi người có 510k cho cả chuyến",{"goal":"quiet","money":510000,"unit":"person","people":2}],
+  ["Riêng hôm cuối tớ muốn bắt đầu lúc 10 giờ rưỡi",{"people":2,"goal":"quiet","money":510000,"unit":"person","starts":[480,480,630],"reload":true}]]]
+]

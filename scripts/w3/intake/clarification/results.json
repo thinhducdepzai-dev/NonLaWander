@@ -1,0 +1,20 @@
+{
+  "build": "8bbad561fc130b6f7a9374e84a9949b68a87816452f45278ec22a3945baf5af4",
+  "candidate": "a65958970371967eb96d249aad901328945d8a417263f566dea3ab4458e947f6",
+  "fresh": {
+    "targeted": 24,
+    "questions": 32,
+    "completed": 24,
+    "held": 24,
+    "roots": 12,
+    "failures": []
+  },
+  "pending": {
+    "targeted": 24,
+    "questions": 32,
+    "completed": 24,
+    "held": 24,
+    "roots": 12,
+    "failures": []
+  }
+}

@@ -1,0 +1,14 @@
+[
+  ["degree", "Chúng mình khá chuộng khởi hành hơi trễ", 1, 517, "Ngày đầu khởi hành lúc 8h37", "Ngày đầu chưa khởi hành lúc 8h37"],
+  ["degree", "Nhóm tôi muốn đi sớm hơn một tẹo", 2, 553, "Ngày thứ hai xuất phát 9h13", "Ngày thứ hai xuất phát khoảng 9h13"],
+  ["degree", "Tụi tớ có xu hướng lên đường rất muộn", 3, 668, "Hôm thứ ba lên đường 11h08", "Hôm thứ ba lên đường 11h08 hay 12h08"],
+  ["degree", "Bọn mình thích xuất phát trễ chút xíu", 4, 627, "Ngày cuối bắt đầu lúc 10h27", "Ngày cuối bắt đầu trước 10h27"],
+  ["origin", "Đoàn mình thường rời nơi nghỉ khá sớm", 1, 533, "Hôm đầu rời homestay 8h53", "Hôm đầu rời bảo tàng 8h53"],
+  ["origin", "Chúng tôi hay ra khỏi nhà muộn", 2, 614, "Hôm thứ hai đi từ khách sạn lúc 10h14", "Hôm thứ hai đi đến khách sạn lúc 10h14"],
+  ["origin", "Cả đội ưu tiên rời chỗ ở từ sớm", 3, 598, "Ngày ba xuất phát từ nhà nghỉ 9h58", "Ngày ba xuất phát từ quán phở 9h58"],
+  ["origin", "Tụi mình quen rời khách sạn hơi trễ", 4, 669, "Hôm chót ra khỏi nhà 11h09", "Hôm chót ra khỏi nhà nếu trời đẹp lúc 11h09"],
+  ["boundary", "Hội mình không thích dậy quá sớm", 1, 561, "Ngày đầu xuất phát 9h21", "Ngày đầu đừng xuất phát 9h21"],
+  ["boundary", "Tớ rất mê đi chơi lúc sáng tinh mơ", 2, 499, "Ngày hai khởi hành 8h19", "Ngày năm khởi hành 8h19"],
+  ["boundary", "Cả nhà thường đi trễ hơn bình thường", 3, 623, "Ngày thứ ba rời chỗ ở 10h23", "Ngày thứ ba rời chỗ ở 20h"],
+  ["boundary", "Đội tôi chuộng ngủ nướng một xíu", 4, 676, "Ngày cuối lên đường lúc 11h16", "Ngày cuối lên đường lúc 11h16 nếu xe đến"]
+]

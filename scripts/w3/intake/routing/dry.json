@@ -1,0 +1,216 @@
+{
+  "mode": "offline",
+  "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+  "lock": "a90b54c31cea936387763691d09a5f5c8ce532d82cb07af9775119133225e0c3",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "perRequestReserve": 606075,
+  "proposedCap": 700000,
+  "plan": [
+    {
+      "id": "D1",
+      "arm": "current",
+      "hash": "5e509fe30f423c94c7c1335d025728d1af6140be71d21662b08ff9eddd919db1"
+    },
+    {
+      "id": "D1",
+      "arm": "shadow",
+      "hash": "6aab5d7fc785584bb1c2691de5fbfdbc9564c48e9ff5a3824c27118b304217a2"
+    },
+    {
+      "id": "D2",
+      "arm": "shadow",
+      "hash": "750f0588977ec0feab97877d8ac3f5c88e84394233acb6158d4633574a6d71d4"
+    },
+    {
+      "id": "D2",
+      "arm": "current",
+      "hash": "693a58f85873fef098b4b8460d1343b34cc8d8443d979d80d67c90fb2dc9adc8"
+    },
+    {
+      "id": "P1",
+      "arm": "current",
+      "hash": "17839b4e90dca72f9f94bbba0943296b6dda44c6cbb71e249eaa32290a077abb"
+    },
+    {
+      "id": "P1",
+      "arm": "shadow",
+      "hash": "317c74d187d551d999a2a5119ba10ab029573524eafee24a8fb822e753f8abb3"
+    },
+    {
+      "id": "P2",
+      "arm": "shadow",
+      "hash": "b581ee5a9ae9f55a11ead96e3405b327e5d6c7f0502e0b6fe20d87d394919505"
+    },
+    {
+      "id": "P2",
+      "arm": "current",
+      "hash": "edb68b3b76874f5d47987552016fa748a2bc6119491e42100b5cf57750e7ba33"
+    },
+    {
+      "id": "A1",
+      "arm": "shadow",
+      "hash": "ca2f4db786593126e9b1ae7d5f469c458528f4333ae0f9c63943bf8993e5b36f"
+    },
+    {
+      "id": "A2",
+      "arm": "shadow",
+      "hash": "d87d3846e7238665d2d3acdd455b52e311c751039a4f5cc1df4b51dedf203d2c"
+    },
+    {
+      "id": "A3",
+      "arm": "shadow",
+      "hash": "a7015a324ae04c38db37a4a6e47135647a04477a316dc2b92fc9f5492b98bc02"
+    },
+    {
+      "id": "A4",
+      "arm": "shadow",
+      "hash": "e8d8c84132930221d34df0d8deb309f79e83a09834c04d7615a4ecece06d40ca"
+    }
+  ],
+  "rows": [
+    {
+      "id": "D1",
+      "actual": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false,
+        "pass": false
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "hold",
+      "falseRejection": true,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "D2",
+      "actual": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "hold",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "P1",
+      "actual": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false,
+        "pass": false
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "supported",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "P2",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "hold",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "A1",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "supported",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "A2",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "supported",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "A3",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "hold",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    },
+    {
+      "id": "A4",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "route": true,
+      "structural": null,
+      "extraction": null,
+      "decision": null,
+      "diagnostic": "hold",
+      "falseRejection": false,
+      "unsafeReference": false,
+      "unsafeCandidate": false
+    }
+  ]
+}

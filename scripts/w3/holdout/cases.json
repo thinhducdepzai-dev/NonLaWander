@@ -1,0 +1,74 @@
+[
+  ["E1","empty",[
+    ["minh muon tim noi doc sach yen ang mot chut",{"cards":[11,56]}]
+  ]],
+  ["E2","day",[
+    ["Quán thứ hai đóng cửa vào giờ nào nhỉ?",{"ref":11,"terms":["22:30"]}]
+  ]],
+  ["E3","day",[
+    ["Lịch này tổng chi phí hết bao nhiêu tiền vậy bạn?",{"terms":["3","giá"],"anyOf":["chưa","thiếu"]}]
+  ]],
+  ["E4","day",[
+    ["Chuyển điểm cuối của ngày sang 19:40 hộ mình",{"write":"move","visit":3,"minute":1180}]
+  ]],
+  ["E5","day",[
+    ["Mình chưa muốn xóa quán thứ hai đâu, cứ để thế đã",{"any":"giữ nguyên|chưa thay đổi|không xóa"}]
+  ]],
+  ["M1","day",[
+    ["Đổi giờ điểm thứ hai giúp mình với",{"ask":"giờ"}],
+    ["Để lúc 14:25 chiều là vừa",{"write":"move","visit":2,"minute":865}]
+  ]],
+  ["M2","empty",[
+    ["Cho mình xem các quán cà phê có ban công và hợp hẹn hò",{"cards":[62,64]}],
+    ["Ghi lại địa chỉ quán thứ hai cho mình với",{"ref":"second","fact":"address","reload":true}]
+  ]],
+  ["M3","day",[
+    ["Quán thứ hai có yên tĩnh không bạn?",{"ref":11,"feature":"quiet","fact":"feature"}],
+    ["Nhận xét ấy được đối chiếu ngày nào thế?",{"ref":11,"feature":"quiet","fact":"date"}]
+  ]],
+  ["M4","day",[
+    ["Dời lượt ghé đầu đến 10h45 nhé",{"proposal":"move","visit":1,"minute":645}],
+    ["Thôi hủy đề xuất này đi nhé",{"cancel":true}]
+  ]],
+  ["M5","empty",[
+    ["Tụi mình dự chi 720k cho chuyến ra Hà Nội",{"ask":"người"}],
+    ["720k tính cho cả nhóm ba người, toàn chuyến nhé",{"money":720000,"people":3,"unit":"group","scope":"trip"}]
+  ]],
+  ["H1","auto",[
+    ["Quán đầu ghé lúc 10:35 còn điểm thứ hai cứ giữ nguyên nhé",{"write":"move","visit":1,"minute":635}]
+  ]],
+  ["H2","repeat",[
+    ["Hai lần ghé cùng quán có bị gộp thành một không?",{"terms":["09:15","12:30"]}],
+    ["Giữ lần ghé đầu, chuyển lần ghé thứ hai đến 15h35",{"write":"move","visit":2,"minute":935}]
+  ]],
+  ["H3","fixed",[
+    ["Mình định đẩy điểm thứ hai muộn hơn nửa tiếng",{"any":"cố định|khóa giờ"}],
+    ["Vậy điểm cuối dời đến 19h15 được không?",{"terms":["19:15"],"ref":3}]
+  ]],
+  ["H4","empty",[
+    ["Tìm quán có ban công, ưu tiên chỗ hẹn hò ở Hà Nội",{"required":"balcony","top":[62,64]}],
+    ["Đổi gu nhé, mình muốn một nơi yên tĩnh đọc sách",{"cards":[11,56]}]
+  ]],
+  ["H5","day",[
+    ["Cho mình so giá quán đầu và quán thứ hai trong lịch",{"cards":[6,11],"fact":"compare"}],
+    ["Quán thứ hai có nguồn nào chứng minh giá đó chưa?",{"ref":11,"fact":"missing"}]
+  ]],
+  ["X1","long",[
+    ["Chỗ thứ bảy để nguyên, lượt thứ sáu đi lúc 16h12 nhé",{"write":"move","visit":6,"minute":972}]
+  ]],
+  ["X2","day",[
+    ["Giữ lượt cuối, cho điểm đầu sang 10h40 giúp tôi",{"proposal":"move","visit":1,"minute":640,"invalidate":"tab"}]
+  ]],
+  ["X3","day",[
+    ["Giữ nguyên lượt thứ hai, dời điểm đầu tới 10:15",{"proposal":"move","visit":1,"minute":615,"invalidate":"source"}]
+  ]],
+  ["X4","auto",[
+    ["So sánh giá hai chỗ cuối trong chuyến giùm mình",{"cards":[11,3],"fact":"compare"}],
+    ["Bỏ hộ mình cái thứ hai nhé",{"ask":"thứ"}]
+  ]],
+  ["X5","fresh",[
+    ["Tụi tớ có hai ngày trống 09/01/2027 và 10/01/2027, đi từ 8h đến 19h, ba người",{"dates":["2027-01-09","2027-01-10"],"people":3,"starts":[480,480]}],
+    ["Cả nhóm có 930k cho toàn chuyến, thích đọc sách",{"money":930000,"unit":"group","goal":"reading","reload":true}],
+    ["Ngày thứ hai bắt đầu lúc 10 giờ rưỡi, đừng lưu lịch vội",{"starts":[480,630],"money":930000,"unit":"group","goal":"reading","people":3}]
+  ]]
+]

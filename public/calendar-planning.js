@@ -1,14 +1,32 @@
+import { usableIntake } from './intake-policy.js';
 import { areas, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, placeById, libraryPlaces as places, transports, vibes } from './data.js';
-import { calendarBudget, calendarCommand, calendarCosts, dayMinutes, dayStart, momentLabel, openingNote, placeCategory } from './calendar.js';
+import { calendarBudget, calendarCommand, calendarCosts, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, openingNote, placeCategory, sessionTiming, timeOf } from './calendar.js';
 import { sessionsInRange } from './library-events.js';
 import { candidateLimit } from './ai-options.js';
 import { optionContext, placeCandidate, sessionCandidate, sessionCandidateId } from './calendar-options.js';
 import { normalizeWardIds, wardPreference } from './wards.js';
 import { topicEvidenceFor, topicKey } from './library-topics.js';
 
+// IDs share the Explore vocabulary. Never use a saved chat label as a catalog fact.
+const vibeOptions = new Map(vibes.map(vibe => [vibe.id, vibe]));
+for (const place of places) for (const { id, label } of place.explore?.features ?? []) {
+  if (!vibeOptions.has(id) && !place.unavailable) vibeOptions.set(id, { id, label });
+}
+
+export function intakeVibes(trip) {
+  const goals = trip.intake?.state?.goals;
+  if (!Array.isArray(goals) || !intakeLimits(trip)) return [];
+  return [...new Set(goals.filter(Array.isArray).map(([id]) => id).filter(id => vibeOptions.has(id)))];
+}
+
+function matchesVibe(place, id) {
+  return place.explore ? place.explore.features.some(f => f.id === id && f.kind !== 'suggestion')
+    : place.vibes.includes(id);
+}
+
 export const planningQuestions = [
   { key: 'people', title: 'Chuyến đi có bao nhiêu người?', label: 'Số người tham gia', type: 'number', required: true },
-  { key: 'vibe', title: 'Bạn thích chuyến đi có vibe nào?', type: 'multiple', options: vibes, custom: 'Vibe khác' },
+  { key: 'vibe', title: 'Bạn thích chuyến đi có vibe nào?', type: 'multiple', options: [...vibeOptions.values()], custom: 'Vibe khác' },
   { key: 'idea', title: 'Bạn muốn thử món ăn hay hoạt động nào?', type: 'multiple',
     options: [...experiences.map(({ id, name }) => ({ id, label: name })), { id: 'event-session', label: 'Xem sự kiện' }],
     custom: 'Món, hoạt động hoặc tên sự kiện' },
@@ -44,6 +62,8 @@ export function planningForm(trip) {
       answers[question.key] = importedChoice(question, legacy[question.key]);
     }
   }
+  const imported = intakeVibes(trip);
+  if (imported.length) answers.vibe.ids = [...new Set([...answers.vibe.ids, ...imported])];
   const oldStep = conversation?.tab === 'guided' ? planningQuestions.findIndex(({ key }) => !Object.hasOwn(legacy, key)) : 0;
   return {
     ...planning,
@@ -54,11 +74,72 @@ export function planningForm(trip) {
   };
 }
 
-export function updatePlanning(trip, { key, value, step }) {
+// Only the setup revision explicitly used to create this calendar may supply limits.
+export function intakeLimits(trip) {
+  const { intake, calendarSetup, draft } = trip;
+  const calendar = draft.calendar;
+  const frame = usableIntake(intake);
+  if (!calendar || !frame || !Number.isSafeInteger(intake.revision) ||
+      calendarSetup?.intakeRevision !== intake.revision) return;
+  const { start, end, starts, budget } = frame;
+  if (start !== calendar.start || end !== calendar.end || !Array.isArray(starts) ||
+      starts.length !== dayCount(calendar) || starts.length > 31 ||
+      starts.some((t, i) => !Number.isInteger(t) || t < (i ? 0 : minuteInDay(start)) || t >= minuteInDay(end))) return;
+  if (budget !== undefined && (!Number.isSafeInteger(budget?.amount) || budget.amount < 0 ||
+      !['group', 'person'].includes(budget.unit))) return;
+  return { revision: intake.revision, start, end, starts, ...(budget && { budget }) };
+}
+
+export function describeLimits({ starts, end, budget }) {
+  const hours = starts.map((t, i) => `ngày ${i + 1} từ ${timeOf(t)}`).join(', ');
+  const money = budget ? ` Trần toàn chuyến ${budget.amount.toLocaleString('vi-VN')} ₫ ${budget.unit === 'group' ? 'cả nhóm' : 'mỗi người'}.` : '';
+  return `Chỉ xếp lượt mới hoặc gắn nơi trong giờ đã chọn, ${hours}, kết thúc trước hoặc lúc ${timeOf(end)} mỗi ngày.${money}`;
+}
+
+export function planningBudget(answers) {
+  const personal = answers.budget === '' ? null : Number(answers.budget);
+  const cap = answers.limits?.budget;
+  if (!cap) return personal;
+  // Calendar costs are integer VND per person. Keep the original group amount off the draft.
+  const limit = cap.unit === 'group' ? Math.floor(cap.amount / Number(answers.people)) : cap.amount;
+  return personal === null ? limit : Math.min(personal, limit);
+}
+
+export function planningPriceNotice() {
+  return places.length && places.every(place => place.cost == null)
+    ? 'Explore chưa có giá trọn lượt cho địa điểm nào. Khi có trần tiền, bạn chỉ có thể thêm các nơi này bằng tay.'
+    : '';
+}
+
+export function limitsIssue(trip, answers) {
+  if (!answers.limits) return '';
+  if (JSON.stringify(answers.limits) !== JSON.stringify(intakeLimits(trip))) {
+    return 'Giới hạn chuyến đã thay đổi. Hãy quay lại bước số người để kiểm tra.';
+  }
+  if (planningBudget(answers) !== null && calendarCosts(trip.draft.calendar.events).missingCostCount) {
+    return 'Lịch có lượt chưa có giá trọn lượt. Chưa thể kiểm tra ngân sách toàn chuyến.';
+  }
+  return '';
+}
+
+function withinHours({ start, end }, limits) {
+  if (!limits) return true;
+  const day = dayStart(start);
+  const index = (day - dayStart(limits.start)) / dayMinutes;
+  return start >= day + limits.starts[index] && end <= day + minuteInDay(limits.end);
+}
+
+export function updatePlanning(trip, { key, value, step, useIntake }) {
   const progress = planningForm(trip);
   const question = planningQuestions[progress.step];
   if (question.key !== key) return null;
   const answers = { ...progress.answers, [key]: value };
+  if (key === 'people' && useIntake !== undefined) {
+    if (useIntake) {
+      answers.limits = intakeLimits(trip);
+      if (!answers.limits) return null;
+    } else delete answers.limits;
+  }
   return { ...progress, answers, step: Math.max(0, Math.min(planningQuestions.length - 1, step ?? progress.step)), result: null };
 }
 
@@ -91,9 +172,9 @@ function plansFor(answers, calendar, notes, geography) {
   const desiredIdeas = choice(answers, 'idea');
   const vibeMatches = places.filter((place) => topicEvidenceFor(place, selectedVibes.custom, 'vibe').length);
   const vibeIds = new Set(vibeMatches.map(({ id }) => id));
-  const hasPreference = (place) => selectedVibes.ids.some((id) => place.vibes.includes(id));
+  const preference = (place) => selectedVibes.ids.filter(id => matchesVibe(place, id)).length / (selectedVibes.ids.length || 1);
   const areaMatches = (place) => selectedAreas.ids.includes(place.area);
-  const rank = (place) => geography.score(place) + 2 * Number(areaMatches(place)) + Number(hasPreference(place));
+  const rank = (place) => geography.score(place) + 2 * Number(areaMatches(place)) + preference(place);
   const priorities = desiredPlaces.ids.filter(isDiscoverablePlace).map((id) => ({ label: placeById[id].name, candidates: [placeById[id]] }));
   const exactPlace = places.find(({ name }) => fold(name) === fold(desiredPlaces.custom));
   if (desiredPlaces.custom && !exactPlace) notes.push(`Library chưa có “${desiredPlaces.custom}”.`);
@@ -129,9 +210,9 @@ function plansFor(answers, calendar, notes, geography) {
     }));
 }
 
-function attachAtExistingTime(calendar, candidates, budget) {
+function attachAtExistingTime(calendar, candidates, budget, limits) {
   for (const event of calendar.events) {
-    if (event.placeId || event.location) continue;
+    if (event.placeId || event.location || !withinHours(event, limits)) continue;
     for (const place of candidates) {
       if (placeCategory(place) !== event.category) continue;
       if (event.category === 'food' && /\ban (?:trua|toi|sang)\b/.test(fold(event.title)) && place.category !== 'Ăn uống') continue;
@@ -143,7 +224,7 @@ function attachAtExistingTime(calendar, candidates, budget) {
   return null;
 }
 
-function fitNewVisit(calendar, candidates, budget, geography) {
+function fitNewVisit(calendar, candidates, budget, geography, limits) {
   const total = calendarCosts(calendar.events).total;
   const gaps = [];
   let cursor = calendar.start;
@@ -158,9 +239,10 @@ function fitNewVisit(calendar, candidates, budget, geography) {
     if (budget !== null && total + (place.cost ?? 0) > budget) continue;
     for (const gap of gaps) {
       // Demo opening hours repeat weekly. Include the next full week after a partial first day.
-      const last = Math.min(gap.end, dayStart(gap.start) + 8 * dayMinutes);
+      const last = limits ? gap.end : Math.min(gap.end, dayStart(gap.start) + 8 * dayMinutes);
       for (let start = Math.ceil(gap.start / 15) * 15; start + place.duration <= last; start += 15) {
         const end = start + place.duration;
+        if (!withinHours({ start, end }, limits)) continue;
         const event = { title: place.name, category: placeCategory(place), placeId: place.id, start, end };
         const warning = openingNote(event);
         if (warning && (fallback || place.explore)) continue;
@@ -196,7 +278,13 @@ function planPreferences(answers, calendar, notes, geography, sessions) {
   return plansFor({ ...answers, idea: { ...idea, custom: sessions ? '' : idea.custom } }, calendar, notes, geography);
 }
 
+function eligiblePlace(place, budget, limits) {
+  if (place.explore && !place.hours?.length) return false;
+  return budget === null || place.cost != null || (!place.explore && !limits);
+}
+
 export function planningOptionRequest(trip, calendar, answers) {
+  if (limitsIssue(trip, answers)) return;
   const geography = wardPreference(answers.area.wardIds);
   const idea = choice(answers, 'idea');
   const sessions = requestedSessions(calendar, idea, geography);
@@ -204,23 +292,30 @@ export function planningOptionRequest(trip, calendar, answers) {
   const transport = choice(answers, 'transport');
   if (transport.ids.some((id) => id !== 'walk') || (transport.custom && fold(transport.custom) !== 'di bo')) return;
   const context = optionContext(trip, calendar, { people: Number(answers.people),
-    budget: answers.budget === '' ? null : Number(answers.budget), wardIds: answers.area.wardIds,
+    budget: planningBudget(answers), wardIds: answers.area.wardIds,
     transport: 'walk' });
   const plans = planPreferences(answers, calendar, [], geography, sessions);
   const planned = new Set(calendar.events.map(({ placeId }) => placeId));
-  const ranked = plans.flatMap(({ candidates }) => {
-    const eligible = candidates.filter(({ id, cost, duration, explore, hours }) =>
-      (!explore || (hours?.length && (context.budget === null || cost != null))) && !planned.has(id) && duration <= calendar.end - calendar.start &&
-      (context.budget === null || context.knownCost + (cost ?? 0) <= context.budget));
+  const ranked = plans.flatMap(({ candidates, attachOnly }) => {
+    const eligible = candidates.filter(place => {
+      if (!eligiblePlace(place, context.budget, answers.limits) || planned.has(place.id) ||
+          place.duration > calendar.end - calendar.start ||
+          (context.budget !== null && context.knownCost + (place.cost ?? 0) > context.budget)) return false;
+      if (!answers.limits) return true;
+      // Do not spend ranking slots on branches that cannot fit even on their own.
+      return attachAtExistingTime(calendar, [place], context.budget, answers.limits) ||
+        (!attachOnly && fitNewVisit(calendar, [place], context.budget, geography, answers.limits));
+    });
     const sourced = eligible.filter((place) => topicEvidenceFor(place, preferences.custom, 'vibe').length);
     if (sourced.length) return sourced;
-    const compatible = eligible.filter((place) => preferences.ids.some((id) => place.vibes.includes(id)));
+    const compatible = eligible.filter((place) => preferences.ids.some((id) => matchesVibe(place, id)));
     return compatible.length ? compatible : eligible;
   });
   const places = [...new Map(ranked.map((place) => [place.id, place])).values()]
     .map((place) => placeCandidate(place, geography, planningTopicEvidence(place, answers)));
-  const sessionOptions = (sessions ?? []).filter(({ id }) =>
-    calendarCommand(calendar, { type: 'add-session', sessionId: id }, context.budget).issues?.length === 0)
+  const sessionOptions = (sessions ?? []).filter(session =>
+    sessionAllowed(session, answers.limits, context.budget) &&
+    calendarCommand(calendar, { type: 'add-session', sessionId: session.id }, context.budget).issues?.length === 0)
     .map((session) => sessionCandidate(session, calendar, geography));
   const candidates = [...sessionOptions, ...places].slice(0, candidateLimit);
   const request = [['idea', 'Món hoặc hoạt động'], ['vibe', 'Vibe'], ['places', 'Điểm muốn ghé']].flatMap(([key, title]) => {
@@ -232,9 +327,14 @@ export function planningOptionRequest(trip, calendar, answers) {
   return { task: 'planning', request: request || 'Lập lịch đi bộ phù hợp với chuyến.', context, candidates };
 }
 
+function sessionAllowed(session, limits, budget) {
+  return withinHours(sessionTiming(session), limits) && (!limits || budget === null || session.price != null);
+}
+
 export function planCalendarDraft(calendar, answers, candidateIds) {
-  const budget = answers.budget === '' ? null : Number(answers.budget);
-  const notes = [];
+  const budget = planningBudget(answers);
+  const { limits } = answers;
+  const notes = limits ? [describeLimits(limits)] : [];
   if (libraryReadFailed) notes.push('Chưa đọc được Library dùng chung. Hãy tải lại trang để thử lại.');
   else if (!places.length) notes.push('Library chưa có địa điểm được duyệt.');
   const added = [];
@@ -253,7 +353,8 @@ export function planCalendarDraft(calendar, answers, candidateIds) {
     const batches = candidateIds ? candidates.map((session) => [session]) : [candidates];
     for (const batch of batches) {
       if (batch.some(({ id }) => next.events.some(({ sessionId }) => sessionId === id))) continue;
-      const attempts = batch.map(({ id }) => calendarCommand(next, { type: 'add-session', sessionId: id }, budget));
+      const attempts = batch.filter(session => sessionAllowed(session, limits, budget))
+        .map(({ id }) => calendarCommand(next, { type: 'add-session', sessionId: id }, budget));
       const accepted = attempts.find((result) => result.issues?.length === 0);
       if (accepted) {
         next = accepted.calendar;
@@ -280,10 +381,10 @@ export function planCalendarDraft(calendar, answers, candidateIds) {
   for (const { label, candidates, attachOnly } of priorities) {
     if (!candidateIds && label === 'Điểm phù hợp với chuyến' && (attached.length || next.events.some(({ placeId }) => placeId))) continue;
     if (candidates.some(({ id }) => next.events.some(({ placeId }) => placeId === id)) && !attachOnly) continue;
-    const eligible = candidates.filter(({ id, explore, cost, hours }) =>
-      (!explore || (hours?.length && (budget === null || cost != null))) && !next.events.some(({ placeId }) => placeId === id));
-    const attachment = attachAtExistingTime(next, eligible, budget);
-    const result = attachment ?? (!attachOnly && fitNewVisit(next, eligible, budget, geography));
+    const eligible = candidates.filter(place => eligiblePlace(place, budget, limits) &&
+      !next.events.some(({ placeId }) => placeId === place.id));
+    const attachment = attachAtExistingTime(next, eligible, budget, limits);
+    const result = attachment ?? (!attachOnly && fitNewVisit(next, eligible, budget, geography, limits));
     if (!result) {
       notes.push(eligible.length ? `Chưa xếp được ${label} trong khung giờ và ngân sách còn lại.` : `Chưa tìm được địa điểm mới cho ${label} trong Library.`);
       continue;
@@ -298,5 +399,8 @@ export function planCalendarDraft(calendar, answers, candidateIds) {
     else added.push(`${event.title} · ${when}`);
     if (result.opening) notes.push(`${placeById[event.placeId].name}: ${result.opening}`);
   }
+  const missing = choice(answers, 'vibe').ids.filter(id =>
+    !next.events.some(e => e.placeId && isDiscoverablePlace(e.placeId) && matchesVibe(placeById[e.placeId], id)));
+  if (missing.length) notes.push('Chưa có căn cứ cho sở thích ' + missing.map(id => vibeOptions.get(id).label).join(', ') + ' trong lịch.');
   return { calendar: next, added, attached, notes };
 }

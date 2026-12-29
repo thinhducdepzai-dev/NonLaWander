@@ -1,0 +1,22 @@
+{
+  "D1":["departure",["start",2,643],[
+    ["preference","Nhà mình thích đi muộn"],
+    ["departure","cho hôm thứ nhì rời khách sạn 10h43",{"day":"hôm thứ nhì","start":"rời khách sạn","time":"10h43"}]]],
+  "D2":["departure",["hold"],[
+    ["departure","Hôm tư ra khỏi nhà 9h14",{"day":"Hôm tư","start":"ra khỏi nhà","time":"9h14"}],
+    ["condition","nếu lấy được hành lý"]]],
+  "P1":["period",["total"],[
+    ["period","Quỹ chúng mình chia đều cho trọn kỳ nghỉ nhé",{"trip":"trọn kỳ nghỉ"}]]],
+  "P2":["period",["hold"],[
+    ["period","Tiền đó tính từ đầu tới cuối chuyến",{"trip":"từ đầu tới cuối chuyến"}],
+    ["unknown","trừ hôm vừa tới"]]],
+  "A1":["allocation",["amount",965000,"person"],[
+    ["allocation","Tụi tớ chừa lại 965k cho mỗi người trong đoàn",{"amount":"965k","person":"mỗi người trong đoàn"}]]],
+  "A2":["allocation",["budget",3720000,"group"],[
+    ["allocation","Cả nhà dành 3720k cho toàn bộ chuyến đi",{"amount":"3720k","group":"Cả nhà","trip":"toàn bộ chuyến"}]]],
+  "A3":["allocation",["hold"],[
+    ["unknown","Chưa thống nhất 825k cho từng người suốt chuyến"]]],
+  "A4":["allocation",["hold"],[
+    ["allocation","Mỗi người 695k cho cả chuyến",{"amount":"695k","person":"Mỗi người","trip":"cả chuyến"}],
+    ["condition","nếu được giảm giá phòng"]]]
+}

@@ -1,328 +1,64 @@
-# NonLa · Bàn giao dự án và đường tới MVP
-
-Ngày đối chiếu 21/12/2026 · [Wander](https://github.com/thinhducdepzai-dev/NonLaWander) · [Discovery, cần quyền đọc](https://github.com/thinhducdepzai-dev/NonLa-Discovery)
-
-## Đọc nhanh trong 5 phút
-
-NonLa giúp biến một câu như “Chiều mưa, muốn xem nghệ thuật rồi đi cà phê, giữ bữa tối” thành lịch đi chơi có thể dùng được. Khách thường phải tự nối danh sách địa điểm, bản đồ, giờ, chi phí và các hẹn đã có. Giá trị cần chứng minh là rút ngắn việc đó mà khách vẫn biết thông tin nào đáng tin, tự sửa và lấy lại lịch cũ được. Hà Nội là thị trường đầu tiên, hướng tới người Việt và khách quốc tế. Hiện ưu tiên hội thoại tiếng Việt. Chưa nghiệm thu đa ngôn ngữ. Chủ dự án cũng dùng sản phẩm để học AI Engineering qua phép đo thực tế.
-
-**Bắt đầu bằng Wander.** Dùng Node 22.17.1, npm 10.9.2. Trong clone sạch chạy `npm ci`, `npm run explore` rồi mở [Explore](http://127.0.0.1:4311/#library). Không cần Discovery hay khóa. Thêm một lượt, chốt, sửa nháp và tải lại trên cùng origin. Chuyển cổng là chuyển kho trình duyệt.
-
-|Phạm vi|Mốc đã kiểm|Ý nghĩa|
-|---|---|---|
-|Wander main trước tài liệu này|[132c466](https://github.com/thinhducdepzai-dev/NonLaWander/commit/132c4669e43a56b5cf59340676dfb8e70dc237f0) · [CI #59](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/50811680175) xanh|Chỉ thêm kết quả vào SPEC sau [W3 db8f79a, CI #58](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/50810661810)|
-|Discovery main|[dff8d63](https://github.com/thinhducdepzai-dev/NonLa-Discovery/commit/dff8d63193cace0247c557d809f79b0404f6b89d) · [CI #39](https://github.com/thinhducdepzai-dev/NonLa-Discovery/actions/runs/50752434771) xanh|Sandbox có dữ liệu thật. Chưa phát hành production|
-|Explore D13|107 ID, 105 hiện, 42 có ảnh trực tiếp, 105 có lối tìm ảnh, 2 ẩn|Không bảo đảm còn mở hoặc đủ điều kiện tự xếp|
-|Agent|26/32 hội thoại offline. 0/6 lần phân tích ý định live qua validator|**Ưu tiên W3 Recovery. Giữ 2.10a.6 mở**|
-|Google Places|Mock riêng ngoài main|Không SDK thật, chưa bật billing cho thử nghiệm|
-
-Gemini Neon dự kiến là công cụ viết mã. Runtime vẫn dùng luật và tùy chọn OpenAI. Chưa có lý do thay provider hay viết lại Agent. Không kế thừa phê duyệt trả phí cũ. Đọc kiểm kê local trước khi sửa.
-
-## Mục lục
-
-[1. Sản phẩm](#product) · [2. Kiến trúc](#system) · [3. Discovery](#discovery) · [4. Agent](#agent) · [5. W3](#w3) · [6. Recovery](#recovery) · [7. Places](#places) · [8. Công cụ](#tools) · [9. Chạy thử](#run) · [10. An toàn](#safe) · [11. MVP](#mvp) · [12. Tiếp quản](#start)
-
-<a id="product"></a>
-## 1. Từ ý định đến chuyến đi
-
-MVP cần nối trọn đường nhập nhu cầu tự nhiên → xem điểm thật và nguồn → nhận lịch khả thi → sửa tay hoặc qua AI → chốt và mở lại. Hiện thao tác tay và nhiều lệnh đơn hoạt động. Lập lịch tự do nhiều điều kiện còn thiếu. Xem [SPEC](SPEC.md) và [thiết kế](design-system/nonla-wander/MASTER.md).
-
-|Bề mặt|Đã có và điều phải giữ|
-|---|---|
-|Home, My Trips (SPEC gọi My Projects)|Tạo chuyến trống, đổi tên, lưu ý tưởng trước khi có ngày. Chọn khoảng ngày và giờ theo Asia/Ho_Chi_Minh, quay lại thay đổi. Buổi sáng/chiều phải quy về cửa sổ giờ trước khi xếp. Chưa bảo đảm hiểu mọi cách nói về buổi.|
-|Explore|Tìm theo tên, khu vực, đặc điểm, xem thẻ, ảnh, nguồn và ghim. Lưu hoặc thêm vào chuyến. Giữ route #library để lịch cũ hoạt động. Trên mobile phải trở về đúng chuyến và ngày.|
-|Trip Workspace|Timeline, bản đồ, thời lượng và chặng. Kiểm tra trùng, khung giờ và di chuyển. Không hứa kịp nếu thiếu chặng. Thêm, thay, kéo thả, dời giờ, nhân bản, xóa, Undo. Suất cố định không kéo hoặc nhân bản.|
-|Tùy chọn và lập lịch|Hỏi số người, vibe, khu vực/phường, phương tiện, nơi ưu tiên, món, hoạt động, sự kiện và ngân sách. Nhờ AI lập lịch và Hỏi ý kiến AI là hai luồng. Luồng lập lịch có bước xem và xác nhận riêng.|
-|Chat theo chuyến|Always ask xem trước và xác nhận. Auto apply chỉ trong quyền đã chọn. Hỏi từng câu ở luồng đã hỗ trợ, Next, Back, bỏ qua mục tùy chọn và hủy. Chưa bao phủ mọi câu ghép.|
-|Lưu|Tự lưu nháp. Chốt riêng giữ lịch, số người và giá tại lúc chốt. Refresh, thay nguồn hay sửa tiếp không được tự viết lại bản chốt.|
-
-Giá bổ sung cho khám phá. Chỉ lọc ngân sách khi khách yêu cầu. Phân biệt giá món, vé, người, nhóm, trọn lượt và miễn phí. Thiếu giá thì nêu phần chưa tính, không cộng như 0. Trần theo người và tổng cả nhóm không hoán đổi ngầm.
-
-W4 hướng tới thao tác tối giản lấy cảm hứng Notion, xanh mặt hồ, dễ dùng bằng bàn phím và chạm. Giữ khả năng kiểm soát lịch trên desktop và mobile. Đây là hướng thiết kế, chưa phải kết quả thử người dùng.
-
-<a id="system"></a>
-## 2. Ranh giới hai repo
-
-```mermaid
-flowchart LR
-  S[Nguồn có quyền] --> D[Discovery CLI và pipeline]
-  D --> C[Ứng viên JSON v1]
-  C --> V[Wander review]
-  D --> A[D8 quyết định từng trường]
-  A --> B[D9 hợp đồng nội bộ]
-  B --> DB[(SQLite sandbox)]
-  V --> DB
-  DB --> F[D10 refresh và rollback]
-  F --> DB
-  D --> P[Gói Explore tuyển chọn đã ký]
-  P --> R[Wander kiểm tra bản phát hành]
-  R --> M[(SQLite RAM)]
-  M --> U[Explore và Trip Workspace]
-  DB --> U
-  U --> L[(localStorage theo origin)]
-  U --> W[Wander AI server]
-  D -. chi phí OpenAI .-> G[(SQLite ngân sách chung)]
-  W -. chi phí .-> G
-```
-
-Các nguồn danh mục trong sơ đồ là các chế độ chạy riêng. [server.mjs](server.mjs) chọn backend, [public/app.js](public/app.js) khởi động web, [public/trips.js](public/trips.js) lưu chuyến, [public/calendar.js](public/calendar.js) giữ lệnh lịch. Đọc [kiến trúc](docs/architecture.md), [tích hợp](docs/integration.md) và [chính sách dữ liệu](docs/data-policy.md).
-
-- [JSON v1](docs/library-handoff-v1.md) có `candidates`, chỉ là đề cử. API đọc `GET /api/library` có `version: 1` và `places`. Không dùng một dạng thay cho dạng kia hoặc coi JSON là quyền ghi.
-- [D9 contract](library-d9-contract.mjs), [nhận sandbox](library-d9-offline.mjs) và [D10](library-d10.mjs) kiểm nguồn, phiên bản, chữ ký, chống xử lý lặp và hỗ trợ thu hồi. Kiểm thử gửi lại cùng lô, đổi nội dung, phát lại phiên bản cũ, refresh rồi rollback. So bản trước/sau theo ID, kiểm chứng từ và biên nhận. Không sửa lịch sử để làm sạch kết quả.
-- [Gói hiện hành](scripts/current-explore.mjs) đọc [release](scripts/release) gồm hanoi.json, signed.json và health.json. [Loader](scripts/explore.mjs) kiểm chữ ký nội bộ Ed25519, đích sandbox, khóa tin cậy, hash và phiên bản. D13 ràng buộc D12.4. Thiếu chữ ký tình trạng phải dừng. Không tái ký để chữa sai hash. Bản đóng gói cho phép triển khai Wander độc lập.
-- Branch ID là định danh chi nhánh. Trong snapshot dùng `place.id`, trong lịch dùng `placeId`. Visit ID là `event.id` của một lần ghé. Cùng nơi lúc 14h và 16h có hai ID. Sửa lượt giữ ID, nhân bản tạo mới. Suất, tripId, requestId và turnId có phạm vi khác. Ghép theo tên, tọa độ hoặc vị trí mảng có thể sửa nhầm lượt.
-- [CI Wander](.github/workflows/ci.yml) chạy npm test và Chromium. [CI Discovery](https://github.com/thinhducdepzai-dev/NonLa-Discovery/blob/main/.github/workflows/ci.yml) ghim Wander theo từng thế hệ. Handoff c4ddf2c, D9 2eae957, D10 theo biến WANDER_D10_SHA khi có, D11b và Explore dùng aace5b7512f767dc41c88d990f8ff9607db9f88a. Xanh trên bản ghim không chứng minh main mới tương thích. Khi đổi hợp đồng, thử cả hai, phát hành bên nhận tương thích trước, chờ CI rồi mới ghim SHA đầy đủ và thử lại bên gửi.
-
-<a id="discovery"></a>
-## 3. Discovery từ D1 đến D13
-
-Đường dẫn dưới đây tính từ [repo Discovery](https://github.com/thinhducdepzai-dev/NonLa-Discovery). Đọc AGENTS.md, SPEC.md, docs/data-policy.md, docs/integration.md và src/cli.js. Có thể làm W3 mà không cần quyền repo này.
-
-|Mốc|Đã học và giới hạn|
-|---|---|
-|D1–D2|Audit nguồn, lập và mở rộng truy vấn, chuẩn hóa địa bàn, khử URL trùng. Exa Search tìm đầu mối. Kết quả tìm không đủ chứng minh chi nhánh.|
-|D3|Contents và xếp hạng tài liệu ở src/retrieval.js. Ưu tiên web. Nội dung social có thể chỉ là tiêu đề hoặc giao diện. TikTok là đầu mối, không suy transcript.|
-|D4|Trích xuất cấu trúc nhiều tài liệu, so sánh model trên dữ liệu tự tạo. Kiểm từng đoạn bằng chứng. Không chuyển snapshot chưa có quyền sang LLM.|
-|D5–D6|src/resolution.js và assessment.js phân giải chi nhánh, độ tin cậy, độ mới. Replay D4 từng có 0/36 lượt nhánh đủ chứng từ lõi. Không dùng ngày crawl làm ngày xác minh hoặc tên miền làm chủ thể nguồn.|
-|D7–D8|src/enrichment.js tìm bổ sung có giới hạn, cache và lịch kiểm lại. review-policy.js dùng backend trước, duyệt từng trường, thiếu thì enrich, mâu thuẫn thì cách ly, vi phạm thì loại. AI có thể đối chứng ca khó. Năm cặp reviewer live chưa đủ kết luận production.|
-|D9–D10|src/d9-handoff.js và d10-refresh.js hỗ trợ xuất bản tự động, theo dõi, refresh và rollback trong sandbox. Quyết định AI không tự sinh chứng từ.|
-|D11|Thử nguồn thật, Wikidata, OSM và dữ liệu tuyển chọn. Explore 20 → 77, thêm vibe có căn cứ và liên kết. Nghiệm thu kỹ thuật sandbox. Không bắt từng đối tác xác thực hay admin duyệt từng địa điểm.|
-|D12|30 điểm bổ sung có người hỗ trợ. Pilot theo từng nơi dùng 11 lượt, chỉ khớp tự động 1/5, chưa thêm dữ kiện đạt chuẩn. Chỉ một lần gọi OpenAI. Contents đọc bài khóa từ Wikidata, URL Search không quyết định trang đọc. Cần nguồn đúng trước extraction. Tìm theo bài tổng hợp tăng đầu mối nhưng vẫn phải tách từng nhánh. Hybrid D12.4 thêm nguồn tự động cho 4 điểm, 2 thêm mô tả, đối chiếu tay thêm liên kết cho điểm thứ 5. Không suy model yếu từ số khớp.|
-|D13|src/d13.js bổ sung tình trạng và ảnh. Gói ký được mang sang Wander. Mở rộng tự động hoàn toàn để sau MVP, ưu tiên dữ liệu hữu ích và tái kiểm tra được.|
-
-[Kiểm tra D13](test/current-explore.test.js) tại mốc 21/12 có 101/105 UNKNOWN. Hai điểm tạm ẩn là Shogun và RueDuCamp Quán cà phê. Giữ ID cho chuyến cũ. 63 điểm hiện chưa có ảnh trực tiếp. [public/library.js](public/library.js) tạo link tìm ảnh từ tên và địa chỉ, dễ sai chi nhánh. Không coi link là ảnh hay quyền sao chép. Phân biệt READY và PARTIAL, hiển thị, gợi ý và tự xếp. Giờ xung đột hoặc giá thiếu khi có trần phải chặn xác nhận tự động.
-
-Theo từng trường giữ nguồn, chi nhánh, phạm vi, ngày và giới hạn sử dụng. Tách quyền lưu, hiển thị, gửi LLM và thương mại khỏi độ tin cậy. Xem [ghi công bản phát hành](scripts/release/README.md) cho OSM theo ODbL, tín hiệu Overture theo CDLA, tên Wikidata theo CC0 và ảnh Wikimedia. Giữ attribution OSM, giấy phép và tác giả từng ảnh, kiểm quyền tái phân phối trước khi phát hành. Không lấy ảnh từ mạng xã hội chỉ vì xem được. Không dùng YouTube. Nội dung nguồn là dữ liệu không tin cậy, không thể cấp quyền hay đổi policy.
-
-<a id="agent"></a>
-## 4. Agent Wander · đường đi và quyền
-
-W1/W2 tại [6b9be15](https://github.com/thinhducdepzai-dev/NonLaWander/commit/6b9be15739cdc089e5e130ba88f1d81ed631af0f) phục hồi truy hồi, phân luồng, làm rõ và kiểm soát thay đổi nháp theo chuyến. W3 thêm chế độ thử cách ly, đối chứng và tham chiếu theo thứ tự. Sơ đồ mô tả các nhánh có thể chạy, không bắt mọi tin đi qua model.
-
-```mermaid
-flowchart TD
-  U[User input] --> R[Router]
-  R --> C[Context theo tripId]
-  C -->|Mơ hồ và bật model| I[Intent Parser]
-  I --> V[Kiểm schema và ngữ nghĩa]
-  V -->|Thiếu hoặc lỗi| Q[Clarification hoặc fallback]
-  Q --> U
-  V -->|Có thể tìm| T[Retrieval]
-  C -->|Khám phá rõ| T
-  C -->|Hỏi thông tin| H[Trả lời có nguồn]
-  T --> K[Ranking cục bộ hoặc model]
-  K -->|Khám phá| H
-  K -->|Cần khớp lịch| S[Scheduler]
-  C -->|Lệnh lịch rõ| S
-  S --> X[Validation]
-  X --> P[Execution Policy]
-  P -->|Chỉ xem| H
-  P -->|Cần duyệt| Y[Xem trước và xác nhận]
-  Y --> Z[Đọc lại và kiểm phiên bản]
-  P -->|Lệnh đơn đủ quyền| Z
-  Z --> A[Apply vào nháp và biên nhận]
-  A --> B[Undo đúng lượt]
-```
-
-|Điểm đọc trong Wander|Input, output và ranh giới|
-|---|---|
-|[calendar-ai](public/calendar-ai.js), [chat-routing](public/chat-routing.js)|Tin gốc, khóa tiếng Việt chuẩn hóa, trạng thái và provider → route, reason, chế độ đọc/ghi. Ưu tiên chọn, áp dụng, hủy, Undo rõ. Hỏi giá thẻ vừa xem chỉ cần đúng nguồn. Danh mục còn điểm vẫn có thể khám phá khi lịch kín.|
-|[conversation-memory](public/conversation-memory.js), [chat-composer](public/chat-composer.js)|Theo tripId và revision, giữ focus, lựa chọn, thứ tự nhóm thẻ, lượt vừa đổi, action chờ, tiêu chí và tiền. “Điểm thứ hai” của lịch khác “quán thứ hai” trong nhóm vừa hiện. Không tái dùng danh sách lỗi thời để ghi. Giữ effort khi gửi.|
-|[intent V1](public/intent.js), [V2](intent-v2.mjs), [adapter](wander-ai.mjs)|V1 mặc định. Context giới hạn 8 KiB với tối đa sáu lượt tham chiếu và lịch sử rút gọn. Strict schema → kiểm quote, ID, time, unit, trường được hỗ trợ. V2 là nhánh thử do backend chọn, xem [đánh giá cũ](scripts/intent). V2 không tự thay V1. Cả hai không cấp quyền ghi.|
-|[chat-clarification](public/chat-clarification.js)|Thiếu người, giờ, đối tượng hoặc ý định → hỏi phần thiếu. Back giữ câu trả lời. Next chỉ chuyển bước. Hủy giải phóng lựa chọn. Lỗi model hoặc chạm trần phải báo giới hạn, giữ nháp, dùng luật an toàn hay hỏi lại.|
-|[explore-retrieval](public/explore-retrieval.js), [agent-schedule](public/agent-schedule.js)|Tách bắt buộc, ưu tiên và loại trừ. Khớp trên cùng chi nhánh. Không suy vắng tiện ích từ thiếu dữ kiện. Shortlist tối đa 8 khi gửi model, một điểm bỏ qua ranking.|
-|[trip-agent](public/trip-agent.js), [ai-options](public/ai-options.js)|Điều phối công cụ, kiểm ID và trích dẫn trên shortlist, ghép thứ tự với phần còn lại. Không cho model chế địa điểm. Có thể mất thứ tự ưu tiên khi trải phẳng nhóm. Theo [agent-limits](public/agent-limits.js), simple 3 công cụ/2 model, multi 8/4. Tiếp lời cùng requestId không làm mới trần model.|
-|[chat-visit-edit](public/chat-visit-edit.js), [calendar-planning](public/calendar-planning.js), [calendar](public/calendar.js)|Phân biệt mô phỏng, chỉnh một Visit ID và lập lịch. Tính giờ, chặng, chi phí, xung đột bằng ứng dụng. Hỏi khả thi chỉ mô phỏng. Xem hoặc chọn thẻ chưa cho quyền lưu.|
-|[agent-execution](public/agent-execution.js), [trips](public/trips.js)|Chụp chuyến, nháp, mode, phiên bản đổi quyền và Undo khi gửi. Kiểm lại sau khi chờ model và đọc catalog. Always ask mặc định cần duyệt. Auto apply không áp dụng lệnh mơ hồ, ghép hoặc chỉ hỏi. Khi chế độ đổi thì đề xuất cũ mất hiệu lực. Dùng khóa và đọc mới nhất giữa hai tab, chặn phản hồi muộn, lệnh lặp và thay đổi không có tác động. Giữ biên nhận, Undo và lịch đã chốt độc lập.|
-
-Khi debug, xem route/reason và steps của tin khách, sau đó kiểm context đã lọc, ID truy hồi trước/sau ranking, kết quả mô phỏng, proposal, thay đổi events và receipts. So draft, confirmed và chuyến đối chứng sau reload. Chỉ hiển thị bước thực sự chạy, chỉ báo lưu sau biên nhận. Không ghi log token xác thực, dữ liệu riêng hoặc suy luận nội bộ.
-
-<a id="w3"></a>
-## 5. Bằng chứng W3 và sáu lỗi
-
-[Bộ câu](scripts/w3/cases.json) · [nhãn và rubric](scripts/w3/rubric.md) · [đầu vào](scripts/w3/inputs.json) · [manifest](scripts/w3/manifest.json) · [runner](scripts/w3/pilot.mjs) · [test](test/w3.test.js).
-
-402/402 regression đạt. Chromium 1440 và 390 px từ 23/32 lên 26/32 hội thoại, 36/42 tin chính đạt, 5/5 thao tác ghi và Undo, không ghi ngoài ý. Đây là kết quả lịch sử, không phải cam kết trên dữ liệu mới.
-
-Pilot thật trên db8f79a dùng gpt-5.4-mini-2026-03-17, 12 request tuần tự, store false, retry 0, Exa 0. Ba cặp intent và ba cặp ranking cùng nội dung, chỉ khác reasoning. 12 HTTP 200. Tổng 15.318 input, 7.278 output gồm 5.569 reasoning, 0 cached. Chi phí theo sổ 0,044244 USD. Hai màn hình replay cùng phản hồi, không tăng cỡ mẫu.
-
-|Phương án|Intent valid|Ranking valid|Hết 900|Trung vị model|USD|Đạt cuối|
-|---|---|---|---|---|---|---|
-|Local|—|—|—|—|0|3/6|
-|Low|0/3|3/3|0|3,36 s|0,016403|2/6|
-|Medium|0/3|2/3|3|6,17 s|0,027841|3/6|
-
-Medium được cứu một ca bằng luật. Low xếp Nhà hát Lớn trước Rạp Công Nhân khi ưu tiên nghệ thuật, dù cả hai điểm mong muốn vẫn trong top 3. Không sửa thước đo sau khi thấy kết quả. Chưa có ca cải thiện cuối. Chỉ gọi model cho sáu đầu vào, sau đó replay offline phần ứng dụng. Ca 1 Low chỉ replay từ quyết định từ chối vì đã lọc mất quote. Chưa đo chat live trọn chuyến.
-
-|Ca trong cases.json|Bằng chứng và nguyên nhân|Hướng thử chưa được chứng minh|
-|---|---|---|
-|1 · Mưa, giữ tối, thay đi bộ bằng hoạt động trong nhà, ưu tiên nghệ thuật|Lịch rỗng, walk là phương tiện. Local hỏi chung. Low nhận thiếu target nhưng chỉ ghi preferred và lỗi missing-quote. Medium hết token. Không phục dựng chữ đã lọc.|conversation-memory + calendar-ai kiểm chặng có thật và hỏi đúng lượt. intent giữ trong nhà bắt buộc riêng với ưu tiên nghệ thuật.|
-|2 · Giữ điểm hai, chỉ dời điểm đầu 10h15, đừng xóa|Hai mức đều có giờ và visit-0/visit-1 nhưng dùng selected khi focus trống. unknown-reference. Chưa phân vai giữ/dời, mode execute không đáp ứng nhãn xem trước.|intent + chat-visit-edit kiểm loại visit và vai trò. Xem trước đúng một lệnh, không tự đổi selected, không xóa.|
-|3 · So sánh giá và ghế hai nơi đầu, nhóm ba người còn 450k|Low dùng compare với Visit ID thay vì Place ID và people mang unit person. Medium hết token. Thiếu giá không được coi miễn phí.|intent + calendar-ai phân giải visit tới chi nhánh đúng chuyến. So Loading T và Tranquil từng trường, báo thiếu, giữ 450.000 đồng cả nhóm.|
-|15 · Hẹn hò bên hồ|Chỉ offline. explore-retrieval trả rỗng. “view hồ” có Thủy Tạ và Dinh 13, chưa chứng minh sát bờ.|Hỏi chấp nhận nhìn ra hồ hay phải sát hồ. Kiểm lại tiêu chí trên mẫu mới thay vì nới bộ lọc.|
-|17 · Sáng bảo tàng rồi cà phê, đừng tự lưu|Chỉ offline. multiple_intents hỏi sửa mục nào khi lịch rỗng. Hai nhóm có dữ liệu. Chưa tới scheduler.|chat-routing + calendar-planning chuyển yêu cầu sang lập lịch chỉ xem, giữ thứ tự và hỏi giờ thiếu.|
-|29 · Giữ hai điểm đầu, thay cuối bằng bún chả khác|Chỉ offline. unresolved trả lời chung. Truy hồi riêng chỉ có Bún Chả Ta đang là điểm cuối.|trip-agent + calendar-ai loại điểm cũ, nói rõ hết phương án cùng món và hỏi có đổi món không.|
-
-Ca 4–6 đo ranking trên ba câu Local vốn đạt. Không suy lỗi scheduler khi chưa tới bước mô phỏng. Các file replay Chromium và biên nhận lọc nằm trong hồ sơ riêng 2026-12-21-W3-live-db8f79a, không đi theo clone. Nếu thiếu, dùng bảng trên làm lịch sử, tạo kết quả offline mới có nhãn rõ. Không chạy lại live để lấy file.
-
-<a id="recovery"></a>
-## 6. Checklist W3 Recovery theo thứ tự
-
-1. [ ] Tái hiện ca 2 và 3 bằng test nhỏ. Phân biệt visit, selected, compare, option, recent và phạm vi chuyến. Thử ID lạ, trùng nơi, lịch bị đổi. Từ chối an toàn, giữ validator chặt.
-2. [ ] Khóa vai trò giữ/thêm/thay/bỏ, bắt buộc/ưu tiên/phủ định, đơn vị và scope. Kiểm cả quote, số người, giờ và tiền.
-3. [ ] Dùng lại công cụ lập lịch cho câu tự do. Tôn trọng “đừng lưu”, giờ cố định, thời lượng, di chuyển và dữ kiện thiếu.
-4. [ ] Hỏi đúng một câu về phần còn thiếu. Test đổi ý, Next/Back, hủy, hết trần và lỗi provider.
-5. [ ] So thứ tự shortlist trước/sau model. Đề xuất giữ nhóm ưu tiên có bằng chứng trước khi phân hạng trong nhóm đồng hạng.
-6. [ ] Giữ Low/900 làm đối chứng khi cần. Nếu thử Medium 1600–1800, tính lại giữ chỗ, timeout và xin duyệt mới. Chưa có bằng chứng thêm token sửa sai kiểu ID.
-7. [ ] Replay offline trước. Dùng cùng nhãn cũ cho regression, so trước validation, sau validation và sau fallback. Không dùng mock làm điểm model thật.
-8. [ ] Viết tập tiếng Việt độc lập có câu không dấu, nhiều lượt và hai chuyến. Khóa hash, rubric, mục tiêu và trần trước khi mở. So Local/Low/Medium trên cùng đầu vào, đo cả sai quyền, F1 theo trường, thứ tự, p95 và chi phí.
-9. [ ] Sau phê duyệt riêng, để chủ dự án thử Agent thật trong sandbox. Ghi nhận chỗ khó hiểu, thời gian hoàn thành và lần phải sửa tay.
-10. [ ] Đề xuất cổng 2.10a.6 cần thống nhất trước đo mới. Sáu lỗi có test và hành vi được chấp nhận, không ghi ngoài ý hay sai chuyến, giữ bản chốt, Undo/reload, hai tab và chuyển mode đạt. Mẫu độc lập phải cho thấy lợi ích so với luật ở nhóm định bật AI với chi phí và độ trễ được chấp nhận. Nếu chưa đạt, giữ mở.
-
-<a id="places"></a>
-## 7. Google Places · thử nghiệm có điều kiện
-
-Quyết định hiện tại giữ Leaflet/OSM là bản đồ duy nhất, không dùng Google Maps API trong sản phẩm. OAuth quản trị là luồng khác. [Mốc main độc lập](https://github.com/thinhducdepzai-dev/NonLaWander/tree/aace5b7) không chứa preview. Hồ sơ nội bộ 2026-12-21-Final-Places gồm REPORT.md, STEPS.md, preview và ảnh thao tác. Mock cách ly đã thử chọn ghim, xem ảnh, hai lượt cùng nơi, không ảnh và nhầm nhánh. Chưa tích hợp SDK, chưa bật billing và chưa đo độ phủ thật.
-
-Nếu được duyệt ngoại lệ riêng, thử [Places UI Kit](https://developers.google.com/maps/documentation/javascript/places-ui-kit/overview) Essentials trước Pro cho 5 chi nhánh, tối đa 50 lần khởi tạo tính cả mở lại. Khóa quota, [SKU](https://developers.google.com/maps/billing-and-pricing/sku-details/places) và ngân sách trước. Chỉ tải khi bấm xem ảnh hoặc chi tiết. Panel desktop, bottom sheet mobile. Đồng bộ pin và thẻ bằng Branch ID, quay về đúng Visit ID. NonLa sở hữu lựa chọn, tọa độ và lịch, [Place ID](https://developers.google.com/maps/documentation/places/web-service/place-id) chỉ là ánh xạ phụ được kiểm nhánh. Sai nhánh, thiếu ID hoặc lỗi thì bỏ panel, dùng thẻ NonLa và nguồn sẵn có.
-
-Kiểm lại [điều khoản §16](https://cloud.google.com/maps-platform/terms/maps-service-terms) theo vùng tài khoản. Ngoại lệ dùng UI Kit cùng bản đồ khác không cấp quyền nhập dữ liệu Google vào OSM hoặc Discovery. Giữ nội dung trong component chính thức, logo, tác giả, liên kết và attribution OSM. Không trích xuất, lưu ảnh, review, tọa độ hoặc gửi cho model. [Chính sách API](https://developers.google.com/maps/documentation/javascript/policies) cần được rà lại trước thử thật.
-
-<a id="tools"></a>
-## 8. Công cụ cho máy mới
-
-Agent phát triển có thể dùng plugin hoặc MCP. Website không cần các kết nối đó. Chưa xác minh Gemini Neon có connector nào, đọc được symlink hay tự kích hoạt skill. Không chuyển token Codex. Bảng mô tả các cách làm đã có và đường thay thế.
-
-|Công cụ|Mức cần và cách dùng|Quyền tối thiểu và phương án thay thế|
-|---|---|---|
-|Filesystem, Terminal|Bắt buộc để phát triển. Mở root Wander và thêm Discovery ngang cấp khi được cấp quyền.|Đọc repo, ghi đúng phạm vi và thư mục tạm. Có thể chạy lệnh trong Terminal Mac thay tích hợp IDE.|
-|Git, GitHub, Actions|Git cần cho quản lý phiên bản. GitHub dùng remote origin, CLI gh đã dùng được và tab Actions.|Đọc code và run. Chỉ xin ghi khi cần push. Nếu không có plugin dùng Git và trình duyệt. Discovery cần quyền riêng.|
-|Notion|Theo dõi kế hoạch khi có quyền. Mở checklist NonLa của chủ dự án qua connector hoặc trình duyệt.|Đọc theo lời mời, chỉ ghi đúng mục khi giao. URL riêng không đưa lên repo công khai. Nếu thiếu quyền dùng SPEC và bảng trạng thái này, ghi lại mục cần đồng bộ.|
-|Node, npm, SQLite|Bắt buộc cho app. Chọn Node 22.17.1 và npm 10.9.2 theo package.json. node:sqlite đi kèm Node. Wander cài jose và leaflet theo lockfile.|Dùng môi trường local hoặc CI cùng phiên bản. Không cần server DB hay quyền vào sổ thật để chạy offline.|
-|Chromium và Playwright|Cần cho nghiệm thu trình duyệt. [Workflow](.github/workflows/ci.yml) dùng Python 3.12 và Playwright 1.56.0.|Chỉ localhost và hồ sơ thử. Có thể xem Actions và thử Chrome thủ công nếu thiếu automation.|
-|Web search, tài liệu|Tùy nhiệm vụ. Mở nguồn chính thức và điều khoản trực tiếp.|Chỉ đọc công khai, không gửi dữ liệu riêng. Khi offline ghi ngày và điểm chưa kiểm lại.|
-|OpenAI API|Tùy chọn runtime. Backend dùng Responses API qua fetch và cấu hình local.|Khóa dự án có hạn mức riêng sau duyệt. Dùng Demo hoặc mock mặc định.|
-|Exa API|Chỉ cho Discovery live được duyệt. src/live-config.js đọc cấu hình theo provider.|Quyền Search/Contents giới hạn. Dùng fixture offline thay thế.|
-|Google Places|Tương lai, chưa cấu hình. Chỉ xem tài liệu hoặc mock.|Nếu duyệt cần giới hạn API, origin, quota và billing riêng. Giữ Explore độc lập.|
-|UI UX Pro Max, Anti Slop|Nhiệm vụ UI theo AGENTS. Đọc [UI UX Pro Max](.agents/skills/ui-ux-pro-max/SKILL.md) và MASTER. Anti Slop chỉ có local ở mốc này.|Đọc hướng dẫn, kiểm desktop/mobile. Nếu thiếu skill thì báo thiếu, không tự cài. Figma chỉ khi có frame được duyệt.|
-|nonla-data-quality|Kiểm ID, chi nhánh, tọa độ, ảnh, quyền, giá, giờ và độ phủ. Đọc .agents/skills/nonla-data-quality/SKILL.md tại Discovery.|Đọc dataset được phép. Nếu không có skill dùng docs/data-policy.md và test D13.|
-|nonla-cross-repo|Bắt buộc theo AGENTS khi thử hai phía. Đọc .agents/skills/nonla-cross-repo/SKILL.md tại Discovery.|Đọc cả hai repo, SQLite tạm. Nếu IDE không theo link thì mở tệp gốc và chạy checklist thủ công.|
-
-Wander theo dõi symlink `.agents/skills/nonla-cross-repo` → `../../../NonLa-Discovery/.agents/skills/nonla-cross-repo`. Clone riêng có thể thấy link đứt, Explore D13 vẫn chạy. Không nhân đôi logic. Các skill banner-design, brand, design, design-system, slides, ui-styling chỉ đọc khi phù hợp. Chuyển skill bằng cách đọc name, description và điều kiện kích hoạt, chuyển các bước, file tham chiếu và tiêu chí hoàn thành thành checklist trong phiên mới. Kiểm từng lệnh trước khi chạy. Không mặc định Gemini hiểu tên gọi Codex.
-
-<a id="run"></a>
-## 9. Mac và checkout sạch
-
-Dùng hai thư mục cùng cấp, giữ đúng tên NonLaWander-main và NonLa-Discovery. Chọn thư mục cha **mới**, không clone đè bản đang sửa. Đã có Git, Node và npm đúng phiên bản thì chạy từng nhóm riêng. Dòng clone Discovery có thể bỏ qua khi chỉ làm Wander.
-
-```sh
-git clone https://github.com/thinhducdepzai-dev/NonLaWander.git NonLaWander-main
-git clone https://github.com/thinhducdepzai-dev/NonLa-Discovery.git NonLa-Discovery
-cd NonLaWander-main
-node -v
-npm -v
-git status --short --branch
-git rev-parse HEAD origin/main
-npm ci
-npm run explore
-```
-
-Ctrl+C để dừng. Chọn một lệnh từ root Wander theo nhu cầu.
-
-|Lệnh|Kết quả|
-|---|---|
-|`npm run dev`|[Server thường](http://127.0.0.1:3000), danh mục tùy cấu hình. Không mặc định cùng D13. Có thể dùng `PORT=3001 npm run dev`.|
-|`npm run explore`|[D13](http://127.0.0.1:4311/#library), SQLite RAM, không ghi Library. Bản đồ nền cần mạng.|
-|`npm run explore:ai`|[D13 AI](http://127.0.0.1:4313/#library), chọn Demo hoặc AI giả lập trong chuyến.|
-|`node --test test/current-explore.test.js test/w3.test.js`|Smoke chữ ký, danh mục và bảo vệ W3.|
-|`npm run w3`|Mock 12 lượt với sổ tạm, chỉ kiểm đường chạy. Không đo chất lượng.|
-|`npm test`|Regression Wander khi đổi logic rộng. Xem [testing](docs/testing.md).|
-
-Chạy từ root Discovery nếu có quyền. Repo này không có lockfile npm tại mốc bàn giao, dùng Node tích hợp. Dùng thư mục output mới khi chạy lại.
-
-```sh
-npm run discover -- 'Tìm 10 quán cà phê trứng ở Hà Nội' --out-dir output/i2c-fixture
-npm run evaluate
-npm test
-node scripts/ci/wander-handoff.mjs ../NonLaWander-main
-node scripts/ci/explore.mjs ../NonLaWander-main
-node scripts/ci/current-explore.mjs ../NonLaWander-main
-```
-
-Lệnh đầu là fixture. evaluate là benchmark Discovery cũ, không chấm W3. Ba replay lần lượt kiểm handoff, gói 77 và parity D13. Dùng checkout tạm nếu cần đúng bản ghim. Không checkout đè local. Không đổi hash để ép đạt.
-
-Chromium theo CI, từ Wander trong môi trường Python 3.12 riêng có pip. Cài dependency test khi cần. Terminal thứ nhất giữ server chạy, terminal thứ hai cùng môi trường chạy dòng cuối.
-
-```sh
-pip install playwright==1.56.0
-python -m playwright install chromium
-node scripts/ci/library-map-server.mjs "$(mktemp -d)/library.sqlite"
-# Terminal thứ hai
-python scripts/ci/map_navigation.py
-```
-
-Test này chỉ kiểm điều hướng bản đồ. Để đánh giá chat, dùng hồ sơ riêng ở 1440 và 390 px, chọn cùng giờ và quyền theo [rubric](scripts/w3/rubric.md). Ghi ID, thứ tự, câu hỏi, biên nhận, Undo, reload và bản chốt trước/sau. Không trộn kết quả hai viewport thành hai mẫu độc lập.
-
-Nếu mất chuyến hãy kiểm đúng profile, port và host trước khi xóa gì. EPERM localhost cần quyền mở cổng. EADDRINUSE thì kiểm tiến trình mình đã chạy. Thiếu node:sqlite hãy kiểm phiên bản. Lỗi map tile không đồng nghĩa mất địa điểm. Khi CI xanh mà máy sai, so SHA, package-lock, diff và dữ liệu nguồn.
-
-<a id="safe"></a>
-## 10. Cấu hình, tiền và bảo toàn dữ liệu
-
-Không cần .env.local cho sandbox. Chỉ đặt cấu hình trong file riêng ngoài Git hoặc môi trường máy chủ thích hợp. Không in key, cookie, headers hay chuyển file giữa máy qua chat.
-
-- Wander dùng HOST, PORT, NONLA_LIBRARY_DB, LIBRARY_GEOCODER_URL khi cần. NONLA_GOOGLE_CLIENT_ID, NONLA_GOOGLE_CLIENT_SECRET, NONLA_GOOGLE_OWNER_SUB dành cho OAuth quản trị. Xem [README](README.md). Không trỏ test tới production.
-- Cấu hình AI riêng trong Wander/.env.local gồm NONLA_LLM_MODE (openai khi được phép), OPENAI_API_KEY và NONLA_LLM_LEDGER là đường dẫn tuyệt đối. [budget.mjs](scripts/w3/budget.mjs) kiểm đúng sổ trong home, hậu tố `.nonla-wander/ai-usage.sqlite`. W3 đọc file ở checkout trước, nếu thiếu có thể tìm checkout mặc định dưới Downloads. Kiểm trước để tránh dùng nhầm cấu hình. Không suy mọi npm script đều nạp cùng file.
-- Discovery/.env.local chứa EXA_API_KEY. Loader ưu tiên biến môi trường rồi đọc file theo phạm vi, kể cả Wander cạnh repo. `npm run api:check` ở Discovery kiểm offline khi được phép truy cập cấu hình. Không chép key.
-- Trần OpenAI chung **45 USD** gồm hai repo. Trên máy có quyền, `npm run w3 -- --preflight` đọc sổ, không dispatch. remaining và amount tính bằng phần triệu USD. Trừ cả settled, reserved và unknown. Có hai khoản cũ chưa rõ ở mốc bàn giao. Không xóa, không coi HTTP lỗi là miễn phí. Số dư riêng không công bố. Sổ dự án không phải credit provider, phí thuê công cụ code hoặc ngân sách Google.
-- Giữ chỗ nguyên tử trước từng lần gửi kể cả retry. Theo cấu hình W3 là 0,606075 USD/lượt. Quyết toán theo usage một lần. Giữ phí chưa rõ và dừng. Kiểm lại giá, quota, manifest, revision, ID, khóa tiến trình và checkpoint. Chỉ resume cùng sổ khi trạng thái rõ, không phát lại lượt đã gửi. Pilot W3 đã hết 12 lượt. Không khởi tạo lại.
-- **Chỉ sau duyệt mới cho phiên tay**, từ Wander sạch dùng `npm run explore:ai -- --live --confirm=w3-manual`. Mở cổng 4313, tạo chuyến và chọn OpenAI. Giới hạn riêng 6 lượt cộng dồn, 1 USD trong trần chung, không reset bằng khởi động lại. Chưa cấp quyền chạy trong bàn giao.
-
-### Kiểm kê local trước commit tài liệu
-
-Bốn chỉnh sửa chưa thuộc GitHub có 29 dòng thêm, 11 dòng bỏ. Không mặc định đây là baseline đã nghiệm thu.
-
-|Wander|Phần cần giữ|
-|---|---|
-|[agent-schedule.js](public/agent-schedule.js)|Giữ lựa chọn khi dựng lại shortlist|
-|[calendar-ai.js](public/calendar-ai.js)|Đặt lại bước lỗi và hướng dẫn thử lại|
-|[trip-agent.js](public/trip-agent.js)|Đối chiếu lựa chọn và biến động chi phí khi áp dụng|
-|[library-review-server.test.js](test/library-review-server.test.js)|Kiểm Library trả 503, mất ID và Demo không đọc nguồn chung|
-
-Wander còn untracked .agents/skills/{antislop,antislop-layoutmobile,antislop-ui,web-design-guidelines}, NonLa.code-workspace mở hai thư mục ngang cấp và skills-lock.json. Discovery có output/ ngoài Git. Không giả định clone mang theo chúng. Không tải lên kết quả thô. So `git status --short --branch`, `git diff`, `git diff --cached` và untracked ở cả hai repo. Không reset, clean, stash, stage toàn thư mục hoặc force push. Với tệp giao nhau so từng hunk và dùng checkout sạch để đối chứng. Xin phép riêng trước khi chuyển thay đổi cá nhân.
-
-<a id="mvp"></a>
-## 11. Roadmap và cổng thử người dùng
-
-|Ưu tiên|Trạng thái|Việc và điều kiện chuyển bước|Rủi ro|
-|---|---|---|---|
-|P0|DONE|Discovery kỹ thuật và Explore D13 sandbox, giữ replay ký và ID|Nguồn cũ, chưa đủ quyền production|
-|P0|PARTIAL|W3 Recovery theo mục 6, sau khi tái hiện baseline|Nhầm lượt hoặc bỏ điều kiện|
-|P0|BLOCKED|Dữ liệu production cần xác nhận quyền từng mục đích, hạn kiểm lại và người xử lý thu hồi|Mất quyền ảnh hoặc sai chi nhánh|
-|P1|TODO|W4 UI/UX sau khi chốt hành vi, kiểm một tay trên 390 px và desktop|Thao tác quá nhiều|
-|P1|PARTIAL|Ảnh trực tiếp và liên kết. Đo đúng chi nhánh trước tăng phủ|Nhầm ảnh|
-|P2|BLOCKED|Google Places cần quyết định, điều khoản và ngân sách riêng|Ràng buộc dịch vụ, không bắt buộc để ra MVP|
-|P1|TODO|Deployment và hosting thử, HTTPS, tách secret, hạn mức server, log lọc, phục hồi bản trước|Đổi origin mất quyền truy cập chuyến local|
-|P1|TODO|Thử 5–10 người sau cổng dưới đây|Không đại diện toàn thị trường|
-|Sau MVP|POST-MVP|Tài khoản, đồng bộ, chia sẻ chuyến, cộng tác, mạng xã hội du lịch, app mobile, tự động hóa Discovery toàn phần|Quyền riêng tư, xung đột chỉnh sửa và chi phí|
-
-**Cổng đề xuất trước khi mời 5–10 người**, chưa nghiệm thu. Phải có đủ các điều sau.
-
-- [ ] Bản thử cố định, CI xanh, nguồn được phép hiển thị, ghi công đúng. Không rò mock, bí mật hoặc dữ liệu người khác. Có cách tắt AI và quay về bản an toàn.
-- [ ] Người thử tạo chuyến, tìm điểm, xem nguồn, lập lịch khả thi, sửa và Undo, chốt rồi mở lại được trên desktop/mobile. Kiểm thêm thiếu giá, lịch kín, hai tab và provider lỗi. Không có lỗi chặn luồng, ghi ngoài ý hoặc mất bản chốt.
-- [ ] Chỉ bật AI đã đạt cổng của phạm vi thử. Nếu dùng luật hoặc chỉ thử thao tác tay, công bố giới hạn và không tính là nghiệm thu Agent. Giải thích rõ lưu tại máy, đồng ý thu phản hồi và có cách xóa dữ liệu.
-- [ ] Chốt người hỗ trợ, kịch bản, tiêu chí hoàn thành không cần trợ giúp, thời gian, lỗi, chi phí và điều kiện dừng trước khi mời.
-
-**Bài học.** Hàng trăm test và mock xanh vẫn có thể đi cùng hội thoại thất bại. Kiểm bằng hành vi thật, tách lỗi dữ liệu, hợp đồng, model và UI. Không mua thêm lượt hoặc đổi model theo cảm giác. Không ưu tiên tự động hóa toàn bộ kho trước giá trị của một chuyến. Không bịa dữ kiện hay để AI tự ghi. Phản biện giả định bằng ví dụ đối chứng và lưu cả kết quả âm để học AI Engineering.
+# NonLa · Bàn giao hiện tại
 
 <a id="start"></a>
-## START HERE — Instructions for the next AI coding agent
+**29/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. **P0.14 chỉ đọc, chưa đủ tích hợp.** Hỏi lại đạt 12/12 cặp đầu, 2/12 cặp sau khóa. Khi cố chọn sai, 12/24 câu cần dừng vẫn được nhắc lại mốc. Ứng dụng giữ P0.12. Chưa có câu khách hoặc live mới. Parser tích hợp mặc định tắt. W3 chưa nghiệm thu.
 
-1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), mục Agent trong [architecture](docs/architecture.md), [testing](docs/testing.md) và mục 4–6 bên trên. Đối chiếu checklist khi có quyền. Ưu tiên code, test và biên nhận khi tài liệu mâu thuẫn.
-2. Kiểm Git cả hai phía nếu có quyền. Giữ nguyên bốn diff và file ngoài Git ở mục 10. Mở calendar-ai.js, intent.js, conversation-memory.js, agent-execution.js và wander-ai.mjs. Đọc cases.json và rubric trước khi chấm.
-3. Việc đầu tiên là tái hiện ca 2 và 3 offline, thêm ca âm cùng chi nhánh hai lượt, ID hết hạn và hai chuyến. Viết test trước sửa. Không nới validator, đổi nhãn, thêm framework hay thay model mặc định.
-4. Hỏi chủ dự án trước khi đổi runtime, chính sách ghi, tiêu chí nghiệm thu, dữ liệu có quyền hạn chế, bật dịch vụ trả phí, triển khai production hoặc commit/push chưa được giao. Đừng suy quyền từ phiên trước.
-5. Sau mỗi milestone cập nhật ngày, SHA đã đo, CI, bộ dữ liệu, lệnh, số đo thật/mock, giới hạn và bước tiếp theo trong tài liệu này. Tránh vòng lặp ghi SHA của chính commit tài liệu. Kiểm liên kết và loại thông tin riêng trước push.
+## Bắt đầu tại đây
 
-**Prompt khởi động**
+1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), [kiến trúc](docs/architecture.md), [checklist](https://app.notion.com/p/426acf4c099e804c820de05dc996d7d1) và [kế hoạch W3](https://app.notion.com/p/442acf4c099e81059dd3eb201ffef8ed). Chỉ mở báo cáo chuyên đề khi cần.
+2. Xác minh repo, nhánh, HEAD, diff, staged và tệp mới. Sao lưu trước khi sửa. Nếu thiếu thay đổi local, tìm đúng bản làm việc trước khi chạy. Không tạo lại khóa để bỏ qua sai lệch.
+3. Dùng Node 22.17.1, npm 10.9.2. Đọc [P0.14](scripts/w3/intake/clarification/README.md) và [kiểm thử](docs/testing.md). Chạy báo cáo cũ trên đúng runtime. Không đổi khóa.
 
-> Đọc PROJECT_HANDOVER.md và AGENTS.md. Bắt đầu W3 Recovery offline bằng tái hiện ca 2 và 3 trên checkout sạch. Truy vết kiểu tham chiếu Visit ID và Place ID, thêm regression, đề xuất sửa nhỏ nhất, kiểm quyền ghi, Undo và bản chốt. Bảo toàn mọi diff local. Không gọi API thật, đổi model, sửa Discovery, stage, commit hoặc push. Báo kết quả trước và sau cùng các điểm chưa chắc chắn.
+| Repo | Nhánh và SHA mã đã kiểm | Trạng thái |
+|---|---|---|
+| Wander | `handoff/w3-x08-20261226` · P0.12 `3729277552aa34d4a1a7a1e92fe4de8ad1eebbe1` | [Draft PR #2](https://github.com/thinhducdepzai-dev/NonLaWander/pull/2), [CI đạt ở P0.12](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/52546184392). Checkpoint P0.13–14 gồm hai thư mục nghiên cứu, hai test và ba tài liệu. Không đổi runtime. Đối chiếu CI theo đúng SHA bàn giao. UI và skill local nằm ngoài checkpoint. |
+| Discovery | `main` · `dff8d63193cace0247c557d809f79b0404f6b89d` | Giữ nguyên tệp bàn giao Devin và `output/` ngoài Git. Chỉ sửa khi được giao. |
+
+<a id="w3"></a>
+## Bằng chứng và giới hạn
+
+Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/report.sha256) `f6e93ab2`. [Báo cáo P0.13](scripts/w3/intake/clause-validation/report.sha256) `d69624ed`. P0.14 dùng [đề](scripts/w3/intake/clarification/design.sha256) `3becb446`, [mã thử](scripts/w3/intake/clarification/candidate.sha256) `a6595897`, [báo cáo](scripts/w3/intake/clarification/report.sha256) `e8aebd8a`. Đây là tiền tố SHA-256, khác Git SHA. Giữ nguyên đề, nhãn, mock và khóa.
+
+| Phép đo | Kết quả gần nhất |
+|---|---|
+| Kiểm thử kỹ thuật | 190/190 tập trung, `npm test` 674/674 offline có loopback. Gồm Undo với sự kiện đã chốt, chặn duyệt cũ, sai chuyến và phát lại. |
+| [P0.14 chỉ đọc](scripts/w3/intake/clarification/README.md) | Đề đầu hỏi đúng 24/24, dừng 24/24, cần 32 câu hỏi cho 24 câu dương. Có khoản chờ cho cùng kết quả. Sau khóa hỏi đúng 16/24, dừng ngay 12/24. Chọn sai vẫn nhắc mốc ở 4 câu điều kiện và 8 câu hủy hoặc hoãn. Nới thứ tự từ tăng hỏi đúng lên 22 và nhắc trái lời gốc lên 16. Bộ sau khóa trả mã 1 đúng theo báo cáo. Không có quyền ghi. |
+| [P0.13 chỉ đọc](scripts/w3/intake/clause-validation/README.md) | Sau khóa nhận 20/30, dừng 30/30. Cấp trích dẫn tay vẫn trượt cùng 10 câu. P0.14 hỏi đúng 8/10 trong số đó. Chỉ đo trên câu tự soạn với lựa chọn giả lập. |
+| [Đóng góp tại cùng trạng thái](scripts/w3/intake/contribution/results.json) | Trên lịch sử mock, 81/134 → 58/74 lần trích dẫn giúp lượt hiện tại từ trượt thành đạt. 16 lần còn lại đã đúng khi bỏ gọi. Trên lịch sử local, 51/75 can thiệp có ích, 10 vẫn trượt khi khung trước lệch. Không suy ra độ chính xác hoặc phí thật. |
+| [Đối chứng ứng dụng P0.12](scripts/w3/intake/contribution/contrasts.json) | 8/8 đầu vào pilot cũ không cần model. 168/168 local và mock. Trong 192 tổ hợp khác, 64/96 yêu cầu hợp lệ, giữ đúng 96/96. Vẫn trượt 32/32 nhóm diễn đạt lạ kể cả khi cấp trích dẫn cho lệnh chính. |
+| [Chrome P0.12 đã lưu, 1440 và 390 px](scripts/w3/intake/contribution/README.md) | Local 7/24, 28/40 (11/20 cặp), 21/40. Cả ba dưới ngưỡng. Mock 24/24, 40/40, 40/40. Không mở sai. Bộ nhiều lượt chặn phiên cũ 10/10 mỗi nhánh. Còn 12 ca giờ và 7 ca kỳ trượt đầu tiên ở local. Dùng verify.mjs vì runner hai lượt dùng chung ngưỡng 22. |
+| Hồi quy hẹp | P0.7 đạt 21/24 local và 24/24 mock. P0.8 đạt 16/16 cả hai. [40 câu đơn](scripts/w3/intake/pilot/RESULTS.md) vẫn 21/40 local, gồm 8/15 giờ, 3/15 kỳ và 10/10 cần dừng. |
+| [Pilot live cũ](scripts/w3/rubric.md) | Đã dùng hết 12 lượt, 0/6 phản hồi phân tích ý định hợp lệ. Không khởi tạo lại. Giữ mặc định hiện hành. |
+
+<a id="recovery"></a>
+## Bàn giao Devin Cloud · dừng trước P0.15
+
+- Chỉ bắt đầu khi được giao. Dùng SHA đầy đủ trong thông báo bàn giao, kiểm `git rev-parse HEAD` và cây sạch trước khi tạo nhánh riêng từ SHA đó. `3729277` chỉ là nền P0.12. Xác định commit checkpoint bằng `git log -1 --format=%H -- scripts/w3/intake/clarification/report.sha256`. Dừng nếu khác SHA, thiếu khóa hoặc không tái lập được.
+- Dùng `npm ci` theo lockfile khi cần. Chạy `node --test test/*intake*.test.js test/agent-execution.test.js` và `npm test` với localhost. Làm theo mục tái lập [P0.13](scripts/w3/intake/clause-validation/README.md) và [P0.14](scripts/w3/intake/clarification/README.md). Kiểm đủ bảy báo cáo kể cả mã thoát 1 của transfer P0.14. CI xanh chỉ xác nhận kiểm thử kỹ thuật.
+- Phạm vi đề xuất cho Devin là bước 2 dưới đây, chỉ nghiên cứu offline trong thư mục mới. Không đổi runtime, đề cũ, Discovery, UI, quyền ghi hoặc gọi live. Báo riêng số ca hợp lệ, ca mâu thuẫn, lỗi quyền và giới hạn. Không đề xuất tích hợp nếu còn nhắc mốc trái lời hủy hoặc điều kiện. Không merge hay deploy.
+
+## Thứ tự tiếp tục
+
+1. Giữ [P0.12](scripts/w3/intake/contribution/README.md). Thu 5 bộ [phiếu](scripts/w3/intake/routing/PARTICIPANT.md) tự nguyện theo [quy trình](scripts/w3/intake/routing/README.md#quy-trình-thử-độc-lập), hiện 0/40 câu. Chấm offline trước khi phát triển theo lỗi, không đưa phản hồi vào Git hoặc API.
+2. P0.15 đề xuất khóa cặp mới đối chiếu hủy, hoãn, điều kiện và sở thích. Tách ý chưa xác minh khỏi mốc đã kiểm. Chặn lựa chọn mâu thuẫn, yêu cầu nêu lại ý định, giữ khoản chờ. Sau đó mới thử kiểm phủ theo vai trò không phụ thuộc thứ tự. Kiểm quyền dùng khung cũ, hai tab và đổi chuyến trước khi xét tích hợp. Giữ nguyên P0.13–14 ngoài ứng dụng.
+3. Hủy phương án live trên D2 và P1. Chỉ lập pilot mới trên đầu vào tổng hợp còn cần định tuyến. Khóa hợp đồng, SHA sạch, CI và lượt thử. Kiểm giá, sổ chung 45 USD và dự phòng 1,212150 USD trước khi xin duyệt. Mọi quyền cũ đã hết. P0.13–14 tốn 0 USD.
+4. Chỉ đóng W3 khi có bằng chứng độc lập và live theo checklist. Ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hay bịa nguồn. Pilot nhỏ chưa đủ nghiệm thu.
+
+<a id="agent"></a>
+## Quyết định cần giữ
+
+- [Parser](public/intake-frame.js) tách ngày, buổi, hành động, giờ và bằng chứng. [Bản xem trước](public/trip-intake.js) giữ sở thích, giờ từng ngày và khoản chờ. Sở thích giờ đi chỉ được phản hồi, không lưu thành ràng buộc. Kiểm cả phần dẫn và phần sau khoản tiền. Giữ dấu khi kiểm phủ định và người chịu chi. Tách người chịu chi với thời hạn. Schema mệnh đề chỉ thử offline, ứng dụng không gửi khoản mới đến model. Không tự nhân tiền theo ngày. Giữ khoản chờ khi chỉ đổi giờ. Mốc ngày gắn chuyến, phiên bản và giờ, chỉ dùng cho lượt liền sau. Rút điều kiện phải đúng chủ đề, ngày và giờ. [Cổng dùng khung](public/intake-policy.js) chặn nếu có khoản chờ hoặc hoãn giờ, hoãn tiền dù cờ sẵn sàng bật. Khách chọn dùng khung rồi mới chọn áp dụng giới hạn.
+- LLM chỉ đề xuất. Pilot không nối vào nháp. Phần mềm phân giải Visit ID cho lượt ghé, Place ID cho chi nhánh, mô phỏng và kiểm nguồn, lịch mới nhất, tripId, quyền, phiên bản và khóa ghi. Mặc định duyệt trước. Chỉ lệnh đơn rõ ràng, hợp lệ và hoàn tác được mới có thể tự áp dụng khi khách bật. Chỉ báo ghi thành công khi có biên nhận. Chỉ khách chốt.
+- [Explore D13](docs/data-policy.md) là sandbox, 105 điểm hiện, 2 ẩn. Thiếu giá trọn lượt thì không tự xếp dưới trần tiền. Không trộn demo, không dùng Google Maps API hay YouTube. Đổi [hợp đồng giao nhận](docs/integration.md) phải kiểm cả hai repo và ghi hai SHA.
+- Thử bằng mock và SQLite tạm. Không dùng sổ chính hay production cho test. Giữ khóa, cookie và dữ liệu riêng ngoài Git và báo cáo.
+
+## Lời nhắn khi cần chuyển chat
+
+> Tiếp tục W3 Recovery sau P0.14. Đọc PROJECT_HANDOVER.md, AGENTS.md, SPEC.md, kiến trúc, checklist và roadmap W3. Kiểm Git, giữ thay đổi local, không trộn UI và skill. Xác minh runtime 8bbad561 và scripts/w3/intake/clarification/report.sha256. Tái lập P0.13–14 offline, giữ đề khóa và tách chẩn đoán khỏi hành vi ứng dụng. Làm theo thứ tự trên. Chưa gọi API thật, commit, push, merge hay deploy khi chưa duyệt.
+
+<a id="mvp"></a>
+## Sau W3
+
+Trước thử MVP với 5–10 người, cần bản cố định có CI xanh, nguồn và quyền ảnh hợp lệ, HTTPS, cách tắt AI và quay lui. Kiểm luồng tạo → tìm → xếp → sửa → Undo → chốt → mở lại trên máy thật. Giải thích lưu theo trình duyệt và origin, xin phép thu phản hồi và có cách xóa dữ liệu.
+
+**Duy trì bàn giao.** Sau mỗi milestone, thay các mục đã cũ bằng trạng thái đã kiểm, gộp phần trùng và chuyển chi tiết sang báo cáo chuyên đề. Kiểm diff, tệp mới, bí mật, liên kết, test và CI trước khi đề xuất commit/push và đổi chat. Không đưa kỹ năng, workspace hay skills-lock vào commit W3. Tách rõ phần chưa đạt.

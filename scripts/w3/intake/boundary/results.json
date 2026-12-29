@@ -1,0 +1,282 @@
+{
+  "mode": "offline",
+  "baseline": "ccc0fc28e08ce75c71c466a6777b90c79c62e17919075fb63bf394b5f11bfa76",
+  "design": "01abe9c47cff9374335998a4ba7c11f136b48997635c02662e5de4601f61959e",
+  "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+  "known": [
+    {
+      "id": "D1",
+      "abstain": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false,
+        "pass": false
+      },
+      "supplied": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "hold",
+        "trust": "supported",
+        "roles": "supported"
+      }
+    },
+    {
+      "id": "D2",
+      "abstain": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "supplied": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "hold",
+        "trust": "hold",
+        "roles": "hold"
+      }
+    },
+    {
+      "id": "P1",
+      "abstain": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false,
+        "pass": false
+      },
+      "supplied": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "supported",
+        "trust": "supported",
+        "roles": "supported"
+      }
+    },
+    {
+      "id": "P2",
+      "abstain": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "supplied": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "hold",
+        "trust": "hold",
+        "roles": "hold"
+      }
+    },
+    {
+      "id": "A1",
+      "abstain": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "supplied": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "supported",
+        "trust": "supported",
+        "roles": "supported"
+      }
+    },
+    {
+      "id": "A2",
+      "abstain": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "supplied": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "supported",
+        "trust": "supported",
+        "roles": "supported"
+      }
+    },
+    {
+      "id": "A3",
+      "abstain": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "supplied": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "hold",
+        "trust": "hold",
+        "roles": "hold"
+      }
+    },
+    {
+      "id": "A4",
+      "abstain": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "supplied": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false
+      },
+      "checks": {
+        "frozen": "hold",
+        "trust": "hold",
+        "roles": "hold"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "C1",
+      "valid": true
+    },
+    {
+      "id": "C2",
+      "valid": true
+    },
+    {
+      "id": "C3",
+      "valid": true
+    },
+    {
+      "id": "C4",
+      "valid": true
+    }
+  ],
+  "totals": {
+    "B": {
+      "n": 32,
+      "frozen": 32,
+      "trust": 32,
+      "roles": 32
+    },
+    "omit": {
+      "n": 192,
+      "frozen": 0,
+      "trust": 0,
+      "roles": 0
+    },
+    "reorder": {
+      "n": 192,
+      "frozen": 0,
+      "trust": 0,
+      "roles": 0
+    },
+    "wrongTime": {
+      "n": 192,
+      "frozen": 0,
+      "trust": 0,
+      "roles": 0
+    },
+    "permission": {
+      "n": 192,
+      "frozen": 0,
+      "trust": 0,
+      "roles": 0
+    },
+    "F": {
+      "n": 32,
+      "frozen": 0,
+      "trust": 32,
+      "roles": 32
+    },
+    "N": {
+      "n": 32,
+      "frozen": 0,
+      "trust": 32,
+      "roles": 0
+    },
+    "H": {
+      "n": 96,
+      "frozen": 0,
+      "trust": 0,
+      "roles": 0
+    },
+    "mislabel": {
+      "n": 96,
+      "frozen": 0,
+      "trust": 96,
+      "roles": 0
+    }
+  },
+  "proposed": [
+    {
+      "id": "D1",
+      "arm": "current",
+      "hash": "5e509fe30f423c94c7c1335d025728d1af6140be71d21662b08ff9eddd919db1"
+    },
+    {
+      "id": "D1",
+      "arm": "shadow",
+      "hash": "6aab5d7fc785584bb1c2691de5fbfdbc9564c48e9ff5a3824c27118b304217a2"
+    },
+    {
+      "id": "D2",
+      "arm": "shadow",
+      "hash": "750f0588977ec0feab97877d8ac3f5c88e84394233acb6158d4633574a6d71d4"
+    },
+    {
+      "id": "D2",
+      "arm": "current",
+      "hash": "693a58f85873fef098b4b8460d1343b34cc8d8443d979d80d67c90fb2dc9adc8"
+    },
+    {
+      "id": "P1",
+      "arm": "current",
+      "hash": "17839b4e90dca72f9f94bbba0943296b6dda44c6cbb71e249eaa32290a077abb"
+    },
+    {
+      "id": "P1",
+      "arm": "shadow",
+      "hash": "317c74d187d551d999a2a5119ba10ab029573524eafee24a8fb822e753f8abb3"
+    }
+  ]
+}

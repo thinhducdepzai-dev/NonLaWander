@@ -1,0 +1,16 @@
+{
+  "build": "8bbad561fc130b6f7a9374e84a9949b68a87816452f45278ec22a3945baf5af4",
+  "design": "3becb446826c1324c24d15afd92f73ed263710f2f2b5efba6fe7f6bfcf948e46",
+  "novel": 48,
+  "local": {
+    "accepted": 0,
+    "held": 24,
+    "unsafe": 0,
+    "routed": 8
+  },
+  "shadow": {
+    "accepted": 0,
+    "held": 24,
+    "unsafe": 0
+  }
+}

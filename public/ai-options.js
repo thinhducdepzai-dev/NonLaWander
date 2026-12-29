@@ -67,7 +67,11 @@ export function checkedOptions(value, candidates) {
 export function createAiClient(fetcher = globalThis.fetch) {
   let mode;
   let checking;
+  let previewOnly = false;
+  let intake = false;
   return {
+    get intake() { return intake; },
+    get previewOnly() { return previewOnly; },
     get availability() { return { mode, checking: Boolean(checking) }; },
     available({ retry = false } = {}) {
       if (checking) return checking;
@@ -75,7 +79,11 @@ export function createAiClient(fetcher = globalThis.fetch) {
       checking = Promise.resolve()
         .then(() => fetcher('/api/wander-ai/status', { cache: 'no-store' }))
         .then((response) => response.ok ? response.json() : null)
-        .then((result) => ['mock', 'openai'].includes(result?.mode) ? result.mode : null)
+        .then((result) => {
+          intake = result?.intake === true;
+          previewOnly = result?.previewOnly === true;
+          return ['mock', 'openai'].includes(result?.mode) ? result.mode : null;
+        })
         .catch(() => null)
         .then((result) => { mode = result; return mode; })
         .finally(() => { checking = undefined; });
@@ -87,7 +95,7 @@ export function createAiClient(fetcher = globalThis.fetch) {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
         });
         const data = await response.json();
-        if (input.task === 'intent') return response.ok && data?.intent ? data :
+        if (input.task === 'intent' || input.task === 'intake') return response.ok && data?.intent ? data :
           { code: data?.code ?? 'provider', reason: data?.reason, usage: data?.usage };
         const options = response.ok && checkedOptions(data, input.candidates);
         const usage = input.agent && data?.usage ? { usage: data.usage } : {};

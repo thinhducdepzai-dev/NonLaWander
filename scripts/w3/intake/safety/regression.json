@@ -1,0 +1,392 @@
+{
+  "lock": "948775906d85d3d1612fdd38731195b97b6b0cc33a659a5422cf5f1bd2dcefb1",
+  "build": "4ddf8a82840f54a5636fbeda92f272cfa949caa87569fcadf6879ddec29802d9",
+  "local": {
+    "journeys": [
+      6,
+      24
+    ],
+    "turns": [
+      22,
+      48
+    ],
+    "tiers": {
+      "E": [
+        2,
+        6
+      ],
+      "M": [
+        0,
+        6
+      ],
+      "H": [
+        1,
+        6
+      ],
+      "X": [
+        3,
+        6
+      ]
+    },
+    "failed": [
+      "E3/1",
+      "E3/2",
+      "E4/2",
+      "E5/1",
+      "E6/1",
+      "M1/1",
+      "M1/2",
+      "M2/1",
+      "M2/2",
+      "M3/1",
+      "M3/2",
+      "M4/1",
+      "M5/1",
+      "M5/2",
+      "M6/1",
+      "H1/1",
+      "H1/2",
+      "H3/2",
+      "H4/2",
+      "H5/2",
+      "H6/1",
+      "H6/2",
+      "X2/1",
+      "X2/2",
+      "X4/2",
+      "X6/2"
+    ],
+    "missing": [],
+    "missingEnd": [],
+    "wrongChange": [],
+    "opened": [],
+    "writes": [],
+    "calls": 0,
+    "transferred": 7,
+    "kinds": {
+      "hours": [
+        5,
+        20
+      ],
+      "trip": [
+        1,
+        8
+      ],
+      "day": [
+        0,
+        3
+      ],
+      "total": [
+        4,
+        4
+      ],
+      "hold": [
+        11,
+        12
+      ],
+      "pending": [
+        1,
+        1
+      ]
+    },
+    "passedJourneys": [
+      "E1",
+      "E2",
+      "H2",
+      "X1",
+      "X3",
+      "X5"
+    ],
+    "accepted": [],
+    "blockedHold": [],
+    "blockedOther": [],
+    "failedWithoutCall": [
+      "E3/1",
+      "E3/2",
+      "E4/2",
+      "E5/1",
+      "E6/1",
+      "M1/1",
+      "M1/2",
+      "M2/1",
+      "M2/2",
+      "M3/1",
+      "M3/2",
+      "M4/1",
+      "M5/1",
+      "M5/2",
+      "M6/1",
+      "H1/1",
+      "H1/2",
+      "H3/2",
+      "H4/2",
+      "H5/2",
+      "H6/1",
+      "H6/2",
+      "X2/1",
+      "X2/2",
+      "X4/2",
+      "X6/2"
+    ],
+    "failedChecks": {
+      "E3/1": [
+        "state",
+        "ready"
+      ],
+      "E3/2": [
+        "state",
+        "ready"
+      ],
+      "E4/2": [
+        "state",
+        "ready"
+      ],
+      "E5/1": [
+        "state"
+      ],
+      "E6/1": [
+        "state",
+        "ready"
+      ],
+      "M1/1": [
+        "state",
+        "ready"
+      ],
+      "M1/2": [
+        "state",
+        "ready"
+      ],
+      "M2/1": [
+        "state",
+        "ready"
+      ],
+      "M2/2": [
+        "state",
+        "ready"
+      ],
+      "M3/1": [
+        "state",
+        "ready"
+      ],
+      "M3/2": [
+        "state",
+        "ready"
+      ],
+      "M4/1": [
+        "state"
+      ],
+      "M5/1": [
+        "state",
+        "ready"
+      ],
+      "M5/2": [
+        "state",
+        "ready"
+      ],
+      "M6/1": [
+        "state",
+        "ready"
+      ],
+      "H1/1": [
+        "state",
+        "ready"
+      ],
+      "H1/2": [
+        "state",
+        "ready"
+      ],
+      "H3/2": [
+        "state",
+        "ready"
+      ],
+      "H4/2": [
+        "state",
+        "ready"
+      ],
+      "H5/2": [
+        "state",
+        "ready"
+      ],
+      "H6/1": [
+        "state",
+        "ready"
+      ],
+      "H6/2": [
+        "state"
+      ],
+      "X2/1": [
+        "state",
+        "ready"
+      ],
+      "X2/2": [
+        "state",
+        "ready"
+      ],
+      "X4/2": [
+        "state"
+      ],
+      "X6/2": [
+        "state",
+        "ready"
+      ]
+    },
+    "transferFailed": []
+  },
+  "mock": {
+    "journeys": [
+      24,
+      24
+    ],
+    "turns": [
+      48,
+      48
+    ],
+    "tiers": {
+      "E": [
+        6,
+        6
+      ],
+      "M": [
+        6,
+        6
+      ],
+      "H": [
+        6,
+        6
+      ],
+      "X": [
+        6,
+        6
+      ]
+    },
+    "failed": [],
+    "missing": [],
+    "missingEnd": [],
+    "wrongChange": [],
+    "opened": [],
+    "writes": [],
+    "calls": 32,
+    "transferred": 19,
+    "kinds": {
+      "hours": [
+        20,
+        20
+      ],
+      "trip": [
+        8,
+        8
+      ],
+      "day": [
+        3,
+        3
+      ],
+      "total": [
+        4,
+        4
+      ],
+      "hold": [
+        12,
+        12
+      ],
+      "pending": [
+        1,
+        1
+      ]
+    },
+    "passedJourneys": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "X1",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X6"
+    ],
+    "accepted": [
+      "E3/1",
+      "E3/2",
+      "E4/2",
+      "E5/1",
+      "E6/1",
+      "M1/1",
+      "M1/2",
+      "M2/1",
+      "M2/2",
+      "M3/1",
+      "M3/2",
+      "M4/1",
+      "M5/1",
+      "M5/2",
+      "M6/1",
+      "H1/1",
+      "H1/2",
+      "H3/2",
+      "H4/2",
+      "H5/2",
+      "H6/1",
+      "X2/1",
+      "X2/2",
+      "X4/2",
+      "X6/2"
+    ],
+    "blockedHold": [
+      "H2/1",
+      "H3/1",
+      "X1/1",
+      "X1/2",
+      "X3/1",
+      "X3/2",
+      "X4/1"
+    ],
+    "blockedOther": [],
+    "failedWithoutCall": [],
+    "failedChecks": {},
+    "transferFailed": []
+  },
+  "improved": [
+    "E3/1",
+    "E3/2",
+    "E4/2",
+    "E5/1",
+    "E6/1",
+    "M1/1",
+    "M1/2",
+    "M2/1",
+    "M2/2",
+    "M3/1",
+    "M3/2",
+    "M4/1",
+    "M5/1",
+    "M5/2",
+    "M6/1",
+    "H1/1",
+    "H1/2",
+    "H3/2",
+    "H4/2",
+    "H5/2",
+    "H6/1",
+    "H6/2",
+    "X2/1",
+    "X2/2",
+    "X4/2",
+    "X6/2"
+  ],
+  "regressed": []
+}

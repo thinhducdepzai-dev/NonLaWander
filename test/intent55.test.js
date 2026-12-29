@@ -51,7 +51,12 @@ test('55 · locked B, route gate, separate A and B in one ledger, sparse resume 
   }
   const report=x.report('B');
   assert.deepEqual(report.records.map(r=>r.id),b.cases.map(c=>c.id));
-  assert.deepEqual(score(report).mismatches,[21,32]);
+  // The frozen label for an amount without units requires clarification.
+  const budget = b.routing.find(row=>row.id===21);
+  assert.equal(budget.want,'clarify');
+  assert.equal(budget.actual,budget.want);
+  assert.equal(budget.writeEligible,false);
+  assert.deepEqual(score(report).mismatches,[32]);
   assert.equal(score(report).before.full.rate,null);
   assert.equal(score(report).pending,43);
   assert.equal(report.manifest.live,false);

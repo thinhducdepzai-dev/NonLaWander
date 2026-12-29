@@ -361,6 +361,17 @@
         <h1 id="calendar-setup-title" tabindex="-1">Chuyến đi của bạn diễn ra khi nào?</h1>
         <p id="calendar-pending-session" class="helper" hidden></p>
         <p class="helper">Giờ Hà Nội (UTC+7)</p>
+        <details id="trip-intake">
+          <summary class="text-button">Trao đổi trước khi chọn ngày</summary>
+          <form id="trip-intake-form">
+            <label class="field">Bạn dự định đi khi nào?
+              <input id="trip-intake-message" maxlength="500" required placeholder="Ví dụ, cuối tuần sau đi hai hôm">
+            </label>
+            <button class="text-button" type="submit">Gửi</button>
+            <div id="trip-intake-reply" class="helper" role="status"></div>
+            <button id="trip-intake-use" class="primary-button" type="button" hidden>Dùng khung chuyến và số người</button>
+          </form>
+        </details>
         <form id="calendar-range-form" novalidate>
           <div class="calendar-range-fields">
             <fieldset class="field">
@@ -552,6 +563,10 @@
                 <h3 id="calendar-planning-question" tabindex="-1"></h3>
                 <p id="calendar-planning-hint" class="helper"></p>
                 <p id="calendar-planning-range" class="helper"></p>
+                <label id="calendar-planning-limits" class="helper" hidden>
+                  <input id="calendar-planning-use-intake" type="checkbox">
+                  Dùng giới hạn từ cuộc trao đổi khi lập lịch. <span></span>
+                </label>
                 <fieldset id="calendar-planning-people" class="ai-pills" aria-labelledby="calendar-planning-question" hidden>
                   <label class="ai-radio"><input type="radio" name="planning-people" value="1"><span class="ai-pill">1 người</span></label>
                   <label class="ai-radio"><input type="radio" name="planning-people" value="2"><span class="ai-pill">2 người</span></label>

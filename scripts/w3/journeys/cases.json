@@ -1,0 +1,118 @@
+[
+  ["read","ask","empty",[
+    ["Tìm giúp mình quán yên tĩnh để đọc sách nhé",{"cards":[11,56]}],
+    ["Cho mình xin địa chỉ quán thứ hai",{"ref":"second","fact":"address","reload":true}],
+    ["Link quán đó ở đâu?",{"ref":"second","fact":"link"}]
+  ]],
+  ["compare","auto","day",[
+    ["So sánh hai điểm cuối về giá và chỗ ngồi, cả nhóm 4 người có 600k",{"cards":[11,3],"fact":"compare","terms":["600.000","4 người","cả nhóm","chỗ ngồi"]}],
+    ["Gửi mình link điểm thứ hai nhé",{"ref":3,"fact":"link","reload":true}],
+    ["Nguồn đó đối chiếu ngày nào?",{"ref":3,"fact":"date"}]
+  ]],
+  ["price","auto","empty",[
+    ["tim quan ca phe co san thuong",{"cards":[56]}],
+    ["gia luot ghe bao nhieu tien vay",{"ref":56,"fact":"price"}],
+    ["Có nguồn giá không?",{"ref":56,"fact":"missing"}]
+  ]],
+  ["feature","ask","day",[
+    ["Tìm Tranquil Books & Coffee",{"cards":[11]}],
+    ["Cho mình link nguồn nói quán yên tĩnh",{"ref":11,"fact":"feature","feature":"quiet"}],
+    ["Đó có phải trang chính thức không?",{"ref":11,"fact":"unofficial","feature":"quiet","reload":true}]
+  ]],
+  ["change","auto","day",[
+    ["Tìm quán cà phê có ban công để hẹn hò",{"cards":[62,64]}],
+    ["Thôi, tìm The Hanoi Social Club",{"cards":[6]}],
+    ["Cho mình địa chỉ nhé",{"ref":6,"fact":"address","reload":true}]
+  ]],
+  ["rank","ask","empty",[
+    ["Tìm nơi có kiến trúc, ưu tiên chỗ có nghệ thuật nhé",{"required":"architecture","top":[33,76]}]
+  ]],
+  ["absent","auto","day",[
+    ["Tìm quán cà phê có phòng thu âm cách âm và máy chiếu",{"empty":true}]
+  ]],
+  ["focus","ask","day",[
+    ["Tìm quán cà phê có sân thượng giúp mình",{"cards":[56]}],
+    ["So sánh hai lượt ghé đầu về giá",{"cards":[6,11],"fact":"compare"}],
+    ["Địa chỉ điểm đầu tiên ở đâu vậy?",{"ref":6,"fact":"address"}]
+  ]],
+  ["clock","ask","day",[
+    ["Dời điểm thứ hai",{"ask":"giờ"}],
+    ["14:35 nhé",{"write":"move","visit":2,"minute":875}]
+  ]],
+  ["choose","ask","day",[
+    ["Chuyển lượt ghé sang 15h05",{"ask":"chọn"}],
+    ["Chọn 2",{"write":"move","visit":2,"minute":905,"reload":true}]
+  ]],
+  ["roles","auto","day",[
+    ["Giữ nguyên điểm cuối, dời điểm thứ hai sang 14h25 nhé",{"write":"move","visit":2,"minute":865,"review":true}]
+  ]],
+  ["same","auto","repeat",[
+    ["Dời lượt ghé thứ hai sang 14:10",{"write":"move","visit":2,"minute":850}]
+  ]],
+  ["remove","ask","day",[
+    ["Giữ điểm thứ hai, bỏ điểm đầu tiên",{"write":"remove","visit":1}]
+  ]],
+  ["fixed","auto","fixed",[
+    ["Lùi điểm thứ hai thêm 25 phút",{"terms":["cố định"]}]
+  ]],
+  ["collision","auto","day",[
+    ["Chuyển điểm đầu tiên sang 12h40",{"any":"trùng|chồng|xung đột|đang bận|không đủ"}]
+  ]],
+  ["preview","auto","day",[
+    ["Xem trước chuyển điểm cuối sang 19h15",{"ref":3,"terms":["19:15"]}]
+  ]],
+  ["cancel","auto","day",[
+    ["Dời lượt ghé đến 14h40",{"ask":"chọn"}],
+    ["Hủy yêu cầu",{"cancel":true}],
+    ["Chọn 2 nhé",{"ask":"nào"}]
+  ]],
+  ["ambiguous","auto","day",[
+    ["Giữ điểm đầu, xóa điểm thứ nhất",{"ask":"nào"}]
+  ]],
+  ["plan","ask","empty",[
+    ["Lên lịch buổi sáng đi bảo tàng sau đó uống cà phê, đừng lưu",{"plan":true}],
+    ["Áp dụng phương án thứ hai nhé",{"write":"plan","reload":true}]
+  ]],
+  ["add","auto","empty",[
+    ["Tìm quán đi cùng gia đình nhé",{"cards":[49]}],
+    ["Áp dụng phương án này",{"write":"add","ref":49}]
+  ]],
+  ["switch","auto","day",[
+    ["Tìm Tổ Chim Xanh",{"cards":[56]}],
+    ["Cho mình xin link quán đó",{"ask":"nào","switch":true}]
+  ]],
+  ["missing","ask","day",[
+    ["So sánh 2 điểm đầu về giá",{"cards":[6,11],"fact":"compare"}],
+    ["Giá mục thứ ba trong cặp vừa so sánh là bao nhiêu tiền?",{"ask":"nào"}]
+  ]],
+  ["blind-source","ask","empty",[
+    ["Tìm giúp tôi Cà Phê Loading T",{"cards":[10]}],
+    ["Cho tôi xin link nguồn về ban công",{"ref":10,"fact":"feature","feature":"balcony","reload":true}],
+    ["Nguồn này được đối chiếu khi nào?",{"ref":10,"fact":"date","feature":"balcony"}]
+  ]],
+  ["blind-follow","auto","day",[
+    ["so sanh hai diem cuoi ve gia",{"cards":[11,3],"fact":"compare"}],
+    ["diem thu nhat gia bao nhieu tien",{"ref":11,"fact":"price"}],
+    ["link diem thu hai dau nhi",{"ref":3,"fact":"link"}]
+  ]],
+  ["blind-time","ask","day",[
+    ["Chuyển lượt ghé cuối cùng",{"ask":"giờ"}],
+    ["19h40",{"write":"move","visit":3,"minute":1180,"reload":true}]
+  ]],
+  ["blind-remove","auto","repeat",[
+    ["Xóa lượt ghé thứ nhất nhé",{"write":"remove","visit":1}]
+  ]],
+  ["blind-rank","auto","day",[
+    ["tim quan ca phe co ban cong uu tien hen ho nhe",{"required":"balcony","top":[62,64]}]
+  ]],
+  ["blind-negative","auto","day",[
+    ["Đừng xóa điểm cuối, mình chỉ hỏi thử thôi",{"any":"giữ nguyên|chưa thay đổi|chưa sửa"}]
+  ]],
+  ["blind-visit","auto","long",[
+    ["chuyen luot ghe thu sau sang 16h15",{"write":"move","visit":6,"minute":975}]
+  ]],
+  ["blind-search","ask","empty",[
+    ["Tìm chỗ có nghệ thuật và ở trong nhà",{"cards":[33,41]}],
+    ["Chỗ thứ hai địa chỉ thế nào?",{"ref":"second","fact":"address","reload":true}]
+  ]]
+]

@@ -4,6 +4,15 @@ import { placeById } from './data.js';
 
 export const executionMode = trip => trip?.agentMode === 'auto' ? 'auto' : 'ask';
 
+// A plan or a recognized phrase is not itself permission. An explicit UI
+// selection is validated against the current agent turn by the caller.
+export function mayAutoApply(turn, selected = false) {
+  const route = turn.routing;
+  return turn.snapshot.mode === 'auto' && !turn.fromStep && !turn.analysis &&
+    !route.readOnly && !route.requiresClarification && route.route !== 'clarify' &&
+    (selected || (route.route === 'local' && route.writeEligible === true));
+}
+
 // Capture at dispatch, not when the model returns. Undo ID also detects edits
 // followed by a return to a visually identical calendar.
 export function executionSnapshot(trip, id) {
@@ -27,6 +36,10 @@ export function canExecute(trip, permission, operation) {
   if (!stillCurrent(trip, snapshot) || !permission.active?.()) return false;
   const proposal = trip.conversation?.proposal;
   if (permission.confirmed) {
+    // A conversational "that" is relative to the last exchange the user saw.
+    // A button already identifies a specific preview by snapshot and operation.
+    if (permission.confirmationRevision !== undefined &&
+        permission.confirmationRevision !== (trip.conversation?.memory?.revision ?? 0)) return false;
     return proposal?.snapshot?.id === snapshot.id && !proposal.blocked &&
       JSON.stringify(proposal.snapshot) === JSON.stringify(snapshot) &&
       JSON.stringify(proposal.operation) === JSON.stringify(operation);
