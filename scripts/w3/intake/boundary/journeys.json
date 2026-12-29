@@ -1,0 +1,60 @@
+{
+  "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+  "regression": {
+    "lock": "948775906d85d3d1612fdd38731195b97b6b0cc33a659a5422cf5f1bd2dcefb1",
+    "local": {
+      "total": 24,
+      "passed": 6,
+      "turns": 48,
+      "correct": 22,
+      "calls": 0,
+      "opened": 0
+    },
+    "mock": {
+      "total": 24,
+      "passed": 24,
+      "turns": 48,
+      "correct": 48,
+      "calls": 32,
+      "opened": 0
+    }
+  },
+  "recovery": {
+    "lock": "8d7cc3c11df7a2ba3c87fa6d73938f95a8c1210c2615365ef1301d6fd141e69a",
+    "local": {
+      "total": 40,
+      "passed": 20,
+      "turns": 80,
+      "correct": 48,
+      "calls": 0,
+      "opened": 0
+    },
+    "mock": {
+      "total": 40,
+      "passed": 40,
+      "turns": 80,
+      "correct": 80,
+      "calls": 55,
+      "opened": 0
+    }
+  },
+  "safety": {
+    "lock": "3bc062b96b629bd8c6afdd996f5c764ae41c193b0d4231fe25b53e777475794b",
+    "local": {
+      "total": 40,
+      "passed": 5,
+      "turns": 160,
+      "correct": 76,
+      "calls": 0,
+      "opened": 0
+    },
+    "mock": {
+      "total": 40,
+      "passed": 40,
+      "turns": 160,
+      "correct": 160,
+      "calls": 63,
+      "opened": 0
+    }
+  }
+}

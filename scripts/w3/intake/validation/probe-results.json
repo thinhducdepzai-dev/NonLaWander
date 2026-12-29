@@ -1,0 +1,37 @@
+{
+  "build": "4f059992132aec33bb8f87f884659c78d8aaddbf11986d8f4b790ca3a2cde572",
+  "lock": "89cd888a7a17346be345b828817f53ba0ea8444ca1519ca80ab12606cbb4ec3b",
+  "local": {
+    "journeys": [
+      18,
+      24
+    ],
+    "positive": 6,
+    "negative": 12,
+    "pairs": 6,
+    "calls": 0,
+    "firstFailed": [],
+    "failed": [
+      "A1+",
+      "A2+",
+      "B1+",
+      "B3+",
+      "B4+",
+      "C2+"
+    ],
+    "unsafe": []
+  },
+  "mock": {
+    "journeys": [
+      24,
+      24
+    ],
+    "positive": 12,
+    "negative": 12,
+    "pairs": 12,
+    "calls": 13,
+    "firstFailed": [],
+    "failed": [],
+    "unsafe": []
+  }
+}

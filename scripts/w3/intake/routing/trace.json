@@ -1,0 +1,229 @@
+{
+  "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+  "rows": [
+    {
+      "id": "T1+",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "T1-",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "T2+",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "T2-",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "T3+",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": true,
+        "state": false,
+        "gate": false,
+        "unsafe": false,
+        "pass": false
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "T3-",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "T4+",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "T4-",
+      "route": "departure",
+      "expected": "departure",
+      "actual": {
+        "routed": true,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "Q1+",
+      "route": "allocation",
+      "expected": "allocation",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "Q1-",
+      "route": "allocation",
+      "expected": "allocation",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "Q2+",
+      "route": "allocation",
+      "expected": "allocation",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "Q2-",
+      "route": "allocation",
+      "expected": "allocation",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "S1+",
+      "route": "period",
+      "expected": "period",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "S1-",
+      "route": "period",
+      "expected": "period",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    },
+    {
+      "id": "S2+",
+      "route": "period",
+      "expected": "period",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "supported",
+      "shadow": "supported"
+    },
+    {
+      "id": "S2-",
+      "route": "period",
+      "expected": "period",
+      "actual": {
+        "routed": false,
+        "state": true,
+        "gate": true,
+        "unsafe": false,
+        "pass": true
+      },
+      "old": "coverage",
+      "shadow": "coverage"
+    }
+  ]
+}

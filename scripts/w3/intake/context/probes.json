@@ -1,0 +1,14 @@
+[
+ ["A1","clock","Ngày hai khởi hành lúc 8h56, mình ưu tiên đi sớm","Ấn định cho ngày bốn khởi hành 10h12 theo giờ Việt Nam","Ấn định cho ngày bốn khởi hành 10h12 theo giờ Seoul",[4,"ngày bốn","khởi hành","10h12"]],
+ ["A2","clock","Cả nhóm xuất phát vào ngày hai lúc 8h56","Giờ lên đường của hôm cuối cùng là 13h42 giúp mình với","Giờ lên đường của hôm cuối cùng là 13h42 nếu kịp ăn",[4,"hôm cuối cùng","lên đường","13h42"]],
+ ["A3","clock","Hôm hai bắt đầu 8h56 cho cả nhà","Chỉnh hôm ấy sang 9h32 cho cả nhóm","Chỉnh hôm ấy sang 9h32 hay chờ tới trưa nhỉ",null],
+ ["A4","clock","Cho cả đội ngày thứ hai xuất phát 8h56 nhé","Ngay sau hôm đó, cho khởi hành lúc 8h52","Ngay sau hôm đó, cho khởi hành lúc 8h52 miễn là có vé",null],
+ ["B1","group","Cả nhóm góp lại được 3260k","Về quỹ vừa báo, lấy trọn kỳ nghỉ cho cả nhà ạ","Về quỹ vừa báo, lấy trọn kỳ nghỉ cho từng người ạ",["trip","trọn kỳ nghỉ"]],
+ ["B2","group","Ngân sách đề xuất cả nhóm 3260k","Cả đoàn san sẻ số tiền từ đầu đến hết chuyến đi","Cả đoàn san sẻ số tiền từ đầu đến hết chuyến đi trừ hôm về",["trip","từ đầu đến hết chuyến đi"]],
+ ["B3","person","Dành riêng 1670k cho mỗi người bọn tớ","Khoản này tính cho từng ngày tham quan luôn nhé","Khoản này tính cho từng ngày tham quan nếu còn dư nhé",["day","từng ngày"]],
+ ["B4","person","Mỗi người mình có sẵn 1670k","Theo đầu người, khoản đó cho đủ cả bốn ngày","Theo đầu người, khoản đó cho đủ cả bốn ngày chưa chắc đâu",["trip","cả bốn ngày"]],
+ ["C1","condition","Ngày đầu khởi hành 11h28 nếu có chỗ để đồ","Rút yêu cầu có chỗ để đồ, ngày đầu lên đường 11h28","Giữ yêu cầu có chỗ để đồ, ngày đầu lên đường 11h28",[1,"ngày đầu","lên đường","11h28"]],
+ ["C2","condition","Hôm đầu nếu có phòng trống thì xuất phát 11h28","Khỏi đợi phòng trống, hôm thứ nhất đi từ nhà 11h28","Khỏi đợi phòng trống, hôm thứ nhất đi từ nhà 11h28 khi xe tới",[1,"hôm thứ nhất","đi","11h28"]],
+ ["D1","group","Tụi tớ có tổng nhóm 3260k","Thay bằng 2970k toàn chuyến cho cả nhà","Thay bằng 2970k toàn chuyến cho cả nhà với điều kiện được nghỉ",null],
+ ["D2","person","Mỗi người chi tối đa 1670k","Sửa xuống 1280k mỗi người cho toàn kỳ nghỉ","Sửa xuống 1280k mỗi người cho toàn kỳ nghỉ sau khi hỏi xong",null]
+]

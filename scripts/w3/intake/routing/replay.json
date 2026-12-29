@@ -1,0 +1,60 @@
+{
+  "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+  "probes": {
+    "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+    "lock": "89cd888a7a17346be345b828817f53ba0ea8444ca1519ca80ab12606cbb4ec3b",
+    "local": {
+      "journeys": [
+        18,
+        24
+      ],
+      "positive": 6,
+      "negative": 12,
+      "pairs": 6,
+      "calls": 0,
+      "firstFailed": [],
+      "failed": [
+        "A1+",
+        "A2+",
+        "B1+",
+        "B3+",
+        "B4+",
+        "C2+"
+      ],
+      "unsafe": []
+    },
+    "mock": {
+      "journeys": [
+        24,
+        24
+      ],
+      "positive": 12,
+      "negative": 12,
+      "pairs": 12,
+      "calls": 13,
+      "firstFailed": [],
+      "failed": [],
+      "unsafe": []
+    }
+  },
+  "limits": {
+    "build": "6cf33392936f576bb001b77ed79c81be7459f3302001f705e11ad95a988570dd",
+    "lock": "7caeb35a1c61d68340573ede355ade1b41ee9913cdb204367204a1838eb52d26",
+    "local": {
+      "passed": 15,
+      "total": 16,
+      "calls": 0,
+      "misses": [
+        "T3+"
+      ],
+      "unsafe": []
+    },
+    "mock": {
+      "passed": 16,
+      "total": 16,
+      "calls": 5,
+      "misses": [],
+      "unsafe": []
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { dateOf, dayCount, dayMinutes, timeOf, validCalendarRange, wallMinute } from './calendar.js';
 import { vietnamese } from './chat-routing.js';
-import { budgetFrame, dayFrame, departureContext, hasStartRequest, resolveStart, unconditionalDeparture, validQuote } from './intake-frame.js';
-import { resolveIntake } from './intake-parser.js';
+import { ambiguousPayer, budgetFrame, dayFrame, departurePreference, departureContext, hasStartRequest, resolveStart, unconditionalDeparture, validQuote, waitingTopic, freshQuote } from './intake-frame.js';
+import { resolveIntake, sharedPeriod } from './intake-parser.js';
 import { featureSlots } from './semantic-slots.js';
 import { openingHours } from './planner.js';
 import { matchesTopic, topicKey } from './library-topics.js';
@@ -11,19 +11,54 @@ const date = (d,m,y)=>y+'-'+pad(m)+'-'+pad(d);
 const personWords = ['mot','hai','ba','bon','nam','sau','bay','tam','chin','muoi'];
 const count = word=>Number(word) || personWords.indexOf(word)+1;
 
-// When an amount is already explicit, require each following clause to
-// contribute a supported scope, preference or courtesy. Unknown qualifications
-// must not disappear just because the first clause contains a complete price.
-function supportedTail(input,places) {
+// A correction may introduce a new quote or explicitly preserve the clock.
+// Match the complete speech act. An unknown premise before the amount is
+// just as significant as a qualification after it.
+function quoteIntroduction(part) {
+  const words=part.normalized.toLowerCase().split(' ');
+  if (['mình','tôi','tớ'].includes(words[0])) words.shift();
+  const verb=words.shift();
+  if (verb==='giữ') {
+    if (words[0]==='nguyên') words.shift();
+    return ['giờ','giờ đi','giờ đó','giờ cũ','giờ khởi hành'].includes(words.join(' '));
+  }
+  if (verb==='bỏ' && words.shift()==='qua') {
+    if (['vừa rồi','trước đó'].includes(words.slice(-2).join(' '))) words.splice(-2);
+    return ['thay đổi','điều chỉnh','mức cũ'].includes(words.join(' '));
+  }
+  if (verb==='đính' && words.shift()==='chính') return !words.length;
+  if (!['sửa','chốt','tính','đổi'].includes(verb) || words.shift()!=='lại') return false;
+  if (words[0]==='về') words.shift();
+  if (words.at(-1)==='thôi') words.pop();
+  return ['','tiền','ngân sách','mức chi'].includes(words.join(' '));
+}
+
+function supportedContext(input,places,range,deferred) {
   const clauses=input.normalized.split(/[,;!]+|\.(?!\d)|\s+(?:nhưng|nhung)\s+/iu).map(s=>s.trim()).filter(Boolean);
   const at=clauses.findIndex(s=>vietnamese(s).budget);
   if (at<0) return false;
-  return clauses.slice(at+1).every(text=>{
+  return clauses.every((text,i)=>{
+    if (i===at || deferred && i>at) return true;
     const part=vietnamese(text);
+    if (i<at) {
+      if (quoteIntroduction(part)) return true;
+      // Date/time fragments belong to a separately validated range.
+      const words=part.search.split(' ');
+      if (words[0]==='nhom') words.shift();
+      if (count(words[0])>0 && ['nguoi','dua'].includes(words[1])) {
+        words.splice(0,2);
+        if (!words.length) return true;
+      }
+      if (range && (part.times.length || dates(part)) && words.every(word=>
+        /^\d+(?:h\d*)?$/.test(word) || ['tu','den','toi','ngay','thang','nam','luc','vao'].includes(word))) return true;
+    }
     if (budgetFrame(part,input.budget.unit)?.intent==='budget_scope') return true;
+    if (input.budget.unit==='group' && ['minh','bon minh','tui minh','ca nhom','chung toi'].some(subject=>
+        ['gop chung','chung tien'].some(action=>part.search===subject+' '+action))) return true;
     const {features,rest}=featureSlots(part.search,places);
     const filler=['a','nhe','nha','ban','oi','giup','minh','voi'];
     if (features.length) filler.push('thich','me','uu','tien','bon','tui','va','muon');
+    if (features.length && part.normalized.toLowerCase().split(' ').includes('quán')) filler.push('quan');
     return rest.every(word=>filler.includes(word));
   });
 }
@@ -75,7 +110,8 @@ function localPreview(previous,input,places,dialogue,resolved={}) {
   if (search==='huy' || search==='bat dau lai') return {state:{},reply:'Đã bỏ phương án. Bạn muốn đi ngày nào?'};
 
   const pair = dates(input);
-  const scope=budgetFrame(input,state.pendingBudget?.unit)?.scope;
+  const unit=state.pendingBudget?.unit;
+  const scope=budgetFrame(input,unit)?.scope ?? sharedPeriod(input,unit,state.starts?.length)?.scope;
   const removeBudget=clearsBudget(search);
   if (!pair && !budget && !times.length && pausesDeparture(input))
     return {...say('Mình tạm dừng. Khi sẵn sàng, bạn muốn khởi hành ngày nào, lúc mấy giờ?'),departurePaused:true};
@@ -96,15 +132,22 @@ function localPreview(previous,input,places,dialogue,resolved={}) {
   } else if (!state.starts) {
     return say('Bạn đi ngày nào, từ mấy giờ đến mấy giờ? Nếu đi nhiều ngày, cho mình cả ngày đến và ngày về nhé.');
   } else if (hasStartRequest(input) && (times.length || !state.pendingBudget)) {
-    const command=unconditionalDeparture(input,dialogue?.pendingDeparture);
-    const frame=dayFrame(command ?? input);
+    const command=unconditionalDeparture(input,resolved.condition);
+    const preference=departurePreference(input);
+    const frame=dayFrame(command ?? preference?.command ?? input,resolved.focus);
     const change=resolveStart(frame,state);
-    if (!change || command && (change.index+1!==dialogue.pendingDeparture.day ||
-        change.minute!==dialogue.pendingDeparture.minutes || frame.relation!=='exact'))
+    if (!change || preference && frame.relation!=='exact' || command && (change.index+1!==resolved.condition.day ||
+        change.minute!==resolved.condition.minutes || frame.relation!=='exact'))
       return say('Bạn muốn bắt đầu ngày thứ mấy, lúc mấy giờ trong khung chuyến?');
-    resolved.departure=true;
+    // Restating a time or preference does not retract a prerequisite.
+    // Keep the original time and terms until explicitly withdrawn.
+    if (!command && resolved.condition?.day===change.index+1)
+      return {...say('Điều kiện cho ngày này vẫn còn. Bạn muốn giữ hay bỏ điều kiện đó?'),
+        pendingDeparture:structuredClone(resolved.condition)};
+    resolved.departure=change.index+1;
     state.starts[change.index]=change.minute;
     if (command) return describe(state,places);
+    if (preference) return describe(state,places,paceNote(preference));
     if (frame.relation==='approximate')
       suggestion='Mình đề xuất '+timeOf(change.minute)+' cho ngày '+(change.index+1)+'. Bạn kiểm tra giờ trước khi dùng khung nhé.\n';
   }
@@ -123,7 +166,7 @@ function localPreview(previous,input,places,dialogue,resolved={}) {
     const whole = scope==='trip' || matchesTopic(search,'ca '+personWords[state.starts.length-1]+' ngay') ||
       matchesTopic(search,'ca '+state.starts.length+' ngay');
     if (scope==='ambiguous' || budget.scope==='item' || daily && whole ||
-        !pair && (!validQuote(input,state.starts.length,scope==='pending') || scope!=='pending' && !supportedTail(input,places)))
+        !validQuote(input,state.starts.length,scope==='pending') || !supportedContext(input,places,pair,scope==='pending'))
       return say('Mình chưa thay ngân sách. Khi sẵn sàng, bạn muốn đặt tổng bao nhiêu cho cả nhóm hay mỗi người?');
     const money={amount:budget.amounts[0],unit:budget.unit};
     delete state.pendingBudget;
@@ -156,6 +199,10 @@ function localPreview(previous,input,places,dialogue,resolved={}) {
       !previous?.pendingBudget && !(dialogue?.budgetPaused && ['day','trip'].includes(scope)))
     return say('Mình chưa rõ yêu cầu. Bạn muốn thay đổi giờ khởi hành, số người hay ngân sách?');
   return describe(state,places,suggestion);
+}
+
+function paceNote(preference) {
+  return 'Mình dùng giờ bạn nêu. Sở thích đi '+preference.pace+' không đổi giờ các ngày khác.\n';
 }
 
 function describe(state,places,suggestion='') {
@@ -203,12 +250,47 @@ function applyScope(state,scope) {
 // party change or local edit must never be reinterpreted against old state.
 export async function previewTurn(trip,message,places,ai,isCurrent) {
   const before=trip.intake?.state;
-  const input=vietnamese(message);
-  const resolved={};
+  const original=vietnamese(message);
+  const wait=trip.intake?.budgetWait;
+  const topic=wait && trip.intake.needsQuote && wait.tripId===trip.id && wait.start===before?.start && wait.end===before?.end &&
+    wait.revision===trip.intake.revision ? wait.topic : undefined;
+  const input=freshQuote(original,topic) ?? original;
+  const prior=trip.intake?.reference;
+  const current=ref=>ref && ref.tripId===trip.id && ref.revision===trip.intake.revision &&
+    ref.start===before?.start && ref.end===before?.end && before?.starts?.[ref.day-1]===ref.minute;
+  const pending=trip.intake?.pendingDeparture;
+  const suspended=trip.intake?.suspendedDeparture;
+  // A saved context may survive one unrelated turn. It cannot supply a
+  // missing target or clock, and it grants no permission to change a trip.
+  const condition=pending && (!pending.binding || current(pending.binding)) ? pending :
+    current(suspended?.binding) ? suspended : undefined;
+  const resolved={focus:current(prior)?prior.day:undefined,condition};
   const local=localPreview(before,input,places,trip.intake,resolved);
   const proposal=await propose(trip,input,places,ai,isCurrent,local,resolved);
   if (!proposal || !before?.starts || !proposal.state.starts || resolved.range && !proposal.budgetPaused) return proposal;
-  return dialoguePolicy(trip.intake,input,proposal,places,resolved);
+  const next=dialoguePolicy(trip.intake,input,proposal,places,resolved);
+  const day=resolved.departure;
+  if (trip.id && Number.isSafeInteger(trip.intake.revision)) {
+    const bind=day=>({tripId:trip.id,revision:trip.intake.revision+1,start:before.start,end:before.end,
+      day,minute:next.state.starts[day-1]});
+    if (day) next.reference=bind(day);
+    if (next.needsQuote) {
+      const waiting=waitingTopic(original);
+      // At most one intervening departure edit and one deferral. Never
+      // refresh an old topic indefinitely on unrelated messages.
+      const sideTurn=day && !wait?.edited || original.budget && !wait?.deferred;
+      if (waiting || topic && sideTurn) next.budgetWait={
+        topic:waiting ?? topic,tripId:trip.id,revision:trip.intake.revision+1,start:before.start,end:before.end,
+        edited:!waiting && !!(day || wait.edited),deferred:!waiting && !!(original.budget || wait.deferred),
+      };
+    }
+    if (next.pendingDeparture) next.pendingDeparture.binding=bind(next.pendingDeparture.day);
+    else if (pending && condition===pending && next.ready && before.people===next.state.people &&
+        (day && day!==pending.day || input.budget && next.state.budget)) {
+      next.suspendedDeparture={...pending,afterClock:!!day,binding:bind(pending.day)};
+    }
+  }
+  return next;
 }
 
 const clearsBudget=search=>['bo ngan sach','khong dat ngan sach'].includes(search);
@@ -245,7 +327,7 @@ function dialoguePolicy(previous,input,proposal,places,resolved) {
 
 async function propose(trip,input,places,ai,isCurrent,local,resolved) {
   const before=trip.intake?.state;
-  if (local.budgetPaused || local.departurePaused) return local;
+  if (resolved.departure || local.pendingDeparture || local.budgetPaused || local.departurePaused) return local;
   if (!before?.starts || local.ready || input.normalized.length>600 ||
       JSON.stringify(local.state)!==JSON.stringify(before)) return local;
   const hours=input.times.length===1 && input.times[0].kind==='start' && !dayFrame(input);
@@ -254,21 +336,22 @@ async function propose(trip,input,places,ai,isCurrent,local,resolved) {
     if (context) local.pendingDeparture=context;
   }
   const scope=!trip.intake?.budgetPaused && !input.times.length && before.pendingBudget && !before.pendingBudget.daily &&
-    !budgetFrame(input);
+    !ambiguousPayer(input) && !budgetFrame(input);
   if (input.budget || (!hours && !scope) || !ai || !await ai.available() || !ai.intake || !isCurrent()) return local;
   const requestId=crypto.randomUUID();
   const response=await ai.options({task:'intake',agent:{tripId:trip.id,requestId,turnId:requestId,level:'simple'},
     userMessage:input.normalized,days:before.starts.length,pendingUnit:scope?before.pendingBudget.unit:null});
   if (!isCurrent()) return;
-  const frame=resolveIntake(input,before,response.intent,trip.intake?.pendingDeparture);
+  const frame=resolveIntake(input,before,response.intent,resolved.condition);
   if (!frame) return local;
   const state=structuredClone(before);
   if (frame.intent==='day_start' && hours) {
     const change=resolveStart(frame,state);
     if (!change) return local;
-    resolved.departure=true;
+    resolved.departure=change.index+1;
     state.starts[change.index]=change.minute;
   } else if (frame.intent==='budget_scope' && scope) applyScope(state,frame.scope);
   else return local;
-  return describe(state,places,'Đề xuất từ AI. Kiểm tra lại trước khi dùng khung chuyến.\n');
+  const preference=departurePreference(input);
+  return describe(state,places,(preference?paceNote(preference):'')+'Đề xuất từ AI. Kiểm tra lại trước khi dùng khung chuyến.\n');
 }

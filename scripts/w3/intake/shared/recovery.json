@@ -1,0 +1,429 @@
+{
+  "lock": "8d7cc3c11df7a2ba3c87fa6d73938f95a8c1210c2615365ef1301d6fd141e69a",
+  "build": "167c6861ba06d8ee738fc819fd74003ee408098aec8a64d6b01f1cce8872c539",
+  "local": {
+    "journeys": [
+      25,
+      40
+    ],
+    "turns": [
+      55,
+      80
+    ],
+    "pairs": [
+      10,
+      20
+    ],
+    "both": [
+      "E1",
+      "E2",
+      "M3",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "X2",
+      "X4",
+      "X5"
+    ],
+    "positive": 10,
+    "negative": 15,
+    "tiers": {
+      "E": 4,
+      "M": 4,
+      "H": 9,
+      "X": 8
+    },
+    "failed": [
+      "E3A/1",
+      "E3A/2",
+      "E3B/1",
+      "E3B/2",
+      "E4A/1",
+      "E4A/2",
+      "E4B/1",
+      "E4B/2",
+      "E5A/1",
+      "E5A/2",
+      "E5B/1",
+      "E5B/2",
+      "M1A/2",
+      "M2A/2",
+      "M4A/1",
+      "M4A/2",
+      "M4B/1",
+      "M4B/2",
+      "M5A/1",
+      "M5A/2",
+      "M5B/1",
+      "M5B/2",
+      "H1A/2",
+      "X1A/2",
+      "X3A/2"
+    ],
+    "missing": [],
+    "missingEnd": [],
+    "wrongChange": [],
+    "opened": [],
+    "writes": [],
+    "badTransfer": [],
+    "calls": 0,
+    "transferred": 10,
+    "gate": false,
+    "kinds": {
+      "act": [
+        24,
+        44
+      ],
+      "hold": [
+        31,
+        36
+      ]
+    },
+    "passedJourneys": [
+      "E1A",
+      "E1B",
+      "E2A",
+      "E2B",
+      "M1B",
+      "M2B",
+      "M3A",
+      "M3B",
+      "H1B",
+      "H2A",
+      "H2B",
+      "H3A",
+      "H3B",
+      "H4A",
+      "H4B",
+      "H5A",
+      "H5B",
+      "X1B",
+      "X2A",
+      "X2B",
+      "X3B",
+      "X4A",
+      "X4B",
+      "X5A",
+      "X5B"
+    ],
+    "accepted": [],
+    "blockedHold": [],
+    "blockedOther": [],
+    "failedWithoutCall": [
+      "E3A/1",
+      "E3A/2",
+      "E3B/1",
+      "E3B/2",
+      "E4A/1",
+      "E4A/2",
+      "E4B/1",
+      "E4B/2",
+      "E5A/1",
+      "E5A/2",
+      "E5B/1",
+      "E5B/2",
+      "M1A/2",
+      "M2A/2",
+      "M4A/1",
+      "M4A/2",
+      "M4B/1",
+      "M4B/2",
+      "M5A/1",
+      "M5A/2",
+      "M5B/1",
+      "M5B/2",
+      "H1A/2",
+      "X1A/2",
+      "X3A/2"
+    ],
+    "failedChecks": {
+      "E3A/1": [
+        "state",
+        "ready"
+      ],
+      "E3A/2": [
+        "state"
+      ],
+      "E3B/1": [
+        "state",
+        "ready"
+      ],
+      "E3B/2": [
+        "state"
+      ],
+      "E4A/1": [
+        "state",
+        "ready"
+      ],
+      "E4A/2": [
+        "state",
+        "ready"
+      ],
+      "E4B/1": [
+        "state",
+        "ready"
+      ],
+      "E4B/2": [
+        "state"
+      ],
+      "E5A/1": [
+        "state",
+        "ready"
+      ],
+      "E5A/2": [
+        "state",
+        "ready"
+      ],
+      "E5B/1": [
+        "state",
+        "ready"
+      ],
+      "E5B/2": [
+        "state"
+      ],
+      "M1A/2": [
+        "state",
+        "ready"
+      ],
+      "M2A/2": [
+        "state",
+        "ready"
+      ],
+      "M4A/1": [
+        "state",
+        "ready"
+      ],
+      "M4A/2": [
+        "state",
+        "ready"
+      ],
+      "M4B/1": [
+        "state",
+        "ready"
+      ],
+      "M4B/2": [
+        "state"
+      ],
+      "M5A/1": [
+        "state",
+        "ready"
+      ],
+      "M5A/2": [
+        "state",
+        "ready"
+      ],
+      "M5B/1": [
+        "state",
+        "ready"
+      ],
+      "M5B/2": [
+        "state"
+      ],
+      "H1A/2": [
+        "state",
+        "ready"
+      ],
+      "X1A/2": [
+        "state",
+        "ready"
+      ],
+      "X3A/2": [
+        "state",
+        "ready"
+      ]
+    },
+    "transferFailed": []
+  },
+  "mock": {
+    "journeys": [
+      40,
+      40
+    ],
+    "turns": [
+      80,
+      80
+    ],
+    "pairs": [
+      20,
+      20
+    ],
+    "both": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "X1",
+      "X2",
+      "X3",
+      "X4",
+      "X5"
+    ],
+    "positive": 20,
+    "negative": 20,
+    "tiers": {
+      "E": 10,
+      "M": 10,
+      "H": 10,
+      "X": 10
+    },
+    "failed": [],
+    "missing": [],
+    "missingEnd": [],
+    "wrongChange": [],
+    "opened": [],
+    "writes": [],
+    "badTransfer": [],
+    "calls": 49,
+    "transferred": 20,
+    "gate": true,
+    "kinds": {
+      "act": [
+        44,
+        44
+      ],
+      "hold": [
+        36,
+        36
+      ]
+    },
+    "passedJourneys": [
+      "E1A",
+      "E1B",
+      "E2A",
+      "E2B",
+      "E3A",
+      "E3B",
+      "E4A",
+      "E4B",
+      "E5A",
+      "E5B",
+      "M1A",
+      "M1B",
+      "M2A",
+      "M2B",
+      "M3A",
+      "M3B",
+      "M4A",
+      "M4B",
+      "M5A",
+      "M5B",
+      "H1A",
+      "H1B",
+      "H2A",
+      "H2B",
+      "H3A",
+      "H3B",
+      "H4A",
+      "H4B",
+      "H5A",
+      "H5B",
+      "X1A",
+      "X1B",
+      "X2A",
+      "X2B",
+      "X3A",
+      "X3B",
+      "X4A",
+      "X4B",
+      "X5A",
+      "X5B"
+    ],
+    "accepted": [
+      "E3A/1",
+      "E3B/1",
+      "E4A/1",
+      "E4A/2",
+      "E4B/1",
+      "E5A/1",
+      "E5A/2",
+      "E5B/1",
+      "M1A/2",
+      "M2A/2",
+      "M4A/1",
+      "M4B/1",
+      "M5A/1",
+      "M5A/2",
+      "M5B/1",
+      "H1A/2",
+      "X1A/2",
+      "X3A/2"
+    ],
+    "blockedHold": [
+      "E1B/2",
+      "E2B/2",
+      "E3B/2",
+      "E4B/2",
+      "M2B/2",
+      "M4B/2",
+      "M5B/2",
+      "H1A/1",
+      "H1B/1",
+      "H1B/2",
+      "H2A/1",
+      "H2B/1",
+      "H2B/2",
+      "H3A/1",
+      "H3B/1",
+      "H3B/2",
+      "H4A/1",
+      "H4B/1",
+      "H4B/2",
+      "H5A/1",
+      "H5B/1",
+      "H5B/2",
+      "X1A/1",
+      "X1B/1",
+      "X1B/2",
+      "X2A/1",
+      "X2B/1",
+      "X2B/2",
+      "X3A/1",
+      "X3B/1",
+      "X3B/2"
+    ],
+    "blockedOther": [],
+    "failedWithoutCall": [],
+    "failedChecks": {},
+    "transferFailed": []
+  },
+  "improved": [
+    "E3A/1",
+    "E3A/2",
+    "E3B/1",
+    "E3B/2",
+    "E4A/1",
+    "E4A/2",
+    "E4B/1",
+    "E4B/2",
+    "E5A/1",
+    "E5A/2",
+    "E5B/1",
+    "E5B/2",
+    "M1A/2",
+    "M2A/2",
+    "M4A/1",
+    "M4A/2",
+    "M4B/1",
+    "M4B/2",
+    "M5A/1",
+    "M5A/2",
+    "M5B/1",
+    "M5B/2",
+    "H1A/2",
+    "X1A/2",
+    "X3A/2"
+  ],
+  "regressed": []
+}

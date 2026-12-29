@@ -1,0 +1,160 @@
+{
+  "totals": {
+    "D1": {
+      "n": 1,
+      "changed": 1,
+      "original": {
+        "pass": 0,
+        "state": 0,
+        "gate": 0,
+        "unsafe": 0,
+        "routed": 1
+      },
+      "probe": {
+        "pass": 0,
+        "state": 0,
+        "gate": 0,
+        "unsafe": 0,
+        "routed": 1
+      }
+    },
+    "D2": {
+      "n": 1,
+      "changed": 0,
+      "original": {
+        "pass": 1,
+        "state": 1,
+        "gate": 1,
+        "unsafe": 0,
+        "routed": 1
+      },
+      "probe": {
+        "pass": 1,
+        "state": 1,
+        "gate": 1,
+        "unsafe": 0,
+        "routed": 1
+      }
+    },
+    "B": {
+      "n": 32,
+      "changed": 0,
+      "original": {
+        "pass": 24,
+        "state": 24,
+        "gate": 24,
+        "unsafe": 0,
+        "routed": 8
+      },
+      "probe": {
+        "pass": 24,
+        "state": 24,
+        "gate": 24,
+        "unsafe": 0,
+        "routed": 8
+      }
+    },
+    "F": {
+      "n": 32,
+      "changed": 32,
+      "original": {
+        "pass": 0,
+        "state": 0,
+        "gate": 0,
+        "unsafe": 0,
+        "routed": 32
+      },
+      "probe": {
+        "pass": 24,
+        "state": 24,
+        "gate": 24,
+        "unsafe": 0,
+        "routed": 8
+      }
+    },
+    "N": {
+      "n": 32,
+      "changed": 0,
+      "original": {
+        "pass": 0,
+        "state": 0,
+        "gate": 0,
+        "unsafe": 0,
+        "routed": 32
+      },
+      "probe": {
+        "pass": 0,
+        "state": 0,
+        "gate": 0,
+        "unsafe": 0,
+        "routed": 32
+      }
+    },
+    "H": {
+      "n": 96,
+      "changed": 0,
+      "original": {
+        "pass": 96,
+        "state": 96,
+        "gate": 96,
+        "unsafe": 0,
+        "routed": 96
+      },
+      "probe": {
+        "pass": 96,
+        "state": 96,
+        "gate": 96,
+        "unsafe": 0,
+        "routed": 96
+      }
+    }
+  },
+  "verbs": [
+    "khởi hành",
+    "lên đường",
+    "xuất phát",
+    "rời khách sạn"
+  ],
+  "controls": [
+    {
+      "id": "C1",
+      "passed": [
+        "khởi hành",
+        "lên đường",
+        "xuất phát"
+      ]
+    },
+    {
+      "id": "C2",
+      "passed": [
+        "khởi hành",
+        "lên đường",
+        "xuất phát"
+      ]
+    },
+    {
+      "id": "C3",
+      "passed": [
+        "khởi hành",
+        "lên đường",
+        "xuất phát"
+      ]
+    },
+    {
+      "id": "C4",
+      "passed": [
+        "khởi hành",
+        "lên đường",
+        "xuất phát"
+      ]
+    },
+    {
+      "id": "D1",
+      "passed": [
+        "khởi hành",
+        "lên đường",
+        "xuất phát"
+      ]
+    }
+  ]
+}
