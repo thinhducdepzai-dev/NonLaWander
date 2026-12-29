@@ -74,6 +74,8 @@ Khi giờ có điều kiện, `pendingDeparture` lưu chủ đề, số liên t�
 
 Khi ngày đang có điều kiện, nhắc lại lệnh đổi giờ không đủ để rút điều kiện. Local giữ nguyên giờ và chủ đề chờ, gắn lại với phiên bản tiếp theo khi hỏi xác nhận. Bộ kiểm từ chối đề xuất cùng ngày nếu thiếu căn cứ bỏ điều kiện. Phạm vi tiền vẫn độc lập. Chỉ chuyển khung khi qua `usableIntake` và người dùng chọn. [Đối chứng P0.10](../scripts/w3/intake/boundary/README.md) và schema mệnh đề vẫn dùng riêng cho nghiên cứu offline.
 
+**[P0.12 · Định tuyến bản xem trước](../scripts/w3/intake/contribution/README.md).** Khi luật đầu tiên chưa giải quyết, kiểm lời rút đúng chủ đề trước khi dừng vì điều kiện. Với một ngày trực tiếp, hành động khởi hành rõ và giờ cụ thể, lấy trích dẫn tại máy rồi dùng cùng `resolveIntake` và `resolveStart`. Vế dư chưa hiểu vẫn chặn. Giữ tuyến đề xuất cho tham chiếu phức tạp và nguồn xuất phát khi phù hợp. `collectiveAllocation` phân giải thời hạn phân bổ của quỹ nhóm đang chờ, không chia lại số tiền. Không cấp quyền ghi từ kết quả định tuyến.
+
 [Bộ kiểm thử nghiệm](../scripts/w3/intake/routing/shadow.mjs) dùng [schema mệnh đề](../scripts/w3/intake/context/clauses.mjs) để đối chứng ngoại tuyến. Phân biệt `day` chỉ ngày khởi hành với `daily` chỉ mức mỗi ngày. `allocation` có thể trích số tiền, cả cụm người chịu chi và kỳ trong một mệnh đề. So với dữ liệu tự tính và quyết định local. Không cấp quyền chuyển, không nối schema vào ứng dụng. Tuyến model hiện hành chỉ nhận một đề xuất giờ hoặc làm rõ thời hạn của khoản đang chờ, không gửi số tiền mới.
 
 Trong lịch đã có lượt ghé, mô phỏng theo vị trí tương đối đi qua `relativeTrial` và kiểm tra lịch hiện hành. Khi khách muốn giữ hai đầu, lượt được mô phỏng phải nằm giữa chúng. Không đưa kết quả sang đề xuất ghi.

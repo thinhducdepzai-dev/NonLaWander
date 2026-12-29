@@ -1,7 +1,7 @@
 import { dateOf, dayCount, dayMinutes, timeOf, validCalendarRange, wallMinute } from './calendar.js';
 import { vietnamese } from './chat-routing.js';
-import { ambiguousPayer, budgetFrame, dayFrame, departurePreference, departureContext, hasStartRequest, resolveStart, unconditionalDeparture, validQuote, waitingTopic, freshQuote } from './intake-frame.js';
-import { resolveIntake, sharedPeriod } from './intake-parser.js';
+import { ambiguousPayer, budgetFrame, dayFrame, directDeparture, departurePreference, departureContext, hasStartRequest, resolveStart, unconditionalDeparture, validQuote, waitingTopic, freshQuote } from './intake-frame.js';
+import { collectiveAllocation, resolveIntake, sharedPeriod } from './intake-parser.js';
 import { featureSlots } from './semantic-slots.js';
 import { openingHours } from './planner.js';
 import { matchesTopic, topicKey } from './library-topics.js';
@@ -111,7 +111,10 @@ function localPreview(previous,input,places,dialogue,resolved={}) {
 
   const pair = dates(input);
   const unit=state.pendingBudget?.unit;
-  const scope=budgetFrame(input,unit)?.scope ?? sharedPeriod(input,unit,state.starts?.length)?.scope;
+  const allocation=unit && collectiveAllocation(input);
+  if (allocation && (unit!=='group' || allocation.scope!=='trip'))
+    return say('Bạn xác nhận lại khoản này cho cả nhóm hay mỗi người và dùng trong bao lâu nhé?');
+  const scope=allocation?.scope ?? budgetFrame(input,unit)?.scope ?? sharedPeriod(input,unit,state.starts?.length)?.scope;
   const removeBudget=clearsBudget(search);
   if (!pair && !budget && !times.length && pausesDeparture(input))
     return {...say('Mình tạm dừng. Khi sẵn sàng, bạn muốn khởi hành ngày nào, lúc mấy giờ?'),departurePaused:true};
@@ -333,10 +336,30 @@ async function propose(trip,input,places,ai,isCurrent,local,resolved) {
   const hours=input.times.length===1 && input.times[0].kind==='start' && !dayFrame(input);
   if (hours) {
     const context=departureContext(input,before.starts.length);
-    if (context) local.pendingDeparture=context;
+    if (context && !unconditionalDeparture(input,resolved.condition)) {
+      local.pendingDeparture=context;
+      local.reply='Mình giữ giờ cũ. Bạn muốn giữ hay bỏ điều kiện khởi hành cho ngày '+context.day+'?';
+      return local;
+    }
+    // When the three spans are unambiguous the provider cannot add a
+    // missing role. Validate the whole utterance or stop for clarification.
+    if (!resolved.condition && !departurePreference(input)) {
+      const direct=directDeparture(input,before.starts.length);
+      if (direct) {
+        const change=resolveStart(resolveIntake(input,before,direct.candidate),before);
+        if (!change) return local;
+        if (direct.explicit) {
+          resolved.departure=change.index+1;
+          const state=structuredClone(before);
+          state.starts[change.index]=change.minute;
+          return describe(state,places);
+        }
+      }
+    }
   }
   const scope=!trip.intake?.budgetPaused && !input.times.length && before.pendingBudget && !before.pendingBudget.daily &&
     !ambiguousPayer(input) && !budgetFrame(input);
+  if (scope && collectiveAllocation(input)) return local;
   if (input.budget || (!hours && !scope) || !ai || !await ai.available() || !ai.intake || !isCurrent()) return local;
   const requestId=crypto.randomUUID();
   const response=await ai.options({task:'intake',agent:{tripId:trip.id,requestId,turnId:requestId,level:'simple'},

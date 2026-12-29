@@ -1,7 +1,7 @@
 import { schemaError } from './intent.js';
 import { clockQuote, vietnamese, visitPosition } from './chat-routing.js';
 import { topicKey } from './library-topics.js';
-import { ambiguousPayer, budgetFrame, departureAction, departureVeto, departurePreference, departureDay, deferredDeparture, scopeText, unconditionalDeparture } from './intake-frame.js';
+import { collectiveSpeaker, wholeTripPhrase, ambiguousPayer, budgetFrame, departureAction, departureVeto, departurePreference, departureDay, deferredDeparture, scopeText, unconditionalDeparture } from './intake-frame.js';
 
 // Same evidence contract as the read-only pilot, with the index bounded by
 // the current preview. A provider cannot supply amounts, minutes or commands.
@@ -122,6 +122,24 @@ const sharingActors=['cả nhà','mọi người',...['cả','toàn'].flatMap(al
   ['nhóm','đoàn','đội'].map(noun=>all+' '+noun))];
 const sharingVerbs=['san sẻ','chia sẻ',...['góp','dùng','xài'].map(verb=>verb+' chung')];
 const funds=['số tiền','khoản tiền','khoản','quỹ','ngân sách'];
+// A fund owned by the group can be spread over a duration. The verb
+// describes allocation, not a change of payer or an instruction to divide.
+export function collectiveAllocation(input) {
+  if (input.budget || input.times.length) return;
+  const words=input.normalized.split(' ');
+  const lower=words.map(word=>word.toLowerCase());
+  const noun=funds.find(f=>lower.slice(0,f.split(' ').length).join(' ')===f);
+  if (!noun) return;
+  let start=noun.split(' ').length;
+  if (lower[start]==='của') start++;
+  const at=lower.indexOf('đều',start)-1;
+  if (!['chia','trải'].includes(lower[at]) || !collectiveSpeaker(lower.slice(start,at).join(' '))) return;
+  const from=at+2+(lower[at+2]==='cho'?1:0);
+  const end=words.length-Number(['nhé','nha','ạ'].includes(lower.at(-1)));
+  const quote=words.slice(from,end).join(' ');
+  const complete=quote && !/[^\p{L}\p{N} ]/u.test(quote) && wholeTripPhrase(quote);
+  return complete?{scope:'trip',quote}:{scope:'ambiguous'};
+}
 export function sharedPeriod(input,unit,days) {
   if (unit!=='group' || input.budget || input.times.length || /[^\p{L}\p{N} ]/u.test(input.normalized)) return;
   const words=input.normalized.toLowerCase().split(' ');
@@ -186,7 +204,11 @@ function timeModifiers(input,rest,order,extra) {
     if (i===time && order[time+1]==='start' && rest[i+1]==='lam gio') allowed.push('lay','chon');
     if (i===time+1 && order[i]==='start') allowed.push('lam gio');
     if (i===order.indexOf('day')) allowed.push('den','toi');
-    if (i>time) allowed.push(...zones,'di');
+    if (i>time) allowed.push(...zones);
+    // A closing imperative must immediately follow the clock. An
+    // independent action or destination is not conversational filler.
+    if (i===time+1 && part==='di' && input.normalized.split(clockQuote(input.normalized))[1]?.trim().toLowerCase()==='đi')
+      return true;
     return neutral([part],allowed);
   });
 }
@@ -214,6 +236,12 @@ export function resolveIntake(input,state,candidate,prior) {
     const pending=state.pendingBudget;
     if (!pending || pending.daily || input.times.length || candidate.dayIndex!=='none' || quotes.size!==1) return;
     const [role,quote]=quotes.entries().next().value;
+    const allocation=collectiveAllocation(input);
+    if (allocation) {
+      if (pending.unit==='group' && role==='trip' && allocation.quote===quote)
+        return {intent:'budget_scope',scope:role};
+      return;
+    }
     const shared=sharedPeriod(input,pending.unit,days);
     if (shared && shared.quote===quote && shared.scope===role) return {intent:'budget_scope',scope:role};
     if (ambiguousPayer(input) || scopeOf(quote,days)!==role || !budgetModifiers(rest,pending.unit,role)) return;

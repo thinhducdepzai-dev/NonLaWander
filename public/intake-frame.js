@@ -101,6 +101,8 @@ function tripSpeaker(subject) {
   if (parties.has(head)) return rest.length>0 && speakers.has(rest.join(' '));
   return ['cả','toàn'].includes(head) && rest.length===1 && parties.has(rest[0]);
 }
+export const collectiveSpeaker=subject=>tripSpeaker(subject) && subject.includes(' ');
+export const wholeTripPhrase=quote=>moneyTerms.trip.includes(topicKey(quote));
 const attitudes=['thích','chuộng','ưu tiên'];
 const paceVerbs=['đi','khởi hành','xuất phát','lên đường'];
 // Keep the narrow personal-speaker contract for the archived shadow
@@ -289,6 +291,30 @@ function scan(text,dict,focus) {
 export function hasStartRequest(input) {
   return input.times.length>0 || !input.budget &&
     scan(input.normalized,schedule).some(s=>['start','lower','day'].includes(s.role));
+}
+
+// Recover only the literal slots, without blessing the surrounding words.
+// A relative anchor may contain a valid day of its own. Never shorten it.
+export function directDeparture(input,days) {
+  const clock=clockQuote(input.normalized);
+  if (!clock || input.times.length!==1 || input.times[0].kind!=='start') return;
+  const tokens=input.search.split(' ');
+  if (tokens.filter(t=>['ngay','hom','bua'].includes(t)).length!==1 ||
+      tokens.some(t=>['truoc','sau'].includes(t))) return;
+  const clauses=input.normalized.split(/[,;!]+/u).filter(part=>part.trim());
+  const clause=clauses.find(part=>part.includes(clock));
+  if (!clause) return;
+  const slots=scan(clause,schedule);
+  const dates=slots.filter(slot=>slot.role==='day');
+  const actions=slots.filter(slot=>slot.role==='start');
+  if (dates.length!==1 || actions.length!==1) return;
+  const day=dates[0].quote,start=actions[0].quote;
+  // Source binding can require a different quote length. Use this as
+  // a veto for residual clauses, not to auto-resolve a place reference.
+  if (!primary.has(topicKey(start)) && clauses.length===1) return;
+  const candidate={intent:'day_start',dayIndex:String(departureDay(day,days)),evidence:[
+    {role:'day',quote:day},{role:'start',quote:start},{role:'time',quote:clock}]};
+  return {candidate,explicit:primary.has(topicKey(start))};
 }
 
 const periods={morning:[0,720],afternoon:[720,1080],evening:[1080,1440]};

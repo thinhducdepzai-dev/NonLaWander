@@ -1,0 +1,488 @@
+{
+  "build": "8bbad561fc130b6f7a9374e84a9949b68a87816452f45278ec22a3945baf5af4",
+  "design": "d760bdeb2d9f24e8ccd19d966d698bddfc019d1da637b38a0a3fbdb3c423dd60",
+  "suites": {
+    "regression": {
+      "local": {
+        "passed": 7,
+        "turns": 23,
+        "calls": 28,
+        "helped": 20,
+        "unchanged": 5,
+        "drift": 3,
+        "miss": 0
+      },
+      "mock": {
+        "passed": 24,
+        "turns": 48,
+        "calls": 28,
+        "helped": 23,
+        "unchanged": 5,
+        "drift": 0,
+        "miss": 0
+      },
+      "first": [
+        [
+          "E3/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "E5/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "E6/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M1/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M2/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M3/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M4/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M5/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M6/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "H1/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "H3/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "H4/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "H5/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "H6/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "X2/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "X4/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "X6/2",
+          "budget_scope",
+          true,
+          true
+        ]
+      ],
+      "assisted": [
+        "E3/1",
+        "E5/1",
+        "E6/1",
+        "M1/1",
+        "M1/2",
+        "M2/1",
+        "M2/2",
+        "M3/1",
+        "M3/2",
+        "M4/1",
+        "M5/1",
+        "M5/2",
+        "M6/1",
+        "H1/1",
+        "H1/2",
+        "H3/2",
+        "H4/2",
+        "H5/2",
+        "H6/1",
+        "X2/1",
+        "X2/2",
+        "X4/2",
+        "X6/2"
+      ],
+      "unchanged": [
+        "H3/1",
+        "X1/1",
+        "X3/1",
+        "X3/2",
+        "X4/1"
+      ]
+    },
+    "recovery": {
+      "local": {
+        "passed": 28,
+        "turns": 62,
+        "calls": 20,
+        "helped": 12,
+        "unchanged": 6,
+        "drift": 2,
+        "miss": 0
+      },
+      "mock": {
+        "passed": 40,
+        "turns": 80,
+        "calls": 20,
+        "helped": 13,
+        "unchanged": 7,
+        "drift": 0,
+        "miss": 0
+      },
+      "first": [
+        [
+          "E3A/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "E3B/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "E5A/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M1A/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M2A/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M4A/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M4B/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M5A/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M5B/1",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "H1A/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "X1A/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "X3A/2",
+          "day_start",
+          true,
+          true
+        ]
+      ],
+      "assisted": [
+        "E3A/1",
+        "E3B/1",
+        "E5A/2",
+        "M1A/2",
+        "M2A/2",
+        "M4A/1",
+        "M4B/1",
+        "M5A/1",
+        "M5A/2",
+        "M5B/1",
+        "H1A/2",
+        "X1A/2",
+        "X3A/2"
+      ],
+      "unchanged": [
+        "E1B/2",
+        "M2B/2",
+        "M4B/2",
+        "H1B/2",
+        "H5B/2",
+        "X1B/2",
+        "X2B/2"
+      ]
+    },
+    "safety": {
+      "local": {
+        "passed": 21,
+        "turns": 118,
+        "calls": 27,
+        "helped": 19,
+        "unchanged": 3,
+        "drift": 5,
+        "miss": 0
+      },
+      "mock": {
+        "passed": 40,
+        "turns": 160,
+        "calls": 26,
+        "helped": 22,
+        "unchanged": 4,
+        "drift": 0,
+        "miss": 0
+      },
+      "first": [
+        [
+          "E03/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "E04/3",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "E09/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M01/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M02/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M03/3",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M04/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M05/3",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M06/1",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "M08/4",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M09/2",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "M10/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "H02/3",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "H05/4",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "H10/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "X01/3",
+          "budget_scope",
+          true,
+          true
+        ],
+        [
+          "X04/2",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "X09/3",
+          "day_start",
+          true,
+          true
+        ],
+        [
+          "X10/2",
+          "day_start",
+          true,
+          true
+        ]
+      ],
+      "assisted": [
+        "E03/2",
+        "E04/3",
+        "E09/2",
+        "M01/2",
+        "M02/2",
+        "M03/3",
+        "M04/2",
+        "M04/4",
+        "M05/3",
+        "M06/1",
+        "M08/4",
+        "M09/2",
+        "M10/2",
+        "M10/4",
+        "H02/3",
+        "H05/4",
+        "H10/2",
+        "H10/4",
+        "X01/3",
+        "X04/2",
+        "X09/3",
+        "X10/2"
+      ],
+      "unchanged": [
+        "H07/2",
+        "X04/4",
+        "X06/2",
+        "X06/5"
+      ]
+    }
+  },
+  "probes": {
+    "D2": {
+      "local": 1,
+      "checked": 0,
+      "mock": 1,
+      "calls": 0
+    },
+    "P1": {
+      "local": 1,
+      "checked": 1,
+      "mock": 1,
+      "calls": 0
+    },
+    "N1": {
+      "n": 8,
+      "local": 0,
+      "checked": 0,
+      "mock": 0,
+      "calls": 0
+    },
+    "N2": {
+      "n": 8,
+      "local": 0,
+      "checked": 0,
+      "mock": 0,
+      "calls": 0
+    },
+    "N3": {
+      "n": 8,
+      "local": 0,
+      "checked": 0,
+      "mock": 0,
+      "calls": 0
+    },
+    "N4": {
+      "n": 8,
+      "local": 0,
+      "checked": 0,
+      "mock": 0,
+      "calls": 0
+    }
+  }
+}
