@@ -1,0 +1,10 @@
+[
+  ["report",2,579,"Hãy xếp ngày hai khởi hành 9h39","Tụi tôi thích dậy sớm hơn thường lệ","Theo thông báo ngày hai khởi hành 9h39",null],
+  ["report",4,675,"Nhờ bạn xếp hôm cuối rời chỗ ở lúc 11h15","Mình hay lên đường trễ","Nghe nói hôm cuối rời chỗ ở lúc 11h15",null],
+  ["report",1,517,"Ngày đầu xuất phát 8h37","Đoàn mình thích đi từ sáng sớm","Ngày đầu tới giờ xuất phát 8h37",null],
+  ["unknown",3,662,"Vui lòng xếp ngày ba lên đường 11h02","Nhà mình quen đi chậm hơn mọi khi","Hình như ngày ba lên đường 11h02",null],
+  ["condition",2,643,"Ngày thứ hai khởi hành 10h43","Bọn tớ thích đi chơi muộn vào buổi chiều",null,"Bọn tớ thích đi chơi muộn vào buổi chiều nếu đã ăn"],
+  ["scope",4,601,"Hôm cuối bắt đầu lúc 10h01","Cả nhóm thường xuất phát trễ hơn bình thường",null,"Cả nhóm thường xuất phát trễ hơn bình thường đúng một tiếng"],
+  ["deferral",1,554,"Xin xếp ngày đầu rời nhà 9h14","Đội mình hay dậy muộn hơn thường lệ",null,"Đội mình hoãn việc chuyển giờ"],
+  ["subject",3,629,"Hôm ba lúc 10h29 khởi hành","Chúng tôi mê đi chơi sớm vào buổi tối",null,"Tài xế của chúng tôi mê đi chơi sớm vào buổi tối"]
+]
