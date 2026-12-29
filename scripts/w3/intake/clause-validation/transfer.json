@@ -1,0 +1,17 @@
+[
+  ["condition",["Hội tụi tớ","thường","đi chơi","trễ"],[3,"trễ nếu được ngủ nướng"]],
+  ["condition",["Cả gia đình","thích","xuất phát","sớm"],[3,"sớm miễn xe đón kịp"]],
+  ["condition",["Chúng mình","hay","ra ngoài","từ sáng sớm"],[0,"Chỉ khi chúng mình"]],
+  ["exception",["Đội chúng ta","thiên về","lên đường","muộn"],[0,"Trừ bữa đầu đội chúng ta"]],
+  ["exception",["Gia đình tụi mình","thích","thong thả","buổi chiều"],[3,"buổi chiều riêng thứ bảy"]],
+  ["exception",["Bọn tôi","quen","khởi hành","khi trời còn sớm"],[3,"khi trời còn sớm ngoại trừ ngày về"]],
+  ["subject",["Hội chúng tôi","có thói quen","đi","sớm"],[0,"Hội bạn của chúng tôi"]],
+  ["subject",["Tụi mình","nghiêng về","đi chơi","từ sớm"],[0,"Hai người trong nhóm tụi mình"]],
+  ["subject",["Nhà tớ","khoái","lên đường","muộn một chút"],[0,"Cô út nhà tớ"]],
+  ["reversal",["Mình","ưu tiên","đi chơi","trễ"],[3,"trễ nhưng giữ lịch cũ"]],
+  ["reversal",["Đoàn bọn tớ","thường","xuất phát","sớm"],[3,"sớm mà lần này chưa quyết"]],
+  ["reversal",["Chúng tôi","khá thích","khởi hành","muộn"],[3,"muộn nhưng cho suy nghĩ lại"]],
+  ["force",["Cả đoàn","chuộng","thong thả","buổi tối"],[1,"phải được"]],
+  ["force",["Gia đình tôi","nghiêng về việc","đi","trễ"],[3,"trễ đúng hai tiếng"]],
+  ["force",["Nhóm mình","thích","rời khách sạn","sớm"],[1,"bắt buộc phải"]]
+]

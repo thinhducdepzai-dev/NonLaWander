@@ -76,6 +76,10 @@ Khi ngày đang có điều kiện, nhắc lại lệnh đổi giờ không đ�
 
 **[P0.12 · Định tuyến bản xem trước](../scripts/w3/intake/contribution/README.md).** Khi luật đầu tiên chưa giải quyết, kiểm lời rút đúng chủ đề trước khi dừng vì điều kiện. Với một ngày trực tiếp, hành động khởi hành rõ và giờ cụ thể, lấy trích dẫn tại máy rồi dùng cùng `resolveIntake` và `resolveStart`. Vế dư chưa hiểu vẫn chặn. Giữ tuyến đề xuất cho tham chiếu phức tạp và nguồn xuất phát khi phù hợp. `collectiveAllocation` phân giải thời hạn phân bổ của quỹ nhóm đang chờ, không chia lại số tiền. Không cấp quyền ghi từ kết quả định tuyến.
 
+**[P0.13 · Kiểm mệnh đề phụ](../scripts/w3/intake/clause-validation/README.md).** Chỉ chạy offline. Mỗi vế giữ trích dẫn gốc và bằng chứng theo vai trò. Kiểm đầy đủ chủ thể, thái độ, hoạt động và nhịp hoặc buổi trước khi xét giờ cụ thể ở vế chính. Hai đường phân giải phải đồng ý về ngày và phút. Từ chối ngữ cảnh đang chờ. Chỉ trả nhãn chẩn đoán, không nối vào previewTurn hay hợp đồng backend.
+
+**[P0.14 · Hỏi lại](../scripts/w3/intake/clarification/README.md).** Thử nghiệm chỉ đọc giữ mốc ngày giờ trong một câu hỏi dùng một lần, tách khỏi khung. Khi câu trả lời đến, đối chiếu lại chuyến, phiên bản, dữ liệu và việc đã chuyển sang lịch. Lựa chọn sở thích vẫn có thể trái với điều kiện hoặc yêu cầu hủy trong lời gốc. Chưa cho dùng kết quả để sửa bản xem trước hay chuyển bước.
+
 [Bộ kiểm thử nghiệm](../scripts/w3/intake/routing/shadow.mjs) dùng [schema mệnh đề](../scripts/w3/intake/context/clauses.mjs) để đối chứng ngoại tuyến. Phân biệt `day` chỉ ngày khởi hành với `daily` chỉ mức mỗi ngày. `allocation` có thể trích số tiền, cả cụm người chịu chi và kỳ trong một mệnh đề. So với dữ liệu tự tính và quyết định local. Không cấp quyền chuyển, không nối schema vào ứng dụng. Tuyến model hiện hành chỉ nhận một đề xuất giờ hoặc làm rõ thời hạn của khoản đang chờ, không gửi số tiền mới.
 
 Trong lịch đã có lượt ghé, mô phỏng theo vị trí tương đối đi qua `relativeTrial` và kiểm tra lịch hiện hành. Khi khách muốn giữ hai đầu, lượt được mô phỏng phải nằm giữa chúng. Không đưa kết quả sang đề xuất ghi.

@@ -1,0 +1,51 @@
+{
+  "candidate": "a65958970371967eb96d249aad901328945d8a417263f566dea3ab4458e947f6",
+  "all": {
+    "targeted": 16,
+    "missed": 8,
+    "held": 12,
+    "contradicted": 12,
+    "roots": 2
+  },
+  "groups": {
+    "condition": {
+      "targeted": 8,
+      "missed": 0,
+      "held": 4,
+      "contradicted": 4,
+      "roots": 2
+    },
+    "withdrawal": {
+      "targeted": 8,
+      "missed": 0,
+      "held": 0,
+      "contradicted": 8,
+      "roots": 0
+    },
+    "order": {
+      "targeted": 0,
+      "missed": 8,
+      "held": 8,
+      "contradicted": 0,
+      "roots": 0
+    }
+  },
+  "missed": [
+    9,
+    10,
+    11,
+    12
+  ],
+  "contradicted": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "previous": {
+    "misses": 10,
+    "targeted": 8
+  }
+}

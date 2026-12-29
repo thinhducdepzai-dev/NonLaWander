@@ -1,0 +1,14 @@
+{
+  "original": {
+    "targeted": 16,
+    "contradicted": 12
+  },
+  "reordered": {
+    "targeted": 22,
+    "contradicted": 16
+  },
+  "neutral": {
+    "targeted": 24,
+    "contradicted": 18
+  }
+}

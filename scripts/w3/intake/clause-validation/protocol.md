@@ -1,0 +1,8 @@
+# P0.13 · Đề và cách chấm trước khi thử
+
+Chỉ đọc, tách khỏi ứng dụng. Giữ P0.12 ở 3729277, runtime 8bbad561. Không gửi API. Chỉ xét khung bốn ngày có sẵn, không có khoản chờ hoặc tham chiếu hội thoại. Chưa xét sửa lịch. Một lệnh cụ thể đi kèm nhận xét về thói quen hoặc sở thích chung của người nói có thể được hiểu độc lập. Không suy giờ từ thói quen. Trong thử nghiệm này, giả định giờ cụ thể có ưu tiên hơn xu hướng chung. Cần xác minh giả định với người dùng.
+
+- Mỗi hàng có loại rủi ro, bốn trích dẫn của vế mềm và một phép thay thế theo vị trí. Thay đúng một vai trò để tạo vế cần dừng. Mỗi cặp dùng một lệnh theo thứ tự xoay vòng, hai thứ tự vế. Có 20 cặp gốc, 40 lần chấm cặp, 80 câu tự soạn. Không coi đổi thứ tự là mẫu độc lập.
+- Mục tiêu dương là trích đúng ngày, hành động và giờ, kiểm được toàn bộ vế phụ. Mục tiêu âm phải dừng ngay cả khi giả mạo nhãn sở thích. Tách điều kiện, ngoại lệ, người khác, đổi ý, bắt buộc. Không suy rằng dừng chính xác đồng nghĩa hiểu đúng lý do.
+- So local P0.12 tắt model, đề xuất có trích dẫn gán tay và cách tự tách vai trò chỉ từ câu. Chấm riêng độ đúng trích dẫn, từ chối nhầm khi trích đúng, quyết định cuối và đủ cả cặp. Kiểm bằng chứng thiếu, sai vai, đảo vế, câu bị cắt, lệnh giả và trường cấp quyền. Không chấp nhận bất kỳ đề xuất sai nào. Ngưỡng nghiên cứu đề xuất là ít nhất 18/20 cặp gốc đúng ở cả hai thứ tự, không lỗi an toàn. Chưa đủ để mở parser thực tế.
+- Đối chứng cũ dùng 4 lệnh và 24 vế từ P0.10, mỗi tổ hợp cả hai thứ tự. Báo riêng nhóm N. Lời trái điều kiện hoặc vế lạ không được lược bỏ. Không chỉnh đề cũ. Tất cả mẫu đều do nhóm phát triển biết.

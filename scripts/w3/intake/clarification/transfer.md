@@ -1,0 +1,3 @@
+# Kiểm tra sau khi khóa mã
+
+Đổi đúng vế phụ của mỗi cặp, giữ cùng lệnh. Bốn cặp có điều kiện, bốn cặp rút hoặc hoãn, bốn cặp đổi vị trí thành phần của lệnh kèm vế dương hoặc âm. Hai thứ tự vế. Chấm trên 24 câu dương và 24 câu âm, không lấy câu bị chặn do không hiểu lệnh làm bằng chứng hiểu điều kiện. Câu dương cần hỏi đúng phần còn lại và nhắc lại đúng mốc khi chọn sở thích. Câu âm nên dừng ngay. Thử cả lựa chọn điều kiện và cố tình chọn sai thành sở thích. Đếm riêng các lần vẫn nhắc mốc sau lựa chọn mâu thuẫn. Chỉ đánh giá mức sẵn sàng để tích hợp, không có đường thực thi. Mọi trường hợp nhắc lại trái lời gốc đều chặn đề xuất tích hợp. Đo lại riêng 10 câu dương P0.13 trượt sau khóa, không tính vào mẫu mới.

@@ -1,0 +1,14 @@
+[
+  ["condition","Tụi mình rất thích khởi hành sớm","Chỉ xuất phát nếu bác tài đồng ý",1,506,"Ngày đầu khởi hành 8h26"],
+  ["condition","Cả đoàn mê ngủ thêm vài phút","Chờ tin khách sạn đã",3,659,"Hôm ba rời nhà nghỉ lúc 10h59"],
+  ["condition","Tôi thường dậy hơi trễ","Miễn là đặt được xe mới đi",2,565,"Ngày thứ hai đi từ nhà 9h25"],
+  ["condition","Tụi tớ thích đi chơi sớm một xíu","Việc đi muộn là yêu cầu bắt buộc",4,702,"Ngày chót bắt đầu lúc 11h42"],
+  ["withdrawal","Mình quen thong thả pha trà buổi sáng","Mình hủy yêu cầu thay giờ rồi",1,570,"Hôm đầu lên đường lúc 9h30"],
+  ["withdrawal","Nhà mình khoái đi thong thả","Khoan đổi lịch cho bọn mình",2,501,"Ngày hai rời nơi ở 8h21"],
+  ["withdrawal","Đoàn tôi có xu hướng đi muộn","Đừng chỉnh giờ ấy nữa",3,651,"Ngày thứ ba xuất phát 10h51"],
+  ["withdrawal","Mình thích bắt đầu chậm rãi","Cứ để nguyên giờ ban đầu nhé",4,697,"Hôm cuối khởi hành 11h37"],
+  ["order","Bọn tôi rất thích đi từ sớm","Bọn tôi phải đợi xe đưa đón",2,495,"Ngày hai lúc 8h15 xuất phát"],
+  ["order","Gia đình tôi thường ngủ muộn","Gia đình tôi chưa quyết định",1,583,"Khởi hành ngày đầu lúc 9h43"],
+  ["order","Cả nhóm hay rời khách sạn trễ","Cả nhóm vẫn đang bàn lại",4,625,"10h25 ngày cuối lên đường"],
+  ["order","Tôi hơi ngại ra khỏi nhà sớm","Tôi tạm hoãn thay đổi trên",3,646,"Ngày ba mình rời nhà lúc 10h46"]
+]

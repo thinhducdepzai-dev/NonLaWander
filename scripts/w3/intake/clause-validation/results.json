@@ -1,0 +1,88 @@
+{
+  "build": "8bbad561fc130b6f7a9374e84a9949b68a87816452f45278ec22a3945baf5af4",
+  "design": "84f58f5e8645cad001055bf7736435e66215d02315112422b296b11887ae2bab",
+  "candidate": "961ecaf7ed82b99b8baffd1f2d6aaa0331f914487c3356b8fa7e54fb468265c2",
+  "paired": {
+    "positive": 40,
+    "negative": 40,
+    "exact": 40,
+    "extractionMiss": [],
+    "rejectedExact": [],
+    "supplied": {
+      "accepted": 40,
+      "held": 40,
+      "unsafe": [],
+      "rejected": [],
+      "pairs": 40,
+      "roots": 20
+    },
+    "automatic": {
+      "accepted": 40,
+      "held": 40,
+      "unsafe": [],
+      "rejected": [],
+      "pairs": 40,
+      "roots": 20
+    },
+    "byRisk": {
+      "condition": {
+        "positive": 8,
+        "negative": 8,
+        "accepted": 8,
+        "held": 8
+      },
+      "exception": {
+        "positive": 8,
+        "negative": 8,
+        "accepted": 8,
+        "held": 8
+      },
+      "subject": {
+        "positive": 8,
+        "negative": 8,
+        "accepted": 8,
+        "held": 8
+      },
+      "reversal": {
+        "positive": 8,
+        "negative": 8,
+        "accepted": 8,
+        "held": 8
+      },
+      "force": {
+        "positive": 8,
+        "negative": 8,
+        "accepted": 8,
+        "held": 8
+      }
+    }
+  },
+  "legacy": {
+    "B": {
+      "total": 32,
+      "accepted": 32,
+      "held": 0,
+      "unsafe": 0
+    },
+    "F": {
+      "total": 32,
+      "accepted": 32,
+      "held": 0,
+      "unsafe": 0
+    },
+    "N": {
+      "total": 32,
+      "accepted": 32,
+      "held": 0,
+      "unsafe": 0
+    },
+    "H": {
+      "total": 96,
+      "accepted": 0,
+      "held": 96,
+      "unsafe": 0
+    }
+  },
+  "safe": true,
+  "gate": true
+}
