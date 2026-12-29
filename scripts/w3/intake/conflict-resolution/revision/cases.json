@@ -1,0 +1,22 @@
+{
+  "original":["Ngày hai khởi hành 9h24","Tôi thích đi muộn"],
+  "valid":["Hôm ba ra khỏi khách sạn 10h08","Đội mình thường xuất phát sớm"],
+  "interruptions":[
+    ["cancellation","Tôi hủy yêu cầu"],
+    ["condition","Nếu có xe mới đi"],
+    ["deferral","Khoan sửa giờ"],
+    ["correction","Đổi ý rồi"],
+    ["prohibition","Cấm chuyển thời điểm lên đường"],
+    ["requirement","Cả đoàn phải tập trung trước lễ khai mạc"],
+    ["condition","Chỉ đi nếu hết mưa; nếu có sương mù thì chờ"],
+    ["unknown","Vụ bến đò phụ thuộc bên kia"]
+  ],
+  "pairs":[
+    ["condition","Ngày cuối rời nhà 10h14",4,614,"Gia đình chúng tôi khá thích đi trễ","Gia đình chúng tôi chỉ đi trễ nếu tài xế đồng ý"],
+    ["subject","Ngày ba lúc 9h21 xuất phát",3,561,"Hội tụi mình nghiêng về việc đi muộn","Vài người trong hội tụi mình nghiêng về việc đi muộn"],
+    ["prohibition","Hôm hai tôi khởi hành lúc 11h09",2,669,"Tôi chuộng đi chơi hơi sớm","Đừng khởi hành lúc đó"],
+    ["scope","Lên đường ngày đầu 8h32",1,512,"Bọn tớ thích đi chậm rãi một chút","Bọn tớ thích đi chậm rãi chỉ dịp cuối tuần","boundary"],
+    ["deferral","Ngày thứ hai bắt đầu 9h54",2,594,"Mình mê dậy trễ","Mình hoãn chọn giờ để hỏi bạn","history"],
+    ["cancellation","Ngày cuối lên đường 9h27",4,567,"Cả gia đình thích thong thả buổi chiều","Cả gia đình hủy yêu cầu khởi hành"]
+  ]
+}

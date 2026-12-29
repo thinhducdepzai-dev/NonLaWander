@@ -1,17 +1,17 @@
 # NonLa · Bàn giao hiện tại
 
 <a id="start"></a>
-**30/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. **P0.15 chỉ đọc · BLOCKED FOR INTEGRATION.** Sau khóa chỉ đạt 9/16 cặp và còn lỗi hai tab khi hỏi tách vế. Ứng dụng giữ P0.12, parser mặc định tắt. Chưa có câu khách hay live mới; chưa nghiệm thu W3.
+**30/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. **P0.15 chỉ đọc · BLOCKED FOR INTEGRATION.** Phiên chung chặn vé cũ trong mô phỏng nhưng transfer mới đạt 19/22, cần 20. Ứng dụng giữ P0.12, parser mặc định tắt. Chưa có câu khách hay live mới; chưa nghiệm thu W3.
 
 ## Bắt đầu tại đây
 
 1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), [kiến trúc](docs/architecture.md), [checklist](https://app.notion.com/p/426acf4c099e804c820de05dc996d7d1) và [kế hoạch W3](https://app.notion.com/p/442acf4c099e81059dd3eb201ffef8ed). Chỉ mở báo cáo chuyên đề khi cần.
 2. Xác minh repo, nhánh, HEAD, diff, staged và tệp mới. Sao lưu trước khi sửa. Nếu thiếu thay đổi local, tìm đúng bản làm việc trước khi chạy. Không tạo lại khóa để bỏ qua sai lệch.
-3. Dùng Node 22.17.1, npm 10.9.2. Đọc [P0.15](scripts/w3/intake/conflict-resolution/README.md) và [kiểm thử](docs/testing.md). Chạy báo cáo cũ trên đúng runtime. Không đổi khóa.
+3. Dùng Node 22.17.1, npm 10.9.2. Đọc [P0.15 phiên chung](scripts/w3/intake/conflict-resolution/revision/README.md) và [kiểm thử](docs/testing.md). Chạy báo cáo cũ trên đúng runtime. Không đổi khóa.
 
 | Repo | Nhánh và SHA mã đã kiểm | Trạng thái |
 |---|---|---|
-| Wander | `devin/w3-p015-semantic-conflict-resolution` từ `handoff/w3-x08-20261226` tại `750cad8fb612a549967e3d499947c5089239da75` | P0.15 chỉ thêm nghiên cứu, test và tài liệu. Xác minh HEAD và CI theo SHA nhánh. Không sửa [Draft PR #2](https://github.com/thinhducdepzai-dev/NonLaWander/pull/2). |
+| Wander | `devin/w3-p015-semantic-conflict-resolution` từ `handoff/w3-x08-20261226` tại `750cad8fb612a549967e3d499947c5089239da75` | [Draft PR #3](https://github.com/thinhducdepzai-dev/NonLaWander/pull/3) chỉ có nghiên cứu, test và tài liệu. Xác minh HEAD và CI theo SHA nhánh. |
 | Discovery | `main` · `dff8d63193cace0247c557d809f79b0404f6b89d` | Giữ nguyên tệp bàn giao Devin và `output/` ngoài Git. Chỉ sửa khi được giao. |
 
 <a id="w3"></a>
@@ -21,8 +21,9 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 
 | Phép đo | Kết quả gần nhất |
 |---|---|
-| Kiểm thử kỹ thuật | 201/201 tập trung, `npm test` 685/685 offline có loopback. Gồm Undo với sự kiện đã chốt, chặn duyệt cũ, sai chuyến và phát lại. |
-| [P0.15 chỉ đọc](scripts/w3/intake/conflict-resolution/README.md) | 22/22 cặp đầu. Transfer mới, so P0.14 → chặn xung đột → thêm phủ vai trò: 3 → 6 → 9/16 cặp; nhắc sai 14 → 0 → 0/32, bỏ sót 12 → 20 → 14/32. Ngoài bộ này, khi tab khác xen ngang lúc chờ ranh giới, nhắc lại mốc cũ 16/16 biến thể; cổng vẫn đóng. Thu hồi vé trước phân luồng chặn đủ trong mô phỏng riêng. |
+| Kiểm thử kỹ thuật | 210/210 tập trung, `npm test` 694/694 offline có loopback. Gồm Undo với sự kiện đã chốt, chặn duyệt cũ, sai chuyến và phát lại. |
+| [P0.15 phiên chung](scripts/w3/intake/conflict-resolution/revision/README.md) | Thiết kế `81f91456`, candidate `376f27f0`, transfer `d5df8fea`, báo cáo `9d2c35e9`. 19/22 cặp, FA 0/44, FR 6/44, không lọt vé cũ hay mất ý mới trên 88 biến thể xen ngang mỗi cấu hình tiền. Không đạt ngưỡng 20/22. |
+| [P0.15 gốc](scripts/w3/intake/conflict-resolution/README.md) | 22/22 cặp đầu, transfer 9/16, FA 0/32, FR 14/32. Vé cũ lọt 16/16 biến thể dù cổng đóng. Giữ nguyên kết quả này; không thay bằng điểm phiên chung. |
 | [P0.14 chỉ đọc](scripts/w3/intake/clarification/README.md) | Đề đầu hỏi đúng 24/24, dừng 24/24, cần 32 câu hỏi cho 24 câu dương. Có khoản chờ cho cùng kết quả. Sau khóa hỏi đúng 16/24, dừng ngay 12/24. Chọn sai vẫn nhắc mốc ở 4 câu điều kiện và 8 câu hủy hoặc hoãn. Nới thứ tự từ tăng hỏi đúng lên 22 và nhắc trái lời gốc lên 16. Bộ sau khóa trả mã 1 đúng theo báo cáo. Không có quyền ghi. |
 | [P0.13 chỉ đọc](scripts/w3/intake/clause-validation/README.md) | Sau khóa nhận 20/30, dừng 30/30. Cấp trích dẫn tay vẫn trượt cùng 10 câu. P0.14 hỏi đúng 8/10 trong số đó. Chỉ đo trên câu tự soạn với lựa chọn giả lập. |
 | [Đóng góp tại cùng trạng thái](scripts/w3/intake/contribution/results.json) | Trên lịch sử mock, 81/134 → 58/74 lần trích dẫn giúp lượt hiện tại từ trượt thành đạt. 16 lần còn lại đã đúng khi bỏ gọi. Trên lịch sử local, 51/75 can thiệp có ích, 10 vẫn trượt khi khung trước lệch. Không suy ra độ chính xác hoặc phí thật. |
@@ -35,12 +36,13 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 ## Tái lập offline
 
 - Kiểm toàn bộ khóa và so byte 7 báo cáo P0.13–14, 5 báo cáo P0.15 theo [cách chạy](scripts/w3/intake/conflict-resolution/README.md). Transfer P0.14, transfer và race P0.15 phải trả mã 1 đúng nội dung. Không sửa khóa hay bỏ qua lỗi khác.
+- Tái lập thêm ba báo cáo [phiên chung](scripts/w3/intake/conflict-resolution/revision/README.md); transfer cũng trả 1. Kết quả đối chứng cụm chỉ nhịp không thay điểm transfer.
 - Dùng `npm ci` khi cần. Chạy test tập trung rồi toàn repo với localhost. Kiểm báo cáo Chrome P0.12 đã lưu bằng verify.mjs, không coi là chạy lại Chrome. Không đổi runtime, UI, Discovery, quyền ghi hoặc gọi live. CI xanh chỉ xác nhận kiểm thử kỹ thuật.
 
 ## Thứ tự tiếp tục
 
 1. Giữ [P0.12](scripts/w3/intake/contribution/README.md). Thu 5 bộ [phiếu](scripts/w3/intake/routing/PARTICIPANT.md) tự nguyện theo [quy trình](scripts/w3/intake/routing/README.md#quy-trình-thử-độc-lập), hiện 0/40 câu. Chấm offline trước khi phát triển theo lỗi, không đưa phản hồi vào Git hoặc API.
-2. Trước khi xét tích hợp, cần chứng minh việc thu hồi câu hỏi, giữ nguyên ý xen ngang qua reload và hai tab; kiểm lại độ phủ sở thích trên bộ độc lập cả khi có khoản chờ. Nhân chứng P0.13 không xử lý được khoản chờ. Chưa mở bước phát triển mới.
+2. Trước khi xét tích hợp, kiểm độc lập quan hệ của cụm chỉ nhịp và phân biệt câu báo giờ với yêu cầu. Kiểm lại giữ ý xen ngang, phiên và khoản chờ qua ngữ cảnh thay đổi; bộ nhớ chung chỉ chứng minh mô phỏng, chưa chứng minh đồng bộ trình duyệt. Chưa mở P0.16.
 3. Hủy phương án live trên D2 và P1. Chỉ lập pilot mới trên đầu vào tổng hợp còn cần định tuyến. Khóa hợp đồng, SHA sạch, CI và lượt thử. Kiểm giá, sổ chung 45 USD và dự phòng 1,212150 USD trước khi xin duyệt. Mọi quyền cũ đã hết. P0.13–15 tốn 0 USD.
 4. Chỉ đóng W3 khi có bằng chứng độc lập và live theo checklist. Ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hay bịa nguồn. Pilot nhỏ chưa đủ nghiệm thu.
 
