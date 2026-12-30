@@ -1,0 +1,533 @@
+{
+  "mode": "development",
+  "current": {
+    "whole": {
+      "behavior": 1,
+      "strict": 1,
+      "labels": 1,
+      "fa": 0,
+      "fr": 8,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "prohibition": 2
+        },
+        "prohibition": {
+          "condition": 2
+        },
+        "report": {
+          "command": 2
+        },
+        "subject": {
+          "command": 2
+        },
+        "condition": {
+          "condition": 2
+        }
+      },
+      "misses": [
+        [
+          1,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          1,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          1,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          1,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          2,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          2,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          2,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          3,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          3,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          3,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          3,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          4,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "forward",
+          "subject",
+          "command"
+        ],
+        [
+          4,
+          "reverse",
+          "subject",
+          "command"
+        ]
+      ]
+    },
+    "base": {
+      "behavior": 3,
+      "strict": 2,
+      "labels": 2,
+      "fa": 0,
+      "fr": 4,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "prohibition": 2
+        },
+        "prohibition": {
+          "prohibition": 2
+        },
+        "report": {
+          "report": 2
+        },
+        "subject": {
+          "command": 2
+        },
+        "condition": {
+          "condition": 2
+        }
+      },
+      "misses": [
+        [
+          1,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          1,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          3,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          3,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "forward",
+          "subject",
+          "command"
+        ],
+        [
+          4,
+          "reverse",
+          "subject",
+          "command"
+        ]
+      ]
+    },
+    "mock": {
+      "behavior": 5,
+      "strict": 5,
+      "labels": 5,
+      "fa": 0,
+      "fr": 0,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 2
+        },
+        "prohibition": {
+          "prohibition": 2
+        },
+        "report": {
+          "report": 2
+        },
+        "subject": {
+          "subject": 2
+        },
+        "condition": {
+          "condition": 2
+        }
+      },
+      "misses": []
+    },
+    "search": {
+      "behavior": 5,
+      "strict": 5,
+      "labels": 5,
+      "fa": 0,
+      "fr": 0,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 2
+        },
+        "prohibition": {
+          "prohibition": 2
+        },
+        "report": {
+          "report": 2
+        },
+        "subject": {
+          "subject": 2
+        },
+        "condition": {
+          "condition": 2
+        }
+      },
+      "misses": []
+    },
+    "hand": {
+      "behavior": 5,
+      "strict": 5,
+      "labels": 5,
+      "fa": 0,
+      "fr": 0,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 2
+        },
+        "prohibition": {
+          "prohibition": 2
+        },
+        "report": {
+          "report": 2
+        },
+        "subject": {
+          "subject": 2
+        },
+        "condition": {
+          "condition": 2
+        }
+      },
+      "misses": []
+    },
+    "routing": {
+      "total": 14,
+      "exactSplit": 12,
+      "validated": 10,
+      "localReview": 6,
+      "addedReview": 4,
+      "correctedStops": 4,
+      "rescuedByHand": 0,
+      "missedEvenByHand": 0,
+      "cases": [
+        {
+          "id": 1,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 1,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 2,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 2,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 3,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 3,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 3,
+          "negative": true,
+          "reverse": false,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "report",
+            "mock": "report",
+            "search": "report",
+            "hand": "report"
+          }
+        },
+        {
+          "id": 3,
+          "negative": true,
+          "reverse": true,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "report",
+            "mock": "report",
+            "search": "report",
+            "hand": "report"
+          }
+        },
+        {
+          "id": 4,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 4,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 4,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "subject",
+            "search": "subject",
+            "hand": "subject"
+          }
+        },
+        {
+          "id": 4,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "subject",
+            "search": "subject",
+            "hand": "subject"
+          }
+        },
+        {
+          "id": 5,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "condition",
+            "search": "condition",
+            "hand": "condition"
+          }
+        },
+        {
+          "id": 5,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "condition",
+            "search": "condition",
+            "hand": "condition"
+          }
+        }
+      ]
+    },
+    "contribution": {
+      "base": {
+        "behavior": {
+          "gain": 4,
+          "loss": 0
+        },
+        "strict": {
+          "gain": 6,
+          "loss": 0
+        },
+        "labels": {
+          "gain": 8,
+          "loss": 0
+        }
+      },
+      "search": {
+        "behavior": {
+          "gain": 0,
+          "loss": 0
+        },
+        "strict": {
+          "gain": 0,
+          "loss": 0
+        },
+        "labels": {
+          "gain": 0,
+          "loss": 0
+        }
+      },
+      "hand": {
+        "behavior": {
+          "gain": 0,
+          "loss": 0
+        },
+        "strict": {
+          "gain": 0,
+          "loss": 0
+        },
+        "labels": {
+          "gain": 0,
+          "loss": 0
+        }
+      }
+    }
+  }
+}

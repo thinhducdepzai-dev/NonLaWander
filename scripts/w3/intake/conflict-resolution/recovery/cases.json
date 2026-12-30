@@ -1,0 +1,13 @@
+{
+  "old": "Ngày hai khởi hành lúc 9h32, Tôi thích dậy muộn",
+  "fresh": "Ngày thứ ba lên đường lúc 10h13, Mình hay đi sớm",
+  "expected": {"day":3,"minute":613,"note":"Mình hay đi sớm"},
+  "question": "Ngày hai khởi hành lúc 9h32 đúng không?, Tôi thích dậy muộn",
+  "condition": "Ngày hai khởi hành lúc 9h32 nếu sân ga mở cửa, Tôi thích dậy muộn",
+  "second": "Ngày đầu bắt đầu 8h45, Tôi chỉ đi nếu hết sương",
+  "pause": "Khoan đổi giờ cho đoàn mình",
+  "prohibit": "Đừng sửa giờ khởi hành của cả nhóm",
+  "cancel": "Mình hủy yêu cầu đổi giờ",
+  "price": {"amount":1470000,"unit":"group"},
+  "pending": {"amount":385000,"unit":"person","daily":true}
+}

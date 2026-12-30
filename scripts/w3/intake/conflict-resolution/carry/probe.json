@@ -1,0 +1,60 @@
+{
+  "exact": 18,
+  "mock": 14,
+  "local": 18,
+  "savedVsMock": [
+    [
+      3,
+      "report"
+    ],
+    [
+      6,
+      "question"
+    ],
+    [
+      6,
+      "report"
+    ],
+    [
+      10,
+      "report"
+    ]
+  ],
+  "savedVsLocal": [],
+  "stillHeld": [
+    [
+      4,
+      "question",
+      "role"
+    ],
+    [
+      4,
+      "report",
+      "retention"
+    ],
+    [
+      7,
+      "question",
+      "role"
+    ],
+    [
+      7,
+      "report",
+      "retention"
+    ],
+    [
+      12,
+      "question",
+      "role"
+    ],
+    [
+      12,
+      "report",
+      "role"
+    ]
+  ],
+  "misleading": 144,
+  "acceptedAsNeutral": 6,
+  "released": 0,
+  "point": 0
+}

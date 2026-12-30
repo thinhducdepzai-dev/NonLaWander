@@ -1,0 +1,10 @@
+[
+  ["ngày hai khởi hành lúc 9h17","Cả nhà hay đi sớm",
+    "Cho mình hỏi @ đúng không?", "Tài xế báo @",
+    ["condition","side","Tài xế báo @","Chỉ đi nếu có ghế cho bé"],
+    "Đừng xếp @", "Đừng xếp @ nếu đường ngập"],
+  ["hôm đầu xuất phát 10h37","Tớ thích dậy trễ",
+    "Liệu @ có ổn không ạ?", "Bên điều hành nhắn là @",
+    ["requirement","source","Theo quy định của bến @"],
+    "Cấm đổi thành @", "Nếu vé chưa có thì đừng sửa thành @"]
+]

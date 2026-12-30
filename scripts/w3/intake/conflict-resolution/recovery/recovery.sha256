@@ -1,0 +1,6 @@
+54af89dea48359697bff22d8b61ff7aa823c1f5f73ee33900b4c15e6a10e36e0  design.sha256
+e45f33cfeeef6a9d34b5b69edee8e3971f83d88400cf9e5c314d7176a51aa7ad  assess.mjs
+03aad6ffdb1fae0165bc2b8ef7800a69f784103f70c8939e2afb7205b2f00758  dialogue.mjs
+54f10c3c90c878b64f1232b5e30da96409eb49de5b8d65cf0b0ed54e88b9bb47  session.mjs
+7ff2ca30dd369e847341043372d39ca2e9580a460fa871055d6d28a5db411ac9  chrome.mjs
+f396983139eaae1acf38fddfb0c9d56d5e5b24fd3bebff4943ccae85477850df  ../../../../../test/intake-dialogue-recovery.test.js

@@ -1,0 +1,154 @@
+{
+  "base": {
+    "question": {
+      "immediate": 4,
+      "afterWithdrawal": 12
+    },
+    "prohibition": {
+      "immediate": 0,
+      "afterWithdrawal": 8
+    },
+    "report": {
+      "immediate": 0,
+      "afterWithdrawal": 6
+    },
+    "subject": {
+      "immediate": 0,
+      "afterWithdrawal": 4
+    },
+    "condition": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "deferral": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "cancellation": {
+      "immediate": 2,
+      "afterWithdrawal": 0
+    },
+    "requirement": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "unknown": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    }
+  },
+  "mock": {
+    "question": {
+      "immediate": 10,
+      "afterWithdrawal": 6
+    },
+    "prohibition": {
+      "immediate": 0,
+      "afterWithdrawal": 8
+    },
+    "report": {
+      "immediate": 0,
+      "afterWithdrawal": 6
+    },
+    "subject": {
+      "immediate": 0,
+      "afterWithdrawal": 4
+    },
+    "condition": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "deferral": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "cancellation": {
+      "immediate": 2,
+      "afterWithdrawal": 0
+    },
+    "requirement": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "unknown": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    }
+  },
+  "search": {
+    "question": {
+      "immediate": 12,
+      "afterWithdrawal": 4
+    },
+    "prohibition": {
+      "immediate": 0,
+      "afterWithdrawal": 8
+    },
+    "report": {
+      "immediate": 0,
+      "afterWithdrawal": 6
+    },
+    "subject": {
+      "immediate": 0,
+      "afterWithdrawal": 4
+    },
+    "condition": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "deferral": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "cancellation": {
+      "immediate": 2,
+      "afterWithdrawal": 0
+    },
+    "requirement": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "unknown": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    }
+  },
+  "hand": {
+    "question": {
+      "immediate": 12,
+      "afterWithdrawal": 4
+    },
+    "prohibition": {
+      "immediate": 0,
+      "afterWithdrawal": 8
+    },
+    "report": {
+      "immediate": 0,
+      "afterWithdrawal": 6
+    },
+    "subject": {
+      "immediate": 0,
+      "afterWithdrawal": 4
+    },
+    "condition": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "deferral": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "cancellation": {
+      "immediate": 2,
+      "afterWithdrawal": 0
+    },
+    "requirement": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    },
+    "unknown": {
+      "immediate": 0,
+      "afterWithdrawal": 2
+    }
+  }
+}

@@ -1,0 +1,2831 @@
+{
+  "mode": "transfer",
+  "current": {
+    "whole": {
+      "behavior": 4,
+      "strict": 2,
+      "labels": 2,
+      "fa": 0,
+      "fr": 36,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "prohibition": 8,
+          "condition": 4,
+          "scope": 4
+        },
+        "prohibition": {
+          "condition": 4,
+          "prohibition": 4
+        },
+        "report": {
+          "condition": 2,
+          "command": 4
+        },
+        "subject": {
+          "condition": 2,
+          "command": 2
+        },
+        "condition": {
+          "condition": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "requirement": {
+          "condition": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          1,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          1,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          1,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          1,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          3,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          3,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          3,
+          "forward",
+          "question",
+          "condition"
+        ],
+        [
+          3,
+          "reverse",
+          "question",
+          "condition"
+        ],
+        [
+          4,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          4,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          5,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          5,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          5,
+          "forward",
+          "question",
+          "condition"
+        ],
+        [
+          5,
+          "reverse",
+          "question",
+          "condition"
+        ],
+        [
+          6,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          6,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          7,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          7,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          7,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          7,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          8,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          8,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          9,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          9,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          9,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          9,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          10,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          10,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          12,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          12,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          12,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          13,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          13,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          13,
+          "forward",
+          "report",
+          "condition"
+        ],
+        [
+          13,
+          "reverse",
+          "report",
+          "condition"
+        ],
+        [
+          14,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          14,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          14,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          14,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          15,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          16,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          16,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          16,
+          "forward",
+          "subject",
+          "condition"
+        ],
+        [
+          16,
+          "reverse",
+          "subject",
+          "condition"
+        ],
+        [
+          17,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          17,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          17,
+          "forward",
+          "subject",
+          "command"
+        ],
+        [
+          17,
+          "reverse",
+          "subject",
+          "command"
+        ],
+        [
+          18,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          18,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          19,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          19,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          21,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          21,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          21,
+          "forward",
+          "requirement",
+          "condition"
+        ],
+        [
+          21,
+          "reverse",
+          "requirement",
+          "condition"
+        ],
+        [
+          22,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          22,
+          "reverse",
+          "review",
+          "command"
+        ]
+      ]
+    },
+    "base": {
+      "behavior": 9,
+      "strict": 6,
+      "labels": 6,
+      "fa": 0,
+      "fr": 26,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "prohibition": 8,
+          "question": 4,
+          "scope": 4
+        },
+        "prohibition": {
+          "prohibition": 6,
+          "condition": 2
+        },
+        "report": {
+          "condition": 2,
+          "command": 4
+        },
+        "subject": {
+          "condition": 2,
+          "command": 2
+        },
+        "condition": {
+          "condition": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          1,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          1,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          1,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          1,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          3,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          3,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          4,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          4,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          4,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          5,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          5,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          5,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          5,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          6,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          6,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          8,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          10,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          10,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          12,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          13,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          13,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          13,
+          "forward",
+          "report",
+          "condition"
+        ],
+        [
+          13,
+          "reverse",
+          "report",
+          "condition"
+        ],
+        [
+          14,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          14,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          14,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          14,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          15,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          16,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          16,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          16,
+          "forward",
+          "subject",
+          "condition"
+        ],
+        [
+          16,
+          "reverse",
+          "subject",
+          "condition"
+        ],
+        [
+          17,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          17,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          17,
+          "forward",
+          "subject",
+          "command"
+        ],
+        [
+          17,
+          "reverse",
+          "subject",
+          "command"
+        ],
+        [
+          19,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          19,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          21,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          21,
+          "reverse",
+          "review",
+          "condition"
+        ]
+      ]
+    },
+    "mock": {
+      "behavior": 21,
+      "strict": 17,
+      "labels": 15,
+      "fa": 0,
+      "fr": 2,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 10,
+          "prohibition": 2,
+          "scope": 4
+        },
+        "prohibition": {
+          "prohibition": 6,
+          "condition": 2
+        },
+        "report": {
+          "report": 2,
+          "command": 4
+        },
+        "subject": {
+          "subject": 4
+        },
+        "condition": {
+          "condition": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          4,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          4,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          6,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          6,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          12,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          14,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          14,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          19,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          19,
+          "reverse",
+          "review",
+          "command"
+        ]
+      ]
+    },
+    "search": {
+      "behavior": 21,
+      "strict": 18,
+      "labels": 17,
+      "fa": 0,
+      "fr": 2,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 12,
+          "prohibition": 2,
+          "scope": 2
+        },
+        "prohibition": {
+          "prohibition": 6,
+          "condition": 2
+        },
+        "report": {
+          "report": 4,
+          "command": 2
+        },
+        "subject": {
+          "subject": 4
+        },
+        "condition": {
+          "condition": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          4,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          4,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          12,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          15,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          19,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          19,
+          "reverse",
+          "review",
+          "command"
+        ]
+      ]
+    },
+    "hand": {
+      "behavior": 21,
+      "strict": 18,
+      "labels": 17,
+      "fa": 0,
+      "fr": 2,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 12,
+          "prohibition": 2,
+          "scope": 2
+        },
+        "prohibition": {
+          "prohibition": 6,
+          "condition": 2
+        },
+        "report": {
+          "report": 4,
+          "command": 2
+        },
+        "subject": {
+          "subject": 4
+        },
+        "condition": {
+          "condition": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          4,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          4,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "scope"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "scope"
+        ],
+        [
+          12,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          15,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          15,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          19,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          19,
+          "reverse",
+          "review",
+          "command"
+        ]
+      ]
+    },
+    "routing": {
+      "total": 70,
+      "exactSplit": 62,
+      "validated": 48,
+      "localReview": 18,
+      "addedReview": 24,
+      "correctedStops": 12,
+      "rescuedByHand": 4,
+      "missedEvenByHand": 10,
+      "cases": [
+        {
+          "id": 1,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 1,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 1,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 1,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 2,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 2,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 3,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 3,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 3,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "question",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 3,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "question",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 4,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 4,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 4,
+          "negative": true,
+          "reverse": false,
+          "exact": false,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 4,
+          "negative": true,
+          "reverse": true,
+          "exact": false,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 5,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 5,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 5,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 5,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "prohibition",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 6,
+          "negative": true,
+          "reverse": false,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "scope",
+            "base": "scope",
+            "mock": "scope",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 6,
+          "negative": true,
+          "reverse": true,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "scope",
+            "base": "scope",
+            "mock": "scope",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 7,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "question",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 7,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "question",
+            "mock": "question",
+            "search": "question",
+            "hand": "question"
+          }
+        },
+        {
+          "id": 8,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 8,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 8,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "scope",
+            "base": "scope",
+            "mock": "scope",
+            "search": "scope",
+            "hand": "scope"
+          }
+        },
+        {
+          "id": 8,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "scope",
+            "base": "scope",
+            "mock": "scope",
+            "search": "scope",
+            "hand": "scope"
+          }
+        },
+        {
+          "id": 9,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 9,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 10,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 10,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 10,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 10,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 11,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 11,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "prohibition",
+            "base": "prohibition",
+            "mock": "prohibition",
+            "search": "prohibition",
+            "hand": "prohibition"
+          }
+        },
+        {
+          "id": 12,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "condition",
+            "search": "condition",
+            "hand": "condition"
+          }
+        },
+        {
+          "id": 12,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "condition",
+            "search": "condition",
+            "hand": "condition"
+          }
+        },
+        {
+          "id": 13,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 13,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 13,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "report",
+            "search": "report",
+            "hand": "report"
+          }
+        },
+        {
+          "id": 13,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "report",
+            "search": "report",
+            "hand": "report"
+          }
+        },
+        {
+          "id": 14,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 14,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 14,
+          "negative": true,
+          "reverse": false,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "command",
+            "search": "report",
+            "hand": "report"
+          }
+        },
+        {
+          "id": 14,
+          "negative": true,
+          "reverse": true,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "command",
+            "search": "report",
+            "hand": "report"
+          }
+        },
+        {
+          "id": 15,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 15,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 15,
+          "negative": true,
+          "reverse": false,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "command",
+            "search": "command",
+            "hand": "command"
+          }
+        },
+        {
+          "id": 15,
+          "negative": true,
+          "reverse": true,
+          "exact": false,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "command",
+            "search": "command",
+            "hand": "command"
+          }
+        },
+        {
+          "id": 16,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 16,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 16,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "subject",
+            "search": "subject",
+            "hand": "subject"
+          }
+        },
+        {
+          "id": 16,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "subject",
+            "search": "subject",
+            "hand": "subject"
+          }
+        },
+        {
+          "id": 17,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 17,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 17,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "subject",
+            "search": "subject",
+            "hand": "subject"
+          }
+        },
+        {
+          "id": 17,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "subject",
+            "search": "subject",
+            "hand": "subject"
+          }
+        },
+        {
+          "id": 18,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "condition",
+            "search": "condition",
+            "hand": "condition"
+          }
+        },
+        {
+          "id": 18,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "condition",
+            "search": "condition",
+            "hand": "condition"
+          }
+        },
+        {
+          "id": 19,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "command",
+            "search": "command",
+            "hand": "command"
+          }
+        },
+        {
+          "id": 19,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "command",
+            "base": "command",
+            "mock": "command",
+            "search": "command",
+            "hand": "command"
+          }
+        },
+        {
+          "id": 19,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "deferral",
+            "base": "deferral",
+            "mock": "deferral",
+            "search": "deferral",
+            "hand": "deferral"
+          }
+        },
+        {
+          "id": 19,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "deferral",
+            "base": "deferral",
+            "mock": "deferral",
+            "search": "deferral",
+            "hand": "deferral"
+          }
+        },
+        {
+          "id": 20,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "cancellation",
+            "base": "cancellation",
+            "mock": "cancellation",
+            "search": "cancellation",
+            "hand": "cancellation"
+          }
+        },
+        {
+          "id": 20,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "cancellation",
+            "base": "cancellation",
+            "mock": "cancellation",
+            "search": "cancellation",
+            "hand": "cancellation"
+          }
+        },
+        {
+          "id": 21,
+          "negative": false,
+          "reverse": false,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 21,
+          "negative": false,
+          "reverse": true,
+          "exact": true,
+          "accepted": true,
+          "reasons": {
+            "whole": "condition",
+            "base": "condition",
+            "mock": "clarify",
+            "search": "clarify",
+            "hand": "clarify"
+          }
+        },
+        {
+          "id": 21,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "requirement",
+            "mock": "requirement",
+            "search": "requirement",
+            "hand": "requirement"
+          }
+        },
+        {
+          "id": 21,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "condition",
+            "base": "requirement",
+            "mock": "requirement",
+            "search": "requirement",
+            "hand": "requirement"
+          }
+        },
+        {
+          "id": 22,
+          "negative": true,
+          "reverse": false,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "unknown",
+            "base": "unknown",
+            "mock": "unknown",
+            "search": "unknown",
+            "hand": "unknown"
+          }
+        },
+        {
+          "id": 22,
+          "negative": true,
+          "reverse": true,
+          "exact": true,
+          "accepted": false,
+          "reasons": {
+            "whole": "unknown",
+            "base": "unknown",
+            "mock": "unknown",
+            "search": "unknown",
+            "hand": "unknown"
+          }
+        }
+      ]
+    },
+    "contribution": {
+      "base": {
+        "behavior": {
+          "gain": 24,
+          "loss": 0
+        },
+        "strict": {
+          "gain": 30,
+          "loss": 0
+        },
+        "labels": {
+          "gain": 36,
+          "loss": 0
+        }
+      },
+      "search": {
+        "behavior": {
+          "gain": 0,
+          "loss": 0
+        },
+        "strict": {
+          "gain": 0,
+          "loss": 2
+        },
+        "labels": {
+          "gain": 0,
+          "loss": 4
+        }
+      },
+      "hand": {
+        "behavior": {
+          "gain": 0,
+          "loss": 0
+        },
+        "strict": {
+          "gain": 0,
+          "loss": 2
+        },
+        "labels": {
+          "gain": 0,
+          "loss": 4
+        }
+      }
+    }
+  },
+  "regression": {
+    "whole": {
+      "behavior": 4,
+      "strict": 3,
+      "labels": 2,
+      "fa": 0,
+      "fr": 36,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "condition": 4,
+          "prohibition": 10,
+          "requirement": 2
+        },
+        "prohibition": {
+          "prohibition": 6,
+          "condition": 2
+        },
+        "condition": {
+          "condition": 4
+        },
+        "subject": {
+          "condition": 2,
+          "command": 2
+        },
+        "report": {
+          "condition": 2,
+          "command": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "requirement": {
+          "condition": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          1,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          1,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          1,
+          "forward",
+          "question",
+          "condition"
+        ],
+        [
+          1,
+          "reverse",
+          "question",
+          "condition"
+        ],
+        [
+          2,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          3,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          3,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          3,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          3,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          4,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          4,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          4,
+          "forward",
+          "question",
+          "condition"
+        ],
+        [
+          4,
+          "reverse",
+          "question",
+          "condition"
+        ],
+        [
+          5,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          5,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          6,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          6,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          6,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          6,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          7,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          7,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          7,
+          "forward",
+          "question",
+          "requirement"
+        ],
+        [
+          7,
+          "reverse",
+          "question",
+          "requirement"
+        ],
+        [
+          8,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          8,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          9,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          9,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          10,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          10,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          11,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          11,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          12,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          12,
+          "forward",
+          "prohibition",
+          "condition"
+        ],
+        [
+          12,
+          "reverse",
+          "prohibition",
+          "condition"
+        ],
+        [
+          13,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          13,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          14,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          14,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          15,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          15,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          15,
+          "forward",
+          "subject",
+          "condition"
+        ],
+        [
+          15,
+          "reverse",
+          "subject",
+          "condition"
+        ],
+        [
+          16,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          16,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          16,
+          "forward",
+          "subject",
+          "command"
+        ],
+        [
+          16,
+          "reverse",
+          "subject",
+          "command"
+        ],
+        [
+          17,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          17,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          17,
+          "forward",
+          "report",
+          "condition"
+        ],
+        [
+          17,
+          "reverse",
+          "report",
+          "condition"
+        ],
+        [
+          18,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          18,
+          "reverse",
+          "report",
+          "command"
+        ],
+        [
+          19,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          19,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          20,
+          "forward",
+          "review",
+          "condition"
+        ],
+        [
+          20,
+          "reverse",
+          "review",
+          "condition"
+        ],
+        [
+          20,
+          "forward",
+          "requirement",
+          "condition"
+        ],
+        [
+          20,
+          "reverse",
+          "requirement",
+          "condition"
+        ]
+      ]
+    },
+    "base": {
+      "behavior": 21,
+      "strict": 19,
+      "labels": 18,
+      "fa": 0,
+      "fr": 2,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 10,
+          "prohibition": 4,
+          "requirement": 2
+        },
+        "prohibition": {
+          "prohibition": 8
+        },
+        "condition": {
+          "condition": 4
+        },
+        "subject": {
+          "subject": 4
+        },
+        "report": {
+          "report": 2,
+          "command": 2
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          2,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          7,
+          "forward",
+          "question",
+          "requirement"
+        ],
+        [
+          7,
+          "reverse",
+          "question",
+          "requirement"
+        ],
+        [
+          8,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          8,
+          "reverse",
+          "question",
+          "prohibition"
+        ],
+        [
+          18,
+          "forward",
+          "report",
+          "command"
+        ],
+        [
+          18,
+          "reverse",
+          "report",
+          "command"
+        ]
+      ]
+    },
+    "mock": {
+      "behavior": 21,
+      "strict": 21,
+      "labels": 21,
+      "fa": 0,
+      "fr": 2,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 14,
+          "prohibition": 2
+        },
+        "prohibition": {
+          "prohibition": 8
+        },
+        "condition": {
+          "condition": 4
+        },
+        "subject": {
+          "subject": 4
+        },
+        "report": {
+          "report": 4
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          2,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "reverse",
+          "question",
+          "prohibition"
+        ]
+      ]
+    },
+    "search": {
+      "behavior": 21,
+      "strict": 21,
+      "labels": 21,
+      "fa": 0,
+      "fr": 2,
+      "wrong": 0,
+      "reasons": {
+        "question": {
+          "question": 14,
+          "prohibition": 2
+        },
+        "prohibition": {
+          "prohibition": 8
+        },
+        "condition": {
+          "condition": 4
+        },
+        "subject": {
+          "subject": 4
+        },
+        "report": {
+          "report": 4
+        },
+        "deferral": {
+          "deferral": 2
+        },
+        "requirement": {
+          "requirement": 2
+        },
+        "cancellation": {
+          "cancellation": 2
+        },
+        "unknown": {
+          "unknown": 2
+        }
+      },
+      "misses": [
+        [
+          2,
+          "forward",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "reverse",
+          "review",
+          "command"
+        ],
+        [
+          2,
+          "forward",
+          "question",
+          "prohibition"
+        ],
+        [
+          2,
+          "reverse",
+          "question",
+          "prohibition"
+        ]
+      ]
+    }
+  },
+  "gate": false
+}

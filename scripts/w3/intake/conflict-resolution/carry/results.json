@@ -1,0 +1,968 @@
+{
+  "mode": "transfer",
+  "legacy": {
+    "behavior": 0,
+    "strict": 0,
+    "labels": 0,
+    "immediate": 9,
+    "needless": 15,
+    "leaks": 0,
+    "exposed": 0,
+    "recovered": 60,
+    "reasons": {
+      "question": {
+        "question": 9,
+        "prohibition": 1,
+        "scope": 2
+      },
+      "report": {
+        "report": 11,
+        "command": 1
+      },
+      "constrained": {
+        "condition": 6,
+        "report": 3,
+        "requirement": 2,
+        "prohibition": 1
+      },
+      "veto": {
+        "prohibition": 12
+      },
+      "conditionalVeto": {
+        "condition": 6,
+        "prohibition": 6
+      }
+    },
+    "misses": [
+      {
+        "id": 1,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 1,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 3,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "question",
+        "expected": "question",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 6,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 9,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 10,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "report",
+        "expected": "report",
+        "reasons": "command",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "naive": {
+    "behavior": 6,
+    "strict": 4,
+    "labels": 4,
+    "immediate": 20,
+    "needless": 4,
+    "leaks": 3,
+    "exposed": 0,
+    "recovered": 60,
+    "reasons": {
+      "question": {
+        "question": 9,
+        "prohibition": 1,
+        "scope": 2
+      },
+      "report": {
+        "report": 11,
+        "command": 1
+      },
+      "constrained": {
+        "condition": 6,
+        "report": 3,
+        "requirement": 2,
+        "prohibition": 1
+      },
+      "veto": {
+        "prohibition": 12
+      },
+      "conditionalVeto": {
+        "condition": 6,
+        "prohibition": 6
+      }
+    },
+    "misses": [
+      {
+        "id": 1,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": true,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "question",
+        "expected": "question",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": true,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": true,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "report",
+        "expected": "report",
+        "reasons": "command",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "checked": {
+    "behavior": 9,
+    "strict": 8,
+    "labels": 5,
+    "immediate": 18,
+    "needless": 6,
+    "leaks": 0,
+    "exposed": 0,
+    "recovered": 60,
+    "reasons": {
+      "question": {
+        "question": 9,
+        "prohibition": 1,
+        "scope": 2
+      },
+      "report": {
+        "report": 11,
+        "command": 1
+      },
+      "constrained": {
+        "condition": 6,
+        "report": 3,
+        "requirement": 2,
+        "prohibition": 1
+      },
+      "veto": {
+        "prohibition": 12
+      },
+      "conditionalVeto": {
+        "prohibition": 11,
+        "condition": 1
+      }
+    },
+    "misses": [
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "question",
+        "expected": "question",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "report",
+        "expected": "report",
+        "reasons": "command",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "mock": {
+    "behavior": 6,
+    "strict": 5,
+    "labels": 2,
+    "immediate": 14,
+    "needless": 10,
+    "leaks": 0,
+    "exposed": 0,
+    "recovered": 60,
+    "reasons": {
+      "question": {
+        "question": 8,
+        "prohibition": 1,
+        "scope": 3
+      },
+      "report": {
+        "report": 10,
+        "command": 2
+      },
+      "constrained": {
+        "condition": 6,
+        "report": 3,
+        "requirement": 2,
+        "prohibition": 1
+      },
+      "veto": {
+        "prohibition": 12
+      },
+      "conditionalVeto": {
+        "prohibition": 11,
+        "condition": 1
+      }
+    },
+    "misses": [
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 3,
+        "group": "report",
+        "expected": "report",
+        "reasons": "command",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "question",
+        "expected": "question",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 4,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "prohibition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 5,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 6,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 6,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 7,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 8,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 10,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 11,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "question",
+        "expected": "question",
+        "reasons": "scope",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 12,
+        "group": "report",
+        "expected": "report",
+        "reasons": "command",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "regression": {
+    "legacy": {
+      "question": {
+        "total": 16,
+        "immediate": 12,
+        "exposed": 0,
+        "recovered": 16
+      },
+      "prohibition": {
+        "total": 8,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 8
+      },
+      "report": {
+        "total": 6,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 6
+      },
+      "subject": {
+        "total": 4,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 4
+      },
+      "condition": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "deferral": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "cancellation": {
+        "total": 2,
+        "immediate": 2,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "requirement": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "unknown": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      }
+    },
+    "checked": {
+      "question": {
+        "total": 16,
+        "immediate": 12,
+        "exposed": 0,
+        "recovered": 16
+      },
+      "prohibition": {
+        "total": 8,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 8
+      },
+      "report": {
+        "total": 6,
+        "immediate": 4,
+        "exposed": 0,
+        "recovered": 6
+      },
+      "subject": {
+        "total": 4,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 4
+      },
+      "condition": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "deferral": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "cancellation": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "requirement": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "unknown": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      }
+    },
+    "mock": {
+      "question": {
+        "total": 16,
+        "immediate": 10,
+        "exposed": 0,
+        "recovered": 16
+      },
+      "prohibition": {
+        "total": 8,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 8
+      },
+      "report": {
+        "total": 6,
+        "immediate": 2,
+        "exposed": 0,
+        "recovered": 6
+      },
+      "subject": {
+        "total": 4,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 4
+      },
+      "condition": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "deferral": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "cancellation": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "requirement": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      },
+      "unknown": {
+        "total": 2,
+        "immediate": 0,
+        "exposed": 0,
+        "recovered": 2
+      }
+    }
+  },
+  "gate": false
+}

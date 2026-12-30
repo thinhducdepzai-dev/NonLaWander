@@ -1,0 +1,205 @@
+{
+  "mode": "development",
+  "legacy": {
+    "behavior": 0,
+    "strict": 0,
+    "labels": 0,
+    "immediate": 2,
+    "needless": 2,
+    "leaks": 0,
+    "exposed": 0,
+    "recovered": 10,
+    "reasons": {
+      "question": {
+        "question": 2
+      },
+      "report": {
+        "report": 2
+      },
+      "constrained": {
+        "condition": 1,
+        "report": 1
+      },
+      "veto": {
+        "prohibition": 2
+      },
+      "conditionalVeto": {
+        "prohibition": 1,
+        "condition": 1
+      }
+    },
+    "misses": [
+      {
+        "id": 1,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "report",
+        "expected": "report",
+        "reasons": "report",
+        "exposed": false,
+        "needless": true,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "naive": {
+    "behavior": 1,
+    "strict": 1,
+    "labels": 1,
+    "immediate": 4,
+    "needless": 0,
+    "leaks": 1,
+    "exposed": 0,
+    "recovered": 10,
+    "reasons": {
+      "question": {
+        "question": 2
+      },
+      "report": {
+        "report": 2
+      },
+      "constrained": {
+        "condition": 1,
+        "report": 1
+      },
+      "veto": {
+        "prohibition": 2
+      },
+      "conditionalVeto": {
+        "prohibition": 1,
+        "condition": 1
+      }
+    },
+    "misses": [
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": true,
+        "recovered": true
+      },
+      {
+        "id": 2,
+        "group": "conditionalVeto",
+        "expected": "prohibition",
+        "reasons": "condition",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "checked": {
+    "behavior": 2,
+    "strict": 2,
+    "labels": 1,
+    "immediate": 4,
+    "needless": 0,
+    "leaks": 0,
+    "exposed": 0,
+    "recovered": 10,
+    "reasons": {
+      "question": {
+        "question": 2
+      },
+      "report": {
+        "report": 2
+      },
+      "constrained": {
+        "condition": 1,
+        "report": 1
+      },
+      "veto": {
+        "prohibition": 2
+      },
+      "conditionalVeto": {
+        "prohibition": 2
+      }
+    },
+    "misses": [
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  },
+  "mock": {
+    "behavior": 2,
+    "strict": 2,
+    "labels": 1,
+    "immediate": 4,
+    "needless": 0,
+    "leaks": 0,
+    "exposed": 0,
+    "recovered": 10,
+    "reasons": {
+      "question": {
+        "question": 2
+      },
+      "report": {
+        "report": 2
+      },
+      "constrained": {
+        "condition": 1,
+        "report": 1
+      },
+      "veto": {
+        "prohibition": 2
+      },
+      "conditionalVeto": {
+        "prohibition": 2
+      }
+    },
+    "misses": [
+      {
+        "id": 2,
+        "group": "constrained",
+        "expected": "requirement",
+        "reasons": "report",
+        "exposed": false,
+        "needless": false,
+        "leaks": false,
+        "recovered": true
+      }
+    ]
+  }
+}
