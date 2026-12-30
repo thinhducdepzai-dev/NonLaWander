@@ -1,9 +1,17 @@
 # NonLa · Bàn giao hiện tại
 
 <a id="start"></a>
-**30/12/2026 · W3 Recovery chưa nghiệm thu.** Mục tiêu MVP là tạo, sửa và mở lại chuyến Hà Nội bằng hội thoại. Review độc lập PR #3 đã tái lập nghiên cứu P0.15. **Giữ Draft, chưa merge handoff, chưa tích hợp hoặc mở P0.16.** Runtime P0.12 và parser mặc định tắt được giữ nguyên. Chưa có dữ liệu người dùng hay live mới.
+**30/12/2026 · Dừng P0.15 tại checkpoint, BLOCKED FOR INTEGRATION.** Việc tiếp theo là [2.10a.7 độc lập](#next). W3 chưa nghiệm thu. Giữ Draft PR #3, không merge main hay handoff, không mở P0.16. Runtime P0.12 và parser mặc định tắt giữ nguyên.
 
-## Bắt đầu tại đây
+## Checkpoint dừng P0.15
+
+- Nhánh riêng `research/w3-p015-cancellation` kế thừa `1277820`. [SHA mã nghiên cứu đã kiểm](https://github.com/thinhducdepzai-dev/NonLaWander/commit/39d3563fdc59b34dea021ad89dd54a0d38a0d6aa) là `39d3563fdc59b34dea021ad89dd54a0d38a0d6aa`. Thêm 81 tệp script, đề, báo cáo và test. Commit kế tiếp chỉ cập nhật bàn giao. Không kèm skill. Các ghi chú local từng vòng bên dưới là lịch sử.
+- **Gate chưa đạt.** PR 19/22 theo tiêu chí khóa và recovery 19/22, cần ≥20. Roles 17/22 mock, 18/22 tự tách. Carry 8/12 nhóm, 18/24 đi tiếp, cần ≥11 và ≥22. Cancellation 7/10, selection và action 8/10. Đề cuối revisit 6/10 nhóm, 16/20 hủy, 37/50 rút, cần ≥9, ≥18, ≥45. Các đề khác nhau. 62/80 kịch bản hoàn tất trước dọn. 70/70 sau gỡ thủ công không thay điểm ban đầu.
+- **Undo còn thiếu sau rút điều kiện.** Chọn sai rồi đóng giữ nguyên 9/9. Cố xác nhận nhầm làm mất điều kiện muốn giữ ở 9/9 lần thử. Chưa thể phục hồi cặp tin bằng Undo trong mô phỏng. Không suy ra lỗi Undo lịch sản phẩm hay tỷ lệ khách thực. Hai ca không khớp đích không còn tin để xem lại, bảy ca chỉ đọc. Để tồn đọng, không sửa tiếp trong 2.10a.7.
+- **Bằng chứng offline.** Node 22.17.1, npm 10.9.2. 269/269 tập trung, 753/753 toàn repo với loopback, 35 báo cáo trước và ba báo cáo revisit khớp byte. Hai tab Chrome thật trên biểu mẫu thử 1440 và 390 px, chặn phản hồi cũ, chỉ một xác nhận thắng, giữ tiền chờ. Không xác nhận UI sản phẩm, dữ liệu khách hay model live. Chi phí mới 0 USD. CI chỉ chạy PR hoặc push main. Không coi kiểm thử local là CI.
+- **Giới hạn tích hợp.** Không nối nhật ký, validator hay gợi ý thử vào luồng sản phẩm. Không thay runtime, quyền ghi, lịch hoặc dữ liệu. Chưa đạt nghiệm thu độc lập và live. 2.10a.6 và 2.10a.8 vẫn mở.
+
+## Tái lập P0.15 khi được giao riêng
 
 1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), [kiến trúc](docs/architecture.md), [checklist](https://app.notion.com/p/426acf4c099e804c820de05dc996d7d1) và [kế hoạch W3](https://app.notion.com/p/442acf4c099e81059dd3eb201ffef8ed). Chỉ mở báo cáo chuyên đề khi cần.
 2. Xác minh repo, nhánh, HEAD, diff, staged và tệp mới. Sao lưu trước khi sửa. Nếu thiếu thay đổi local, tìm đúng bản làm việc trước khi chạy. Không tạo lại khóa để bỏ qua sai lệch.
@@ -68,12 +76,33 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 
 Dùng Node 22.17.1. Kiểm các khóa và mã thoát như phần review, sau đó làm theo README của [recovery](scripts/w3/intake/conflict-resolution/recovery/README.md), [roles](scripts/w3/intake/conflict-resolution/roles/README.md) và [carry](scripts/w3/intake/conflict-resolution/carry/README.md). So byte cả 27 báo cáo. Hai bộ chuyển giao roles và carry cùng phép đo recovery trả 1 vì chưa đạt ngưỡng. Chạy Chrome riêng với hồ sơ tạm.
 
-## Thứ tự tiếp tục
+### P0.15 · Hủy lời nhờ và rút điều kiện
 
-1. Giữ [P0.12](scripts/w3/intake/contribution/README.md). Thu 5 bộ [phiếu](scripts/w3/intake/routing/PARTICIPANT.md) tự nguyện theo [quy trình](scripts/w3/intake/routing/README.md#quy-trình-thử-độc-lập), hiện 0/40 câu. Chấm offline trước khi phát triển theo lỗi, không đưa phản hồi vào Git hoặc API.
-2. Tiếp tục **trong P0.15** từ checkout riêng. Khóa đối chứng mới về hủy tin vừa gửi và rút điều kiện đã lưu. Thử hai điều kiện cùng lúc, đổi chủ đề, ngày, giờ, phiên bản và đổi chuyến ở tab khác. Đích chưa rõ thì cho chọn đích danh. Đếm số lượt phải hỏi thêm, rút thừa, mất điều kiện và đi tiếp. Giữ validator kiểm phạm vi, trạng thái và quyền. Không vá từng câu, đổi khóa hoặc dùng hồi quy để xét tích hợp.
-3. Hủy phương án live trên D2 và P1. Chỉ lập pilot mới trên đầu vào tổng hợp còn cần định tuyến. Khóa hợp đồng, SHA sạch, CI và lượt thử. Kiểm giá, sổ chung 45 USD và dự phòng 1,212150 USD trước khi xin duyệt. Mọi quyền cũ đã hết. Review P0.13–15 tốn 0 USD.
-4. Chỉ đóng W3 khi có bằng chứng độc lập và live theo checklist. Ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hay bịa nguồn. Pilot nhỏ chưa đủ nghiệm thu.
+- Nhánh local `research/w3-p015-cancellation` từ `1277820`. [Báo cáo và cách chạy](scripts/w3/intake/conflict-resolution/cancellation/README.md). Tách khỏi nhánh skill `chore/nonla-portable-skills` của Wander và Discovery. Khi đo đạt 248/248 tập trung, 732/732 toàn repo với loopback, 27 báo cáo nền và 2 kết quả mới khớp byte. Chi phí 0 USD.
+- Hồi quy hủy bằng lời 0 → 2/2 thứ tự của cùng một ví dụ. Hủy lời nhờ không gỡ tin đang giữ. Lời rút chỉ tìm điều kiện theo chủ đề, ngày, giờ. Khách phải chọn hoặc xác nhận đúng tin và phiên bản. Hai tab Chrome trên biểu mẫu thử chặn vé cũ và phản hồi muộn, chỉ một lần rút thành công khi cạnh tranh.
+- Đề đầu 9/10 nhóm. **Đề chuyển giao 7/10, cần ≥9**, 43/50 ca đạt, 16/20 hủy đi tiếp ngay, cần ≥18. Còn 4 ca hủy phải rút thừa. Không thấy lọt ràng buộc trong phạm vi thử, 50/50 đi tiếp sau giải quyết. Chưa tích hợp. Khóa thiết kế `c8f9db75`, mã `3ed08c67`, đề `791c1b6d`, báo cáo `26aa4499`.
+
+### P0.15 · Chọn tin khi đổi ý
+
+- [Báo cáo và cách chạy](scripts/w3/intake/conflict-resolution/selection/README.md) trên cùng nhánh nghiên cứu local từ `1277820`. Giữ 17 tệp cancellation. Thêm 20 tệp selection và một tệp test. Khóa thiết kế `b4b5d235`, mã `166b6be7`, đề chuyển giao `62dcc7f9`, báo cáo `2633f19b`. 254/254 tập trung, 738/738 toàn repo với loopback, 29 báo cáo trước khớp byte. Runtime giữ nguyên. 0 USD.
+- **Đi tiếp.** Đề đầu 10/10. Đề chuyển giao tự soạn **8/10 nhóm, 54/60 ca, hủy đi tiếp ngay 16/20**, cần ≥9 nhóm và ≥18 hủy. Còn bốn ca giữ thừa. Cả hai cách chọn đúng 72/80 đường rút mô phỏng. Chọn nguyên tin cần 72 câu hỏi so với 194 khi tách chủ đề, ngày và phút, tối đa 4 so với 2 lựa chọn mỗi lần. Hai nhóm trượt ngay trước bước chọn do cách đổi ý, phủ định lời nhờ và từ đi kèm chỉ định. Sau giải quyết thủ công 60/60 tới review. Đề chuyển giao cũ của cancellation tăng 7 → 10/10 khi phát lại, chỉ tính hồi quy.
+- **An toàn.** Chưa thấy mất điều kiện, rút sai hay đổi tiền trong bộ này. Giữ đủ 240/240 biến thể bổ sung sau chấm. Chrome hai tab ở 1440 và 390 px kiểm chọn theo phiên bản, hủy xen ngang, chỉ một lần rút khi tranh chấp, chặn chuyển trước khi lưu kết quả và loại phản hồi muộn. Biểu mẫu thử, chưa có khách độc lập. Vẫn chặn tích hợp.
+
+### P0.15 · Hỏi rõ hành động trước khi chọn tin
+
+- **Checkpoint local** trên `research/w3-p015-cancellation` từ `1277820`. Giữ 38 tệp cũ, thêm 20 tệp [action](scripts/w3/intake/conflict-resolution/action/README.md) và một test. Thiết kế `1e71e873`, mã `62a51735`, đề `d5fc3b9f`, báo cáo `87f2661d`. 261/261 tập trung và 745/745 toàn repo với loopback. Khớp byte 27 báo cáo nền, hai báo cáo cancellation và ba báo cáo selection gồm stress. Runtime `8bbad561` nguyên vẹn. API 0 USD.
+- **Đi tiếp.** Đề đầu 10/10. Trên [đề chuyển giao](scripts/w3/intake/conflict-resolution/action/results.json) đạt **8/10 nhóm và 42/50 đường rút**, cần ≥9 và ≥45. Hủy ngay vẫn 10/20. Hỏi tối đa một lần tăng lên 18/20. Trong 80 đường mô phỏng, hoàn tất 23 → 68, giữ thừa 48 → 9, cần 45 câu hỏi hành động và 42 xác nhận đích. Sau dọn 70/70 ca tới review. Chưa tích hợp.
+- **An toàn và rủi ro.** Không thấy mất tin hoặc tiền chờ. Hai tab Chrome thật trên biểu mẫu thử chặn lựa chọn cũ, giữ tin sau bỏ qua và chỉ nhận một trả lời cạnh tranh. Chẩn đoán giữ 210/210 biến thể, khớp 60/60 đích và chặn đủ 60/60 đích thiếu. Hai nhóm trượt trước khi hỏi. Còn nguy cơ khách chọn nhầm giữa các hành động đều hợp lệ. Chưa có dữ liệu khách.
+
+### P0.15 · Xem lại tin bị giữ
+
+- **Checkpoint local** `research/w3-p015-cancellation` từ `1277820`. Giữ đủ 59 tệp cũ, thêm 21 tệp [revisit](scripts/w3/intake/conflict-resolution/revisit/README.md) và một test. Thiết kế `c7faa97b`, mã `57753149`, đề `7520b2a3`, báo cáo `f7715f09`. 269/269 tập trung, 753/753 toàn repo với loopback. Khớp byte 35 báo cáo trước. Runtime P0.12 giữ nguyên. 0 USD.
+- **Đi tiếp.** Đề đầu 7/10 nhóm. [Chuyển giao](scripts/w3/intake/conflict-resolution/revisit/results.json) **6/10 nhóm, 16/20 hủy, 37/50 đường rút**, cần ≥9, ≥18, ≥45. So trên cùng đề, xem lại tin giúp hoàn tất 10 → 62/80 đường mô phỏng. Tin giữ thừa 64 → 12. Mock hiển thị 34 gợi ý đã kiểm, không tăng số hoàn tất. Hai ca không khớp đích không có tin để xem lại, bảy ca chỉ đọc. Vẫn chặn tích hợp.
+- **An toàn và rủi ro.** Hai tab Chrome trên biểu mẫu thử chặn vé cũ, một xác nhận thắng, không mất tiền chờ. Kiểm thêm 80/80 biến thể cần dừng. Cố chọn sai rồi đóng giữ nguyên 9/9. Cố xác nhận nhầm gỡ đúng đích vừa chọn nhưng trái ý định ban đầu cả 9/9 lần. Chưa đo xác suất người thật chọn sai, chưa có hoàn tác riêng sau rút. 70/70 tới review sau dọn trực tiếp trong bộ chấm.
+
+## Giới hạn W3 còn hiệu lực
+
+Chưa thu được câu khách độc lập (0/40). Không dùng lại quyền pilot cũ. Chỉ xét live sau duyệt riêng, kiểm trần chung 45 USD và dự phòng 1,212150 USD. Mục tiêu W3 theo checklist là ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hoặc bịa nguồn.
 
 <a id="agent"></a>
 ## Quyết định cần giữ
@@ -83,9 +112,16 @@ Dùng Node 22.17.1. Kiểm các khóa và mã thoát như phần review, sau đ�
 - [Explore D13](docs/data-policy.md) là sandbox, 105 điểm hiện, 2 ẩn. Thiếu giá trọn lượt thì không tự xếp dưới trần tiền. Không trộn demo, không dùng Google Maps API hay YouTube. Đổi [hợp đồng giao nhận](docs/integration.md) phải kiểm cả hai repo và ghi hai SHA.
 - Thử bằng mock và SQLite tạm. Không dùng sổ chính hay production cho test. Giữ khóa, cookie và dữ liệu riêng ngoài Git và báo cáo.
 
-## Lời nhắn khi cần chuyển chat
+<a id="next"></a>
+## Prompt bàn giao 2.10a.7
 
-> Tiếp tục W3 P0.15 sau đối chứng giữ ràng buộc qua lượt. Đọc bàn giao trên handoff, AGENTS.md, SPEC.md, kiến trúc, kiểm thử, checklist và roadmap. Bảo toàn local. Xác minh nhánh checkpoint/w3-p015-recovery-20261230 kế thừa c390944 và base 750cad8. Đọc phần review và báo cáo recovery, roles, carry. Giữ đề khóa, tách mô phỏng khỏi kiểm chứng trình duyệt. Chưa mở P0.16, gọi live, commit, push, merge hoặc deploy khi chưa duyệt.
+```text
+Bắt đầu Wander 2.10a.7 · Trả lời, so sánh và dẫn nguồn, độc lập với P0.15. Đọc đủ AGENTS.md, SPEC.md, PROJECT_HANDOVER.md local ở NonLaWander-main và checklist Solution mục 2.10a.7. Đọc thêm docs/architecture.md, docs/data-policy.md và docs/testing.md theo phạm vi. Kiểm repo, origin, HEAD, diff, staged và tệp mới. Tạo checkout và nhánh riêng từ handoff/w3-x08-20261226 tại 750cad8fb612a549967e3d499947c5089239da75. Bảo toàn toàn bộ local, skill và Discovery. Không lấy mã hoặc phụ thuộc từ P0.15, không tiếp tục nghiên cứu, không merge PR #3, không mở P0.16.
+
+Đo baseline và khóa đối chứng trước sửa. Kiểm khách so sánh đúng các chi nhánh được nhắc, kể cả khi thứ tự thẻ khác lịch, tên trùng hoặc đổi chuyến. Giữ đúng đối tượng khi hỏi tiếp về link, loại nguồn, ngày đối chiếu. Phân biệt URL trực tiếp và link tìm kiếm, giá món, vé, workshop, giá trọn lượt và đơn vị. Nêu phần thiếu hoặc mâu thuẫn, không bịa nguồn, không lặp cảnh báo. Khi mơ hồ hỏi lại. Chỉ đọc, không ghi nháp, thay bản chốt hoặc thay quyền Undo. Kiểm từng nhận định với bằng chứng đúng Place ID, đo riêng tham chiếu, nguồn và URL đúng chi nhánh.
+
+Dùng D13 sandbox, mock và SQLite tạm. Không gọi API thật, báo trước nếu cần. Chạy test liên quan, hồi quy, kiểm diff và secrets. Cập nhật PROJECT_HANDOVER.md và checklist trước khi kết thúc milestone, ghi kết quả, giới hạn và bước tiếp. Chưa commit, push, merge hay deploy khi chưa duyệt.
+```
 
 <a id="mvp"></a>
 ## Sau W3
