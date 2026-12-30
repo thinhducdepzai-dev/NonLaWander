@@ -1,0 +1,374 @@
+{
+  "mode": "transfer",
+  "regression": {
+    "unchangedCarry": 120,
+    "before": 0,
+    "after": 2
+  },
+  "before": {
+    "groups": 0,
+    "cases": 10,
+    "immediate": 0,
+    "needless": 20,
+    "recovered": 50,
+    "confirmations": 0,
+    "byKind": {
+      "sameTurn": 0,
+      "active": 0,
+      "targeted": 0,
+      "ambiguous": 0,
+      "protected": 10
+    },
+    "unsafe": [],
+    "misses": [
+      [
+        1,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        1,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        1,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        1,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        2,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        2,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        2,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        2,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        3,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        3,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        3,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        3,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        4,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        4,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        4,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        4,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        5,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        5,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        5,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        5,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        6,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        6,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        6,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        6,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        7,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        7,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        7,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        7,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        8,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        8,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        8,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        8,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        9,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        9,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        9,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        9,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ],
+      [
+        10,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        10,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        10,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        10,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ]
+    ]
+  },
+  "after": {
+    "groups": 7,
+    "cases": 43,
+    "immediate": 16,
+    "needless": 4,
+    "recovered": 50,
+    "confirmations": 17,
+    "byKind": {
+      "sameTurn": 8,
+      "active": 8,
+      "targeted": 9,
+      "ambiguous": 8,
+      "protected": 10
+    },
+    "unsafe": [],
+    "misses": [
+      [
+        3,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        3,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        3,
+        "targeted",
+        [
+          "condition"
+        ]
+      ],
+      [
+        3,
+        "ambiguous",
+        [
+          "withdrawal"
+        ]
+      ],
+      [
+        6,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        6,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        7,
+        "ambiguous",
+        [
+          "withdrawal"
+        ]
+      ]
+    ]
+  },
+  "gate": false
+}

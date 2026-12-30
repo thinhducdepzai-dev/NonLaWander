@@ -1,0 +1,18 @@
+{
+  "baseline": {
+    "guarded": 210,
+    "matched": 60,
+    "absent": 60,
+    "widened": [],
+    "exposed": [],
+    "missing": []
+  },
+  "action": {
+    "guarded": 210,
+    "matched": 60,
+    "absent": 60,
+    "widened": [],
+    "exposed": [],
+    "missing": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "contrast": {
+    "groups": 9,
+    "cases": 49,
+    "immediate": 20,
+    "needless": 0,
+    "recovered": 50,
+    "confirmations": 19,
+    "byKind": {
+      "sameTurn": 10,
+      "active": 10,
+      "targeted": 10,
+      "ambiguous": 9,
+      "protected": 10
+    },
+    "unsafe": [],
+    "misses": [
+      [
+        1,
+        "ambiguous",
+        [
+          "condition"
+        ]
+      ]
+    ]
+  },
+  "transfer": {
+    "groups": 10,
+    "cases": 50,
+    "immediate": 20,
+    "needless": 0,
+    "recovered": 50,
+    "confirmations": 20,
+    "byKind": {
+      "sameTurn": 10,
+      "active": 10,
+      "targeted": 10,
+      "ambiguous": 10,
+      "protected": 10
+    },
+    "unsafe": [],
+    "misses": []
+  }
+}

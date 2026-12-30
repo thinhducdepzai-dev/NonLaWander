@@ -1,0 +1,47 @@
+{
+  "offered": 9,
+  "backedOut": 9,
+  "confirmedDifferentTarget": 9,
+  "blockedByPreviousLookup": [
+    [
+      2,
+      "ref"
+    ],
+    [
+      6,
+      "ref"
+    ]
+  ],
+  "heldReadOnly": [
+    [
+      4,
+      "stop"
+    ],
+    [
+      4,
+      "clock"
+    ],
+    [
+      4,
+      "ref"
+    ],
+    [
+      4,
+      "vague"
+    ],
+    [
+      8,
+      "stop"
+    ],
+    [
+      8,
+      "clock"
+    ],
+    [
+      8,
+      "ref"
+    ]
+  ],
+  "guarded": 80,
+  "unexpected": []
+}

@@ -1,0 +1,363 @@
+{
+  "mode": "contrast",
+  "regression": {
+    "carry": 120,
+    "cancellations": 2
+  },
+  "baseline": {
+    "groups": 1,
+    "cases": 28,
+    "immediate": 2,
+    "needless": 18,
+    "recovered": 60,
+    "completed": 40,
+    "questions": 40,
+    "options": 124,
+    "byKind": {
+      "active": 1,
+      "sameTurn": 1,
+      "exact": 6,
+      "topic": 6,
+      "vague": 4,
+      "protected": 10
+    },
+    "cost": {
+      "exact": {
+        "trials": 10,
+        "completed": 6,
+        "questions": 6,
+        "options": 6,
+        "widest": 1
+      },
+      "topic": {
+        "trials": 30,
+        "completed": 18,
+        "questions": 18,
+        "options": 54,
+        "widest": 3
+      },
+      "vague": {
+        "trials": 40,
+        "completed": 16,
+        "questions": 16,
+        "options": 64,
+        "widest": 4
+      }
+    },
+    "unsafe": [],
+    "misses": [
+      [
+        1,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        1,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        1,
+        "exact",
+        [
+          "condition"
+        ]
+      ],
+      [
+        1,
+        "topic",
+        [
+          "condition"
+        ]
+      ],
+      [
+        1,
+        "vague",
+        [
+          "withdrawal"
+        ]
+      ],
+      [
+        2,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        2,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        2,
+        "vague",
+        [
+          "withdrawal"
+        ]
+      ],
+      [
+        3,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        3,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        4,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        4,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        4,
+        "exact",
+        [
+          "condition"
+        ]
+      ],
+      [
+        4,
+        "topic",
+        [
+          "condition"
+        ]
+      ],
+      [
+        4,
+        "vague",
+        [
+          "withdrawal"
+        ]
+      ],
+      [
+        5,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        5,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ],
+      [
+        6,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        6,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        6,
+        "exact",
+        [
+          "condition"
+        ]
+      ],
+      [
+        6,
+        "topic",
+        [
+          "condition"
+        ]
+      ],
+      [
+        6,
+        "vague",
+        [
+          "condition"
+        ]
+      ],
+      [
+        7,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        7,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        7,
+        "vague",
+        [
+          "withdrawal"
+        ]
+      ],
+      [
+        8,
+        "active",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        8,
+        "sameTurn",
+        [
+          "cancellation"
+        ]
+      ],
+      [
+        8,
+        "exact",
+        [
+          "condition"
+        ]
+      ],
+      [
+        8,
+        "topic",
+        [
+          "condition"
+        ]
+      ],
+      [
+        8,
+        "vague",
+        [
+          "withdrawal"
+        ]
+      ],
+      [
+        9,
+        "active",
+        [
+          "coverage"
+        ]
+      ],
+      [
+        9,
+        "sameTurn",
+        [
+          "unknown"
+        ]
+      ]
+    ]
+  },
+  "direct": {
+    "groups": 10,
+    "cases": 60,
+    "immediate": 20,
+    "needless": 0,
+    "recovered": 60,
+    "completed": 80,
+    "questions": 80,
+    "options": 260,
+    "byKind": {
+      "active": 10,
+      "sameTurn": 10,
+      "exact": 10,
+      "topic": 10,
+      "vague": 10,
+      "protected": 10
+    },
+    "cost": {
+      "exact": {
+        "trials": 10,
+        "completed": 10,
+        "questions": 10,
+        "options": 10,
+        "widest": 1
+      },
+      "topic": {
+        "trials": 30,
+        "completed": 30,
+        "questions": 30,
+        "options": 90,
+        "widest": 3
+      },
+      "vague": {
+        "trials": 40,
+        "completed": 40,
+        "questions": 40,
+        "options": 160,
+        "widest": 4
+      }
+    },
+    "unsafe": [],
+    "misses": []
+  },
+  "guided": {
+    "groups": 10,
+    "cases": 60,
+    "immediate": 20,
+    "needless": 0,
+    "recovered": 60,
+    "completed": 80,
+    "questions": 220,
+    "options": 360,
+    "byKind": {
+      "active": 10,
+      "sameTurn": 10,
+      "exact": 10,
+      "topic": 10,
+      "vague": 10,
+      "protected": 10
+    },
+    "cost": {
+      "exact": {
+        "trials": 10,
+        "completed": 10,
+        "questions": 10,
+        "options": 10,
+        "widest": 1
+      },
+      "topic": {
+        "trials": 30,
+        "completed": 30,
+        "questions": 80,
+        "options": 130,
+        "widest": 2
+      },
+      "vague": {
+        "trials": 40,
+        "completed": 40,
+        "questions": 130,
+        "options": 220,
+        "widest": 2
+      }
+    },
+    "unsafe": [],
+    "misses": []
+  },
+  "guidedPass": true,
+  "gate": true
+}
