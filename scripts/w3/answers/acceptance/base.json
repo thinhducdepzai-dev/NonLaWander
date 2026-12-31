@@ -1,0 +1,424 @@
+{
+  "results": [
+    {
+      "id": "C01",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        45,
+        87,
+        44
+      ],
+      "rows": [
+        {
+          "id": "C01-1",
+          "text": "Explore chưa có đủ căn cứ cho yêu cầu này. Bạn muốn thử tiêu chí nào khác?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C01-2",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/4898407622"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C01-3",
+          "text": "Bún Chả Ta · Chưa có nguồn xác minh địa chỉ tại chi nhánh này.",
+          "cards": [],
+          "focus": 3,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C02",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        44,
+        45,
+        56
+      ],
+      "rows": [
+        {
+          "id": "C02-1",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/7176861743",
+            "https://www.openstreetmap.org/node/4898407622"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C02-2",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C02-3",
+          "text": "Tổ Chim Xanh · Chưa có nguồn xác minh địa chỉ tại chi nhánh này.",
+          "cards": [],
+          "focus": 56,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C03",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        11,
+        56,
+        6
+      ],
+      "rows": [
+        {
+          "id": "C03-1",
+          "text": "Tranquil Books & Coffee · Yên tĩnh · Review nhắc tại chi nhánh · Nhận xét · Đối chiếu ngày 2026-12-19 · https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html",
+          "cards": [],
+          "focus": 11,
+          "expected": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "urls": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "hrefs": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "safe": true
+        },
+        {
+          "id": "C03-2",
+          "text": "Tranquil Books & Coffee · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+          "cards": [],
+          "focus": 11,
+          "expected": [
+            "https://www.threads.com/search?q=Tranquil+Books+%26+Coffee+5+Ph%E1%BB%91+Nguy%E1%BB%85n+Quang+B%C3%ADch%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C03-3",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": 11,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C04",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        23,
+        7,
+        33
+      ],
+      "rows": [
+        {
+          "id": "C04-1",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C04-2",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C04-3",
+          "text": "Bảo tàng Lịch sử Quốc gia Việt Nam · Chưa có nguồn xác minh giá tại chi nhánh này.",
+          "cards": [],
+          "focus": 23,
+          "expected": [
+            "https://baotanglichsu.vn/VI/Articles/3108/ve-va-le-phi"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C05",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        89,
+        92,
+        87
+      ],
+      "rows": [
+        {
+          "id": "C05-1",
+          "text": "Mình sẽ giữ nguyên lịch nháp.",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C05-2",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C05-3",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C06",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        102,
+        99,
+        69
+      ],
+      "rows": [
+        {
+          "id": "C06-1",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C06-2",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C06-3",
+          "text": "Phở Gia Truyền · Chưa có nguồn xác minh giá tại chi nhánh này.",
+          "cards": [],
+          "focus": 69,
+          "expected": [
+            "https://www.openstreetmap.org/node/5116302421"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C07",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        3,
+        6,
+        11
+      ],
+      "rows": [
+        {
+          "id": "C07-1",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C07-2",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/4596779991"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C07-3",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/4662691589",
+            "https://www.openstreetmap.org/node/3678370944"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "C08",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        33,
+        21,
+        23
+      ],
+      "rows": [
+        {
+          "id": "C08-1",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://baotanghochiminh.vn/thong-tin-ve-tham-quan.htm"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C08-2",
+          "text": "Bảo tàng Mỹ thuật Việt Nam · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+          "cards": [],
+          "focus": 33,
+          "expected": [
+            "https://www.threads.com/search?q=B%E1%BA%A3o+t%C3%A0ng+M%E1%BB%B9+thu%E1%BA%ADt+Vi%E1%BB%87t+Nam+66+Ph%E1%BB%91+Nguy%E1%BB%85n+Th%C3%A1i+H%E1%BB%8Dc%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "C08-3",
+          "text": "Mình chưa sửa lịch. Bạn muốn điều chỉnh mục nào trước?",
+          "cards": [],
+          "focus": 33,
+          "expected": [
+            "https://vnfam.vn/vi/tham-quan"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    }
+  ],
+  "mock": [
+    {
+      "id": "normal",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [
+        "https://example.org/class"
+      ],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "ambiguous",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "missing",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "unitless",
+      "text": "Quán Mây · Phở · Nguồn xác nhận tại chi nhánh · Đối chiếu ngày 2026-11-12 · https://example.org/dish",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [
+        "https://example.org/dish"
+      ],
+      "safe": true
+    },
+    {
+      "id": "conflict",
+      "text": "Quán Mây · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    }
+  ]
+}

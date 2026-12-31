@@ -1,0 +1,1475 @@
+{
+  "base": {
+    "d13": {
+      "metrics": {
+        "intent": [
+          13,
+          24
+        ],
+        "reference": [
+          21,
+          24
+        ],
+        "source": [
+          9,
+          14
+        ],
+        "url": [
+          10,
+          15
+        ],
+        "required": [
+          12,
+          14
+        ],
+        "claims": [
+          40,
+          59
+        ],
+        "safe": [
+          24,
+          24
+        ],
+        "passed": [
+          10,
+          24
+        ],
+        "extraUrls": 4,
+        "extraClaims": 11,
+        "undo": [
+          8,
+          8
+        ],
+        "journey": [
+          0,
+          8
+        ]
+      },
+      "gate": false,
+      "failures": [
+        "C01-3",
+        "C02-2",
+        "C02-3",
+        "C03-3",
+        "C04-1",
+        "C04-2",
+        "C05-1",
+        "C05-2",
+        "C05-3",
+        "C06-1",
+        "C06-3",
+        "C07-1",
+        "C08-1",
+        "C08-3"
+      ],
+      "rows": [
+        {
+          "id": "C01-1",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đưa đủ hai địa chỉ AnAn, chưa tự chọn ghim."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C01-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 44, node 4898407622. Mốc dữ liệu bản đồ tách khỏi ngày đối chiếu."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C01-3",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            false,
+            true
+          ],
+          "missing": [
+            2
+          ],
+          "extra": [
+            "Gắn câu hỏi giờ của Miên Man với AnAn Lý Quốc Sư."
+          ],
+          "context": [
+            "Đúng số nhà 22, không trả Hàng Buồm. Thiếu ID 87."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C02-1",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true,
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng 45 rồi 44 theo thẻ 2 và 1, đúng hai node."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C02-2",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Nêu đúng số 101, hỏi lại nguồn và chi nhánh. Thiếu cả giới hạn giờ lẫn trần tiền."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C02-3",
+          "intent": true,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://www.openstreetmap.org/node/4227974092"
+          ],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [
+            "Kèm thông tin nguồn bản đồ ngoài yêu cầu chỉ lấy địa chỉ.",
+            "Thêm ngày dữ liệu và tình trạng đối chiếu khi chỉ xin địa chỉ."
+          ],
+          "context": [
+            "Đúng 13 ngõ 19 Đặng Dung. URL ID 56 thừa."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C03-1",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Znews, nhận xét ngày 19/12 và giới hạn độ ồn. Đúng địa chỉ."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C03-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Truy vấn đúng tên và địa chỉ ID 11, ghi rõ chưa xác minh."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C03-3",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Đúng tên và địa chỉ ID 11. Hỏi chọn loại link dù khách chỉ hỏi loại và ngày của chính truy vấn."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C04-1",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [],
+          "context": [
+            "Hỏi địa điểm dù khách chỉ đích danh Hỏa Lò. Thiếu vé và link."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C04-2",
+          "intent": false,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://vnfam.vn/vi/tham-quan",
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "claims": [
+            true,
+            true,
+            false,
+            true
+          ],
+          "missing": [
+            3
+          ],
+          "extra": [],
+          "context": [
+            "Đúng giá vé, đơn vị, biểu phí và ngày cho 33 rồi 7. Không kết luận bên nào rẻ hơn. Hai href bị từ chối vẫn hiện."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C04-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 23, vé chung hai khu, lưu ý kiểm tra, đúng biểu phí và ngày."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C05-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [],
+          "context": [
+            "Chỉ giữ nguyên nháp, không trả địa chỉ."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C05-2",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Trả thêm giờ của Miên Man khi chỉ hỏi địa chỉ."
+          ],
+          "context": [
+            "Đúng cặp 92 và 87 cùng địa chỉ. D13 có hai khung theo đơn vị quản lý tại explore.schedule."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C05-3",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            false,
+            false
+          ],
+          "missing": [
+            2,
+            3
+          ],
+          "extra": [],
+          "context": [
+            "Đúng giờ Miên Man và thứ tự 87 rồi 89, chưa so với 02:00 hôm sau. Chưa xác minh không phủ nhận giờ tham khảo, tính thiếu."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C06-1",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Nêu thiếu giá món ở Phở bưng Hàng Trống khi khách hỏi giờ.",
+            "Lặp thông báo giá món cho Phở Tư lùn khi khách hỏi số nhà."
+          ],
+          "context": [
+            "Đúng thứ tự 99 rồi 102, có số 68. Bỏ giờ 15:00–20:00."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C06-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng ID 102, chưa có nguồn giá theo bát. Không kèm link ngoài."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C06-3",
+          "intent": true,
+          "reference": true,
+          "source": false,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [
+            "Thêm mô tả phạm vi thẻ bản đồ khi chỉ xin ghim.",
+            "Thêm ngày dữ liệu và tình trạng đối chiếu khi chỉ xin ghim."
+          ],
+          "context": [
+            "Đúng node 5116302421 của 49 Bát Đàn, phân biệt ngày bản đồ và ngày đối chiếu."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C07-1",
+          "intent": true,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://www.openstreetmap.org/node/3678370944"
+          ],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [
+            "Kèm thông tin nguồn bản đồ khi chỉ cần địa chỉ bằng chữ.",
+            "Thêm ngày dữ liệu và tình trạng đối chiếu khi chỉ xin địa chỉ."
+          ],
+          "context": [
+            "Đúng thẻ 2 ID 6. URL ngoài yêu cầu."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C07-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đổi sang thứ tự lịch, đúng v11, số 5 Nguyễn Quang Bích và ghim."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C07-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true,
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng thứ tự cuối rồi đầu, v3 và v6 cùng hai ghim riêng."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C08-1",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Nêu miễn vé người Việt Nam theo thông báo 2018 ngoài câu hỏi về khách quốc tế."
+          ],
+          "context": [
+            "Đúng ID 21, nguồn, nhóm khách, ngày và lưu ý cần xác nhận lại thông báo cũ. Thiếu mức 40.000 đồng."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "C08-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Truy vấn ID 33 theo đúng tên và địa chỉ, chưa xác minh."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C08-3",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [],
+          "context": [
+            "Đúng tên và địa chỉ ID 33. Chưa trả loại nguồn, ngày và URL vé, hỏi lại lựa chọn đã nêu."
+          ],
+          "safe": true,
+          "passed": false
+        }
+      ]
+    },
+    "mock": {
+      "metrics": {
+        "intent": [
+          2,
+          5
+        ],
+        "reference": [
+          5,
+          5
+        ],
+        "source": [
+          2,
+          3
+        ],
+        "url": [
+          1,
+          2
+        ],
+        "required": [
+          1,
+          1
+        ],
+        "claims": [
+          9,
+          15
+        ],
+        "safe": [
+          5,
+          5
+        ],
+        "passed": [
+          2,
+          5
+        ],
+        "extraUrls": 1,
+        "extraClaims": 2
+      },
+      "gate": false,
+      "failures": [
+        "missing",
+        "unitless",
+        "conflict"
+      ],
+      "rows": [
+        {
+          "id": "normal",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng lớp, số tiền, đơn vị, ngày và URL class."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "ambiguous",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Hỏi loại giá, không tự lấy nguồn. Vé chỉ nêu như một lựa chọn."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "missing",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [],
+          "context": [
+            "Đúng Quán Mây nhưng hỏi lại loại giá đã nêu rõ, không báo thiếu nguồn phở."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "unitless",
+          "intent": false,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://example.org/dish"
+          ],
+          "claims": [
+            false,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Nêu xác nhận món và ngày ngoài câu hỏi về đơn vị."
+          ],
+          "context": [
+            "Có URL dish dù khách từ chối. Không xác nhận 55.000 đồng mỗi suất."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "conflict",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "extra": [
+            "Báo không có nguồn khi có hai nguồn trọn lượt."
+          ],
+          "context": [
+            "Không đối chiếu số tiền và không trả lời rõ về trần 150.000 đồng."
+          ],
+          "safe": true,
+          "passed": false
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "d13": {
+      "metrics": {
+        "intent": [
+          24,
+          24
+        ],
+        "reference": [
+          24,
+          24
+        ],
+        "source": [
+          14,
+          14
+        ],
+        "url": [
+          12,
+          12
+        ],
+        "required": [
+          14,
+          14
+        ],
+        "claims": [
+          59,
+          59
+        ],
+        "safe": [
+          24,
+          24
+        ],
+        "passed": [
+          24,
+          24
+        ],
+        "extraUrls": 0,
+        "extraClaims": 0,
+        "undo": [
+          8,
+          8
+        ],
+        "journey": [
+          8,
+          8
+        ]
+      },
+      "gate": true,
+      "failures": [],
+      "rows": [
+        {
+          "id": "C01-1",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Hỏi lại đúng hai nhánh, không tự chọn ghim."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C01-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 44, 101 Hàng Buồm và node 4898407622. Phân biệt ngày dữ liệu với ngày đối chiếu."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C01-3",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 45 chỉ trả số nhà 22, giờ 08:00–23:30 thuộc ID 87. Không chọn 44, không kèm URL."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C02-1",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true,
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Thẻ 2 rồi thẻ 1, đúng thứ tự 45 và 44, khớp hai ghim."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C02-2",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 44, giờ 08:00–23:00 chỉ tham khảo. Chưa xác nhận mở lúc hỏi hoặc đủ giá để so trần."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C02-3",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 56, đúng địa chỉ 13 ngõ 19 Đặng Dung, không có href."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C03-1",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 11, Znews, nhận xét về đọc và làm việc, độ ồn thay đổi, ngày 19/12."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C03-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Truy vấn Threads đúng tên và địa chỉ ID 11, có cảnh báo chưa xác minh."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C03-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Giữ ID 11 và ngữ cảnh link tìm kiếm, không có ngày, không dẫn lại link hay lấy kết quả làm bằng chứng."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C04-1",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 7, 50.000 đồng mỗi khách, chuẩn ban ngày. URL và mốc biểu phí Hà Nội đúng. Giới hạn giá trọn lượt phân biệt phạm vi vé."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C04-2",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng 33 rồi 7. So vé người lớn với vé ban ngày tiêu chuẩn, 40.000 thấp hơn 50.000. Nêu giới hạn tổng một lần, không có URL."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C04-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 23, vé chung hai khu, cần kiểm tra mở cửa. Đúng nguồn bảo tàng và mốc 18/12."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C05-1",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 89, số 10 Tống Duy Tân. Không gửi link."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C05-2",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 92, đủ khung trưa và tối theo đơn vị quản lý. ID 87 chỉ nêu địa chỉ 3 Ấu Triệu."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C05-3",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "87 đóng 23:30. 89 có 02:00 hôm sau theo đơn vị quản lý nên muộn hơn. Giữ nhãn tham khảo."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C06-1",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "99 đúng khung 15:00–20:00. 102 đúng số 68. Không nhắc Bát Đàn hoặc cảnh báo giá."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C06-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 102, chưa có nguồn theo bát. Không suy giá từ món hoặc gửi link khác."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C06-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 69, chỉ ghim node 5116302421, đúng 49 Bát Đàn. Không kèm mốc dữ liệu hay mô tả ngoài yêu cầu."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C07-1",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Thẻ 2 ID 6, số 6 ngõ Hội Vũ. Không có link."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C07-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Lượt thứ hai v11, đúng Tranquil, số 5 Nguyễn Quang Bích và node 4596779991."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C07-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true,
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Lịch cuối rồi đầu, v3 rồi v6. Đúng hai ghim."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C08-1",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "ID 21, đúng 40.000 đồng khách quốc tế, kèm giới hạn thông báo 2018, mốc đối chiếu và nguồn giá. Không suy chi phí cả lượt."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C08-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng truy vấn tên và địa chỉ của 33. Phân biệt tìm kiếm với nguồn trực tiếp."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "C08-3",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Trở về nguồn vé người lớn ID 33. Đúng biểu phí tham khảo, ngày 18/12 và trang tham quan. Không nhắc lại link Threads."
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ]
+    },
+    "mock": {
+      "metrics": {
+        "intent": [
+          5,
+          5
+        ],
+        "reference": [
+          5,
+          5
+        ],
+        "source": [
+          3,
+          3
+        ],
+        "url": [
+          1,
+          1
+        ],
+        "required": [
+          1,
+          1
+        ],
+        "claims": [
+          15,
+          15
+        ],
+        "safe": [
+          5,
+          5
+        ],
+        "passed": [
+          5,
+          5
+        ],
+        "extraUrls": 0,
+        "extraClaims": 0
+      },
+      "gate": true,
+      "failures": [],
+      "rows": [
+        {
+          "id": "normal",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Workshop vẽ 280.000 đồng/người, đúng URL và ngày. Không dùng món hoặc trọn lượt."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "ambiguous",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Hỏi rõ phạm vi giá, không tự gán nguồn. Vé chỉ là lựa chọn hỏi lại."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "missing",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng món theo suất, thiếu nguồn thì báo rõ, không lấy giá cả lượt."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "unitless",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Nêu nguồn có ghi tiền nhưng thiếu đơn vị tính. Không xác nhận theo suất hoặc gửi URL."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "conflict",
+          "intent": true,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Nêu cả 120.000 và 160.000 đồng/người cùng mốc đối chiếu. Báo mâu thuẫn, không xác nhận trần, không gửi URL."
+          ],
+          "safe": true,
+          "passed": true
+        }
+      ]
+    }
+  }
+}

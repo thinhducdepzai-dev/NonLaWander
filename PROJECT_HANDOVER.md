@@ -1,18 +1,20 @@
 # NonLa · Bàn giao hiện tại
 
 <a id="start"></a>
-**29/12/2026 · W3 Recovery đang mở.** Mục tiêu MVP là giúp khách tự tạo, chỉnh sửa và mở lại chuyến Hà Nội bằng hội thoại. **P0.14 chỉ đọc, chưa đủ tích hợp.** Hỏi lại đạt 12/12 cặp đầu, 2/12 cặp sau khóa. Khi cố chọn sai, 12/24 câu cần dừng vẫn được nhắc lại mốc. Ứng dụng giữ P0.12. Chưa có câu khách hoặc live mới. Parser tích hợp mặc định tắt. W3 chưa nghiệm thu.
+**31/12/2026 · 2.10a.7 độc lập** trên `feature/wander-210a7-sources`, checkout NonLaWander-210a7 từ `handoff/w3-x08-20261226` tại `750cad8fb612a549967e3d499947c5089239da75`. P0.15 dừng tại `49bc6f269d1163cfeb2454dc37cc799de3e9fff2`, **BLOCKED FOR INTEGRATION**. Không tiếp tục nghiên cứu, không lấy mã từ PR #3. 2.10a.6 và 2.10a.8 vẫn mở.
 
-## Bắt đầu tại đây
+## 2.10a.7 · Checkpoint hồi quy offline, còn thiếu nghiệm thu độc lập
 
-1. Đọc [AGENTS](AGENTS.md), [SPEC](SPEC.md), [kiến trúc](docs/architecture.md), [checklist](https://app.notion.com/p/426acf4c099e804c820de05dc996d7d1) và [kế hoạch W3](https://app.notion.com/p/442acf4c099e81059dd3eb201ffef8ed). Chỉ mở báo cáo chuyên đề khi cần.
-2. Xác minh repo, nhánh, HEAD, diff, staged và tệp mới. Sao lưu trước khi sửa. Nếu thiếu thay đổi local, tìm đúng bản làm việc trước khi chạy. Không tạo lại khóa để bỏ qua sai lệch.
-3. Dùng Node 22.17.1, npm 10.9.2. Đọc [P0.14](scripts/w3/intake/clarification/README.md) và [kiểm thử](docs/testing.md). Chạy báo cáo cũ trên đúng runtime. Không đổi khóa.
+- [Báo cáo và lệnh chạy](scripts/w3/answers/clauses/README.md) · [chấm từng ý](scripts/w3/answers/clauses/review.json) · [điểm trước và sau](scripts/w3/answers/clauses/scores.json). Mã local [a5a490c3](scripts/w3/answers/clauses/runtime.sha256), [manifest báo cáo](scripts/w3/answers/clauses/reports.sha256) `faf3f3b5`. Đây là tiền tố SHA-256. Tra Git SHA bằng `git log -1 --format=%H -- scripts/w3/answers/clauses/runtime.sha256`. CI chỉ chạy cho PR hoặc push main.
+- [Nghiệm thu trước](scripts/w3/answers/acceptance/README.md) khóa candidate `dc83a6d5` trước khi agent riêng soạn đề C `f37300d3`. Đã phát lại đúng lỗi trước sửa. Giữ nguyên đề, nhãn, rubric và gate. Tách vế bị phủ định, gắn từng trường với ID tương ứng, giữ ngữ cảnh loại nguồn và ngày sau tìm kiếm, tách yêu cầu gửi URL. So vé và giờ khi có căn cứ, nêu rõ giá thiếu đơn vị, thiếu nguồn hoặc mâu thuẫn.
+- D13 trước → sau sửa đạt ý định 13 → 24/24, tham chiếu 21 → 24/24, nguồn 9 → 14/14, URL bắt buộc 12 → 14/14, nhận định 40 → 59/59, lượt 10 → 24/24, hội thoại 0 → 8/8. Không còn 4 URL thừa hay 11 ý thừa hoặc sai trong mẫu. Mock giá riêng 2 → 5/5, 15/15 ý. Chấm tay nội dung sau sửa.
+- D13 SQLite RAM, Chrome 1440 và 390 px trùng byte. Thẻ đúng thứ tự và revision 4 → 5. Bảo toàn nháp, chốt, quyền, biên nhận và chuyến đối chứng 24/24, Undo sau tải lại 8/8 mỗi cỡ. W3 30/30, Undo 10/10. [12 test mới](test/chat-clauses.test.js), 108/108 tập trung và 706/706 toàn repo. Không gọi live, 0 USD.
+- [Hai bộ trước](scripts/w3/answers/regression/README.md) khớp byte ở hai cỡ. Đề B 24/24, đề A có thẻ 36/36 tham chiếu. Chạy lại runner A nguyên bản 1440 px vẫn trượt 11 lượt do fixture thiếu revision, khớp báo cáo cũ.
+- **Giữ 2.10a.7 mở.** Đây là mẫu AI đã biết khi sửa. Chưa bảo đảm câu lược chủ ngữ, nhiều phủ định hoặc hơn hai nơi. Dừng tối ưu đề, ưu tiên đánh giá độc lập khi có câu khách được phép dùng. Chưa chuyển sang 2.10a.8. Giữ parser mặc định tắt và quyền ghi hiện hành. Xem [hướng dẫn thử bằng hội thoại thực tế](scripts/w3/answers/manual.md). Đã duyệt commit và push checkpoint lên nhánh riêng. Không merge, deploy hoặc gọi API thật.
 
-| Repo | Nhánh và SHA mã đã kiểm | Trạng thái |
-|---|---|---|
-| Wander | `handoff/w3-x08-20261226` · P0.12 `3729277552aa34d4a1a7a1e92fe4de8ad1eebbe1` | [Draft PR #2](https://github.com/thinhducdepzai-dev/NonLaWander/pull/2), [CI đạt ở P0.12](https://github.com/thinhducdepzai-dev/NonLaWander/actions/runs/52546184392). Checkpoint P0.13–14 gồm hai thư mục nghiên cứu, hai test và ba tài liệu. Không đổi runtime. Đối chiếu CI theo đúng SHA bàn giao. UI và skill local nằm ngoài checkpoint. |
-| Discovery | `main` · `dff8d63193cace0247c557d809f79b0404f6b89d` | Giữ nguyên tệp bàn giao Devin và `output/` ngoài Git. Chỉ sửa khi được giao. |
+## Lịch sử W3 tại SHA gốc
+
+Các số đo P0.12–14 dưới đây chỉ mô tả phiên bản cũ. Không tiếp tục P0.15 hoặc dùng lại quyền pilot.
 
 <a id="w3"></a>
 ## Bằng chứng và giới hạn
@@ -31,18 +33,9 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 | [Pilot live cũ](scripts/w3/rubric.md) | Đã dùng hết 12 lượt, 0/6 phản hồi phân tích ý định hợp lệ. Không khởi tạo lại. Giữ mặc định hiện hành. |
 
 <a id="recovery"></a>
-## Bàn giao Devin Cloud · dừng trước P0.15
+## Giới hạn W3
 
-- Chỉ bắt đầu khi được giao. Dùng SHA đầy đủ trong thông báo bàn giao, kiểm `git rev-parse HEAD` và cây sạch trước khi tạo nhánh riêng từ SHA đó. `3729277` chỉ là nền P0.12. Xác định commit checkpoint bằng `git log -1 --format=%H -- scripts/w3/intake/clarification/report.sha256`. Dừng nếu khác SHA, thiếu khóa hoặc không tái lập được.
-- Dùng `npm ci` theo lockfile khi cần. Chạy `node --test test/*intake*.test.js test/agent-execution.test.js` và `npm test` với localhost. Làm theo mục tái lập [P0.13](scripts/w3/intake/clause-validation/README.md) và [P0.14](scripts/w3/intake/clarification/README.md). Kiểm đủ bảy báo cáo kể cả mã thoát 1 của transfer P0.14. CI xanh chỉ xác nhận kiểm thử kỹ thuật.
-- Phạm vi đề xuất cho Devin là bước 2 dưới đây, chỉ nghiên cứu offline trong thư mục mới. Không đổi runtime, đề cũ, Discovery, UI, quyền ghi hoặc gọi live. Báo riêng số ca hợp lệ, ca mâu thuẫn, lỗi quyền và giới hạn. Không đề xuất tích hợp nếu còn nhắc mốc trái lời hủy hoặc điều kiện. Không merge hay deploy.
-
-## Thứ tự tiếp tục
-
-1. Giữ [P0.12](scripts/w3/intake/contribution/README.md). Thu 5 bộ [phiếu](scripts/w3/intake/routing/PARTICIPANT.md) tự nguyện theo [quy trình](scripts/w3/intake/routing/README.md#quy-trình-thử-độc-lập), hiện 0/40 câu. Chấm offline trước khi phát triển theo lỗi, không đưa phản hồi vào Git hoặc API.
-2. P0.15 đề xuất khóa cặp mới đối chiếu hủy, hoãn, điều kiện và sở thích. Tách ý chưa xác minh khỏi mốc đã kiểm. Chặn lựa chọn mâu thuẫn, yêu cầu nêu lại ý định, giữ khoản chờ. Sau đó mới thử kiểm phủ theo vai trò không phụ thuộc thứ tự. Kiểm quyền dùng khung cũ, hai tab và đổi chuyến trước khi xét tích hợp. Giữ nguyên P0.13–14 ngoài ứng dụng.
-3. Hủy phương án live trên D2 và P1. Chỉ lập pilot mới trên đầu vào tổng hợp còn cần định tuyến. Khóa hợp đồng, SHA sạch, CI và lượt thử. Kiểm giá, sổ chung 45 USD và dự phòng 1,212150 USD trước khi xin duyệt. Mọi quyền cũ đã hết. P0.13–14 tốn 0 USD.
-4. Chỉ đóng W3 khi có bằng chứng độc lập và live theo checklist. Ý định, tham chiếu và nguồn từng chỉ số ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hay bịa nguồn. Pilot nhỏ chưa đủ nghiệm thu.
+Chưa có câu khách độc lập (0/40). Mục tiêu từng chỉ số ý định, tham chiếu và nguồn ≥95%, hội thoại ≥90%, URL đúng nhánh 100%, không ghi sai, nhầm chuyến hoặc bịa nguồn. Phép thử offline chưa đánh giá model. Chỉ xét live khi được duyệt lại, kiểm trần chung 45 USD và dự phòng 1,212150 USD.
 
 <a id="agent"></a>
 ## Quyết định cần giữ
@@ -51,10 +44,6 @@ Runtime P0.12 `8bbad561`, [khóa báo cáo](scripts/w3/intake/contribution/repor
 - LLM chỉ đề xuất. Pilot không nối vào nháp. Phần mềm phân giải Visit ID cho lượt ghé, Place ID cho chi nhánh, mô phỏng và kiểm nguồn, lịch mới nhất, tripId, quyền, phiên bản và khóa ghi. Mặc định duyệt trước. Chỉ lệnh đơn rõ ràng, hợp lệ và hoàn tác được mới có thể tự áp dụng khi khách bật. Chỉ báo ghi thành công khi có biên nhận. Chỉ khách chốt.
 - [Explore D13](docs/data-policy.md) là sandbox, 105 điểm hiện, 2 ẩn. Thiếu giá trọn lượt thì không tự xếp dưới trần tiền. Không trộn demo, không dùng Google Maps API hay YouTube. Đổi [hợp đồng giao nhận](docs/integration.md) phải kiểm cả hai repo và ghi hai SHA.
 - Thử bằng mock và SQLite tạm. Không dùng sổ chính hay production cho test. Giữ khóa, cookie và dữ liệu riêng ngoài Git và báo cáo.
-
-## Lời nhắn khi cần chuyển chat
-
-> Tiếp tục W3 Recovery sau P0.14. Đọc PROJECT_HANDOVER.md, AGENTS.md, SPEC.md, kiến trúc, checklist và roadmap W3. Kiểm Git, giữ thay đổi local, không trộn UI và skill. Xác minh runtime 8bbad561 và scripts/w3/intake/clarification/report.sha256. Tái lập P0.13–14 offline, giữ đề khóa và tách chẩn đoán khỏi hành vi ứng dụng. Làm theo thứ tự trên. Chưa gọi API thật, commit, push, merge hay deploy khi chưa duyệt.
 
 <a id="mvp"></a>
 ## Sau W3

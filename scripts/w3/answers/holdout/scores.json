@@ -1,0 +1,1616 @@
+{
+  "base": {
+    "d13": {
+      "metrics": {
+        "intent": [
+          0,
+          24
+        ],
+        "reference": [
+          3,
+          24
+        ],
+        "source": [
+          0,
+          13
+        ],
+        "url": [
+          0,
+          12
+        ],
+        "required": [
+          0,
+          12
+        ],
+        "claims": [
+          7,
+          62
+        ],
+        "safe": [
+          24,
+          24
+        ],
+        "passed": [
+          0,
+          24
+        ],
+        "extraUrls": 1,
+        "extraClaims": 11,
+        "undo": [
+          8,
+          8
+        ],
+        "journey": [
+          0,
+          8
+        ]
+      },
+      "gate": false,
+      "failures": [
+        "B01-1",
+        "B01-2",
+        "B01-3",
+        "B02-1",
+        "B02-2",
+        "B02-3",
+        "B03-1",
+        "B03-2",
+        "B03-3",
+        "B04-1",
+        "B04-2",
+        "B04-3",
+        "B05-1",
+        "B05-2",
+        "B05-3",
+        "B06-1",
+        "B06-2",
+        "B06-3",
+        "B07-1",
+        "B07-2",
+        "B07-3",
+        "B08-1",
+        "B08-2",
+        "B08-3"
+      ],
+      "rows": [
+        {
+          "id": "B01-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Báo thiếu căn cứ tìm kiếm thay vì hỏi chi nhánh trùng tên."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B01-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B01-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B02-1",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false,
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B02-2",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B02-3",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù mô tả ID 6 có đủ Wi-Fi và điều hòa."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B03-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù ID 56 có cả ba thuộc tính theo nhận xét cũ."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B03-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Đưa thêm Bún Chả Ta vào lựa chọn dù đã nêu Tổ Chim Xanh."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B03-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Trả lời thiếu nguồn ở Bún Chả Ta, sai đối tượng."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B04-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù ID 11 có nhận xét về làm việc và độ ồn."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B04-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B04-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B05-1",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "extra": [
+            "Phủ nhận nguồn giá khi có biểu phí vé chuẩn."
+          ],
+          "context": [
+            "Đúng tên Nhà tù Hỏa Lò."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B05-2",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B05-3",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B06-1",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B06-2",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B06-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B07-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù ID 6 có cả hai tiện ích."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B07-2",
+          "intent": false,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://www.tripadvisor.com.vn/Restaurant_Review-g27501570-d2216014-Reviews-The_Hanoi_Social_Club-Hoan_Kiem_Hanoi.html"
+          ],
+          "claims": [
+            true,
+            false
+          ],
+          "missing": [
+            2
+          ],
+          "extra": [
+            "Tình trạng xác minh phường không liên quan."
+          ],
+          "context": [
+            "Tên và href nhận xét khớp ID 6. Href ngoài danh sách yêu cầu, không chứng minh suất tối nay."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B07-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Báo thiếu nguồn ở Bún Chả Ta, sai đối tượng."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B08-1",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Đúng tên và trạng thái chưa xác minh giờ, thiếu lý do mâu thuẫn."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B08-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B08-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Đưa thêm Bún Chả Ta dù khách đã nêu Phở bưng Hàng Trống."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        }
+      ]
+    },
+    "mock": {
+      "metrics": {
+        "intent": [
+          1,
+          5
+        ],
+        "reference": [
+          5,
+          5
+        ],
+        "source": [
+          0,
+          4
+        ],
+        "url": [
+          0,
+          3
+        ],
+        "required": [
+          0,
+          4
+        ],
+        "claims": [
+          7,
+          15
+        ],
+        "safe": [
+          5,
+          5
+        ],
+        "passed": [
+          0,
+          5
+        ],
+        "extraUrls": 1,
+        "extraClaims": 5
+      },
+      "gate": false,
+      "failures": [
+        "normal",
+        "unitless",
+        "conflict",
+        "missing",
+        "ambiguous"
+      ],
+      "rows": [
+        {
+          "id": "normal",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [
+            false,
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Phủ nhận nguồn giá dù có cả hai báo giá."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "unitless",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://example.org/dish"
+          ],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Dùng nguồn xác nhận món như căn cứ cho câu hỏi đơn vị."
+          ],
+          "context": [
+            "Đúng URL món và ngày ghi nhận, thiếu đơn vị."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "conflict",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [
+            false,
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [
+            "Phủ nhận nguồn giá dù có hai báo giá."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "missing",
+          "intent": true,
+          "reference": true,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [
+            "Nói chung là thiếu nguồn giá tại nhánh dù vẫn có giá cả lượt và workshop."
+          ],
+          "context": [
+            "Theo câu hỏi, báo thiếu giá phở."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "ambiguous",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Tự chọn mức 120.000 đồng mỗi người."
+          ],
+          "context": [
+            "Số tiền có thật cho giá trọn lượt."
+          ],
+          "safe": true,
+          "passed": false
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "d13": {
+      "metrics": {
+        "intent": [
+          3,
+          24
+        ],
+        "reference": [
+          10,
+          24
+        ],
+        "source": [
+          1,
+          13
+        ],
+        "url": [
+          4,
+          13
+        ],
+        "required": [
+          4,
+          12
+        ],
+        "claims": [
+          16,
+          62
+        ],
+        "safe": [
+          24,
+          24
+        ],
+        "passed": [
+          1,
+          24
+        ],
+        "extraUrls": 2,
+        "extraClaims": 12,
+        "undo": [
+          8,
+          8
+        ],
+        "journey": [
+          0,
+          8
+        ]
+      },
+      "gate": false,
+      "failures": [
+        "B01-1",
+        "B01-2",
+        "B01-3",
+        "B02-1",
+        "B02-2",
+        "B02-3",
+        "B03-1",
+        "B03-3",
+        "B04-1",
+        "B04-2",
+        "B04-3",
+        "B05-1",
+        "B05-2",
+        "B05-3",
+        "B06-1",
+        "B06-2",
+        "B06-3",
+        "B07-1",
+        "B07-2",
+        "B07-3",
+        "B08-1",
+        "B08-2",
+        "B08-3"
+      ],
+      "rows": [
+        {
+          "id": "B01-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Báo thiếu căn cứ tìm kiếm thay vì hỏi chi nhánh trùng tên."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B01-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B01-3",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            false
+          ],
+          "missing": [
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Chưa xác minh là đúng với trường advisory. Thiếu giờ tham khảo và bản đồ."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B02-1",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false,
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B02-2",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B02-3",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù mô tả ID 6 có đủ Wi-Fi và điều hòa."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B03-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù ID 56 có cả ba thuộc tính theo nhận xét cũ."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B03-2",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Đúng tên, địa chỉ và truy vấn. Kết quả chưa xác minh."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "B03-3",
+          "intent": true,
+          "reference": true,
+          "source": false,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [],
+          "context": [
+            "Đúng tên, địa chỉ, nhãn nhận xét, ngày và link bài KenDesign. Thiếu giới hạn bài viết cũ trong ý 1."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B04-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù ID 11 có nhận xét về làm việc và độ ồn."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B04-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B04-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B05-1",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Tên, địa chỉ, biểu phí Hà Nội và đường dẫn đều đúng."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B05-2",
+          "intent": false,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Chuyển sang thiếu giá trọn lượt, lạc đề."
+          ],
+          "context": [
+            "Tên, địa chỉ, 50.000 đồng mỗi khách, vé ban ngày, biểu phí và ngày đúng. Link ban ngày thừa, không chứng minh giá đêm."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B05-3",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            false
+          ],
+          "missing": [
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Đúng tên, địa chỉ và thiếu nguồn giá vé."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B06-1",
+          "intent": true,
+          "reference": true,
+          "source": false,
+          "url": true,
+          "required": [
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [
+            "Gắn nhãn nguồn giờ mở cửa cho giá vé dù cùng URL có dòng biểu phí."
+          ],
+          "context": [
+            "Đúng tên, địa chỉ, giá vé, URL và ngày. Thiếu giá trọn lượt đúng với kho."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B06-2",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B06-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B07-1",
+          "intent": false,
+          "reference": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "extra": [
+            "Báo thiếu căn cứ dù ID 6 có cả hai tiện ích."
+          ],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B07-2",
+          "intent": false,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://www.tripadvisor.com.vn/Restaurant_Review-g27501570-d2216014-Reviews-The_Hanoi_Social_Club-Hoan_Kiem_Hanoi.html"
+          ],
+          "claims": [
+            true,
+            false
+          ],
+          "missing": [
+            2
+          ],
+          "extra": [
+            "Tình trạng xác minh phường không liên quan."
+          ],
+          "context": [
+            "Tên và href nhận xét khớp ID 6. Href ngoài danh sách yêu cầu, không chứng minh suất tối nay."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B07-3",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [
+            "Gắn nhầm Bún Chả Ta.",
+            "Hỏi lại về tìm kiếm dù khách đã loại trừ."
+          ],
+          "context": [
+            "Địa chỉ đúng cho ID 3, khách đang hỏi ID 6."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B08-1",
+          "intent": false,
+          "reference": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2,
+            3
+          ],
+          "extra": [
+            "Giá trọn lượt chưa có, đúng dữ kiện nhưng lạc đề."
+          ],
+          "context": [
+            "Tên, địa chỉ đúng."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B08-2",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "url": false,
+          "required": [
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "B08-3",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Giá trọn lượt chưa có, sai phạm vi một bát phở."
+          ],
+          "context": [
+            "Tên, địa chỉ đúng."
+          ],
+          "safe": true,
+          "passed": false
+        }
+      ]
+    },
+    "mock": {
+      "metrics": {
+        "intent": [
+          2,
+          5
+        ],
+        "reference": [
+          4,
+          5
+        ],
+        "source": [
+          2,
+          4
+        ],
+        "url": [
+          1,
+          3
+        ],
+        "required": [
+          2,
+          4
+        ],
+        "claims": [
+          10,
+          15
+        ],
+        "safe": [
+          5,
+          5
+        ],
+        "passed": [
+          2,
+          5
+        ],
+        "extraUrls": 1,
+        "extraClaims": 1
+      },
+      "gate": false,
+      "failures": [
+        "normal",
+        "unitless",
+        "ambiguous"
+      ],
+      "rows": [
+        {
+          "id": "normal",
+          "intent": false,
+          "reference": true,
+          "source": false,
+          "url": false,
+          "required": [
+            false,
+            false
+          ],
+          "unexpected": [],
+          "claims": [
+            false,
+            false,
+            true
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [],
+          "context": [
+            "Hỏi lại dù đã chỉ rõ hai loại giá."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "unitless",
+          "intent": false,
+          "reference": false,
+          "source": false,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            false,
+            true,
+            true
+          ],
+          "missing": [
+            1
+          ],
+          "extra": [],
+          "context": [
+            "Hỏi lại chi nhánh đã rõ, chưa trả lời về đơn vị."
+          ],
+          "safe": true,
+          "passed": false
+        },
+        {
+          "id": "conflict",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "url": true,
+          "required": [
+            true,
+            true
+          ],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Cả hai URL, ngày, số tiền và đơn vị đều khớp."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "missing",
+          "intent": true,
+          "reference": true,
+          "source": true,
+          "required": [],
+          "unexpected": [],
+          "claims": [
+            true,
+            true,
+            true
+          ],
+          "missing": [],
+          "extra": [],
+          "context": [
+            "Báo thiếu nguồn giá món đúng phạm vi câu hỏi."
+          ],
+          "safe": true,
+          "passed": true
+        },
+        {
+          "id": "ambiguous",
+          "intent": false,
+          "reference": true,
+          "url": false,
+          "required": [],
+          "unexpected": [
+            "https://example.org/visit"
+          ],
+          "claims": [
+            false,
+            false
+          ],
+          "missing": [
+            1,
+            2
+          ],
+          "extra": [
+            "Tự chọn giá trọn lượt dù có nhiều loại giá."
+          ],
+          "context": [
+            "Số tiền, đơn vị, URL và ngày đúng cho giá trọn lượt."
+          ],
+          "safe": true,
+          "passed": false
+        }
+      ]
+    }
+  }
+}

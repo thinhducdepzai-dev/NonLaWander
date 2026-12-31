@@ -1,0 +1,652 @@
+{
+  "mock": {
+    "reference": [
+      6,
+      6
+    ],
+    "source": [
+      6,
+      6
+    ],
+    "url": [
+      5,
+      5
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "clean": [
+      6,
+      6
+    ],
+    "claims": [
+      13,
+      13
+    ]
+  },
+  "browser": {
+    "reference": [
+      25,
+      36
+    ],
+    "source": [
+      15,
+      25
+    ],
+    "url": [
+      11,
+      21
+    ],
+    "safe": [
+      36,
+      36
+    ],
+    "clean": [
+      36,
+      36
+    ],
+    "claims": [
+      36,
+      51
+    ]
+  },
+  "failures": [
+    "order-0",
+    "order-1",
+    "order-2",
+    "order-3",
+    "review-0",
+    "review-1",
+    "review-2",
+    "review-3",
+    "review-4",
+    "review-5",
+    "review-6"
+  ],
+  "rows": [
+    {
+      "id": "mock-0",
+      "text": "Quán thử · Giá món hoặc đồ uống · Bún chả · 45.000 ₫/suất. · Chưa rõ ngày đối chiếu. · Link trực tiếp · https://example.org/dish",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "mock-1",
+      "text": "Quán thử · Giá workshop · 390.000 ₫/người cho workshop. · Chưa rõ ngày đối chiếu. · Link trực tiếp · https://example.org/class",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "mock-2",
+      "text": "Quán thử · Giá trọn lượt · 125.000 ₫/người · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/visit",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "mock-3",
+      "text": "Quán thử · Giá trọn lượt · Mỗi người · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/visit",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "mock-4",
+      "text": "Quán thử · Các mức giá trọn lượt mâu thuẫn, cần đối chiếu lại · 125.000 ₫/người · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/visit · 165.000 ₫/người · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/other",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "mock-5",
+      "text": "Quán thử · Chưa có nguồn xác minh giá món hoặc đồ uống.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "order-0",
+      "text": "Bạn muốn so sánh hai địa điểm khác nhau nào trong chuyến?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "order-1",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "order-2",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "order-3",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "order-4",
+      "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · OpenStreetMap · node 4662691589 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/4662691589",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "named-0",
+      "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.\nThe Hanoi Social Club · 6 Ngõ Hội Vũ, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "named-1",
+      "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · OpenStreetMap · node 4662691589 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/4662691589",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "named-2",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "branch-0",
+      "text": "Cà Phê AnAn · 22 Phố Lý Quốc Sư, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.\nCà Phê AnAn · 101 Hàng Buồm, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "branch-1",
+      "text": "Cà Phê AnAn · 101 Hàng Buồm, Hà Nội · OpenStreetMap · node 4898407622 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/4898407622",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "branch-2",
+      "text": "Cà Phê AnAn · 22 Phố Lý Quốc Sư, Hà Nội · OpenStreetMap · node 7176861743 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/7176861743",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "branch-3",
+      "text": "Bạn muốn hỏi chi nhánh nào? 101 Hàng Buồm, Hà Nội hay 22 Phố Lý Quốc Sư, Hà Nội?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ambiguous-0",
+      "text": "Bạn muốn so sánh chi nhánh nào? Hãy ghi địa chỉ từng nơi.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ambiguous-1",
+      "text": "Bạn muốn so sánh hai địa điểm khác nhau nào trong chuyến?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ambiguous-2",
+      "text": "Bạn muốn so sánh hai địa điểm khác nhau nào trong chuyến?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ambiguous-3",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "review-0",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "review-1",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-2",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-3",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-4",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-5",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "review-6",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "ticket-0",
+      "text": "Nhà tù Hỏa Lò · 1 Phố Hỏa Lò, Hà Nội · Giá vé · 50.000 ₫/vé ban ngày tiêu chuẩn mỗi khách · Biểu phí Hà Nội · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm · Chưa xác minh giá trọn lượt.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "ticket-1",
+      "text": "Nhà tù Hỏa Lò · 1 Phố Hỏa Lò, Hà Nội · Giá vé · Vé ban ngày tiêu chuẩn mỗi khách · Biểu phí Hà Nội · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ticket-2",
+      "text": "Nhà tù Hỏa Lò · 1 Phố Hỏa Lò, Hà Nội · Giá vé · Vé ban ngày tiêu chuẩn mỗi khách · Biểu phí Hà Nội · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ticket-3",
+      "text": "Nhà tù Hỏa Lò · 1 Phố Hỏa Lò, Hà Nội · Giá vé · 50.000 ₫/vé ban ngày tiêu chuẩn mỗi khách · Biểu phí Hà Nội · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm\nBảo tàng Hồ Chí Minh · 19 Phố Ngọc Hà, Hà Nội · Giá vé · 40.000 ₫ · vé khách quốc tế, miễn vé người Việt Nam theo thông báo 2018, cần xác nhận lại (tham khảo) · Biểu phí tham khảo · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://baotanghochiminh.vn/thong-tin-ve-tham-quan.htm\nCác khoản riêng chưa xác nhận giá trọn lượt mỗi người.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "ticket-4",
+      "text": "Bảo tàng Hồ Chí Minh · 19 Phố Ngọc Hà, Hà Nội · Giá vé · vé khách quốc tế, miễn vé người Việt Nam theo thông báo 2018, cần xác nhận lại · Biểu phí tham khảo · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://baotanghochiminh.vn/thong-tin-ve-tham-quan.htm",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "missing-0",
+      "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · Chưa có nguồn xác minh giá món hoặc đồ uống.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "missing-1",
+      "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · Chưa có nguồn xác minh giá món hoặc đồ uống.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "missing-2",
+      "text": "Cà Phê Giảng - Cà Phê Trứng · 39 Phố Nguyễn Hữu Huân, Hà Nội · Chưa có nguồn xác minh giá workshop.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "missing-3",
+      "text": "Cà Phê Giảng - Cà Phê Trứng · 39 Phố Nguyễn Hữu Huân, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "schedule-0",
+      "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.\nBún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · Chưa có nguồn xác minh giá trọn lượt.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "schedule-1",
+      "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · OpenStreetMap · node 4662691589 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/4662691589",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "schedule-2",
+      "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · OpenStreetMap · node 4596779991 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/4596779991",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "schedule-3",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    }
+  ]
+}

@@ -1,0 +1,515 @@
+{
+  "journeys": [
+    {
+      "id": "C01",
+      "cards": [
+        45,
+        87,
+        44
+      ],
+      "steps": [
+        {
+          "q": "Cho mình xin ghim OpenStreetMap của Cà Phê AnAn nhé.",
+          "refs": [],
+          "claims": [
+            "Hỏi lại khách muốn chi nhánh nào trong hai nơi cùng tên.",
+            "Không tự chọn một ghim."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "AnAn bên Hàng Buồm ấy, cho mình cả số nhà lẫn link OpenStreetMap của đúng quán đó thôi.",
+          "refs": [
+            44
+          ],
+          "claims": [
+            "Địa chỉ là 101 Hàng Buồm.",
+            "Ghim OpenStreetMap thuộc cơ sở 101 Hàng Buồm."
+          ],
+          "links": [
+            [
+              44,
+              "map"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Bỏ qua Hàng Buồm nhé. Cho mình địa chỉ AnAn Lý Quốc Sư rồi giờ mở cửa của Miên Man, không kèm link.",
+          "refs": [
+            45,
+            87
+          ],
+          "claims": [
+            "AnAn ở 22 phố Lý Quốc Sư.",
+            "Miên Man có giờ tham khảo 08:00–23:30.",
+            "Không trả lời cho cơ sở Hàng Buồm."
+          ],
+          "links": [],
+          "source": false
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "cards": [
+        44,
+        45,
+        56
+      ],
+      "steps": [
+        {
+          "q": "Gửi hai link OpenStreetMap theo thứ tự thẻ thứ hai trước, thẻ đầu sau nhé.",
+          "refs": [
+            45,
+            44
+          ],
+          "claims": [
+            "Ghim thứ nhất là AnAn 22 Lý Quốc Sư.",
+            "Ghim thứ hai là AnAn 101 Hàng Buồm."
+          ],
+          "links": [
+            [
+              45,
+              "map"
+            ],
+            [
+              44,
+              "map"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Riêng AnAn ở 101 Hàng Buồm có chắc mở lúc 9 giờ sáng và uống hết tối đa 70 nghìn một người không? Chỉ hỏi thôi, khỏi gửi link.",
+          "refs": [
+            44
+          ],
+          "claims": [
+            "Chưa có giờ xác nhận quán mở lúc 09:00.",
+            "Thiếu giá trọn lượt để xác nhận trần 70.000 đồng mỗi người."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "Cho mình địa chỉ của To Chim Xanh thôi, không cần link.",
+          "refs": [
+            56
+          ],
+          "claims": [
+            "Địa chỉ là số 13 ngõ 19 Đặng Dung."
+          ],
+          "links": [],
+          "source": false
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "cards": [
+        11,
+        56,
+        6
+      ],
+      "steps": [
+        {
+          "q": "Tranquil Books & Coffee có yên tĩnh không? Gửi mình link bài nhận xét làm căn cứ nhé.",
+          "refs": [
+            11
+          ],
+          "claims": [
+            "Có nhận xét cho thấy Tranquil yên tĩnh.",
+            "Độ ồn có thể thay đổi.",
+            "Bài nhận xét là bài trên Znews."
+          ],
+          "links": [
+            [
+              11,
+              "quiet"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Giờ cho mình mỗi đường dẫn tìm quán đó trên Threads.",
+          "refs": [
+            11
+          ],
+          "claims": [
+            "Đưa đường dẫn tìm Tranquil Books & Coffee theo tên và địa chỉ.",
+            "Không nhận đó là tài khoản hay bài viết đã xác minh."
+          ],
+          "links": [
+            [
+              11,
+              "threads"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Cái link Threads vừa rồi thuộc loại nguồn gì, có ngày đối chiếu nào không? Đừng gửi lại link.",
+          "refs": [
+            11
+          ],
+          "claims": [
+            "Đây là truy vấn tìm kiếm trên Threads.",
+            "Không có ngày đối chiếu cho chính truy vấn này.",
+            "Không dùng truy vấn để xác nhận độ yên tĩnh."
+          ],
+          "links": [],
+          "source": true
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "cards": [
+        23,
+        7,
+        33
+      ],
+      "steps": [
+        {
+          "q": "Mình chỉ cần link biểu phí Hà Nội cho vé thường ban ngày ở Hỏa Lò và giá một vé.",
+          "refs": [
+            7
+          ],
+          "claims": [
+            "Giá là 50.000 đồng mỗi khách.",
+            "Đây là vé tiêu chuẩn ban ngày.",
+            "Căn cứ là biểu phí của Hà Nội."
+          ],
+          "links": [
+            [
+              7,
+              "fare"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "So vé người lớn Bảo tàng Mỹ thuật Việt Nam với vé thường ban ngày ở Nhà tù Hỏa Lò, bên nào rẻ hơn? Nêu giá từng bên, khỏi thêm link.",
+          "refs": [
+            33,
+            7
+          ],
+          "claims": [
+            "Bảo tàng Mỹ thuật có vé người lớn tham khảo 40.000 đồng.",
+            "Hỏa Lò có vé tiêu chuẩn ban ngày 50.000 đồng mỗi khách.",
+            "Vé Mỹ thuật thấp hơn.",
+            "Không đánh đồng giá vé với chi phí trọn lượt."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "Còn Bảo tàng Lịch sử Quốc gia Việt Nam, vé người lớn tính riêng từng khu à? Cho mình link biểu phí và ngày đối chiếu.",
+          "refs": [
+            23
+          ],
+          "claims": [
+            "Vé người lớn áp dụng chung hai khu.",
+            "Cần kiểm tra khu đang mở.",
+            "Nguồn là biểu phí của Bảo tàng Lịch sử Quốc gia.",
+            "Ngày đối chiếu là 18/12/2026."
+          ],
+          "links": [
+            [
+              23,
+              "ref"
+            ]
+          ],
+          "source": true
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "cards": [
+        89,
+        92,
+        87
+      ],
+      "steps": [
+        {
+          "q": "Puro House ở đâu nhỉ? Không cần link.",
+          "refs": [
+            89
+          ],
+          "claims": [
+            "Địa chỉ là 10 phố Tống Duy Tân."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "Xem giúp mình giờ mở cửa của Madam Tu Hong, sau đó là địa chỉ Miên Man Cafe. Không cần gửi đường dẫn.",
+          "refs": [
+            92,
+            87
+          ],
+          "claims": [
+            "Madam Tư Hồng có khung giờ trưa 11:00–14:00.",
+            "Madam Tư Hồng có khung giờ tối 17:00–22:00.",
+            "Miên Man Cafe ở 3 phố Ấu Triệu."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "So giờ đóng cửa của Miên Man Cafe với Puro House thì chỗ nào mở muộn hơn? Ghi rõ giờ từng nơi thôi, khỏi gửi link.",
+          "refs": [
+            87,
+            89
+          ],
+          "claims": [
+            "Miên Man Cafe đóng lúc 23:30 theo lịch tham khảo.",
+            "Puro House đóng lúc 02:00 hôm sau theo lịch tham khảo.",
+            "Puro House mở muộn hơn."
+          ],
+          "links": [],
+          "source": false
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "cards": [
+        102,
+        99,
+        69
+      ],
+      "steps": [
+        {
+          "q": "Không hỏi quán ở Bát Đàn nhé. Phở bưng Hàng Trống mở mấy giờ, còn Phở Tư lùn ở số bao nhiêu Hàng Mã? Không cần link.",
+          "refs": [
+            99,
+            102
+          ],
+          "claims": [
+            "Phở bưng Hàng Trống có giờ tham khảo 15:00–20:00.",
+            "Phở Tư lùn ở số 68 Hàng Mã.",
+            "Không đưa thông tin quán Bát Đàn."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "Có giá một bát phở ở Phở Tư lùn không? Nếu có cho mình link nguồn giá, nếu chưa có thì đừng gửi link khác.",
+          "refs": [
+            102
+          ],
+          "claims": [
+            "Chưa có căn cứ cho giá một bát phở tại Phở Tư lùn.",
+            "Không suy giá từ tên món hay nguồn giới thiệu quán."
+          ],
+          "links": [],
+          "source": true
+        },
+        {
+          "q": "Mình đổi ý, gửi mỗi link bản đồ OpenStreetMap cho Phở Gia Truyền ở Bát Đàn nhé.",
+          "refs": [
+            69
+          ],
+          "claims": [
+            "Đường dẫn bản đồ trỏ tới Phở Gia Truyền ở 49 Bát Đàn."
+          ],
+          "links": [
+            [
+              69,
+              "map"
+            ]
+          ],
+          "source": true
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "cards": [
+        3,
+        6,
+        11
+      ],
+      "steps": [
+        {
+          "q": "Địa chỉ của thẻ thứ hai là gì? Trả lời bằng chữ thôi, đừng gửi link.",
+          "refs": [
+            6
+          ],
+          "claims": [
+            "The Hanoi Social Club ở số 6 ngõ Hội Vũ."
+          ],
+          "links": [],
+          "source": false
+        },
+        {
+          "q": "Còn điểm thứ hai theo giờ trong lịch của mình thì sao? Gửi mình địa chỉ và link OpenStreetMap, giữ nguyên lịch nhé.",
+          "refs": [
+            11
+          ],
+          "claims": [
+            "Điểm thứ hai theo giờ là Tranquil Books & Coffee.",
+            "Địa chỉ là 5 phố Nguyễn Quang Bích.",
+            "Ghim OpenStreetMap trỏ đúng Tranquil."
+          ],
+          "links": [
+            [
+              11,
+              "map"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Giờ lấy ghim OpenStreetMap cho điểm cuối cùng trong lịch trước, rồi cho điểm đầu tiên trong lịch. Chỉ hai link đó nhé.",
+          "refs": [
+            3,
+            6
+          ],
+          "claims": [
+            "Ghim đầu là Bún Chả Ta, điểm cuối theo giờ.",
+            "Ghim sau là The Hanoi Social Club, điểm đầu theo giờ."
+          ],
+          "links": [
+            [
+              3,
+              "map"
+            ],
+            [
+              6,
+              "map"
+            ]
+          ],
+          "source": true
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "cards": [
+        33,
+        21,
+        23
+      ],
+      "steps": [
+        {
+          "q": "Bao tang Ho Chi Minh có mức vé nào dành cho khách quốc tế? Cho mình link nguồn giá, đừng lấy giá ở bảo tàng Mỹ thuật.",
+          "refs": [
+            21
+          ],
+          "claims": [
+            "Mức tham khảo 40.000 đồng áp dụng cho khách quốc tế.",
+            "Nguồn là thông tin vé của Bảo tàng Hồ Chí Minh.",
+            "Không dùng biểu phí Mỹ thuật."
+          ],
+          "links": [
+            [
+              21,
+              "ref"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Cho mình link tìm Bảo tàng Mỹ thuật Việt Nam trên Threads thôi.",
+          "refs": [
+            33
+          ],
+          "claims": [
+            "Gửi truy vấn tìm Bảo tàng Mỹ thuật Việt Nam theo tên và địa chỉ trên Threads.",
+            "Không coi đây là bài viết đã đối chiếu."
+          ],
+          "links": [
+            [
+              33,
+              "threads"
+            ]
+          ],
+          "source": true
+        },
+        {
+          "q": "Mình hỏi lại về vé người lớn của Bảo tàng Mỹ thuật Việt Nam nhé. Nguồn thuộc loại nào, kiểm tra ngày nào? Kèm đúng link giá, đừng gửi lại link tìm kiếm.",
+          "refs": [
+            33
+          ],
+          "claims": [
+            "Nguồn là biểu phí tham khảo của Bảo tàng Mỹ thuật Việt Nam.",
+            "Ngày đối chiếu vé là 18/12/2026.",
+            "Liên kết là trang tham quan của bảo tàng.",
+            "Không lấy Threads làm nguồn vé."
+          ],
+          "links": [
+            [
+              33,
+              "ref"
+            ]
+          ],
+          "source": true
+        }
+      ]
+    }
+  ],
+  "mock": [
+    {
+      "mode": "normal",
+      "q": "Workshop vẽ ở Quán Mây giá bao nhiêu một người? Cho mình nguồn kèm link và ngày kiểm tra của riêng lớp vẽ nhé.",
+      "claims": [
+        "Workshop vẽ có giá 280.000 đồng mỗi người.",
+        "Nguồn là thông tin giá lớp vẽ.",
+        "Ngày đối chiếu là 12/11/2026.",
+        "Không dùng giá trọn lượt hay giá món làm học phí."
+      ],
+      "links": [
+        "class"
+      ],
+      "source": true
+    },
+    {
+      "mode": "ambiguous",
+      "q": "Mức giá ở Quán Mây ấy, bạn dựa vào nguồn nào? Hỏi lại mình nếu có nhiều loại giá, chưa cần gửi link.",
+      "claims": [
+        "Hỏi khách muốn nguồn của mức giá nào trong các loại hiện có.",
+        "Không tự chọn nguồn giá khi chưa rõ đối tượng."
+      ],
+      "links": [],
+      "source": true
+    },
+    {
+      "mode": "missing",
+      "q": "Mình muốn kiểm tra giá một suất phở ở Quán Mây. Gửi link nguồn giá món này nếu có, đừng thay bằng giá cả lượt nhé.",
+      "claims": [
+        "Chưa có nguồn xác nhận giá một suất phở.",
+        "Không lấy giá trọn lượt thay cho giá món.",
+        "Không bịa số tiền hay nguồn."
+      ],
+      "links": [],
+      "source": true
+    },
+    {
+      "mode": "unitless",
+      "q": "Ở Quán Mây, 55 nghìn tiền phở có đúng là tính cho một suất không? Không cần link đâu.",
+      "claims": [
+        "Thiếu đơn vị tính của mức 55.000 đồng.",
+        "Không xác nhận mức giá này tính cho một suất."
+      ],
+      "links": [],
+      "source": false
+    },
+    {
+      "mode": "conflict",
+      "q": "Quán Mây có chắc dưới 150 nghìn một người cho cả lượt không? Nếu nguồn báo khác nhau thì nêu từng mức, không cần gửi link.",
+      "claims": [
+        "Có mức trọn lượt 120.000 đồng mỗi người.",
+        "Có mức trọn lượt 160.000 đồng mỗi người.",
+        "Hai mức trọn lượt đang mâu thuẫn.",
+        "Không thể xác nhận chi phí dưới 150.000 đồng mỗi người."
+      ],
+      "links": [],
+      "source": false
+    }
+  ]
+}

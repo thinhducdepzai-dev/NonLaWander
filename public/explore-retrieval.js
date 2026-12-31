@@ -126,6 +126,10 @@ export function exploreRequest(query, catalog) {
     unresolved:parsed ? null : query };
 }
 
+export function descriptionTags(place) {
+  return (place.description ?? '').split('.')[0].split(' · ').map(normalize);
+}
+
 function evidence(place) {
   const terms = new Map();
   const add = (term, weight = 3) => {
@@ -136,8 +140,7 @@ function evidence(place) {
     for (const term of [normalize(label), ...(aliases[id] ?? [])]) add(term,weight);
   }
   // Only structured tags, not the caveats or free text following them.
-  for (const tag of (place.description ?? '').split('.')[0].split(' · ')) {
-    const term = normalize(tag);
+  for (const term of descriptionTags(place)) {
     if (term !== 'ha noi') add(term);
   }
   if (terms.has('quan ca phe')) add('ca phe');

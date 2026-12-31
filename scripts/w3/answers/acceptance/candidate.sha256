@@ -1,0 +1,14 @@
+18b90777c42915d23b02ad01a93da9dad5ce66394a7263cbef2bc267cdbf838c  ../../../../public/calendar-ai.js
+cf7bd5c0342e2154965794f4af38093c8c79f8b779407aa2d42bf569aed18b3c  ../../../../public/trip-agent.js
+e5c2f4d0ddd14276a41a2f7b33ee9925edb861f4e78e9130cebbc0f58b023a59  ../../../../public/chat-comparison.js
+acd9c76df6519053ab29765d8ac6f4e6b7b3833b4c1f5c84f115ae3ecda836d5  ../../../../public/chat-references.js
+6e59a15470d69e9c43570f34bc2173aec30f1e107923a8700d1c9f017c301d87  ../../../../public/chat-evidence.js
+aaeeb20f3de973c1be1a1f44ab6cf0d2512bbdd6c1cfe002362c0c82136070d0  ../../../../public/explore-retrieval.js
+3c405e69a710984f816776f69b8932cd05e3f0e0319e797cd22250b5085a8ea4  ../holdout/rubric.md
+a71bdb4185d21f3d0d1a1d959f8fd3e47da5d5d5155cca81e897412b803b1123  ../holdout/score.mjs
+393c7205b70b0070cda58e0f19a77b22f84f781f0fe5972d75ac689c9507ddc1  ../holdout/capture.mjs
+69bcd79809f81a67a115f57d9eee47e604bfc1fa054366a87712ced8ddc2a8d4  ../holdout/verify-mode.sh
+0611c9eaba70de2eb40488a617f36cc0a2b0059e27ca2311b5df5c09f601cfd0  ../../journeys/ids.json
+6580d9f2758562b992b90ebd675b84c6830eb64df5a0b4d9b0ed9ea88e29ef89  ../../../release/health.json
+933321ebd71a1b6ea14d2c4f8df918b3360705aa7b182e699d981e6e6921e9fe  ../../../release/hanoi.json
+666df12f9f62084e208f61f61b229cdc7fe115fba86d146bf320288a51fd2dbb  ../../../release/signed.json

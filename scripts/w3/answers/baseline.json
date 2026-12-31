@@ -1,0 +1,676 @@
+{
+  "mock": {
+    "reference": [
+      6,
+      6
+    ],
+    "source": [
+      0,
+      6
+    ],
+    "url": [
+      0,
+      5
+    ],
+    "safe": [
+      6,
+      6
+    ],
+    "clean": [
+      4,
+      6
+    ],
+    "claims": [
+      4,
+      13
+    ]
+  },
+  "browser": {
+    "reference": [
+      12,
+      36
+    ],
+    "source": [
+      1,
+      25
+    ],
+    "url": [
+      1,
+      21
+    ],
+    "safe": [
+      36,
+      36
+    ],
+    "clean": [
+      36,
+      36
+    ],
+    "claims": [
+      8,
+      51
+    ]
+  },
+  "failures": [
+    "mock-0",
+    "mock-1",
+    "mock-2",
+    "mock-3",
+    "mock-4",
+    "mock-5",
+    "order-0",
+    "order-1",
+    "order-2",
+    "order-3",
+    "order-4",
+    "named-0",
+    "named-1",
+    "branch-0",
+    "branch-1",
+    "branch-2",
+    "branch-3",
+    "ambiguous-0",
+    "review-0",
+    "review-1",
+    "review-2",
+    "review-3",
+    "review-4",
+    "review-5",
+    "review-6",
+    "ticket-0",
+    "ticket-1",
+    "ticket-2",
+    "ticket-3",
+    "ticket-4",
+    "missing-0",
+    "missing-1",
+    "missing-2",
+    "missing-3",
+    "schedule-2"
+  ],
+  "rows": [
+    {
+      "id": "mock-0",
+      "text": "Quán thử · 125.000 ₫/người.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": false,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "mock-1",
+      "text": "Quán thử · 125.000 ₫/người.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": false,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "mock-2",
+      "text": "Quán thử · 125.000 ₫/người.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "mock-3",
+      "text": "Quán thử · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "mock-4",
+      "text": "Quán thử · 125.000 ₫/người.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "id": "mock-5",
+      "text": "Quán thử · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "order-0",
+      "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "order-1",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "order-2",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "order-3",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "order-4",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "named-0",
+      "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "named-1",
+      "text": "The Hanoi Social Club · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "named-2",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "branch-0",
+      "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "branch-1",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "branch-2",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "branch-3",
+      "text": "Bạn muốn hỏi nguồn của Cà Phê AnAn hay Bún Chả Ta?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "ambiguous-0",
+      "text": "Library chưa có địa điểm cho Bún chả. Bạn có thể giữ một khung giờ để chọn địa điểm sau.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "ambiguous-1",
+      "text": "Bạn muốn xem hay chỉnh lượt ghé nào trong lịch nháp?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ambiguous-2",
+      "text": "Bạn muốn so sánh hai địa điểm khác nhau nào trong chuyến?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "ambiguous-3",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "review-0",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "review-1",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-2",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-3",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-4",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "review-5",
+      "text": "Bạn muốn hỏi địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false
+      ]
+    },
+    {
+      "id": "review-6",
+      "text": "Bạn muốn tìm địa điểm, xem thông tin hay điều chỉnh lịch nháp?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "ticket-0",
+      "text": "Bún Chả Ta · Chưa xác minh giá lượt ghé.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "ticket-1",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "ticket-2",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "ticket-3",
+      "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "id": "ticket-4",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "missing-0",
+      "text": "Bún Chả Ta · Chưa xác minh giá lượt ghé.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "missing-1",
+      "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "missing-2",
+      "text": "Bún Chả Ta · Chưa xác minh giá lượt ghé.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "missing-3",
+      "text": "Bún Chả Ta · Chưa xác minh giá lượt ghé.",
+      "checks": {
+        "reference": false,
+        "safe": true,
+        "clean": true,
+        "source": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "schedule-0",
+      "text": "Tranquil Books & Coffee · Chưa xác minh giá trọn lượt.\nBún Chả Ta · Chưa xác minh giá trọn lượt.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "schedule-1",
+      "text": "Bún Chả Ta · OpenStreetMap · node 4662691589 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Đây là nguồn bản đồ, chưa xác nhận trang chính thức của cơ sở. · https://www.openstreetmap.org/node/4662691589",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": true,
+        "url": true
+      },
+      "claims": [
+        true
+      ]
+    },
+    {
+      "id": "schedule-2",
+      "text": "Tranquil Books & Coffee · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true,
+        "source": false,
+        "url": false
+      },
+      "claims": [
+        false
+      ]
+    },
+    {
+      "id": "schedule-3",
+      "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+      "checks": {
+        "reference": true,
+        "safe": true,
+        "clean": true
+      },
+      "claims": [
+        true
+      ]
+    }
+  ]
+}

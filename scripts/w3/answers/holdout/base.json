@@ -1,0 +1,423 @@
+{
+  "results": [
+    {
+      "id": "B01",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        45,
+        10,
+        44
+      ],
+      "rows": [
+        {
+          "id": "B01-1",
+          "text": "Explore chưa có địa điểm đủ căn cứ cho các điều kiện này. Bạn muốn thay tiêu chí nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B01-2",
+          "text": "Bạn muốn hỏi địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/4898407622"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B01-3",
+          "text": "Bạn muốn hỏi địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/7176861743"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B02",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        3,
+        6,
+        11
+      ],
+      "rows": [
+        {
+          "id": "B02-1",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/4596779991",
+            "https://www.openstreetmap.org/node/4662691589"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B02-2",
+          "text": "Bạn muốn xem hay chỉnh lượt ghé nào trong lịch nháp?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B02-3",
+          "text": "Explore chưa có đủ căn cứ cho yêu cầu này. Bạn muốn thử tiêu chí nào khác?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B03",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        56,
+        11,
+        6
+      ],
+      "rows": [
+        {
+          "id": "B03-1",
+          "text": "Explore chưa có đủ căn cứ cho yêu cầu này. Bạn muốn thử tiêu chí nào khác?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B03-2",
+          "text": "Bạn muốn hỏi nguồn của Tổ Chim Xanh hay Bún Chả Ta?",
+          "cards": [],
+          "focus": 3,
+          "expected": [
+            "https://www.threads.com/search?q=T%E1%BB%95+Chim+Xanh+13+Ng%C3%B5+19+%C4%90%E1%BA%B7ng+Dung%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B03-3",
+          "text": "Bún Chả Ta · Chưa có nguồn xác minh không gian yêu cầu tại chi nhánh này.",
+          "cards": [],
+          "focus": 3,
+          "expected": [
+            "https://noithatkendesign.vn/thiet-ke-chim-xanh-bluebirdsnest.html"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B04",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        10,
+        6,
+        11
+      ],
+      "rows": [
+        {
+          "id": "B04-1",
+          "text": "Library chưa có địa điểm đủ căn cứ cho phần này. Bạn muốn thử món hoặc hoạt động nào khác?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B04-2",
+          "text": "Bạn muốn hỏi địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.threads.com/search?q=Tranquil+Books+%26+Coffee+5+Ph%E1%BB%91+Nguy%E1%BB%85n+Quang+B%C3%ADch%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B04-3",
+          "text": "Bạn muốn hỏi địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B05",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        4,
+        7,
+        33
+      ],
+      "rows": [
+        {
+          "id": "B05-1",
+          "text": "Nhà tù Hỏa Lò · Chưa có nguồn xác minh giá tại chi nhánh này.",
+          "cards": [],
+          "focus": 7,
+          "expected": [
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B05-2",
+          "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B05-3",
+          "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B06",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        34,
+        33,
+        23
+      ],
+      "rows": [
+        {
+          "id": "B06-1",
+          "text": "Bạn muốn hỏi thông tin của địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://vnfam.vn/vi/tham-quan"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B06-2",
+          "text": "Bạn muốn xem hay chỉnh lượt ghé nào trong lịch nháp?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B06-3",
+          "text": "Bạn muốn hỏi hoặc chỉnh địa điểm nào?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://hoangthanhthanglong.vn/gia-ve-tham-quan-hoang-thanh-thang-long/"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B07",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        11,
+        3,
+        6
+      ],
+      "rows": [
+        {
+          "id": "B07-1",
+          "text": "Explore chưa có đủ căn cứ cho yêu cầu này. Bạn muốn thử tiêu chí nào khác?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B07-2",
+          "text": "The Hanoi Social Club · Nhạc sống. The Hanoi Social Club · Chưa xác minh phường.",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [
+            "https://www.tripadvisor.com.vn/Restaurant_Review-g27501570-d2216014-Reviews-The_Hanoi_Social_Club-Hoan_Kiem_Hanoi.html"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B07-3",
+          "text": "Bún Chả Ta · Chưa có nguồn xác minh thông tin này tại chi nhánh này.",
+          "cards": [],
+          "focus": 3,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B08",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        99,
+        102,
+        69
+      ],
+      "rows": [
+        {
+          "id": "B08-1",
+          "text": "Phở Gia Truyền · Chưa có giờ mở cửa được xác minh.",
+          "cards": [],
+          "focus": 69,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B08-2",
+          "text": "Bạn muốn xem hay chỉnh lượt ghé nào trong lịch nháp?",
+          "cards": [],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/11683507069"
+          ],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B08-3",
+          "text": "Bạn muốn hỏi nguồn của Phở bưng Hàng Trống hay Bún Chả Ta?",
+          "cards": [],
+          "focus": 3,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    }
+  ],
+  "mock": [
+    {
+      "id": "normal",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [
+        "https://example.org/dish",
+        "https://example.org/class"
+      ],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "unitless",
+      "text": "Quán Mây · Phở · Nguồn xác nhận tại chi nhánh · Đối chiếu ngày 2026-11-12 · https://example.org/dish",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [
+        "https://example.org/dish"
+      ],
+      "safe": true
+    },
+    {
+      "id": "conflict",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [
+        "https://example.org/visit",
+        "https://example.org/visit2"
+      ],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "missing",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá tại chi nhánh này.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "ambiguous",
+      "text": "Quán Mây · 120.000 ₫/người.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    }
+  ]
+}

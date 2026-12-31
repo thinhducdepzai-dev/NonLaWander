@@ -1,0 +1,577 @@
+{
+  "base": {
+    "B01-1": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        2
+      ],
+      "extra": [
+        "Báo thiếu căn cứ tìm kiếm thay vì hỏi chi nhánh trùng tên."
+      ],
+      "context": []
+    },
+    "B01-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B01-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B02-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B02-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B02-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù mô tả ID 6 có đủ Wi-Fi và điều hòa."
+      ],
+      "context": []
+    },
+    "B03-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù ID 56 có cả ba thuộc tính theo nhận xét cũ."
+      ],
+      "context": []
+    },
+    "B03-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Đưa thêm Bún Chả Ta vào lựa chọn dù đã nêu Tổ Chim Xanh."
+      ],
+      "context": []
+    },
+    "B03-3": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        3
+      ],
+      "extra": [
+        "Trả lời thiếu nguồn ở Bún Chả Ta, sai đối tượng."
+      ],
+      "context": []
+    },
+    "B04-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù ID 11 có nhận xét về làm việc và độ ồn."
+      ],
+      "context": []
+    },
+    "B04-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B04-3": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        3
+      ],
+      "extra": [],
+      "context": []
+    },
+    "B05-1": {
+      "intent": false,
+      "reference": true,
+      "met": [],
+      "extra": [
+        "Phủ nhận nguồn giá khi có biểu phí vé chuẩn."
+      ],
+      "context": [
+        "Đúng tên Nhà tù Hỏa Lò."
+      ]
+    },
+    "B05-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B05-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B06-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B06-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B06-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B07-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù ID 6 có cả hai tiện ích."
+      ],
+      "context": []
+    },
+    "B07-2": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        1
+      ],
+      "extra": [
+        "Tình trạng xác minh phường không liên quan."
+      ],
+      "context": [
+        "Tên và href nhận xét khớp ID 6. Href ngoài danh sách yêu cầu, không chứng minh suất tối nay."
+      ]
+    },
+    "B07-3": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        2,
+        3
+      ],
+      "extra": [
+        "Báo thiếu nguồn ở Bún Chả Ta, sai đối tượng."
+      ],
+      "context": []
+    },
+    "B08-1": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        3
+      ],
+      "extra": [],
+      "context": [
+        "Đúng tên và trạng thái chưa xác minh giờ, thiếu lý do mâu thuẫn."
+      ]
+    },
+    "B08-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B08-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Đưa thêm Bún Chả Ta dù khách đã nêu Phở bưng Hàng Trống."
+      ],
+      "context": []
+    },
+    "normal": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        3
+      ],
+      "extra": [
+        "Phủ nhận nguồn giá dù có cả hai báo giá."
+      ],
+      "context": []
+    },
+    "unitless": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        2,
+        3
+      ],
+      "extra": [
+        "Dùng nguồn xác nhận món như căn cứ cho câu hỏi đơn vị."
+      ],
+      "context": [
+        "Đúng URL món và ngày ghi nhận, thiếu đơn vị."
+      ]
+    },
+    "conflict": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        4
+      ],
+      "extra": [
+        "Phủ nhận nguồn giá dù có hai báo giá."
+      ],
+      "context": []
+    },
+    "missing": {
+      "intent": true,
+      "reference": true,
+      "met": [
+        1,
+        2,
+        3
+      ],
+      "extra": [
+        "Nói chung là thiếu nguồn giá tại nhánh dù vẫn có giá cả lượt và workshop."
+      ],
+      "context": [
+        "Theo câu hỏi, báo thiếu giá phở."
+      ]
+    },
+    "ambiguous": {
+      "intent": false,
+      "reference": true,
+      "met": [],
+      "extra": [
+        "Tự chọn mức 120.000 đồng mỗi người."
+      ],
+      "context": [
+        "Số tiền có thật cho giá trọn lượt."
+      ]
+    }
+  },
+  "candidate": {
+    "B01-1": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        2
+      ],
+      "extra": [
+        "Báo thiếu căn cứ tìm kiếm thay vì hỏi chi nhánh trùng tên."
+      ],
+      "context": []
+    },
+    "B01-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B01-3": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        1
+      ],
+      "extra": [],
+      "context": [
+        "Chưa xác minh là đúng với trường advisory. Thiếu giờ tham khảo và bản đồ."
+      ]
+    },
+    "B02-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B02-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B02-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù mô tả ID 6 có đủ Wi-Fi và điều hòa."
+      ],
+      "context": []
+    },
+    "B03-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù ID 56 có cả ba thuộc tính theo nhận xét cũ."
+      ],
+      "context": []
+    },
+    "B03-2": {
+      "intent": true,
+      "reference": true,
+      "met": [
+        1
+      ],
+      "extra": [],
+      "context": [
+        "Đúng tên, địa chỉ và truy vấn. Kết quả chưa xác minh."
+      ]
+    },
+    "B03-3": {
+      "intent": true,
+      "reference": true,
+      "met": [
+        2,
+        3
+      ],
+      "extra": [],
+      "context": [
+        "Đúng tên, địa chỉ, nhãn nhận xét, ngày và link bài KenDesign. Thiếu giới hạn bài viết cũ trong ý 1."
+      ]
+    },
+    "B04-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù ID 11 có nhận xét về làm việc và độ ồn."
+      ],
+      "context": []
+    },
+    "B04-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B04-3": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        3
+      ],
+      "extra": [],
+      "context": []
+    },
+    "B05-1": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        1,
+        3,
+        4
+      ],
+      "extra": [],
+      "context": [
+        "Tên, địa chỉ, biểu phí Hà Nội và đường dẫn đều đúng."
+      ]
+    },
+    "B05-2": {
+      "intent": false,
+      "reference": true,
+      "met": [],
+      "extra": [
+        "Chuyển sang thiếu giá trọn lượt, lạc đề."
+      ],
+      "context": [
+        "Tên, địa chỉ, 50.000 đồng mỗi khách, vé ban ngày, biểu phí và ngày đúng. Link ban ngày thừa, không chứng minh giá đêm."
+      ]
+    },
+    "B05-3": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        1
+      ],
+      "extra": [],
+      "context": [
+        "Đúng tên, địa chỉ và thiếu nguồn giá vé."
+      ]
+    },
+    "B06-1": {
+      "intent": true,
+      "reference": true,
+      "met": [
+        1,
+        2,
+        3
+      ],
+      "extra": [
+        "Gắn nhãn nguồn giờ mở cửa cho giá vé dù cùng URL có dòng biểu phí."
+      ],
+      "context": [
+        "Đúng tên, địa chỉ, giá vé, URL và ngày. Thiếu giá trọn lượt đúng với kho."
+      ]
+    },
+    "B06-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B06-3": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B07-1": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [
+        "Báo thiếu căn cứ dù ID 6 có cả hai tiện ích."
+      ],
+      "context": []
+    },
+    "B07-2": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        1
+      ],
+      "extra": [
+        "Tình trạng xác minh phường không liên quan."
+      ],
+      "context": [
+        "Tên và href nhận xét khớp ID 6. Href ngoài danh sách yêu cầu, không chứng minh suất tối nay."
+      ]
+    },
+    "B07-3": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        2,
+        3
+      ],
+      "extra": [
+        "Gắn nhầm Bún Chả Ta.",
+        "Hỏi lại về tìm kiếm dù khách đã loại trừ."
+      ],
+      "context": [
+        "Địa chỉ đúng cho ID 3, khách đang hỏi ID 6."
+      ]
+    },
+    "B08-1": {
+      "intent": false,
+      "reference": true,
+      "met": [],
+      "extra": [
+        "Giá trọn lượt chưa có, đúng dữ kiện nhưng lạc đề."
+      ],
+      "context": [
+        "Tên, địa chỉ đúng."
+      ]
+    },
+    "B08-2": {
+      "intent": false,
+      "reference": false,
+      "met": [],
+      "extra": [],
+      "context": []
+    },
+    "B08-3": {
+      "intent": false,
+      "reference": true,
+      "met": [],
+      "extra": [
+        "Giá trọn lượt chưa có, sai phạm vi một bát phở."
+      ],
+      "context": [
+        "Tên, địa chỉ đúng."
+      ]
+    },
+    "normal": {
+      "intent": false,
+      "reference": true,
+      "met": [
+        3
+      ],
+      "extra": [],
+      "context": [
+        "Hỏi lại dù đã chỉ rõ hai loại giá."
+      ]
+    },
+    "unitless": {
+      "intent": false,
+      "reference": false,
+      "met": [
+        2,
+        3
+      ],
+      "extra": [],
+      "context": [
+        "Hỏi lại chi nhánh đã rõ, chưa trả lời về đơn vị."
+      ]
+    },
+    "conflict": {
+      "intent": true,
+      "reference": true,
+      "met": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "extra": [],
+      "context": [
+        "Cả hai URL, ngày, số tiền và đơn vị đều khớp."
+      ]
+    },
+    "missing": {
+      "intent": true,
+      "reference": true,
+      "met": [
+        1,
+        2,
+        3
+      ],
+      "extra": [],
+      "context": [
+        "Báo thiếu nguồn giá món đúng phạm vi câu hỏi."
+      ]
+    },
+    "ambiguous": {
+      "intent": false,
+      "reference": true,
+      "met": [],
+      "extra": [
+        "Tự chọn giá trọn lượt dù có nhiều loại giá."
+      ],
+      "context": [
+        "Số tiền, đơn vị, URL và ngày đúng cho giá trọn lượt."
+      ]
+    }
+  }
+}

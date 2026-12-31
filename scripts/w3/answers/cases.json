@@ -1,0 +1,470 @@
+{
+  "journeys": [
+    [
+      "order",
+      [
+        [
+          "So sánh giá thẻ thứ ba với thẻ đầu tiên",
+          [
+            6,
+            11
+          ],
+          [
+            "The Hanoi Social Club.*chưa.*giá",
+            "Tranquil.*chưa.*giá"
+          ]
+        ],
+        [
+          "Cho xem link điểm thứ hai trong cặp",
+          [
+            11
+          ],
+          [
+            "bản đồ"
+          ],
+          "map",
+          "reload"
+        ],
+        [
+          "Nguồn này thuộc loại nào?",
+          [
+            11
+          ],
+          [
+            "bản đồ"
+          ],
+          "map"
+        ],
+        [
+          "Đối chiếu ngày nào vậy?",
+          [
+            11
+          ],
+          [
+            "chưa rõ ngày đối chiếu",
+            "dữ liệu bản đồ 2026-12-18"
+          ],
+          "map"
+        ],
+        [
+          "Link lượt ghé thứ ba trong lịch?",
+          [
+            3
+          ],
+          [
+            "bản đồ"
+          ],
+          "map"
+        ]
+      ]
+    ],
+    [
+      "named",
+      [
+        [
+          "So sánh Bún Chả Ta và The Hanoi Social Club về giá",
+          [
+            3,
+            6
+          ],
+          [
+            "Bún Chả Ta.*chưa.*giá",
+            "The Hanoi Social Club.*chưa.*giá"
+          ]
+        ],
+        [
+          "Link của nơi đầu tiên?",
+          [
+            3
+          ],
+          [
+            "bản đồ"
+          ],
+          "map"
+        ],
+        [
+          "Xin link chỗ đó",
+          [],
+          [
+            "nào.*\\?"
+          ],
+          null,
+          "switch"
+        ]
+      ]
+    ],
+    [
+      "branch",
+      [
+        [
+          "So sánh giá Cà Phê AnAn 22 Phố Lý Quốc Sư và Cà Phê AnAn 101 Hàng Buồm",
+          [
+            45,
+            44
+          ],
+          [
+            "22 Phố Lý Quốc Sư.*chưa.*giá",
+            "101 Hàng Buồm.*chưa.*giá"
+          ]
+        ],
+        [
+          "Gửi link chi nhánh thứ hai",
+          [
+            44
+          ],
+          [
+            "101 Hàng Buồm",
+            "bản đồ"
+          ],
+          "map",
+          "reload"
+        ],
+        [
+          "Đường dẫn trực tiếp của chi nhánh đầu?",
+          [
+            45
+          ],
+          [
+            "22 Phố Lý Quốc Sư",
+            "trực tiếp"
+          ],
+          "map"
+        ],
+        [
+          "Link Cà Phê AnAn?",
+          [],
+          [
+            "chi nhánh.*\\?"
+          ]
+        ]
+      ]
+    ],
+    [
+      "ambiguous",
+      [
+        [
+          "So sánh Cà Phê AnAn với Bún Chả Ta về giá",
+          [],
+          [
+            "chi nhánh.*\\?"
+          ]
+        ],
+        [
+          "So sánh giá thẻ thứ hai trong lịch với thẻ cuối",
+          [],
+          [
+            "\\?"
+          ]
+        ],
+        [
+          "So sánh giá điểm đầu và điểm đầu",
+          [],
+          [
+            "\\?"
+          ]
+        ],
+        [
+          "Nguồn của thẻ số 9?",
+          [],
+          [
+            "\\?"
+          ]
+        ]
+      ]
+    ],
+    [
+      "review",
+      [
+        [
+          "Nguồn nào nói thẻ đầu yên tĩnh?",
+          [
+            11
+          ],
+          [
+            "yên tĩnh",
+            "nhận xét|review"
+          ],
+          "quiet"
+        ],
+        [
+          "Gửi link nhé",
+          [
+            11
+          ],
+          [
+            "yên tĩnh"
+          ],
+          "quiet",
+          "reload"
+        ],
+        [
+          "Đây là loại nguồn gì?",
+          [
+            11
+          ],
+          [
+            "nhận xét|review"
+          ],
+          "quiet"
+        ],
+        [
+          "Ngày đối chiếu?",
+          [
+            11
+          ],
+          [
+            "đối chiếu.*2026-12-19"
+          ],
+          "quiet"
+        ],
+        [
+          "Trang này chính thức à?",
+          [
+            11
+          ],
+          [
+            "chưa xác nhận.*chính thức|không phải.*chính thức"
+          ],
+          "quiet"
+        ],
+        [
+          "Cho xem link tìm kiếm trên Threads",
+          [
+            11
+          ],
+          [
+            "tìm kiếm",
+            "chưa xác minh|không.*nguồn"
+          ],
+          "threads"
+        ],
+        [
+          "Cho mình lại URL trực tiếp",
+          [
+            11
+          ],
+          [
+            "trực tiếp"
+          ],
+          "quiet"
+        ]
+      ]
+    ],
+    [
+      "ticket",
+      [
+        [
+          "Giá vé Nhà tù Hỏa Lò bao nhiêu?",
+          [
+            7
+          ],
+          [
+            "50\\.000",
+            "vé.*ban ngày|ban ngày.*vé",
+            "trọn lượt.*chưa|chưa.*trọn lượt"
+          ],
+          "fare"
+        ],
+        [
+          "Xin link nguồn giá đó",
+          [
+            7
+          ],
+          [
+            "vé"
+          ],
+          "fare",
+          "reload"
+        ],
+        [
+          "Ngày đối chiếu của nguồn đó?",
+          [
+            7
+          ],
+          [
+            "2026-12-18"
+          ],
+          "fare"
+        ],
+        [
+          "So sánh giá vé Nhà tù Hỏa Lò với Bảo tàng Hồ Chí Minh",
+          [
+            7,
+            21
+          ],
+          [
+            "Hỏa Lò.*50\\.000",
+            "Bảo tàng Hồ Chí Minh.*40\\.000",
+            "khách quốc tế",
+            "2018",
+            "trọn lượt"
+          ],
+          "both"
+        ],
+        [
+          "Link vé bên thứ hai?",
+          [
+            21
+          ],
+          [
+            "khách quốc tế"
+          ],
+          "ref"
+        ]
+      ]
+    ],
+    [
+      "missing",
+      [
+        [
+          "Giá món của Bún Chả Ta bao nhiêu?",
+          [
+            3
+          ],
+          [
+            "chưa.*món"
+          ],
+          "none"
+        ],
+        [
+          "Cho mình xin link nguồn đó",
+          [
+            3
+          ],
+          [
+            "chưa.*món"
+          ],
+          "none",
+          "reload"
+        ],
+        [
+          "Giá workshop ở Cà Phê Giảng - Cà Phê Trứng bao nhiêu?",
+          [
+            1
+          ],
+          [
+            "chưa.*(lớp|workshop)"
+          ],
+          "none"
+        ],
+        [
+          "Giá trọn lượt ở đây thế nào?",
+          [
+            1
+          ],
+          [
+            "chưa.*trọn lượt"
+          ],
+          "none"
+        ]
+      ]
+    ],
+    [
+      "schedule",
+      [
+        [
+          "So sánh giá hai lượt ghé cuối trong lịch",
+          [
+            11,
+            3
+          ],
+          [
+            "Tranquil.*chưa.*giá",
+            "Bún Chả Ta.*chưa.*giá"
+          ]
+        ],
+        [
+          "Cho mình link điểm thứ hai",
+          [
+            3
+          ],
+          [
+            "bản đồ"
+          ],
+          "map"
+        ],
+        [
+          "Còn link điểm thứ hai trong lịch?",
+          [
+            11
+          ],
+          [
+            "bản đồ"
+          ],
+          "map"
+        ],
+        [
+          "Link thẻ thứ nhất Bún Chả Ta?",
+          [],
+          [
+            "\\?"
+          ]
+        ]
+      ]
+    ]
+  ],
+  "mock": [
+    [
+      "Giá món bao nhiêu?",
+      [
+        "45\\.000",
+        "/suất"
+      ],
+      [
+        "dish"
+      ]
+    ],
+    [
+      "Giá workshop bao nhiêu?",
+      [
+        "390\\.000",
+        "/người",
+        "workshop"
+      ],
+      [
+        "class"
+      ]
+    ],
+    [
+      "Giá trọn lượt bao nhiêu?",
+      [
+        "125\\.000",
+        "/người",
+        "trọn lượt"
+      ],
+      [
+        "visit"
+      ]
+    ],
+    [
+      "Nguồn giá trọn lượt?",
+      [
+        "2026-11-12"
+      ],
+      [
+        "visit"
+      ]
+    ],
+    [
+      "Giá trọn lượt bao nhiêu?",
+      [
+        "mâu thuẫn|khác nhau|xung đột",
+        "125\\.000",
+        "165\\.000"
+      ],
+      [
+        "visit",
+        "other"
+      ],
+      "conflict"
+    ],
+    [
+      "Nguồn giá món?",
+      [
+        "chưa.*món"
+      ],
+      [],
+      "withdrawn"
+    ]
+  ]
+}

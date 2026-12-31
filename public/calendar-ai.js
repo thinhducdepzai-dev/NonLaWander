@@ -6,10 +6,12 @@ import { conversationState } from './conversation-memory.js';
 import { workshopSlot } from './workshop-slot.js';
 import { ambiguousOccurrence, browseSlots, cardTrialMinute, featureInquiry, localVisitTurn, namedCard, resolveFrameVisit, visitPrice } from './semantic-slots.js';
 import { capture, inspect, matchesMovePreview, repeatScope } from './semantic-frame.js';
-import { compareVisits, describePair, comparisonEditQuestion, removalChoices, removalPreview } from './chat-comparison.js';
+import { branchClarification, readOptions, readQuestion } from './chat-references.js';
+import { sourceAt } from './chat-evidence.js';
+import { exploreInquiry, compareVisits, describePair, comparisonEditQuestion, removalChoices, removalPreview } from './chat-comparison.js';
 import { keepFirstReplacement, ordinalEdit, visitEdit } from "./chat-visit-edit.js";
 import { featureTokens, isExploreCatalog, exploreRequest, lakeViewAlternatives } from './explore-retrieval.js';
-import { searchLibraryPlaces, refreshAgentLibrary, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
+import { exploreSearchLinks, searchLibraryPlaces, refreshAgentLibrary, areas, eventSessionById, eventSessions, experienceById, experiencePlaces, experiences, isDiscoverablePlace, libraryReadFailed, libraryPlaces as places, loadLibrary, placeById, vibes } from './data.js';
 import { availableStart, calendarCosts, calendarEventCost, calendarOf, dayCount, dayMinutes, dayStart, minuteInDay, momentLabel, placeCategory, sessionTimeLabel, sessionTiming, timeOf, wallMinute } from './calendar.js';
 import { eventLibraryHref, sessionKind, sessionsInRange, sessionTicketLabel } from './library-events.js';
 import { libraryImage } from './library-images.js';
@@ -331,6 +333,23 @@ function recommendationLocations(choices = [], sessions = []) {
     ...sessions.map((id) => eventSessionById[id]).filter(Boolean).map(({ placeId, name }) => ({ id: placeId, name }))];
 }
 
+// Never turn arbitrary chat or model text into a hyperlink. Revalidate
+// each locally produced URL against the same branch when reopening a trip.
+function renderEvidenceLinks(body,ids) {
+  const branches=loadLibrary().filter(p=>!p.unavailable && ids.includes(p.id));
+  const parts=body.textContent.split(/(https?:\/\/[^\s]+)/gu);
+  body.replaceChildren(...parts.map((part,i)=>{
+    if (i%2===0 || !branches.some(p=>sourceAt(p,part) ||
+        p.explore && exploreSearchLinks(p).some(link=>link.url===part))) return part;
+    const link=document.createElement('a');
+    link.href=part;
+    link.textContent=part;
+    link.rel='noopener noreferrer';
+    link.target='_blank';
+    return link;
+  }));
+}
+
 export function chatRecommendationText(entry, wardIds, calendar) {
   const { text, groundedRecommendation, choices = [], sessions = [] } = entry;
   if (entry.author !== 'demo' || groundedRecommendation || !text || !(choices.length || sessions.length)) return text;
@@ -520,6 +539,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         const body = document.createElement('p');
         if (entry.agentTurn) body.className = 'calendar-agent-reply';
         body.textContent = author === 'you' ? text : text.replace(/\bLibrary\b/g, 'Explore');
+        if (author==='demo' && Array.isArray(entry.evidencePlaces)) renderEvidenceLinks(body,entry.evidencePlaces);
         row.append(speaker);
         if (attachmentName) {
           const attachment = document.createElement('p');
@@ -706,8 +726,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       return;
     }
     const conversation = { ...chat, ...current.conversation };
-    const agent = beginTripAgent(trip.id, message, turn.routing?.browse || turn.routing?.reason === 'preview_plan' ? null : conversation.agent, calendarOf(current.draft), {
-      allowAutoSave: allowAutoSave && !turn.routing?.readOnly, memory: conversationState(current), trialMinute:turn.routing.trialMinute });
+    const agent = beginTripAgent(trip.id, message, !turn.readIntent && (turn.routing?.browse || turn.routing?.reason === 'preview_plan') ? null : conversation.agent, calendarOf(current.draft), {
+      allowAutoSave: allowAutoSave && !turn.routing?.readOnly, memory: conversationState(current), readIntent:turn.readIntent, trialMinute:turn.routing.trialMinute });
     if (turn.routing?.browse && !agent.inquiry) agent.browse = true;
     if (turn.routing?.readOnly && agent.autoSave && !agent.inquiry) agent.autoSave = false;
     if (turn.analysis) {
@@ -762,6 +782,8 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
       if (result.state?.adviceOptions?.some(o=>o.preview) && !agent.inquiry) result.state.adviceSnapshot = turn.snapshot;
       const outcome = needsChoice || result.plan ? 'choice' : 'done';
       const reply = { author: 'demo', text: result.reply, groundedRecommendation: true,
+        ...(agent.inquiry && result.state?.focusId && !result.citations?.length && result.reply.includes('https://') &&
+          {evidencePlaces:[result.state.focusId]}),
         citations: result.citations, agentPlaces: result.choices, agentCards: result.cards, prompts: result.prompts, agentTurn: agent.turnId };
       const record = (latest, entry) => ({ ...latest, agent: result.state && { ...result.state, toolsUsed: latest.agent.toolsUsed },
         proposal: null, messages: [
@@ -886,7 +908,7 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
         if (cancel && !sameRun && current?.memory?.revision !== chat.memory?.revision) return null;
         return { ...current, ...(cancel && { agent: null, proposal: null, visitEdit: null, clarification:null }), ...extra,
           messages: [...(current?.messages ?? []), messageProgress(turn, extra.proposal ? 'choice' : routing.requiresClarification ? 'clarify' : 'done'),
-            { author: 'demo', text, agentPlaces }] };
+            { author: 'demo', text, agentPlaces, ...(agentPlaces && text.includes('https://') && {evidencePlaces:agentPlaces}) }] };
       });
       if (saved) composer.clear();
       else composer.showError('Hội thoại vừa thay đổi. Hãy kiểm tra lại.');
@@ -954,6 +976,36 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           (missingCostCount ? ' Chưa thể xác nhận tổng chi phí.' : ''));
         const known = total || !missingCostCount ? 'Chi phí đã biết ' + vnd.format(total) + ' ₫/người.' : '';
         return localReply([known,missingCostCount && 'Còn ' + missingCostCount + ' lượt chưa có giá trọn lượt. Chưa thể xác nhận tổng chi phí.'].filter(Boolean).join(' '));
+      }
+      const currentAgent=chat.agent?.tripId===trip.id ? chat.agent : null;
+      const showComparison = (comparison, notice='') => {
+        // The pair can be referenced in later questions, never applied as a plan.
+        const agent = comparison.ids && {tripId:trip.id, requestId:turn.requestId ?? crypto.randomUUID(),
+          turnId:turn.progressId, level:'simple', stages:[], picks:[], autoSave:false,
+          referenceOptions:comparison.referenceOptions,
+          initialOptions:currentAgent?.initialOptions ?? currentAgent?.adviceOptions?.map(({id,name})=>({id,name}))};
+        return localReply(notice + comparison.reply,true,{agent},comparison.ids);
+      };
+      // Resolve branch questions before discovery or a fallback edit. A
+      // displayed order belongs to this request, never to another trip.
+      const options=readOptions(parsed.search,currentAgent,memory.order?.ids);
+      const clarification=branchClarification(parsed.search,currentAgent,places);
+      const lookup=isExploreCatalog(places) && reason!=='cancel' &&
+        (reason!=='negative' || !chat.proposal && !chat.visitEdit && readQuestion(message).excluded) &&
+        (clarification ? currentAgent.pendingInquiry : exploreInquiry(parsed,calendar,places,options,currentAgent));
+      if (lookup) {
+        const compare=lookup==='pair';
+        Object.assign(routing,{route:'local',reason:compare?'comparison':'inquiry',readOnly:true,writeEligible:false});
+        if (!compare) {
+          turn.readIntent=lookup;
+          return sendAgentMessage(message,trip,chat,undefined,null,turn,progress);
+        }
+        progress('read');
+        const fresh=await refreshAgentLibrary([],undefined,{forSearch:true});
+        if (fresh.reason) return localReply(fresh.reason);
+        const comparison=compareVisits(parsed,calendar,fresh.library,null,null,options,true);
+        routing.requiresClarification=!comparison.ids;
+        return showComparison(comparison);
       }
       if (reason === 'cancel') return localReply('Đã dừng yêu cầu. Lịch nháp được giữ nguyên.', true);
       if (reason === 'negative') return localReply('Mình sẽ giữ nguyên lịch nháp.', !/[?？]/u.test(message));
@@ -1133,13 +1185,6 @@ export function setupCalendarChat({ getTrip, readTrip, getCalendar, save, previe
           '. Chưa thể xác nhận đủ ngân sách khi thiếu giá trọn lượt. ' +
           (scope ? 'Bạn muốn kiểm tra địa điểm nào?' : 'Mức này tính cho cả chuyến hay riêng một hoạt động?'),true,{agent});
       }
-      const showComparison = (comparison, notice='') => {
-        // The pair can be referenced in later questions, never applied as a plan.
-        const agent = comparison.ids && {tripId:trip.id, requestId:turn.requestId ?? crypto.randomUUID(),
-          turnId:turn.progressId, level:'simple', stages:[], picks:[], autoSave:false,
-          referenceOptions:comparison.referenceOptions};
-        return localReply(notice + comparison.reply,true,{agent},comparison.ids);
-      };
       // Model output can narrow a local interpretation, never grant direct execution.
       const resolveRequest = (intent, context, notice = '') => {
         const edit = ordinalEdit(parsed, calendar, intent);

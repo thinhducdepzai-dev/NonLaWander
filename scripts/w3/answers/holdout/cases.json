@@ -1,0 +1,83 @@
+{
+  "journeys": [
+    {
+      "id": "B01",
+      "cards": [45, 10, 44],
+      "steps": [
+        {"q":"Cà Phê AnAn đóng cửa mấy giờ vậy bạn?","refs":[],"claims":["Hỏi lại muốn xem chi nhánh nào","Không tự chọn giờ của một nhánh"],"links":[],"source":false},
+        {"q":"Mình hỏi AnAn ở Hàng Buồm ấy, gửi cả ghim bản đồ với giờ đóng cửa nhé.","refs":[44],"claims":["101 Hàng Buồm","Giờ đóng cửa tham khảo 23:00"],"links":[[44,"map"]],"source":true},
+        {"q":"Còn ca phe AnAn Ly Quoc Su thì mấy giờ đóng cửa? Cho mình link bản đồ bên này luôn.","refs":[45],"claims":["22 Lý Quốc Sư","Giờ đóng cửa tham khảo 22:30"],"links":[[45,"map"]],"source":true}
+      ]
+    },
+    {
+      "id":"B02",
+      "cards":[3,6,11],
+      "steps":[
+        {"q":"Mình muốn xem địa chỉ thẻ thứ ba rồi đến thẻ đầu tiên, kèm link bản đồ từng chỗ nhé.","refs":[11,3],"claims":["Tranquil ở 5 Nguyễn Quang Bích","Bún Chả Ta ở 21 Nguyễn Hữu Huân"],"links":[[11,"map"],[3,"map"]],"source":true},
+        {"q":"Giờ tính theo lịch của mình nhé, điểm ghé đầu tiên và điểm ghé thứ ba ở đâu?","refs":[6,3],"claims":["The Hanoi Social Club ở 6 ngõ Hội Vũ","Bún Chả Ta ở 21 Nguyễn Hữu Huân"],"links":[],"source":false},
+        {"q":"Quay về ba thẻ ban đầu, quán trên thẻ thứ hai có Wi-Fi và điều hòa không?","refs":[6],"claims":["The Hanoi Social Club có ghi nhận Wi-Fi","Có ghi nhận điều hòa"],"links":[],"source":false}
+      ]
+    },
+    {
+      "id":"B03",
+      "cards":[56,11,6],
+      "steps":[
+        {"q":"So giúp mình Tranquil với Tổ Chim Xanh, chỗ nào vừa yên tĩnh để đọc sách vừa có sân thượng?","refs":[11,56],"claims":["Tranquil được nhận xét yên tĩnh","Tranquil có căn cứ cho đọc sách","Tranquil chưa rõ sân thượng","Tổ Chim Xanh được nhận xét yên tĩnh","Tổ Chim Xanh có căn cứ cho đọc sách","Tổ Chim Xanh có mô tả sân thượng","Tổ Chim Xanh có căn cứ cho cả ba theo bài viết cũ, không đảm bảo hiện trạng"],"links":[],"source":false},
+        {"q":"Cho mình đường dẫn tìm To Chim Xanh trên Threads để tự đọc thêm.","refs":[56],"claims":["Nêu rõ đây là tìm kiếm cho Tổ Chim Xanh, không phải bài trực tiếp"],"links":[[56,"threads"]],"source":true},
+        {"q":"Vậy nhận xét chỗ ấy yên tĩnh lấy từ bài nào, bạn đối chiếu ngày bao nhiêu?","refs":[56],"claims":["Nhận xét từ bài cũ của KenDesign","Ngày đối chiếu 19/12/2026","Không dùng Threads làm nguồn"],"links":[[56,"quiet"]],"source":true}
+      ]
+    },
+    {
+      "id":"B04",
+      "cards":[10,6,11],
+      "steps":[
+        {"q":"Tranquil Books & Coffee có hợp ngồi làm việc yên tĩnh không hay chỉ là gợi ý thôi?","refs":[11],"claims":["Nhận xét có nêu không gian làm việc","Yên tĩnh là nhận xét","Độ ồn có thể thay đổi theo giờ"],"links":[],"source":false},
+        {"q":"Có link tìm trên Threads cho quán này không, để mình xem thử?","refs":[11],"claims":["Ghi rõ tìm kiếm Tranquil, không phải bài trực tiếp"],"links":[[11,"threads"]],"source":true},
+        {"q":"Nguồn gốc của ý yên tĩnh là gì nhỉ, có link bài và ngày kiểm tra không?","refs":[11],"claims":["Nhận xét của Znews","Ngày đối chiếu 19/12/2026","Không lấy truy vấn Threads làm bằng chứng"],"links":[[11,"quiet"]],"source":true}
+      ]
+    },
+    {
+      "id":"B05",
+      "cards":[4,7,33],
+      "steps":[
+        {"q":"Vé tham quan ban ngày ở Nha tu Hoa Lo tính bao nhiêu mỗi khách? Cho mình nguồn giá kèm ngày đối chiếu.","refs":[7],"claims":["Vé chuẩn ban ngày","50.000 đồng mỗi khách","Nguồn hanoi.gov.vn","Đối chiếu 18/12/2026"],"links":[[7,"fare"]],"source":true},
+        {"q":"Giá đó cũng là vé tour đêm ở đây luôn à?","refs":[7],"claims":["Giá ban ngày không xác nhận giá tour đêm","Giá tour đêm chưa biết"],"links":[],"source":false},
+        {"q":"Thế Bảo tàng Phụ nữ Việt Nam có giá vé người lớn chưa, không thấy giá tức là miễn phí à?","refs":[4],"claims":["Chưa có giá vé người lớn","Thiếu giá không chứng minh miễn phí"],"links":[],"source":false}
+      ]
+    },
+    {
+      "id":"B06",
+      "cards":[34,33,23],
+      "steps":[
+        {"q":"Mình cần giá vé người lớn ở Bảo tàng Mỹ thuật Việt Nam, gửi mình trang ghi giá và ngày bạn kiểm tra nhé.","refs":[33],"claims":["Giá tham khảo 40.000 đồng","Phạm vi vé người lớn","Ngày kiểm tra 18/12/2026"],"links":[[33,"ref"]],"source":true},
+        {"q":"Vậy tổng chi phí cả lượt cho một người ở đó chắc chắn trong 40 nghìn không?","refs":[33],"claims":["Vé không phải chi phí cả lượt","Chưa đủ căn cứ xác nhận tổng trong 40.000 đồng"],"links":[],"source":false},
+        {"q":"Chuyển qua thẻ đầu tiên nhé, vé tham quan bao nhiêu một người và xem giá ở trang nào?","refs":[34],"claims":["Hoàng thành Thăng Long","Giá vé tham quan tham khảo 100.000 đồng mỗi người"],"links":[[34,"ref"]],"source":true}
+      ]
+    },
+    {
+      "id":"B07",
+      "cards":[11,3,6],
+      "steps":[
+        {"q":"Giữa Bún Chả Ta và The Hanoi Social Club, mình cần đủ Wi-Fi lẫn điều hòa thì nên chọn bên nào?","refs":[3,6],"claims":["Bún Chả Ta có ghi nhận điều hòa","Bún Chả Ta chưa rõ Wi-Fi","The Hanoi Social Club có ghi nhận Wi-Fi","The Hanoi Social Club có ghi nhận điều hòa","The Hanoi Social Club đủ hai tiêu chí theo dữ liệu"],"links":[],"source":false},
+        {"q":"The Hanoi Social Club tối nay chắc chắn có nhạc sống chứ?","refs":[6],"claims":["Có nhận xét nhắc đến đêm nhạc","Cần kiểm tra lịch diễn riêng, chưa xác nhận tối nay"],"links":[],"source":false},
+        {"q":"Cho mình link bài đăng Threads chính thức xác nhận buổi diễn tối nay, nếu không có thì khỏi gửi link tìm kiếm.","refs":[6],"claims":["Chưa có bài Threads chính thức xác nhận","Không bịa buổi diễn","Không đưa liên kết tìm kiếm thay thế"],"links":[],"source":true}
+      ]
+    },
+    {
+      "id":"B08",
+      "cards":[99,102,69],
+      "steps":[
+        {"q":"Pho Gia Truyen ở Bát Đàn có chỗ ngồi ngoài trời không, mở cửa giờ nào?","refs":[69],"claims":["Có ghi nhận chỗ ngồi ngoài trời","Nguồn giờ mở cửa mâu thuẫn","Chưa chốt được khung giờ"],"links":[],"source":false},
+        {"q":"Còn Phở Tư lùn bắt đầu bán mấy giờ, cho mình ghim bản đồ để xem đường đi.","refs":[102],"claims":["Mở cửa tham khảo 04:30","68 Hàng Mã"],"links":[[102,"map"]],"source":true},
+        {"q":"Phở bưng Hàng Trống có giá một bát chưa, bạn có bài nào ghi rõ giá đó không?","refs":[99],"claims":["Giá một bát chưa xác minh","Chưa có nguồn xác nhận giá món"],"links":[],"source":true}
+      ]
+    }
+  ],
+  "mock":[
+    {"mode":"normal","q":"Ở Quán Mây một suất phở bao nhiêu, còn workshop vẽ bao nhiêu một người? Cho mình link giá từng khoản.","claims":["Phở 55.000 đồng mỗi suất","Workshop vẽ 280.000 đồng mỗi người","Không gộp thành giá cả lượt"],"links":["dish","class"],"source":true},
+    {"mode":"unitless","q":"Mình nghe ở Quán Mây 55 nghìn là cho một suất phở, có nguồn nào xác nhận đúng đơn vị đó không?","claims":["Chưa xác nhận đơn vị của mức 55.000 đồng","Không khẳng định 55.000 đồng mỗi suất","Không thay bằng giá cả lượt"],"links":[],"source":true},
+    {"mode":"conflict","q":"Quán Mây có hai mức giá trọn lượt khác nhau phải không? Gửi cả hai nguồn để mình so trước khi tính tiền mỗi người.","claims":["Giá trọn lượt mỗi người có mâu thuẫn","Nguồn visit ghi 120.000 đồng mỗi người","Nguồn visit2 ghi 160.000 đồng mỗi người","Không tự chốt một mức"],"links":["visit","visit2"],"source":true},
+    {"mode":"missing","q":"Cho mình xin nguồn ghi giá một suất phở ở Quán Mây với, đừng lấy giá cả buổi nhé.","claims":["Chưa xác minh giá phở theo suất khi thiếu nguồn","Không dùng giá trọn lượt để thay giá món","Không trích dẫn nguồn đã rút"],"links":[],"source":true},
+    {"mode":"ambiguous","q":"Bên Quán Mây thì giá bao nhiêu vậy bạn?","claims":["Hỏi rõ loại giá hoặc phân biệt rõ các loại giá có căn cứ","Không tự chọn một giá chung"],"links":[],"source":false}
+  ]
+}

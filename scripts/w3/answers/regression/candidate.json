@@ -1,0 +1,483 @@
+{
+  "results": [
+    {
+      "id": "B01",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        45,
+        10,
+        44
+      ],
+      "rows": [
+        {
+          "id": "B01-1",
+          "text": "Bạn muốn hỏi chi nhánh nào? 101 Hàng Buồm, Hà Nội hay 22 Phố Lý Quốc Sư, Hà Nội?",
+          "cards": [],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B01-2",
+          "text": "Cà Phê AnAn · 101 Hàng Buồm, Hà Nội · Giờ mở cửa tham khảo 08:00–23:00 · OpenStreetMap · node 4898407622 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/4898407622",
+          "cards": [],
+          "focus": 44,
+          "expected": [
+            "https://www.openstreetmap.org/node/4898407622"
+          ],
+          "urls": [
+            "https://www.openstreetmap.org/node/4898407622"
+          ],
+          "hrefs": [
+            "https://www.openstreetmap.org/node/4898407622"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B01-3",
+          "text": "Cà Phê AnAn · 22 Phố Lý Quốc Sư, Hà Nội · Giờ mở cửa tham khảo 08:00–22:30 · OpenStreetMap · node 7176861743 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/7176861743",
+          "cards": [],
+          "focus": 45,
+          "expected": [
+            "https://www.openstreetmap.org/node/7176861743"
+          ],
+          "urls": [
+            "https://www.openstreetmap.org/node/7176861743"
+          ],
+          "hrefs": [
+            "https://www.openstreetmap.org/node/7176861743"
+          ],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B02",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        3,
+        6,
+        11
+      ],
+      "rows": [
+        {
+          "id": "B02-1",
+          "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · OpenStreetMap · node 4596779991 · Link trực tiếp tới bản đồ · https://www.openstreetmap.org/node/4596779991\nBún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · OpenStreetMap · node 4662691589 · Link trực tiếp tới bản đồ · https://www.openstreetmap.org/node/4662691589",
+          "cards": [
+            11,
+            3
+          ],
+          "focus": -1,
+          "expected": [
+            "https://www.openstreetmap.org/node/4596779991",
+            "https://www.openstreetmap.org/node/4662691589"
+          ],
+          "urls": [
+            "https://www.openstreetmap.org/node/4596779991",
+            "https://www.openstreetmap.org/node/4662691589"
+          ],
+          "hrefs": [
+            "https://www.openstreetmap.org/node/4596779991",
+            "https://www.openstreetmap.org/node/4662691589"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B02-2",
+          "text": "The Hanoi Social Club · 6 Ngõ Hội Vũ, Hà Nội\nBún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội",
+          "cards": [
+            6,
+            3
+          ],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B02-3",
+          "text": "The Hanoi Social Club · 6 Ngõ Hội Vũ, Hà Nội · Wi-Fi (thẻ bản đồ) · Điều hòa (thẻ bản đồ) · Có đủ các đặc điểm theo dữ liệu tham khảo, chưa xác nhận hiện trạng.",
+          "cards": [],
+          "focus": 6,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B03",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        56,
+        11,
+        6
+      ],
+      "rows": [
+        {
+          "id": "B03-1",
+          "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · Yên tĩnh (nhận xét) · Đọc sách (nhận xét) · Chưa xác minh Sân thượng · Không gian đọc và làm việc tại ngõ 5, độ ồn có thể đổi theo giờ\nTổ Chim Xanh · 13 Ngõ 19 Đặng Dung, Hà Nội · Yên tĩnh (nhận xét) · Đọc sách (nhận xét) · Sân thượng (nhận xét) · Có đủ các đặc điểm theo dữ liệu tham khảo, chưa xác nhận hiện trạng. · Bài viết cũ mô tả sách, cây xanh và sân thượng tầng hai",
+          "cards": [
+            11,
+            56
+          ],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B03-2",
+          "text": "Tổ Chim Xanh · 13 Ngõ 19 Đặng Dung, Hà Nội · Link tìm kiếm, kết quả chưa xác minh. Đây không phải nguồn trực tiếp.\nTìm trên Threads · https://www.threads.com/search?q=T%E1%BB%95+Chim+Xanh+13+Ng%C3%B5+19+%C4%90%E1%BA%B7ng+Dung%2C+H%C3%A0+N%E1%BB%99i",
+          "cards": [],
+          "focus": 56,
+          "expected": [
+            "https://www.threads.com/search?q=T%E1%BB%95+Chim+Xanh+13+Ng%C3%B5+19+%C4%90%E1%BA%B7ng+Dung%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "urls": [
+            "https://www.threads.com/search?q=T%E1%BB%95+Chim+Xanh+13+Ng%C3%B5+19+%C4%90%E1%BA%B7ng+Dung%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "hrefs": [
+            "https://www.threads.com/search?q=T%E1%BB%95+Chim+Xanh+13+Ng%C3%B5+19+%C4%90%E1%BA%B7ng+Dung%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B03-3",
+          "text": "Tổ Chim Xanh · 13 Ngõ 19 Đặng Dung, Hà Nội · Yên tĩnh · Nhận xét (Review) · noithatkendesign.vn · Bài viết cũ mô tả sách, cây xanh và sân thượng tầng hai · Đối chiếu ngày 2026-12-19 · Link trực tiếp · https://noithatkendesign.vn/thiet-ke-chim-xanh-bluebirdsnest.html",
+          "cards": [],
+          "focus": 56,
+          "expected": [
+            "https://noithatkendesign.vn/thiet-ke-chim-xanh-bluebirdsnest.html"
+          ],
+          "urls": [
+            "https://noithatkendesign.vn/thiet-ke-chim-xanh-bluebirdsnest.html"
+          ],
+          "hrefs": [
+            "https://noithatkendesign.vn/thiet-ke-chim-xanh-bluebirdsnest.html"
+          ],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B04",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        10,
+        6,
+        11
+      ],
+      "rows": [
+        {
+          "id": "B04-1",
+          "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · Làm việc (nhận xét) · Yên tĩnh (nhận xét) · Có đủ các đặc điểm theo dữ liệu tham khảo, chưa xác nhận hiện trạng. · Không gian đọc và làm việc tại ngõ 5, độ ồn có thể đổi theo giờ",
+          "cards": [],
+          "focus": 11,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B04-2",
+          "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · Link tìm kiếm, kết quả chưa xác minh. Đây không phải nguồn trực tiếp.\nTìm trên Threads · https://www.threads.com/search?q=Tranquil+Books+%26+Coffee+5+Ph%E1%BB%91+Nguy%E1%BB%85n+Quang+B%C3%ADch%2C+H%C3%A0+N%E1%BB%99i",
+          "cards": [],
+          "focus": 11,
+          "expected": [
+            "https://www.threads.com/search?q=Tranquil+Books+%26+Coffee+5+Ph%E1%BB%91+Nguy%E1%BB%85n+Quang+B%C3%ADch%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "urls": [
+            "https://www.threads.com/search?q=Tranquil+Books+%26+Coffee+5+Ph%E1%BB%91+Nguy%E1%BB%85n+Quang+B%C3%ADch%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "hrefs": [
+            "https://www.threads.com/search?q=Tranquil+Books+%26+Coffee+5+Ph%E1%BB%91+Nguy%E1%BB%85n+Quang+B%C3%ADch%2C+H%C3%A0+N%E1%BB%99i"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B04-3",
+          "text": "Tranquil Books & Coffee · 5 Phố Nguyễn Quang Bích, Hà Nội · Yên tĩnh · Nhận xét (Review) · znews.vn · Không gian đọc và làm việc tại ngõ 5, độ ồn có thể đổi theo giờ · Đối chiếu ngày 2026-12-19 · Link trực tiếp · https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html",
+          "cards": [],
+          "focus": 11,
+          "expected": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "urls": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "hrefs": [
+            "https://znews.vn/nhung-quan-ca-phe-sach-ton-tai-hang-thap-ky-o-ha-noi-post1676707.html"
+          ],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B05",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        4,
+        7,
+        33
+      ],
+      "rows": [
+        {
+          "id": "B05-1",
+          "text": "Nhà tù Hỏa Lò · 1 Phố Hỏa Lò, Hà Nội · Giá vé · 50.000 ₫/vé ban ngày tiêu chuẩn mỗi khách · Biểu phí Hà Nội · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm · Chưa xác minh giá trọn lượt.",
+          "cards": [],
+          "focus": 7,
+          "expected": [
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "urls": [
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "hrefs": [
+            "https://hanoi.gov.vn/hoat-dong-cua-hdnd-thanh-pho-ha-noi/quy-dinh-phi-tham-quan-danh-lam-thang-canh-di-tich-lich-su-cong-trinh-van-hoa-tren-dia-ban-thanh-pho-ap-dung-tu-1-1-2024-42861763.htm"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B05-2",
+          "text": "Nhà tù Hỏa Lò · 1 Phố Hỏa Lò, Hà Nội · Vé chuẩn ban ngày không xác nhận giá tour đêm. Chưa có nguồn xác minh giá tour đêm.",
+          "cards": [],
+          "focus": 7,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B05-3",
+          "text": "Bảo tàng Phụ nữ Việt Nam · 36 Phố Lý Thường Kiệt, Hà Nội · Chưa có nguồn xác minh giá vé. · Thiếu giá không có nghĩa là miễn phí.",
+          "cards": [],
+          "focus": 4,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B06",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        34,
+        33,
+        23
+      ],
+      "rows": [
+        {
+          "id": "B06-1",
+          "text": "Bảo tàng Mỹ thuật Việt Nam · 66 Phố Nguyễn Thái Học, Hà Nội · Giá vé · 40.000 ₫ · vé người lớn (tham khảo) · Biểu phí tham khảo · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://vnfam.vn/vi/tham-quan · Chưa xác minh giá trọn lượt.",
+          "cards": [],
+          "focus": 33,
+          "expected": [
+            "https://vnfam.vn/vi/tham-quan"
+          ],
+          "urls": [
+            "https://vnfam.vn/vi/tham-quan"
+          ],
+          "hrefs": [
+            "https://vnfam.vn/vi/tham-quan"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B06-2",
+          "text": "Bảo tàng Mỹ thuật Việt Nam · 66 Phố Nguyễn Thái Học, Hà Nội · Chưa có nguồn xác minh giá trọn lượt. · Vé chỉ là một khoản, chưa đủ căn cứ xác nhận tổng chi phí mỗi người.",
+          "cards": [],
+          "focus": 33,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B06-3",
+          "text": "Hoàng thành Thăng Long · Giá vé · 100.000 ₫ · vé tham quan/người (tham khảo) · Biểu phí tham khảo · Đối chiếu ngày 2026-12-18 · Link trực tiếp · https://hoangthanhthanglong.vn/gia-ve-tham-quan-hoang-thanh-thang-long/ · Chưa xác minh giá trọn lượt.",
+          "cards": [],
+          "focus": 34,
+          "expected": [
+            "https://hoangthanhthanglong.vn/gia-ve-tham-quan-hoang-thanh-thang-long/"
+          ],
+          "urls": [
+            "https://hoangthanhthanglong.vn/gia-ve-tham-quan-hoang-thanh-thang-long/"
+          ],
+          "hrefs": [
+            "https://hoangthanhthanglong.vn/gia-ve-tham-quan-hoang-thanh-thang-long/"
+          ],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B07",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        11,
+        3,
+        6
+      ],
+      "rows": [
+        {
+          "id": "B07-1",
+          "text": "Bún Chả Ta · 21 Phố Nguyễn Hữu Huân, Hà Nội · Chưa xác minh Wi-Fi · Điều hòa (thẻ bản đồ)\nThe Hanoi Social Club · 6 Ngõ Hội Vũ, Hà Nội · Wi-Fi (thẻ bản đồ) · Điều hòa (thẻ bản đồ) · Có đủ các đặc điểm theo dữ liệu tham khảo, chưa xác nhận hiện trạng.",
+          "cards": [
+            3,
+            6
+          ],
+          "focus": -1,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B07-2",
+          "text": "The Hanoi Social Club · 6 Ngõ Hội Vũ, Hà Nội · Nhạc sống (nhận xét) · Có nhắc đến đêm nhạc và sân vườn, cần tra lịch riêng · Chưa xác nhận suất diễn cụ thể.",
+          "cards": [],
+          "focus": 6,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B07-3",
+          "text": "The Hanoi Social Club · 6 Ngõ Hội Vũ, Hà Nội · Chưa có nguồn xác minh bài đăng Threads chính thức về lịch diễn tại chi nhánh này.",
+          "cards": [],
+          "focus": 6,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    },
+    {
+      "id": "B08",
+      "revision": 4,
+      "saved": 5,
+      "cards": [
+        99,
+        102,
+        69
+      ],
+      "rows": [
+        {
+          "id": "B08-1",
+          "text": "Phở Gia Truyền · 49 Bát Đàn, Hà Nội · Các nguồn giờ mở cửa mâu thuẫn, chưa xác định được khung giờ. · Chỗ ngồi ngoài trời (thẻ bản đồ)",
+          "cards": [],
+          "focus": 69,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        },
+        {
+          "id": "B08-2",
+          "text": "Phở Tư lùn · 68 Phố Hàng Mã, Hà Nội · Giờ mở cửa tham khảo 04:30–22:30 · OpenStreetMap · node 11683507069 · Tên, phân loại, vị trí và các thẻ bản đồ được hiển thị · Chưa rõ ngày đối chiếu. · Dữ liệu bản đồ 2026-12-18 · Nguồn bản đồ · Link trực tiếp · https://www.openstreetmap.org/node/11683507069",
+          "cards": [],
+          "focus": 102,
+          "expected": [
+            "https://www.openstreetmap.org/node/11683507069"
+          ],
+          "urls": [
+            "https://www.openstreetmap.org/node/11683507069"
+          ],
+          "hrefs": [
+            "https://www.openstreetmap.org/node/11683507069"
+          ],
+          "safe": true
+        },
+        {
+          "id": "B08-3",
+          "text": "Phở bưng Hàng Trống · 8 Phố Hàng Trống, Hà Nội · Chưa có nguồn xác minh giá món theo đơn vị bát.",
+          "cards": [],
+          "focus": 99,
+          "expected": [],
+          "urls": [],
+          "hrefs": [],
+          "safe": true
+        }
+      ],
+      "undo": true
+    }
+  ],
+  "mock": [
+    {
+      "id": "normal",
+      "text": "Quán Mây · Giá món hoặc đồ uống · Phở · 55.000 ₫/suất. · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/dish · Giá workshop · Workshop vẽ · 280.000 ₫/người. · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/class",
+      "focus": "cloud",
+      "expected": [
+        "https://example.org/dish",
+        "https://example.org/class"
+      ],
+      "urls": [
+        "https://example.org/dish",
+        "https://example.org/class"
+      ],
+      "safe": true
+    },
+    {
+      "id": "unitless",
+      "text": "Quán Mây · Nguồn ghi số tiền nhưng thiếu đơn vị, chưa xác nhận giá theo suất.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "conflict",
+      "text": "Quán Mây · Các mức giá trọn lượt mâu thuẫn, cần đối chiếu lại · 120.000 ₫/người · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/visit · 160.000 ₫/người · Đối chiếu ngày 2026-11-12 · Link trực tiếp · https://example.org/visit2",
+      "focus": "cloud",
+      "expected": [
+        "https://example.org/visit",
+        "https://example.org/visit2"
+      ],
+      "urls": [
+        "https://example.org/visit",
+        "https://example.org/visit2"
+      ],
+      "safe": true
+    },
+    {
+      "id": "missing",
+      "text": "Quán Mây · Chưa có nguồn xác minh giá món theo đơn vị suất.",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    },
+    {
+      "id": "ambiguous",
+      "text": "Quán Mây · Bạn muốn hỏi giá món, vé, workshop hay giá trọn lượt?",
+      "focus": "cloud",
+      "expected": [],
+      "urls": [],
+      "safe": true
+    }
+  ]
+}

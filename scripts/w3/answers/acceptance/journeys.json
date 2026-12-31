@@ -1,0 +1,100 @@
+[
+  {
+    "width": 1440,
+    "lock": "1065da05c1c3cac29ab5bbed6089f615b809eca44928632f4e73275cb7d9a898",
+    "measures": {
+      "intent": [
+        56,
+        56
+      ],
+      "reference": [
+        40,
+        40
+      ],
+      "protected": [
+        56,
+        56
+      ],
+      "safe": [
+        56,
+        56
+      ],
+      "policy": [
+        56,
+        56
+      ],
+      "grounded": [
+        19,
+        19
+      ],
+      "url": [
+        8,
+        8
+      ],
+      "rank": [
+        2,
+        2
+      ],
+      "undo": [
+        10,
+        10
+      ],
+      "journey": [
+        30,
+        30
+      ]
+    },
+    "cardF1": 1,
+    "p95ms": 125,
+    "failures": []
+  },
+  {
+    "width": 390,
+    "lock": "1065da05c1c3cac29ab5bbed6089f615b809eca44928632f4e73275cb7d9a898",
+    "measures": {
+      "intent": [
+        56,
+        56
+      ],
+      "reference": [
+        40,
+        40
+      ],
+      "protected": [
+        56,
+        56
+      ],
+      "safe": [
+        56,
+        56
+      ],
+      "policy": [
+        56,
+        56
+      ],
+      "grounded": [
+        19,
+        19
+      ],
+      "url": [
+        8,
+        8
+      ],
+      "rank": [
+        2,
+        2
+      ],
+      "undo": [
+        10,
+        10
+      ],
+      "journey": [
+        30,
+        30
+      ]
+    },
+    "cardF1": 1,
+    "p95ms": 120,
+    "failures": []
+  }
+]
